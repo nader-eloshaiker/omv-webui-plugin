@@ -74,6 +74,8 @@ const monthNames = [
   "December",
 ];
 
+const weekdayShortNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
 const clock = "Times are the NAS's clock.";
 
 const meta = {
@@ -83,6 +85,7 @@ const meta = {
   args: {
     labels,
     weekdayNames,
+    weekdayShortNames,
     monthNames,
     value: defaultScheduleValue,
     onValueChange: () => undefined,
@@ -102,6 +105,7 @@ function Live({
     <ScheduleField
       labels={labels}
       weekdayNames={weekdayNames}
+      weekdayShortNames={weekdayShortNames}
       monthNames={monthNames}
       clock={clock}
       {...props}

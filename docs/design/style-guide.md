@@ -628,6 +628,11 @@ foundation](visual-foundation.md), section 10. The stacking order and the skip l
   or a confirmation dialog. An existing secret is shown as "Set" with a "Change" control.
 - Disabled controls say why (tooltip or hint). Prefer hiding what can never apply and disabling
   what could.
+- **A schedule repeats, so it has no calendar.** A day is chosen with `DayChoice`, a grid of buttons
+  seven to a row: the weekdays in one row (short words, each named in full), the days of a month
+  laid out like a month's page with no month named. Under 17rem it is five to a row. How often and
+  the time stay lists. A time takes only the precision the setting is stored with: whole hours for
+  disk self-tests.
 
 ### 5.4 Destructive-action confirmation
 

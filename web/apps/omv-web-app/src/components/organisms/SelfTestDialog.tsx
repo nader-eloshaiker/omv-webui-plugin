@@ -52,7 +52,12 @@ import {
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { isolate } from "../../format/isolate.ts";
 import { ALL_TESTS } from "../../hooks/useDiskReads.ts";
-import { hourText, monthText, weekdayText } from "../../hooks/useSmartWords.ts";
+import {
+  hourText,
+  monthText,
+  weekdayShortText,
+  weekdayText,
+} from "../../hooks/useSmartWords.ts";
 import { SELF_TEST_FREQUENCIES } from "../../services/jobSchedule.ts";
 import {
   SelfTestSelect,
@@ -272,6 +277,7 @@ function DialogForm({
           customNote: t("smart.tests.dialog.customHint"),
         }}
         weekdayNames={WEEKDAYS.map((w) => weekdayText(Number(w)))}
+        weekdayShortNames={WEEKDAYS.map((w) => weekdayShortText(Number(w)))}
         monthNames={MONTHS.map((m) => monthText(Number(m)))}
         value={toScheduleValue(draft)}
         onValueChange={(value) => setDraft(fromScheduleValue(value, draft))}

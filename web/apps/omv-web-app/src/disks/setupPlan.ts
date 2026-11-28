@@ -288,6 +288,14 @@ export function weekdayName(weekday: number, locale?: string): string {
   }).format(new Date(Date.UTC(2024, 0, weekday)));
 }
 
+/** The same weekday as the locale abbreviates it: "Sun". */
+export function weekdayShortName(weekday: number, locale?: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2024, 0, weekday)));
+}
+
 /** An hour as the locale's hours and minutes, minutes always 00: "03:00". */
 export function hourName(hour: number, locale?: string): string {
   return new Intl.DateTimeFormat(locale, {

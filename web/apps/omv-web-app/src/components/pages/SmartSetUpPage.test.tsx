@@ -243,8 +243,11 @@ describe("Set up disk monitoring", () => {
     ).toBeChecked();
     const short = screen.getByRole("group", { name: "Short self-test" });
     expect(
-      within(short).getByRole("combobox", { name: "On" }),
-    ).toHaveTextContent("Sunday");
+      within(within(short).getByRole("radiogroup", { name: "On" })).getByRole(
+        "radio",
+        { name: "Sunday" },
+      ),
+    ).toBeChecked();
     expect(
       within(short).getByRole("combobox", { name: "At" }),
     ).toHaveTextContent("03:00");
