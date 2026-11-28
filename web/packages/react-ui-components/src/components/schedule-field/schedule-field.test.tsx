@@ -144,15 +144,21 @@ describe("ScheduleField", () => {
     expect(screen.queryByRole("group", { name: "At" })).toBeNull();
 
     await choose(user, "How often", "Every week");
-    expect(screen.getByRole("combobox", { name: "On" })).toHaveTextContent(
-      "Monday",
-    );
+    expect(
+      within(screen.getByRole("radiogroup", { name: "On" })).getByRole(
+        "radio",
+        { name: "Monday" },
+      ),
+    ).toBeChecked();
     expect(screen.getByRole("group", { name: "At" })).toBeInTheDocument();
 
     await choose(user, "How often", "Every month");
-    expect(screen.getByRole("combobox", { name: "On day" })).toHaveTextContent(
-      "1",
-    );
+    expect(
+      within(screen.getByRole("radiogroup", { name: "On day" })).getByRole(
+        "radio",
+        { name: "1" },
+      ),
+    ).toBeChecked();
 
     await choose(user, "How often", "Custom");
     const custom = screen.getByRole("group", { name: "Custom" });
@@ -174,10 +180,60 @@ describe("ScheduleField", () => {
     expect(
       screen.queryByText("Months without this day are skipped."),
     ).toBeNull();
-    await choose(user, "On day", "31");
+    await user.click(screen.getByRole("radio", { name: "31" }));
     expect(
-      screen.getByRole("combobox", { name: "On day" }),
+      screen.getByRole("radiogroup", { name: "On day" }),
     ).toHaveAccessibleDescription("Months without this day are skipped.");
+  });
+
+  it("shows short weekday words on the buttons and names each in full", () => {
+    render(
+      <Controlled
+        initial={{ ...defaultScheduleValue, frequency: "weekly", weekday: "7" }}
+        weekdayShortNames={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+      />,
+    );
+    const sunday = screen.getByRole("radio", { name: "Sunday" });
+    expect(sunday).toBeChecked();
+    expect(sunday).toHaveTextContent("Sun");
+  });
+
+  it("moves through the days by day and by week with the arrow keys", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <Controlled
+        initial={{ ...defaultScheduleValue, frequency: "monthly", day: "3" }}
+        onValueChange={onValueChange}
+      />,
+    );
+    const day = (n: number) => screen.getByRole("radio", { name: String(n) });
+    act(() => day(3).focus());
+    await user.keyboard("{ArrowRight}");
+    expect(day(4)).toHaveFocus();
+    expect(day(4)).toBeChecked();
+    await user.keyboard("{ArrowDown}");
+    expect(day(11)).toHaveFocus();
+    expect(onValueChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ day: "11" }),
+    );
+    await user.keyboard("{ArrowUp}{ArrowUp}");
+    expect(day(4)).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(day(31)).toBeChecked();
+    await user.keyboard("{Home}");
+    expect(day(1)).toBeChecked();
+    // The When choice around the buttons did not move.
+    expect(screen.getByRole("radio", { name: "On a schedule" })).toBeChecked();
+  });
+
+  it("keeps a stored day the buttons do not offer, in a select, until it is changed", () => {
+    render(
+      <Controlled
+        initial={{ ...defaultScheduleValue, frequency: "weekly", weekday: "0" }}
+      />,
+    );
+    expect(screen.getByRole("combobox", { name: "On" })).toHaveTextContent("0");
   });
 
   it("offers Every … first in each Custom select", async () => {
@@ -302,7 +358,7 @@ describe("ScheduleField", () => {
         }}
       />,
     );
-    const weekday = screen.getByRole("combobox", { name: "On" });
+    const weekday = screen.getByRole("radiogroup", { name: "On" });
     expect(weekday).toHaveAttribute("aria-invalid", "true");
     expect(weekday).toHaveAccessibleDescription("Choose a day of the week.");
     expect(

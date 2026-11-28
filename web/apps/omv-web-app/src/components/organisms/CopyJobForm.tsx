@@ -40,7 +40,11 @@ import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useDebounced } from "../../hooks/useDebounced.ts";
 import { differsFromNas, useJobWords } from "../../hooks/useJobWords.ts";
-import { monthText, weekdayText } from "../../hooks/useSmartWords.ts";
+import {
+  monthText,
+  weekdayShortText,
+  weekdayText,
+} from "../../hooks/useSmartWords.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   choiceUri,
@@ -396,6 +400,7 @@ export function CopyJobForm({
       <ScheduleField
         labels={scheduleLabels}
         weekdayNames={[1, 2, 3, 4, 5, 6, 7].map(weekdayText)}
+        weekdayShortNames={[1, 2, 3, 4, 5, 6, 7].map(weekdayShortText)}
         monthNames={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(monthText)}
         value={choices.schedule}
         onValueChange={(schedule: ScheduleFieldValue) => set({ schedule })}

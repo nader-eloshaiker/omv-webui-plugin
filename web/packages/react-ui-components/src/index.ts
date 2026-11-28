@@ -26,6 +26,7 @@ export * from "./components/connection-map/connection-map-model";
 export * from "./components/copy-button/copy-button";
 export * from "./components/copy-direction/copy-direction";
 export * from "./components/crossfade/crossfade";
+export * from "./components/day-choice/day-choice";
 export * from "./components/delete-picture/delete-picture";
 export * from "./components/density-toggle/density-toggle";
 export * from "./components/dialog/dialog";

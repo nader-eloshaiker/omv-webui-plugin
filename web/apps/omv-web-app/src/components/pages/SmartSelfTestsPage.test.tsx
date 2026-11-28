@@ -238,8 +238,7 @@ describe("Scheduled self-tests", () => {
       within(dialog).getByRole("combobox", { name: "How often" }),
     ).toHaveTextContent("Every week");
     await chooseOften(user, dialog, "Every month");
-    await user.click(within(dialog).getByRole("combobox", { name: "On day" }));
-    await user.click(await screen.findByRole("option", { name: "30" }));
+    await user.click(within(dialog).getByRole("radio", { name: "30" }));
     expect(
       within(dialog).getByText("Months without this day are skipped."),
     ).toBeInTheDocument();

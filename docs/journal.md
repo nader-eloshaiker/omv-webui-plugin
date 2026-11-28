@@ -1201,3 +1201,18 @@ Every table in the app now stacks when its own width is under 40rem (style guide
 - Every other column is a line that says its word, then its value. Empty lines are left out.
 
 Half the tables had a phone layout of their own that said some facts twice; those are gone.
+
+## 2026-11-29 — Days are buttons, not a date picker (owner)
+
+The owner asked why the schedule field does not use shadcn's date and time picker. It does not fit:
+
+- **A schedule repeats.** "Every week on Sunday at 03:00" is not a date, and a calendar can only
+  point at one.
+- **shadcn's date picker sits in a Radix popover**, which inserts `<style>` elements that UI-1
+  blocks (D7). shadcn has no time picker of its own.
+- **Disk self-tests are stored to the hour**, so At offers whole hours only.
+
+The owner agreed to what fixes the real complaint, three lists in a row. The weekday and the day of
+the month are now buttons (`DayChoice`, style guide 5.3): seven weekdays in one row, the days of a
+month laid out like a month's page. It is used by the schedule field (self-tests, copy jobs) and by
+the disk health set-up. A stored day the buttons do not offer stays in a list until it is changed.

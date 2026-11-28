@@ -2,6 +2,7 @@
 import { CircleAlert } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { DayChoice, type DayChoiceOption } from "../day-choice/day-choice";
 import {
   RadioGroupField,
   RadioOption,
@@ -73,6 +74,11 @@ interface ScheduleFieldProps {
   labels: ScheduleFieldLabels;
   /** The seven weekday names in the locale's words, Monday first (value `"1"` to `"7"`). */
   weekdayNames: readonly string[];
+  /**
+   * The same seven names short, as the locale abbreviates them ("Mon"), for the weekday buttons.
+   * Each button's name is still the whole name. Without them the buttons show the whole names.
+   */
+  weekdayShortNames?: readonly string[];
   /** The twelve month names in the locale's words, January first. */
   monthNames: readonly string[];
   value: ScheduleFieldValue;
@@ -254,11 +260,13 @@ function PartError({
  *
  * Controlled and wordless: every word, weekday and month name comes from the caller, so the locale
  * decides; the caller maps the value to what it stores and checks it. Every control is a Base UI
- * Select or radio, so the keyboard reaches and changes each one. The selects stack at 320px.
+ * Select or radio, so the keyboard reaches and changes each one. A schedule repeats, so there is no
+ * calendar of dates. The selects stack at 320px; the day buttons keep seven to a row down to it.
  */
 function ScheduleField({
   labels,
   weekdayNames,
+  weekdayShortNames,
   monthNames,
   value,
   onValueChange,
@@ -310,6 +318,15 @@ function ScheduleField({
     value: String(index + 1),
     label: name,
   }));
+  const weekdayDays: DayChoiceOption[] = weekdayNames.map((name, index) => {
+    const short = weekdayShortNames?.[index];
+    return short === undefined || short === name
+      ? { value: String(index + 1), label: name }
+      : { value: String(index + 1), label: short, name };
+  });
+  // A stored day the buttons do not offer stays visible as itself, in a select, until it is changed.
+  const offers = (options: readonly Option[], current: string) =>
+    options.some((option) => option.value === current);
   const months: Option[] = monthNames.map((name, index) => ({
     value: String(index + 1),
     label: name,
@@ -345,7 +362,8 @@ function ScheduleField({
           onValueChange={(hour) => set({ hour })}
           unavailable={disabled}
           describedBy={errors.time ? timeErrorId : undefined}
-          className="w-24"
+          // A whole hour reads "03:00" or "03:00 AM" in the trigger, so it needs the wider box.
+          className={withMinutes ? "w-24" : "w-36"}
         />
         {withMinutes ? (
           <ScheduleSelect
@@ -387,15 +405,26 @@ function ScheduleField({
     case "weekly":
       parts = (
         <>
-          <ScheduleSelect
-            label={labels.weekday}
-            value={value.weekday}
-            options={weekdays}
-            onValueChange={(weekday) => set({ weekday })}
-            error={errors.weekday}
-            unavailable={disabled}
-            className="max-w-xs"
-          />
+          {offers(weekdays, value.weekday) ? (
+            <DayChoice
+              label={labels.weekday}
+              value={value.weekday}
+              options={weekdayDays}
+              onValueChange={(weekday) => set({ weekday })}
+              error={errors.weekday}
+              disabled={disabled}
+            />
+          ) : (
+            <ScheduleSelect
+              label={labels.weekday}
+              value={value.weekday}
+              options={weekdays}
+              onValueChange={(weekday) => set({ weekday })}
+              error={errors.weekday}
+              unavailable={disabled}
+              className="max-w-xs"
+            />
+          )}
           {time}
         </>
       );
@@ -403,16 +432,28 @@ function ScheduleField({
     case "monthly":
       parts = (
         <>
-          <ScheduleSelect
-            label={labels.day}
-            value={value.day}
-            options={days}
-            onValueChange={(day) => set({ day })}
-            note={Number(value.day) > 28 ? labels.dayNote : undefined}
-            error={errors.day}
-            unavailable={disabled}
-            className="max-w-xs"
-          />
+          {offers(days, value.day) ? (
+            <DayChoice
+              label={labels.day}
+              value={value.day}
+              options={days}
+              onValueChange={(day) => set({ day })}
+              note={Number(value.day) > 28 ? labels.dayNote : undefined}
+              error={errors.day}
+              disabled={disabled}
+            />
+          ) : (
+            <ScheduleSelect
+              label={labels.day}
+              value={value.day}
+              options={days}
+              onValueChange={(day) => set({ day })}
+              note={Number(value.day) > 28 ? labels.dayNote : undefined}
+              error={errors.day}
+              unavailable={disabled}
+              className="max-w-xs"
+            />
+          )}
           {time}
         </>
       );

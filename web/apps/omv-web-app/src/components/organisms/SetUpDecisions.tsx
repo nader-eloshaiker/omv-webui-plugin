@@ -12,6 +12,7 @@ import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
+  DayChoice,
   Identifier,
   InlineAlert,
   NumberField,
@@ -35,6 +36,7 @@ import {
   parseLimit,
   testsOf,
   weekdayName,
+  weekdayShortName,
   type DiskOffer,
   type SetUpDraft,
   type TestChoice,
@@ -137,9 +139,13 @@ export function SetUpDecisions({
   const edit = (change: Partial<SetUpDraft>) =>
     onDraftChange({ ...draft, ...change });
 
-  const weekdays = WEEKDAYS.map((w) => ({ value: w, label: weekdayName(w) }));
+  const weekdays = WEEKDAYS.map((w) => ({
+    value: String(w),
+    label: weekdayShortName(w),
+    name: weekdayName(w),
+  }));
   const hours = HOURS.map((h) => ({ value: h, label: hourName(h) }));
-  const days = DAYS.map((d) => ({ value: d, label: String(d) }));
+  const days = DAYS.map((d) => ({ value: String(d), label: String(d) }));
 
   const chosen = offer?.offered.filter((d) => isTicked(draft, d)) ?? [];
   const covered = [...chosen, ...(offer?.watched ?? [])];
@@ -165,13 +171,13 @@ export function SetUpDecisions({
     <div
       role="group"
       aria-label={t("smart.tests.type.S")}
-      className="flex flex-wrap gap-3"
+      className="flex flex-col gap-3"
     >
-      <Picker
+      <DayChoice
         label={t("smart.setup.on")}
-        value={draft.shortWeekday}
+        value={String(draft.shortWeekday)}
         options={weekdays}
-        onChange={(v) => edit({ shortWeekday: v })}
+        onValueChange={(v) => edit({ shortWeekday: Number(v) })}
         disabled={unavailable}
       />
       <Picker
@@ -187,13 +193,13 @@ export function SetUpDecisions({
     <div
       role="group"
       aria-label={t("smart.tests.type.L")}
-      className="flex flex-wrap gap-3"
+      className="flex flex-col gap-3"
     >
-      <Picker
+      <DayChoice
         label={t("smart.setup.onDay")}
-        value={draft.longDay}
+        value={String(draft.longDay)}
         options={days}
-        onChange={(v) => edit({ longDay: v })}
+        onValueChange={(v) => edit({ longDay: Number(v) })}
         disabled={unavailable}
       />
       <Picker

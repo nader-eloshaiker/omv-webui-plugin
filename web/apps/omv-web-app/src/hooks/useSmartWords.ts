@@ -19,6 +19,12 @@ export const weekdayText = (weekday: number): string =>
     weekday: "long",
   });
 
+/** The weekday as the locale abbreviates it ("Mon"), for a row of day buttons. */
+export const weekdayShortText = (weekday: number): string =>
+  new Date(2024, 0, weekday).toLocaleDateString(undefined, {
+    weekday: "short",
+  });
+
 export const monthText = (month: number): string =>
   new Date(2024, month - 1, 1).toLocaleDateString(undefined, {
     month: "long",
