@@ -215,6 +215,11 @@ twenty habits of generated design. Done on `main`:
 - **Disk kinds in OMV's per-user store**: a stored kind is drawn without a read, awake or asleep; a
   kind read from an awake disk is stored, under a hash (journal, 2026-12-04; UI-4's one exception).
 
+Open (2026-12-04): three tests of `pnpm test:vm` fail that no recent change touched: a file
+system's mount entry, the sign-in with a second factor, and the 401 when signed out. Their messages
+point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
+relying on those three.
+
 Next: the remaining pages in the order of step 5: the rest of file systems and Add
 storage, RAID, ZFS, shared folders, users and groups, services, network, logs and processes, and the
 account pages.
