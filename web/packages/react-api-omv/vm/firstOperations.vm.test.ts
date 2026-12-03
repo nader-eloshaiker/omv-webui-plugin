@@ -7,7 +7,8 @@
 // Phase 5 only read; none of their writes is called here, nor any file-system write (creating,
 // mounting, growing or unmounting is captured by tools/contract-capture/filesystem.mjs instead). The only writes send the SSH
 // settings back unchanged, then apply or revert them, and force a redeploy of one harmless module
-// to have a task that runs long enough to stop.
+// to have a task that runs long enough to stop; and one key of the administrator's own store (the
+// disk kinds) is written, read back and put back as it was.
 import type {
   FilesystemCandidateList,
   SmartDeviceList,
@@ -72,7 +73,9 @@ import {
   systemGetTopInfo,
   userMgmtGetUserByContext,
   webGuiGetAutoLogoutSettings,
+  webGuiGetLocalStorageItems,
   webGuiGetSettings,
+  webGuiSetLocalStorageItem,
 } from "../src/generated/index.ts";
 import {
   createTaskRegistry,
@@ -171,6 +174,29 @@ describe("as an administrator", () => {
     expect(Number.isInteger(timeout)).toBe(true);
     expect(timeout).toBeGreaterThanOrEqual(0);
     expect(timeout).toBeLessThanOrEqual(1440);
+  });
+
+  it("keeps the disk kinds in its own store and reads them back, then puts back what was there", async () => {
+    const store = { devicetype: "desktop" } as const;
+    const key = "omvwebui_drivekinds";
+    const before = await webGuiGetLocalStorageItems(store);
+    expect(Array.isArray(before)).toBe(false);
+    const previous = before[key];
+    const value = '{"v":1,"kinds":{"vmcheck0001":"hdd"}}';
+    expect(
+      await webGuiSetLocalStorageItem({ ...store, key, value }),
+    ).toBeNull();
+    const after = await webGuiGetLocalStorageItems(store);
+    expect(after[key]).toBe(value);
+    // Every other key, the stock interface's own settings among them, is untouched.
+    const others = (items: Record<string, unknown>) =>
+      JSON.stringify(Object.entries(items).filter(([k]) => k !== key));
+    expect(others(after)).toBe(others(before));
+    await webGuiSetLocalStorageItem({
+      ...store,
+      key,
+      value: typeof previous === "string" ? previous : '{"v":1,"kinds":{}}',
+    });
   });
 
   it("reads the host name, the clock, the web interface settings and the e-mail settings", async () => {
@@ -451,6 +477,15 @@ describe("as a user", () => {
     const { timeout } = await webGuiGetAutoLogoutSettings();
     expect(Number.isInteger(timeout)).toBe(true);
     expect(timeout).toBeGreaterThanOrEqual(0);
+  });
+
+  it("reads their own store, which holds nothing of the administrator's", async () => {
+    const items = await webGuiGetLocalStorageItems({ devicetype: "desktop" });
+    expect(Array.isArray(items)).toBe(false);
+    expect(items).not.toHaveProperty(
+      "omvwebui_drivekinds",
+      '{"v":1,"kinds":{"vmcheck0001":"hdd"}}',
+    );
   });
 
   it("is refused an administrator's operation", async () => {

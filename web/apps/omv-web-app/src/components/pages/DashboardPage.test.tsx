@@ -198,12 +198,24 @@ describe("the answer", () => {
     expect(answer()).not.toHaveAccessibleName(/could not be read/);
   });
 
-  it("sends no state-changing call on load, and never reads the RAID arrays (UI-4; journal 2026-11-27)", async () => {
+  it("sends no state-changing call on load but the disk kinds it learned, and never reads the RAID arrays (UI-4; journal 2026-11-27, 2026-12-04)", async () => {
     await dashboard({ scenario: "dashboard24Disks" });
     await within(region("Disk temperatures")).findByText(/^Read at /, {}, LONG);
-    expect(
-      callNames().filter((c) => !/\.(get|is|enumerate|list)/.test(c)),
-    ).toEqual([]);
+    // UI-4's one exception: the kinds just read, under their one key in the user's own store.
+    await waitFor(() =>
+      expect(callNames()).toContain("WebGui.setLocalStorageItem"),
+    );
+    const writes = seenCalls.filter(
+      (c) => !/\.(get|is|enumerate|list)/.test(c.call),
+    );
+    for (const write of writes) {
+      expect(write.call).toBe("WebGui.setLocalStorageItem");
+      expect(write.params).toMatchObject({
+        devicetype: "desktop",
+        key: "omvwebui_drivekinds",
+      });
+      expect(JSON.stringify(write.params)).not.toMatch(/SERIAL/);
+    }
     expect(callNames()).not.toContain("Smart.getListBg");
     for (const call of [
       "MdMgmt.enumerateDevices",

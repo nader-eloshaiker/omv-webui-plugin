@@ -28,6 +28,7 @@ import {
   diskCheckOutput,
   newDiskMockState,
   selfTestOutput,
+  storedDriveKinds,
   wipeOutput,
   type DiskMockState,
 } from "./diskScenarios.ts";
@@ -786,6 +787,8 @@ export interface MockSession {
   dirty: boolean;
   /** An administrator hid the set-up checklist (WebGui.dismissWelcomeMessage). */
   welcomeDismissed: boolean;
+  /** The keys written to the signed-in user's store (WebGui.setLocalStorageItem) this session. */
+  localStore: Record<string, string>;
   /** Disk-health or power settings are saved and not applied: the smartmontools module is dirty. */
   smartDirty: boolean;
   /** The modules a file-system or RAID action left dirty, with OMV's descriptions of them. */
@@ -813,6 +816,7 @@ export const newMockSession = (
   expiring: false,
   dirty,
   welcomeDismissed: false,
+  localStore: {},
   smartDirty: false,
   fsDirty: {},
   disk: newDiskMockState(),
@@ -1534,6 +1538,30 @@ export function scenarioAnswers(
     },
     userMgmtSetUserByContext: guarded("saved"),
     userMgmtSetPasswordByContext: guarded("null"),
+    // The signed-in user's store: what the scenario starts with, then what was written this session.
+    webGuiGetLocalStorageItems: () => {
+      const items = { ...storedDriveKinds(name), ...session.localStore };
+      return guarded<"empty">(
+        Object.keys(items).length === 0
+          ? "empty"
+          : { status: 200, value: items },
+      )();
+    },
+    webGuiSetLocalStorageItem: (call: { params: unknown }) => {
+      const answer = guarded<never>({ status: 200, value: null })();
+      const { key, value } = (call.params ?? {}) as {
+        key?: unknown;
+        value?: unknown;
+      };
+      if (
+        answer.status === 200 &&
+        typeof key === "string" &&
+        typeof value === "string"
+      ) {
+        session.localStore = { ...session.localStore, [key]: value };
+      }
+      return answer;
+    },
     // Dashboard and monitoring (Phase 5): the test VM as captured.
     fileSystemMgmtEnumerateMountedFilesystems: guarded(
       MOUNTED_SCENARIOS[name] ?? "withRoot",

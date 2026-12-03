@@ -407,6 +407,26 @@ export const OPERATIONS = {
     dirty: false,
     response: null,
   },
+  "/rpc/WebGui/getLocalStorageItems": {
+    operationId: "webGuiGetLocalStorageItems",
+    service: "WebGui",
+    method: "getLocalStorageItems",
+    role: "user",
+    readonly: true,
+    dirty: false,
+    response: {
+      $ref: "WebGuiLocalStorageItems",
+    },
+  },
+  "/rpc/WebGui/setLocalStorageItem": {
+    operationId: "webGuiSetLocalStorageItem",
+    service: "WebGui",
+    method: "setLocalStorageItem",
+    role: "user",
+    readonly: false,
+    dirty: false,
+    response: null,
+  },
   "/rpc/UserMgmt/setUserByContext": {
     operationId: "userMgmtSetUserByContext",
     service: "UserMgmt",
@@ -6003,6 +6023,10 @@ export const SCHEMAS: SchemaTable = {
         type: "string",
       },
     },
+  },
+  WebGuiLocalStorageItems: {
+    type: "object",
+    additionalProperties: true,
   },
   WebGuiSettings: {
     type: "object",

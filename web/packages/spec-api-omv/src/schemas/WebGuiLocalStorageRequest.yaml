@@ -1,0 +1,10 @@
+type: object
+description: >-
+  Which of the signed-in user's two stores to read (rpc.webgui.getlocalstorageitems). The stock
+  interface keeps its own settings under "desktop" and "mobile"; this interface uses "desktop".
+required: [devicetype]
+properties:
+  devicetype:
+    type: string
+    enum: [desktop, mobile]
+additionalProperties: false

@@ -6,20 +6,16 @@
 // with the size on its label, connection, and the names that do not change. Everything from the server
 // is text; the serial number stays on the page (never in the address, a title or a toast).
 //
-// The kind is only ever the one already read this session (the Disks page, the dashboard, or this page's
-// "Read health details" share the cache entry); this page never reads it by itself, since the read can
-// wake a sleeping disk. Until then the disk is drawn as a plain drive that claims no kind.
+// The kind is the one kept in OMV's per-user store, or one already read this session (the Disks page,
+// the dashboard, or this page's "Read health details" share the cache entry, and teach the store);
+// this page never reads it by itself, since the read can wake a sleeping disk. Until one is known the
+// disk is drawn as a plain drive that claims no kind.
 import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import {
-  getSmartGetInformationQueryKey,
-  smartGetInformation,
-} from "@omv-webui/react-api-omv/generated";
 import {
   CopyButton,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  driveKindOf,
   DrivePicture,
   FactList,
   FactListItem,
@@ -30,7 +26,6 @@ import {
   panelClass,
   StatusLabel,
 } from "@omv-webui/react-ui-components";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -51,6 +46,7 @@ import {
   useDiskInventory,
   useSmartSettings,
 } from "../../hooks/useDiskReads.ts";
+import { useDriveKinds } from "../../hooks/useDriveKinds.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { AddStorageLink } from "../atoms/AddStorageLink.tsx";
 import { DiskReason } from "../molecules/DiskHealthStatus.tsx";
@@ -150,16 +146,9 @@ export function DiskAside({ disk }: { disk: DiskDevice }) {
   const check = useDiskCheck();
   const settings = useSmartSettings();
   const device = useDeviceSettings(disk.devicefile);
-  // The kind read this session, if any: the cache entry only, never a read of its own (see the top).
-  const information = useQuery({
-    queryKey: getSmartGetInformationQueryKey({ devicefile: disk.devicefile }),
-    // The same reader as the entry's other users, for when one of them reads it; never started here.
-    queryFn: () => smartGetInformation({ devicefile: disk.devicefile }),
-    enabled: false,
-    retry: false,
-  });
+  // The kind from the store or read this session, if any: never a read of its own (see the top).
   const kind =
-    driveKindOf(disk, information.data as { rotationrate?: unknown }) ?? "disk";
+    useDriveKinds([disk], true, { read: false }).get(disk.devicename) ?? "disk";
   const power = powerWord(disk.powermode);
   const reading =
     degrees(check.reading(disk.canonicaldevicefile)?.temperature) ??
