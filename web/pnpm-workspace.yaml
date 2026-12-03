@@ -110,3 +110,7 @@ overrides:
   # Storybook's docgen plugin pins glob 13 (GHSA-3g3m-2fjr-6pw4), which also brings a vulnerable
   # minimatch (GHSA-g3hv-75wg-m249). glob 14.0.2 fixes both; its API is unchanged for this use.
   "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.2
+  # eslint, orval (through execa) and others bring cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, on
+  # Windows only, so not on the NAS or CI, but the audit fails on it). 7.1 is a minor release of
+  # the same API. It comes in by too many paths to scope one, so every 7.0.x is replaced.
+  "cross-spawn@>=7.0.0 <7.1.0": ^7.1.2
