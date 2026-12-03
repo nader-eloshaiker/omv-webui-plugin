@@ -1,8 +1,8 @@
 # Add storage and the file systems list: design spec (redesign step 5)
 
-Status (2026-12-04): **prototype for the owner.** Built in the lab as `screen=add-storage` and
-`screen=fs-table`. Nothing moves into the app until the owner has seen the prototype (plan step 6)
-and agreed the erase confirmation (rethink section 0, decision 6).
+Status (2026-12-04): **agreed; being built.** The owner saw the lab prototypes (`screen=add-storage`
+and `screen=fs-table`, plan step 6) and agreed the erase confirmation of 1.5 (rethink section 0,
+decision 6; journal, 2026-12-04).
 
 Scope: `AddStoragePage`, `AddStorageDecisions`, `AddStorageRun`, `FileSystemsPage` and what they
 compose. No contract change and no new backend method. The flow's safety rules stay as they are in
