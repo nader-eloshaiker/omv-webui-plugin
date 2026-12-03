@@ -29,25 +29,35 @@ import type { Sentence } from "./model.ts";
 
 /**
  * The page's title and one sentence on what it makes. The page it belongs to is one link above the
- * title: a single level needs no trail and no separator glyph.
+ * title: a single level needs no trail and no separator glyph. With `icon`, the object's icon on its
+ * plate before the title (3.1).
  */
 export function FormHeader({
   title,
   line,
   parent,
+  icon,
 }: {
   title: string;
   line: string;
   parent: string;
+  icon?: FormIconName;
 }) {
   return (
     <header className="lf-head">
       <nav aria-label="Breadcrumbs" className="lf-crumbs">
         <span className="lf-crumb-parent">{parent}</span>
       </nav>
-      <div className="lf-head-words">
-        <h1 className="lf-title">{title}</h1>
-        <p className="lf-line">{line}</p>
+      <div className="lf-head-row">
+        {icon ? (
+          <span className="lf-head-plate" aria-hidden="true">
+            <FormIcon name={icon} size={24} />
+          </span>
+        ) : null}
+        <div className="lf-head-words">
+          <h1 className="lf-title">{title}</h1>
+          <p className="lf-line">{line}</p>
+        </div>
       </div>
     </header>
   );
@@ -155,6 +165,10 @@ export interface ChoiceOption<V extends string> {
   recommended?: boolean;
   /** Kept visible, not choosable; the reason replaces the line (3.6). */
   unavailable?: string;
+  /** A small drawing at the row's end that shows the choice: the arrangement glyph of a way. */
+  glyph?: ReactNode;
+  /** The line in the warning shape: what the choice risks ("One failing disk loses everything"). */
+  warn?: string;
 }
 
 /**
@@ -175,8 +189,9 @@ export function ChoiceCards<V extends string>({
   options: readonly ChoiceOption<V>[];
   onChange: (value: V) => void;
 }) {
+  const glyphs = options.some((o) => o.glyph);
   return (
-    <fieldset className="lf-cards">
+    <fieldset className="lf-cards" data-glyphs={glyphs || undefined}>
       <legend className="sr-only">{label}</legend>
       {options.map((option) => {
         const checked = option.value === value;
@@ -208,7 +223,7 @@ export function ChoiceCards<V extends string>({
             <span className="lf-card-line">
               {option.unavailable ?? option.line}
             </span>
-            {option.fact ? (
+            {option.fact && !option.unavailable ? (
               <span className="lf-card-fact">{option.fact}</span>
             ) : null}
             {option.used !== undefined && !option.unavailable ? (
@@ -219,12 +234,160 @@ export function ChoiceCards<V extends string>({
                 />
               </span>
             ) : null}
+            {option.warn && !option.unavailable ? (
+              <span className="lf-card-warn">
+                <FormIcon name="warning" />
+                {option.warn}
+              </span>
+            ) : null}
             {option.recommended ? (
               <span className="lf-recommended">Recommended</span>
+            ) : null}
+            {option.glyph ? (
+              <span className="lf-card-glyph" aria-hidden="true">
+                {option.glyph}
+              </span>
             ) : null}
           </label>
         );
       })}
+    </fieldset>
+  );
+}
+
+export interface DriveOption {
+  value: string;
+  /** The drawing: the disk as its kind, or the array's icon. Decorative; the words say the kind. */
+  picture: ReactNode;
+  /** "8.0 GiB", set large: how people tell their disks apart first. */
+  size: string;
+  /** "hard disk", "SSD", "RAID array". */
+  kind: string;
+  model?: string;
+  /** "/dev/sdb", in mono. */
+  device: string;
+  serial?: string;
+  /** What is on it now, in the body colour: "Holds the file system old-pc (NTFS, 8.0 GiB)…". */
+  holds?: string;
+}
+
+export interface DriveGroup {
+  id: string;
+  /** A short heading for the group: "Empty", "RAID arrays", "Holds something: erased if you choose it". */
+  heading: string;
+  options: readonly DriveOption[];
+}
+
+/**
+ * The devices to choose from (redesign-add-storage 1.3), one row per device in its group: a radio for
+ * one disk, a checkbox for several. Each row draws the disk as its kind, then its size large, its
+ * model, its device in mono and its serial number, so a person can tell the new 4 TB drive from the
+ * old SSD. Rows apart by hairlines, the chosen one on the selection ground (never the accent).
+ */
+export function DriveCards({
+  label,
+  name,
+  multiple,
+  groups,
+  value,
+  onChange,
+  flagged,
+  errorId,
+}: {
+  label: string;
+  name: string;
+  multiple: boolean;
+  groups: readonly DriveGroup[];
+  value: readonly string[];
+  onChange: (value: string[]) => void;
+  flagged?: boolean;
+  /** The error under the list, so each input is described by it. */
+  errorId?: string;
+}) {
+  const id = useId();
+  return (
+    <fieldset
+      className="lf-drives"
+      data-flagged={flagged || undefined}
+      aria-describedby={errorId}
+    >
+      <legend className="sr-only">{label}</legend>
+      {groups.map((group) => (
+        <div
+          key={group.id}
+          className="lf-drive-group"
+          role="group"
+          aria-labelledby={`${id}-${group.id}`}
+        >
+          <p id={`${id}-${group.id}`} className="lf-drive-heading">
+            {group.heading}
+          </p>
+          <div className="lf-drive-list">
+            {group.options.map((option) => {
+              const checked = value.includes(option.value);
+              return (
+                <label
+                  key={option.value}
+                  className="lf-drive"
+                  data-checked={checked || undefined}
+                >
+                  <input
+                    type={multiple ? "checkbox" : "radio"}
+                    className="lf-card-input"
+                    name={name}
+                    value={option.value}
+                    checked={checked}
+                    onChange={(event) => {
+                      if (!multiple) {
+                        onChange([option.value]);
+                        return;
+                      }
+                      onChange(
+                        event.target.checked
+                          ? [...value, option.value]
+                          : value.filter((v) => v !== option.value),
+                      );
+                    }}
+                  />
+                  {multiple ? (
+                    <span className="lf-chip-box" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} />
+                      </svg>
+                    </span>
+                  ) : (
+                    <span className="lf-card-dot" aria-hidden="true" />
+                  )}
+                  <span className="lf-drive-picture" aria-hidden="true">
+                    {option.picture}
+                  </span>
+                  <span className="lf-drive-words">
+                    <span className="lf-drive-size">
+                      {option.size}{" "}
+                      <span className="lf-drive-kind">{option.kind}</span>
+                    </span>
+                    {option.model ? (
+                      <span className="lf-drive-model">{option.model}</span>
+                    ) : null}
+                    <span className="lf-drive-ids">
+                      <code className="lf-drive-device">{option.device}</code>
+                      {option.serial ? (
+                        <span className="lf-drive-serial">
+                          Serial number{" "}
+                          <span className="lf-mono">{option.serial}</span>
+                        </span>
+                      ) : null}
+                    </span>
+                    {option.holds ? (
+                      <span className="lf-drive-holds">{option.holds}</span>
+                    ) : null}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </fieldset>
   );
 }
@@ -407,6 +570,10 @@ const SENTENCE_ICON: Record<Sentence["icon"], FormIconName> = {
   nas: "info",
   warning: "warning",
   effect: "takes-effect",
+  survive: "survive",
+  level: "level",
+  tag: "tag",
+  mount: "mount",
 };
 
 function SentenceWords({ parts }: { parts: string[] }) {
@@ -433,10 +600,11 @@ function SentenceWords({ parts }: { parts: string[] }) {
  */
 export function ConsequenceList({
   sentences,
-  iconFor = SENTENCE_ICON,
+  iconFor,
 }: {
   sentences: Sentence[];
-  iconFor?: Record<Sentence["icon"], FormIconName>;
+  /** Icons that differ from the shared ones for this form. */
+  iconFor?: Partial<Record<Sentence["icon"], FormIconName>>;
 }) {
   const { entries, left } = useLeavingItems(sentences, (s) => s.id);
   // The sentences and their words as the page opened with them: those never animate in.
@@ -458,7 +626,9 @@ export function ConsequenceList({
         >
           <div className="lf-sum-row">
             <span className="lf-sum-icon" aria-hidden="true">
-              <FormIcon name={iconFor[item.icon]} />
+              <FormIcon
+                name={iconFor?.[item.icon] ?? SENTENCE_ICON[item.icon]}
+              />
             </span>
             <span
               key={item.parts.join("")}
@@ -625,13 +795,17 @@ const STEP_WORD: Record<StepState, string> = {
 export function RunSteps({
   steps,
   stepMs,
+  accent,
 }: {
   steps: RunStep[];
   stepMs: number;
+  /** The step in progress in the accent (redesign-add-storage 1.6): its ring and its word. */
+  accent?: boolean;
 }) {
   return (
     <ol
       className="lf-run"
+      data-accent={accent || undefined}
       aria-label="Steps"
       style={{ "--step-ms": `${stepMs}ms` } as CSSProperties}
     >
@@ -761,7 +935,7 @@ export function ReviewSheet({
   onOpenChange: (open: boolean) => void;
   picture: ReactNode;
   sentences: Sentence[];
-  iconFor?: Record<Sentence["icon"], FormIconName>;
+  iconFor?: Partial<Record<Sentence["icon"], FormIconName>>;
   primary: string;
   onPrimary: () => void;
 }) {

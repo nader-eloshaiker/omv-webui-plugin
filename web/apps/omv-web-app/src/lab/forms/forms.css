@@ -1327,3 +1327,487 @@
 .lf-rail-title:focus {
   outline: none;
 }
+
+/* ═══ Add storage (redesign-add-storage 1) ══════════════════════════════════════════════════════ */
+
+/* ─── The header's plate: the object's icon before the title (3.1) ─────────────────────────────── */
+.lf-head-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.lf-head-plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-foreground);
+}
+
+/* ─── A choice with its drawing at the row's end: the way's glyph, one disk or several ─────────── */
+.lf-cards[data-glyphs] .lf-card {
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+}
+.lf-cards .lf-card > .lf-card-glyph {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: flex;
+  padding-inline-start: 8px;
+}
+.lf-card[data-unavailable] .lf-card-glyph {
+  opacity: 0.5;
+}
+.lf-card-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-block-start: 2px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--theme-warning-label);
+}
+.lf-card-warn svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--theme-warning-stroke);
+}
+.lf-count-glyph {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 68px;
+}
+/* The tile drawing at the glyph's height: the viewBox scales it, its detail stays. */
+.lf-count-glyph svg {
+  width: 20px;
+  height: 28px;
+}
+.lf-card-glyph .lf-way-glyph {
+  width: auto;
+  height: 48px;
+}
+.lf-way-glyph {
+  display: block;
+  overflow: visible;
+}
+.lf-way-disk {
+  fill: var(--theme-surface);
+  stroke: var(--theme-art-line);
+  stroke-width: 1.5;
+}
+.lf-way-block {
+  fill: var(--theme-art-surface);
+  stroke: var(--theme-trace);
+  stroke-width: 1;
+}
+.lf-way-letter {
+  fill: var(--theme-foreground);
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* ─── Drive cards: one row per device, the disk drawn as its kind ──────────────────────────────── */
+.lf-drives {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.lf-drives + .lf-inline-error {
+  margin-block-start: 8px;
+}
+.lf-drive-heading {
+  margin: 0 0 6px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--theme-muted-foreground);
+}
+.lf-drive-list {
+  display: flex;
+  flex-direction: column;
+  border-block: 1px solid var(--theme-border);
+}
+.lf-drives[data-flagged] .lf-drive-list {
+  border-block-color: var(--theme-critical-stroke);
+}
+.lf-drive {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px 44px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 12px 10px;
+  border-block-start: 1px solid var(--theme-border);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.lf-drive:first-child {
+  border-block-start: 0;
+}
+.lf-drive:hover {
+  background: var(--theme-muted);
+}
+.lf-drive[data-checked] {
+  background: var(--theme-selected);
+}
+.lf-drive:has(:focus-visible) {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: -2px;
+}
+.lf-drive > .lf-card-dot,
+.lf-drive > .lf-chip-box {
+  grid-row: 1;
+  margin-block-start: 0;
+}
+.lf-drive[data-checked] .lf-card-dot {
+  border-color: var(--theme-selected-mark);
+}
+.lf-drive[data-checked] .lf-card-dot::after {
+  scale: 1;
+}
+.lf-drive[data-checked] .lf-chip-box {
+  border-color: var(--theme-selected-mark);
+  background: var(--theme-selected-mark);
+}
+.lf-drive[data-checked] .lf-chip-box path {
+  stroke-dashoffset: 0;
+}
+.lf-drive-picture {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 56px;
+  color: var(--theme-muted-foreground);
+}
+.lf-drive-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.lf-drive-size {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--theme-foreground);
+}
+.lf-drive[data-checked] .lf-drive-size {
+  color: var(--theme-selected-label);
+}
+.lf-drive-kind {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--theme-muted-foreground);
+}
+.lf-drive-model {
+  overflow-wrap: anywhere;
+}
+.lf-drive-ids {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lf-drive-device {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lf-drive-serial .lf-mono {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+.lf-drive-holds {
+  margin-block-start: 4px;
+  max-width: 52ch;
+}
+
+/* ─── Disks that cannot be used ────────────────────────────────────────────────────────────────── */
+.lf-blocked {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 0 4px 24px;
+  list-style: none;
+}
+.lf-blocked-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+}
+.lf-blocked-icon {
+  display: flex;
+  padding-block-start: 1px;
+  color: var(--theme-muted-foreground);
+}
+.lf-blocked-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lf-blocked-reason {
+  max-width: 56ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* ─── Looking for disks, the pre-flight, nothing to offer ──────────────────────────────────────── */
+.lf-looking {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.lf-looking-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 62ch;
+  margin: 0;
+  color: var(--theme-muted-foreground);
+}
+/* The one thing that repeats: a spinner beside the words that say work is running (rule 10). */
+.lf-spinner {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-block-start: 3px;
+  border: 2px solid var(--theme-border-control);
+  border-block-start-color: var(--theme-foreground);
+  border-radius: var(--radius-full);
+  animation: lf-spin 800ms linear infinite;
+}
+@keyframes lf-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+/* Skeleton rows the height of a drive card; they stand still. */
+.lf-drive-skeleton {
+  display: flex;
+  flex-direction: column;
+  border-block: 1px solid var(--theme-border);
+}
+.lf-skel-row {
+  display: grid;
+  grid-template-columns: 18px 44px minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+  padding: 12px 10px;
+  border-block-start: 1px solid var(--theme-border);
+}
+.lf-skel-row:first-child {
+  border-block-start: 0;
+}
+.lf-skel-row > span,
+.lf-skel-lines > span {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: var(--theme-muted-strong);
+}
+.lf-skel-row > .lf-skel-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+}
+.lf-skel-row > .lf-skel-pic {
+  width: 40px;
+  height: 56px;
+}
+.lf-skel-row > .lf-skel-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: none;
+}
+.lf-skel-lines > span {
+  width: 7rem;
+  height: 14px;
+}
+.lf-skel-lines > span + span {
+  width: min(16rem, 100%);
+}
+.lf-solo {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.lf-preflight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lf-preflight .lf-rail-title svg {
+  color: var(--theme-pending-stroke);
+}
+.lf-line-body {
+  max-width: 62ch;
+  margin: 0;
+}
+.lf-level {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ─── The outcome picture ──────────────────────────────────────────────────────────────────────── */
+.lf-storage-picture {
+  max-width: 440px;
+}
+/* A size up from the other pictures: this one is wider, so it is drawn smaller on a phone. */
+.lf-storage-picture .lf-pic-label {
+  font-size: 12px;
+}
+.lf-storage-picture .lf-pic-fact {
+  font-size: 11px;
+}
+.lf-ghost-disk {
+  fill: none;
+  stroke: var(--theme-tertiary-foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.lf-pic-erased {
+  fill: var(--theme-warning-label);
+  font-weight: 600;
+}
+.lf-band-plate {
+  fill: var(--theme-art-surface);
+  stroke: var(--theme-art-line);
+  stroke-width: 1.5;
+}
+.lf-band-wipe {
+  color: var(--theme-warning-stroke);
+}
+.lf-band-wipe,
+.lf-band-glyph {
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+.lf-band-wipe:not([data-on]),
+.lf-band-glyph:not([data-on]) {
+  opacity: 0.45;
+}
+
+/* ─── The erase picture and confirmation ───────────────────────────────────────────────────────── */
+.lf-erase-picture {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  overflow: visible;
+  font-family: var(--font-sans);
+}
+.lf-erase-link {
+  fill: none;
+  stroke: var(--theme-art-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.lf-erase-block {
+  fill: none;
+  stroke: var(--theme-art-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+.lf-erase-picture[data-holds] .lf-erase-block {
+  stroke: var(--theme-critical-stroke);
+}
+.lf-erase-what {
+  fill: var(--theme-muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+}
+.lf-erase-picture[data-holds] .lf-erase-what {
+  fill: var(--theme-critical-label);
+  text-decoration: line-through;
+}
+.lf-erase-cell {
+  fill: transparent;
+  stroke: var(--theme-art-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+/* What it holds empties once as the dialog opens, cell by cell; at rest the cells are blank. */
+.lf-erase-picture[data-holds] .lf-erase-cell {
+  animation: lf-dissolve var(--duration-slow) var(--ease-standard) both;
+  animation-delay: calc(160ms + var(--i, 0) * 50ms);
+}
+@keyframes lf-dissolve {
+  from {
+    fill: var(--theme-art-line);
+    stroke: var(--theme-art-line);
+  }
+}
+[data-motion="reduced"] .lf-erase-picture[data-holds] .lf-erase-cell {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-erase-picture[data-holds] .lf-erase-cell {
+    animation: none;
+  }
+}
+.lf-erase-one {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lf-erase-one .lf-erase-picture {
+  margin-block-end: 10px;
+}
+.lf-erase-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lf-erase-model {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.lf-erase-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--theme-border);
+}
+.lf-erase-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--theme-border);
+}
+.lf-erase-row:first-child {
+  border-block-start: 0;
+}
+.lf-erase-words {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ─── The run: the step in progress in the accent (redesign-add-storage 1.6) ───────────────────── */
+.lf-run[data-accent] .lf-run-ring {
+  stroke: var(--theme-action-stroke);
+}
+.lf-run[data-accent] .lf-run-step[data-state="running"] .lf-run-word {
+  color: var(--theme-action-label);
+}

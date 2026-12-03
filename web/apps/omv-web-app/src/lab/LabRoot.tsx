@@ -4,9 +4,9 @@
 // build emits none of it (UI-11; tools/build-check looks for the lab controls' "lx-labbar" class).
 // The query string selects what is shown; it never acts (UI-4):
 // screen=nas-map the dashboard prototype, the NAS map (src/lab/dashboard/NasMapLab.tsx), also what
-// /ui/lab opens with no screen; screen=add-folder and screen=add-person the form prototypes
-// (src/lab/forms/FormsLab.tsx); screen=folders-table and screen=disks-table the table prototypes
-// (src/lab/tables/TablesLab.tsx); screen=motion the motion reel (src/lab/reel/MotionLab.tsx);
+// /ui/lab opens with no screen; screen=add-folder, screen=add-person and screen=add-storage the form
+// prototypes (src/lab/forms/FormsLab.tsx); screen=folders-table, screen=disks-table and
+// screen=fs-table the table prototypes (src/lab/tables/TablesLab.tsx); screen=motion the motion reel (src/lab/reel/MotionLab.tsx);
 // screen=guidance the guidance prototype (src/lab/guidance/GuidanceLab.tsx); screen=charts the
 // chart candidates (src/lab/charts-lab/ChartsLab.tsx); screen=welcome the first visit's welcome
 // candidates (src/lab/welcome/WelcomeLab.tsx).
