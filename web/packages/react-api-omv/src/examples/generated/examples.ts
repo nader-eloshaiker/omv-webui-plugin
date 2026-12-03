@@ -2441,6 +2441,25 @@ export const CONTRACT_EXAMPLES = {
       value: null,
     },
   },
+  webGuiGetLocalStorageItems: {
+    empty: {
+      status: 200,
+      value: [],
+    },
+    driveKinds: {
+      status: 200,
+      value: {
+        omvwebui_drivekinds:
+          '{"v":1,"kinds":{"19dlkvk59fx":"hdd","2dvqlvl3150":"ssd"}}',
+      },
+    },
+  },
+  webGuiSetLocalStorageItem: {
+    null: {
+      status: 200,
+      value: null,
+    },
+  },
   userMgmtSetUserByContext: {
     saved: {
       status: 200,
@@ -14017,6 +14036,8 @@ export const DEFAULT_EXAMPLE = {
   webGuiGetAutoLogoutSettings: "admin",
   webGuiGetSettings: "http",
   webGuiDismissWelcomeMessage: "null",
+  webGuiGetLocalStorageItems: "empty",
+  webGuiSetLocalStorageItem: "null",
   userMgmtSetUserByContext: "saved",
   userMgmtSetPasswordByContext: "null",
   networkGetGeneralSettings: "noDomain",

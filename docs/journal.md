@@ -1216,3 +1216,24 @@ The owner agreed to what fixes the real complaint, three lists in a row. The wee
 the month are now buttons (`DayChoice`, style guide 5.3): seven weekdays in one row, the days of a
 month laid out like a month's page. It is used by the schedule field (self-tests, copy jobs) and by
 the disk health set-up. A stored day the buttons do not offer stays in a list until it is changed.
+
+## 2026-12-04 — Disk kinds are kept in OMV's per-user store, and UI-4 takes one exception (owner)
+
+Each disk's kind now comes from OMV's per-user store, as decided on 2026-11-28:
+
+- The store is read once per session (`WebGui.getLocalStorageItems`, desktop); it reads no disk.
+- A disk whose kind is stored is drawn as its kind, awake or asleep, and is not read for it again.
+- Any other awake disk is read once (`Smart.getInformation`), as before. A disk the health check
+  read counts as awake for five minutes after it, OMV's shortest spin-down time.
+- What a read gives is stored under a hash of the disk's model and serial number
+  (`omvwebui_drivekinds`, a JSON string). A disk without a serial number is never stored.
+- A store that fails to answer is never written, since a write would drop what it holds.
+- A disk's own page uses the stored kind too, and still never reads by itself.
+
+**UI-4.** Saving a kind learned on page load is a write on page load, which UI-4 forbade. Asked to
+choose between saving only after a press (the health check or "Read health details") and one
+exception to the rule, the owner chose the exception: `WebGui.setLocalStorageItem` with the key
+`omvwebui_drivekinds`, in the signed-in user's own store, holding only kinds just read from awake
+disks, keyed by a hash. It is written into UI-4 by name, and the dashboard's test allows that write
+and no other.
+

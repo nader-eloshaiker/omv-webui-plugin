@@ -206,12 +206,15 @@ twenty habits of generated design. Done on `main`:
 - **A disk's page** (#37, `f9e9b39`): the health answer in the header, the disk drawn as its kind
   beside it (from the cache only, never a read of its own), what it holds as segment bars, and jump
   links to its sections.
-- **Disk health, and every table on a narrow screen**: the overview answers first how the disks are
-  (all well, or each disk that needs the person, with what it means), then monitoring, then the
-  disks. Every table stacks under 40rem of its own width (style guide 5.2), from `TableCell`'s
-  `narrow` and `label`.
+- **Disk health, and every table on a narrow screen** (#38, `fa1b844`): the overview answers first
+  how the disks are (all well, or each disk that needs the person, with what it means), then
+  monitoring, then the disks. Every table stacks under 40rem of its own width (style guide 5.2),
+  from `TableCell`'s `narrow` and `label`.
+- **Schedules choose a day with buttons** (#39, `adbfe5f`): `DayChoice`, the weekdays in one row and
+  the days of a month like a month's page, in the schedule field and the disk health set-up.
+- **Disk kinds in OMV's per-user store**: a stored kind is drawn without a read, awake or asleep; a
+  kind read from an awake disk is stored, under a hash (journal, 2026-12-04; UI-4's one exception).
 
-Next: each disk's kind kept in OMV's per-user store, so it is read once per disk and never wakes one
-(journal, 2026-11-28). Then the remaining pages in the order of step 5: the rest of file systems and Add
+Next: the remaining pages in the order of step 5: the rest of file systems and Add
 storage, RAID, ZFS, shared folders, users and groups, services, network, logs and processes, and the
 account pages.

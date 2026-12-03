@@ -17,6 +17,12 @@ import type {
   SmartScheduleEntry,
 } from "@omv-webui/react-api-omv/generated";
 import type { ExampleName, FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { isAwake } from "../dashboard/nasModel.ts";
+import {
+  DRIVE_KINDS_KEY,
+  diskKindKey,
+  withLearnedKinds,
+} from "../disks/driveKindStore.ts";
 
 /** The disk scenarios, registered in scenarios.ts. */
 export const DISK_SCENARIOS = [
@@ -855,4 +861,24 @@ export function diskAnswers(
       return "started";
     },
   };
+}
+
+/**
+ * The disk kinds a scenario's store starts with (disks/driveKindStore.ts): in disksAsleep, its
+ * sleeping disk as a hard disk, as if an earlier visit had learned it, so the pages draw it as its
+ * kind without a read. Other scenarios start with an empty store.
+ */
+export function storedDriveKinds(name: string): Record<string, string> {
+  if (name !== "disksAsleep") {
+    return {};
+  }
+  const learned: [string, "hdd"][] = [];
+  for (const disk of ASLEEP_DISKS) {
+    const key = diskKindKey(disk);
+    if (key !== null && !isAwake(disk)) {
+      learned.push([key, "hdd"]);
+    }
+  }
+  const value = withLearnedKinds(new Map(), learned);
+  return value === null ? {} : { [DRIVE_KINDS_KEY]: value };
 }

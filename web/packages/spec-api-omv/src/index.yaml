@@ -111,6 +111,10 @@ paths:
     $ref: ./operations/WebGui/getSettings.yaml
   /rpc/WebGui/dismissWelcomeMessage:
     $ref: ./operations/WebGui/dismissWelcomeMessage.yaml
+  /rpc/WebGui/getLocalStorageItems:
+    $ref: ./operations/WebGui/getLocalStorageItems.yaml
+  /rpc/WebGui/setLocalStorageItem:
+    $ref: ./operations/WebGui/setLocalStorageItem.yaml
   /rpc/UserMgmt/setUserByContext:
     $ref: ./operations/UserMgmt/setUserByContext.yaml
   /rpc/UserMgmt/setPasswordByContext:

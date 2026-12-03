@@ -1,0 +1,3 @@
+summary: "Observed on the test VM (OMV 8.6.1): a store with nothing in it is an empty list"
+x-omv-status: 200
+value: []

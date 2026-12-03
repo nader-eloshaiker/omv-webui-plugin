@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: webGuiGetLocalStorageItems
+  tags:
+    - WebGui
+  summary: The signed-in user's stored interface settings
+  description: >-
+    Every key in the signed-in user's own store for one device type, a JSON file per user kept by
+    OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no
+    disk and changes nothing. This interface keeps each disk's kind there (key
+    "omvwebui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
+  x-omv-rpc:
+    service: WebGui
+    method: getLocalStorageItems
+  x-omv-role: user
+  x-omv-readonly: true
+  x-omv-source:
+    datamodel: rpc.webgui.getlocalstorageitems
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/WebGuiLocalStorageRequest.yaml
+  responses:
+    "200":
+      description: "The method's response value."
+      content:
+        application/json:
+          schema:
+            $ref: ../../schemas/WebGuiLocalStorageItems.yaml
+          examples:
+            empty:
+              $ref: ../../examples/webGuiGetLocalStorageItems.empty.yaml
+            driveKinds:
+              $ref: ../../examples/webGuiGetLocalStorageItems.driveKinds.yaml

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+post:
+  operationId: webGuiSetLocalStorageItem
+  tags:
+    - WebGui
+  summary: Store one interface setting for the signed-in user
+  description: >-
+    Set one key in the signed-in user's own store, replacing its value. OMV holds an exclusive lock
+    on the file while it reads, changes and writes it, so writes of different keys at once all keep;
+    two writes of the same key leave the last. Takes effect at once and leaves nothing pending. The
+    stock interface's "Reset UI to defaults" empties the store. Returns null.
+  x-omv-rpc:
+    service: WebGui
+    method: setLocalStorageItem
+  x-omv-role: user
+  x-omv-readonly: false
+  x-omv-source:
+    datamodel: rpc.webgui.setlocalstorageitem
+    omvVersion: "8.6.1"
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../schemas/WebGuiLocalStorageItemRequest.yaml
+  responses:
+    "200":
+      description: The method returns null.

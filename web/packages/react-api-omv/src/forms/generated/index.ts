@@ -195,6 +195,10 @@ export {
   type UserMgmtSetUserByContextFormValues,
 } from "./userMgmtSetUserByContext.ts";
 export {
+  WebGuiSetLocalStorageItemRequestSchema,
+  type WebGuiSetLocalStorageItemFormValues,
+} from "./webGuiSetLocalStorageItem.ts";
+export {
   ZfsAddObjectRequestSchema,
   type ZfsAddObjectFormValues,
 } from "./zfsAddObject.ts";

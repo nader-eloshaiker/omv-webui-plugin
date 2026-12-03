@@ -2087,6 +2087,87 @@
         }
       }
     },
+    "/rpc/WebGui/getLocalStorageItems": {
+      "post": {
+        "operationId": "webGuiGetLocalStorageItems",
+        "tags": ["WebGui"],
+        "summary": "The signed-in user's stored interface settings",
+        "description": "Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key \"omvwebui_drivekinds\"), so a sleeping disk is drawn as its kind without being woken.",
+        "x-omv-rpc": {
+          "service": "WebGui",
+          "method": "getLocalStorageItems"
+        },
+        "x-omv-role": "user",
+        "x-omv-readonly": true,
+        "x-omv-source": {
+          "datamodel": "rpc.webgui.getlocalstorageitems",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebGuiLocalStorageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method's response value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebGuiLocalStorageItems"
+                },
+                "examples": {
+                  "empty": {
+                    "$ref": "#/components/examples/webGuiGetLocalStorageItems.empty"
+                  },
+                  "driveKinds": {
+                    "$ref": "#/components/examples/webGuiGetLocalStorageItems.driveKinds"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rpc/WebGui/setLocalStorageItem": {
+      "post": {
+        "operationId": "webGuiSetLocalStorageItem",
+        "tags": ["WebGui"],
+        "summary": "Store one interface setting for the signed-in user",
+        "description": "Set one key in the signed-in user's own store, replacing its value. OMV holds an exclusive lock on the file while it reads, changes and writes it, so writes of different keys at once all keep; two writes of the same key leave the last. Takes effect at once and leaves nothing pending. The stock interface's \"Reset UI to defaults\" empties the store. Returns null.",
+        "x-omv-rpc": {
+          "service": "WebGui",
+          "method": "setLocalStorageItem"
+        },
+        "x-omv-role": "user",
+        "x-omv-readonly": false,
+        "x-omv-source": {
+          "datamodel": "rpc.webgui.setlocalstorageitem",
+          "omvVersion": "8.6.1"
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebGuiLocalStorageItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The method returns null."
+          }
+        }
+      }
+    },
     "/rpc/UserMgmt/setUserByContext": {
       "post": {
         "operationId": "userMgmtSetUserByContext",
@@ -9835,6 +9916,42 @@
             "description": "Minutes an idle session lasts. 0 means the server never ends an idle session."
           }
         }
+      },
+      "WebGuiLocalStorageRequest": {
+        "type": "object",
+        "description": "Which of the signed-in user's two stores to read (rpc.webgui.getlocalstorageitems). The stock interface keeps its own settings under \"desktop\" and \"mobile\"; this interface uses \"desktop\".",
+        "required": ["devicetype"],
+        "properties": {
+          "devicetype": {
+            "type": "string",
+            "enum": ["desktop", "mobile"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "WebGuiLocalStorageItems": {
+        "type": "object",
+        "description": "The signed-in user's store for one device type: each key the stock interface or this one has set, with its value. OMV sends an empty list for an empty store. Values are whatever was stored: the stock interface's own settings, and this interface's keys (prefix \"omvwebui_\"), each a JSON string.",
+        "additionalProperties": true
+      },
+      "WebGuiLocalStorageItemRequest": {
+        "type": "object",
+        "description": "One key of the signed-in user's store and its new value (rpc.webgui.setlocalstorageitem). OMV accepts any value; this interface sends only strings, because the stock interface copies every key into the browser's storage at sign-in and an object would be copied as junk. A dot in the key is read as a path into nested objects, so keys here have none.",
+        "required": ["devicetype", "key", "value"],
+        "properties": {
+          "devicetype": {
+            "type": "string",
+            "enum": ["desktop", "mobile"]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]+$"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
       },
       "UserMgmtSetUserByContextRequest": {
         "type": "object",
@@ -19406,6 +19523,18 @@
           "forcesslonly": false,
           "sslcertificateref": "00000000-0000-4000-8000-000000000001",
           "timeout": 6
+        }
+      },
+      "webGuiGetLocalStorageItems.empty": {
+        "summary": "Observed on the test VM (OMV 8.6.1): a store with nothing in it is an empty list",
+        "x-omv-status": 200,
+        "value": []
+      },
+      "webGuiGetLocalStorageItems.driveKinds": {
+        "summary": "Observed on the test VM (OMV 8.6.1): the disk kinds this interface stores, for a hard disk and an SSD of the documentation (model and serial number hashed, never in clear)",
+        "x-omv-status": 200,
+        "value": {
+          "omvwebui_drivekinds": "{\"v\":1,\"kinds\":{\"19dlkvk59fx\":\"hdd\",\"2dvqlvl3150\":\"ssd\"}}"
         }
       },
       "userMgmtSetUserByContext.saved": {
