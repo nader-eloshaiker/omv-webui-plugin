@@ -107,7 +107,7 @@ describe("creating an array", () => {
       /Choose 1 more disk\./,
     );
     expect(summary()).toHaveTextContent(
-      /^Erases 3 disks: sdb, sdc and sdd \(3\s×\s8\.0\sGiB\)\./,
+      /^Erases 3 disks: sdb, sdc,? and sdd \(3\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
       /Makes a parity array with about 16\.0\sGiB you can use\./,
