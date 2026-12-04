@@ -275,52 +275,49 @@ export function useAddStorageWords() {
       ? t("addStorage.standardFormat")
       : fsWords.typeWord(form.format);
 
-  const lossOf = (
-    form: StorageForm,
+  /** "Erases 3 disks: sdb, sdc and sdd (3 × 8.0 GiB).", with what each holds when it holds something. */
+  const lossSeveral = (
     chosen: readonly StorageChoice[],
+  ): { words: string; content: ReactNode } => {
+    const sizes = chosen.map(choiceBytes);
+    const same = sizes.every((s) => s === sizes[0]);
+    const holding = chosen.flatMap((c) =>
+      c.kind === "disk" && c.group === "reuse"
+        ? c.holds.map((fs) =>
+            t("addStorage.summary.on", {
+              what: fsPhrase(fs, false),
+              device: nameOf(c),
+            }),
+          )
+        : [],
+    );
+    const parts = {
+      erases: bold(
+        t("addStorage.summary.erasesCount", { count: chosen.length }),
+      ),
+      devices: { text: listOf(chosen.map(nameOf)) },
+      sizes: {
+        text: same
+          ? t("addStorage.summary.sameSizes", {
+              count: chosen.length,
+              size: size(sizes[0] ?? 0),
+            })
+          : listOf(sizes.map(size)),
+      },
+    };
+    return holding.length > 0
+      ? sentence((v) => t("addStorage.summary.lossSeveralHolding", v), {
+          ...parts,
+          what: { text: listOf(holding) },
+        })
+      : sentence((v) => t("addStorage.summary.lossSeveral", v), parts);
+  };
+
+  /** "Erases sdd, an empty 8.0 GiB hard disk.", or what it holds. */
+  const lossOne = (
+    one: StorageChoice,
     kinds: ReadonlyMap<string, DrivePictureKind | null>,
-  ): { words: string; content: ReactNode } | null => {
-    if (form.mode === "multi") {
-      if (chosen.length === 0) {
-        return null;
-      }
-      const sizes = chosen.map(choiceBytes);
-      const same = sizes.every((s) => s === sizes[0]);
-      const holding = chosen.flatMap((c) =>
-        c.kind === "disk" && c.group === "reuse"
-          ? c.holds.map((fs) =>
-              t("addStorage.summary.on", {
-                what: fsPhrase(fs, false),
-                device: nameOf(c),
-              }),
-            )
-          : [],
-      );
-      const parts = {
-        erases: bold(
-          t("addStorage.summary.erasesCount", { count: chosen.length }),
-        ),
-        devices: { text: listOf(chosen.map(nameOf)) },
-        sizes: {
-          text: same
-            ? t("addStorage.summary.sameSizes", {
-                count: chosen.length,
-                size: size(sizes[0] ?? 0),
-              })
-            : listOf(sizes.map(size)),
-        },
-      };
-      return holding.length > 0
-        ? sentence((v) => t("addStorage.summary.lossSeveralHolding", v), {
-            ...parts,
-            what: { text: listOf(holding) },
-          })
-        : sentence((v) => t("addStorage.summary.lossSeveral", v), parts);
-    }
-    const [one] = chosen;
-    if (one === undefined) {
-      return null;
-    }
+  ): { words: string; content: ReactNode } => {
     const erases = bold(
       t("addStorage.summary.erases", { device: nameOf(one) }),
     );
@@ -343,6 +340,18 @@ export function useAddStorageWords() {
       size: { text: size(choiceBytes(one)) },
       kind: { text: kindWord(shapeOf(one, kinds)) },
     });
+  };
+
+  const lossOf = (
+    form: StorageForm,
+    chosen: readonly StorageChoice[],
+    kinds: ReadonlyMap<string, DrivePictureKind | null>,
+  ): { words: string; content: ReactNode } | null => {
+    if (form.mode === "multi") {
+      return chosen.length === 0 ? null : lossSeveral(chosen);
+    }
+    const [one] = chosen;
+    return one === undefined ? null : lossOne(one, kinds);
   };
 
   /** The facts in 1.4's order: the loss, what is made, a failing disk, the level, tags, mount, when. */
@@ -594,12 +603,12 @@ export function useAddStorageWords() {
     };
   };
 
-  const eraseDialog = (
-    form: StorageForm,
+  /** The erase confirmation for the chosen devices: one, or several (`several`). */
+  const eraseDialogFor = (
+    several: boolean,
     chosen: readonly StorageChoice[],
     kinds: ReadonlyMap<string, DrivePictureKind | null>,
   ) => {
-    const several = form.mode === "multi";
     const [one] = chosen;
     const devices = chosen.map(choiceDevice);
     const confirmText = devices.join(" ");
@@ -655,16 +664,28 @@ export function useAddStorageWords() {
     };
   };
 
+  const eraseDialog = (
+    form: StorageForm,
+    chosen: readonly StorageChoice[],
+    kinds: ReadonlyMap<string, DrivePictureKind | null>,
+  ) => eraseDialogFor(form.mode === "multi", chosen, kinds);
+
   return {
+    bold,
     consequences,
     driveGroups,
+    driveOption,
     eraseDialog,
+    eraseDialogFor,
     formatName,
     kindWord,
+    lossOne,
+    lossSeveral,
     pictureDevices,
     pictureWords,
     primaryLabel,
     problemText,
+    sentence,
     wayFails,
     wayTerm,
     wayTitle,

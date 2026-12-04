@@ -2,7 +2,8 @@
 // The devices Add storage does not offer, each with why (phase 5 file-systems design 6.3, "Cannot be
 // used"), so the reader learns where a disk went: a disk with the disks slice's blocker sentences, an
 // array with its state's reason and its page, and a device this page cannot place. Behind a
-// disclosure, open by itself when nothing can be used.
+// disclosure, open by itself when nothing can be used. The RAID forms (RAID design 0.7) list theirs
+// here too: a blocked disk, a disk connected by USB, and a disk too small for the array.
 import type { MdArray } from "@omv-webui/react-api-omv/generated";
 import {
   Disclosure,
@@ -17,7 +18,9 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Unusable } from "../../filesystems/storageChoices.ts";
+import { formatBytes } from "../../format/format.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
+import type { RaidUnusable } from "../../raid/raidChoices.ts";
 import { arrayAddress, type ArrayState } from "../../raid/raidModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { WipeBlockers } from "./WipeBlockers.tsx";
@@ -29,12 +32,15 @@ const KIND_ICON: Record<DrivePictureKind | "disk", IconName> = {
   disk: "disk",
 };
 
-const keyOf = (u: Unusable): string =>
-  u.kind === "disk"
-    ? u.disk.devicefile
-    : u.kind === "array"
-      ? u.array.devicefile
-      : u.device;
+/** A device that is not offered: Add storage's, or a RAID form's. */
+export type CannotUse = Unusable | RaidUnusable;
+
+const keyOf = (u: CannotUse): string =>
+  u.kind === "array"
+    ? u.array.devicefile
+    : u.kind === "unplaced"
+      ? u.device
+      : u.disk.devicefile;
 
 /** An array that cannot hold new storage now (RAID design 9.3): its state's reason, and its page. */
 function ArrayCannot({ array, state }: { array: MdArray; state: ArrayState }) {
@@ -69,7 +75,7 @@ export function CannotUseList({
   kinds,
   defaultOpen,
 }: {
-  unusable: readonly Unusable[];
+  unusable: readonly CannotUse[];
   /** The disks' kinds as kept or read this session, by device name; a plain disk when not known. */
   kinds: ReadonlyMap<string, DrivePictureKind | null>;
   defaultOpen: boolean;
@@ -99,9 +105,9 @@ export function CannotUseList({
                   name={
                     u.kind === "array"
                       ? "raid-array"
-                      : u.kind === "disk"
-                        ? KIND_ICON[kinds.get(u.disk.devicename) ?? "disk"]
-                        : "disk"
+                      : u.kind === "unplaced"
+                        ? "disk"
+                        : KIND_ICON[kinds.get(u.disk.devicename) ?? "disk"]
                   }
                   size={20}
                   motion="none"
@@ -110,26 +116,37 @@ export function CannotUseList({
               <div className="flex min-w-0 max-w-[60ch] flex-col gap-0.5">
                 {u.kind === "array" ? (
                   <ArrayCannot array={u.array} state={u.state} />
+                ) : u.kind === "unplaced" ? (
+                  <>
+                    <span className="font-medium">
+                      <Identifier>{u.device}</Identifier>
+                    </span>
+                    <p className="text-sm text-muted-foreground">
+                      {t("addStorage.cannotPlace")}
+                    </p>
+                  </>
                 ) : (
                   <>
                     <span className="font-medium">
-                      <Identifier>
-                        {u.kind === "disk"
-                          ? u.disk.canonicaldevicefile
-                          : u.device}
-                      </Identifier>
-                      {u.kind === "disk" && u.disk.model.trim() !== "" ? (
+                      <Identifier>{u.disk.canonicaldevicefile}</Identifier>
+                      {u.disk.model.trim() !== "" ? (
                         <span dir="auto">, {u.disk.model.trim()}</span>
                       ) : null}
                     </span>
-                    {u.kind === "disk" ? (
+                    {u.kind === "usb" ? (
+                      <p className="text-sm text-muted-foreground">
+                        {t("raidCreate.cannotUsb")}
+                      </p>
+                    ) : u.kind === "small" ? (
+                      <p className="text-sm text-muted-foreground">
+                        {t("raidAdd.cannotSmall", {
+                          size: formatBytes(u.min),
+                        })}
+                      </p>
+                    ) : (
                       <div className="text-sm text-muted-foreground">
                         <WipeBlockers blockers={u.blockers} />
                       </div>
-                    ) : (
-                      <p className="text-sm text-muted-foreground">
-                        {t("addStorage.cannotPlace")}
-                      </p>
                     )}
                   </>
                 )}

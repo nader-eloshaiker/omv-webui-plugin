@@ -1,21 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// An array's disks (phase 5 RAID design 2.5) and taking one out (5; owner, P6). One row per member of
-// mdadm's report, with its role in words (Failed and Missing with the Critical pill), plus one row per
-// missing disk. A visible "Take out…" on each row section 5 allows; where it does not, the reason once
+// An array's disks (redesign-raid 3.3; phase 5 RAID design 2.5) and taking one out (5; owner, P6). One
+// row per member of mdadm's report, the drive's kind icon before its name, with its role in words
+// (Failed and Missing with the Critical shape), plus one row per missing disk. A visible "Take out…" on each row section 5 allows; where it does not, the reason once
 // under the table. The dialog opens at once, checks the array and its report again ("Checking…"), then
 // refuses, says the array changed, or confirms: plainly for a failed disk or a spare (nothing is lost),
 // typed and destructive for a working disk (the array loses protection). The confirm button checks once
 // more before MdMgmt.remove is called, with the array's device file and the member as the report names
-// it. One disk at a time; nothing retries (UI-14).
+// it. One disk at a time; nothing retries (UI-14). The dialog draws the array with that disk lifted out
+// of it (redesign-raid 3.4), from what the page already read.
 import type { DiskDevice, MdDisk } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
+  Icon,
   Identifier,
   InlineAlert,
   JobResult,
+  ProgressBar,
   ServerMessage,
-  StatusPill,
+  StatusLabel,
   Table,
   TableBody,
   TableCell,
@@ -40,6 +43,7 @@ import { useRaidApi } from "../../hooks/useRaidApi.ts";
 import { useRemoveBlockerText } from "../../hooks/useRaidBlockers.tsx";
 import type { ArrayView } from "../../hooks/useRaidView.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
+import type { PictureMember } from "../../raid/arrayPicture.ts";
 import { bytesOf, diskOf } from "../../raid/raidChoices.ts";
 import {
   arrayAddress,
@@ -50,11 +54,18 @@ import {
   readReport,
   removeDecision,
   sameArray,
+  type KnownLevel,
   type Member,
 } from "../../raid/raidModel.ts";
+import {
+  shortDevice,
+  withoutMember,
+  type ShapeOf,
+} from "../../raid/raidPages.ts";
 import { recordChanged } from "../../raid/raidSession.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { Slotted } from "../atoms/Slotted.tsx";
+import { ArrayPicture, MemberDrive } from "../molecules/ArrayPicture.tsx";
 import {
   CheckedDialog,
   type CheckedPhase,
@@ -64,6 +75,44 @@ import { DiskHealthStatus } from "../molecules/DiskHealthStatus.tsx";
 export interface ArrayDisksHandle {
   /** Open the take-out dialog for a member (the What to do now card's button). */
   takeOut: (member: Member) => void;
+}
+
+const KIND_ICON = {
+  hdd: "disk-hdd",
+  ssd: "disk-ssd",
+  nvme: "disk-nvme",
+  disk: "disk",
+} as const;
+
+/**
+ * The array as it will be once a disk is taken out (3.4): the rest under the bracket, with an empty
+ * slot where the disk stood, and the disk itself lifted out beside it. Decorative: the dialog's words
+ * say what is left.
+ */
+function TakeOutPicture({
+  level,
+  members,
+  id,
+}: {
+  level: KnownLevel;
+  members: readonly PictureMember[];
+  id: string;
+}) {
+  const out = members.find((m) => m.id === id);
+  if (out === undefined) {
+    return null;
+  }
+  return (
+    <div
+      aria-hidden="true"
+      className="flex flex-wrap items-end gap-x-8 gap-y-pair rounded-md bg-muted px-5 pt-4 pb-3"
+    >
+      <ArrayPicture level={level} members={withoutMember(members, id)} />
+      <span className="-translate-y-3">
+        <MemberDrive member={out} />
+      </span>
+    </div>
+  );
 }
 
 interface Done {
@@ -77,6 +126,9 @@ export function ArrayDisks({
   view,
   disks,
   slaves,
+  shapeOf,
+  level,
+  members,
   changing,
   onChanged,
   ref,
@@ -84,6 +136,11 @@ export function ArrayDisks({
   view: ArrayView;
   disks: readonly DiskDevice[] | undefined;
   slaves: readonly MdDisk[] | undefined;
+  shapeOf: ShapeOf;
+  /** The level, when these pages know it: the dialog's picture is drawn only then. */
+  level: KnownLevel | null;
+  /** The members as the picture draws them; null when the roles are not known. */
+  members: PictureMember[] | null;
   changing: boolean;
   onChanged: () => void;
   ref?: Ref<ArrayDisksHandle>;
@@ -390,9 +447,7 @@ export function ArrayDisks({
           <TableRow>
             <TableHead>{t("array.disks.col.disk")}</TableHead>
             <TableHead>{t("array.disks.col.model")}</TableHead>
-            <TableHead className="text-end">
-              {t("array.disks.col.size")}
-            </TableHead>
+            <TableHead numeric>{t("array.disks.col.size")}</TableHead>
             <TableHead>{t("array.disks.col.role")}</TableHead>
             <TableHead>{t("array.disks.col.health")}</TableHead>
             <TableHead>
@@ -405,18 +460,28 @@ export function ArrayDisks({
             if (m === null) {
               return (
                 <TableRow key={k}>
-                  <TableCell narrow="title" className="text-muted-foreground">
-                    {t("array.disks.missing")}
+                  <TableCell narrow="title">
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="h-5 w-4 flex-none rounded-[3px] border-[1.5px] border-dashed border-critical-stroke"
+                      />
+                      <span className="text-muted-foreground">
+                        {t("array.disks.missing")}
+                      </span>
+                    </span>
+                  </TableCell>
+                  {/* Not a model: stacked, it reads as a line of its own, not under "Model". */}
+                  <TableCell narrow="line">
+                    <span className="text-muted-foreground">
+                      {t("array.disks.missingWhy")}
+                    </span>
                   </TableCell>
                   <TableCell narrow="hidden" />
-                  <TableCell narrow="hidden" />
-                  <TableCell label={t("array.disks.col.role")}>
-                    <span className="flex flex-wrap items-center gap-2">
-                      <StatusPill status="critical">
-                        {t("health.critical")}
-                      </StatusPill>
-                      <span>{t("raidRole.missing")}</span>
-                    </span>
+                  <TableCell narrow="aside">
+                    <StatusLabel status="critical">
+                      {t("raidRole.missing")}
+                    </StatusLabel>
                   </TableCell>
                   <TableCell narrow="hidden" />
                   <TableCell narrow="hidden" />
@@ -436,19 +501,26 @@ export function ArrayDisks({
             return (
               <TableRow key={k}>
                 <TableCell narrow="title" className="whitespace-nowrap">
-                  {disk !== undefined &&
-                  disk.canonicaldevicefile === m.device ? (
-                    <Link
-                      to="/storage/disks/$disk"
-                      params={{ disk: disk.devicename }}
-                      aria-label={t("disks.openDisk", { device: m.device })}
-                      className={routerLinkClass}
-                    >
-                      <Identifier>{m.device}</Identifier>
-                    </Link>
-                  ) : (
-                    <Identifier>{m.device}</Identifier>
-                  )}
+                  <span className="flex items-center gap-2.5">
+                    <Icon
+                      name={KIND_ICON[shapeOf(m.device)]}
+                      size={20}
+                      className="shrink-0 text-muted-foreground"
+                    />
+                    {disk !== undefined &&
+                    disk.canonicaldevicefile === m.device ? (
+                      <Link
+                        to="/storage/disks/$disk"
+                        params={{ disk: disk.devicename }}
+                        aria-label={t("disks.openDisk", { device: m.device })}
+                        className={routerLinkClass}
+                      >
+                        <Identifier>{shortDevice(m.device)}</Identifier>
+                      </Link>
+                    ) : (
+                      <Identifier>{shortDevice(m.device)}</Identifier>
+                    )}
+                  </span>
                 </TableCell>
                 <TableCell
                   label={t("array.disks.col.model")}
@@ -461,7 +533,7 @@ export function ArrayDisks({
                     </span>
                   )}
                   {serial === "" ? null : (
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-sm text-muted-foreground">
                       <Slotted
                         sentence={(tokens) => t("array.disks.serial", tokens)}
                         values={{ serial: <Identifier>{serial}</Identifier> }}
@@ -471,39 +543,35 @@ export function ArrayDisks({
                 </TableCell>
                 <TableCell
                   label={t("array.disks.col.size")}
-                  className="text-end whitespace-nowrap tabular-nums"
+                  numeric
+                  className="whitespace-nowrap"
                 >
                   {size === null ? "" : formatBytes(size)}
                 </TableCell>
-                <TableCell
-                  label={t("array.disks.col.role")}
-                  className="@min-[40rem]:min-w-32"
-                >
+                <TableCell narrow="aside" className="@min-[40rem]:min-w-32">
                   {!rolesKnown ? (
                     <span className="text-muted-foreground">
                       {t("raidRole.unknown")}
                     </span>
                   ) : m.role === "failed" ? (
-                    <span className="flex flex-wrap items-center gap-2">
-                      <StatusPill status="critical">
-                        {t("health.critical")}
-                      </StatusPill>
-                      <span>{t("raidRole.failed")}</span>
-                    </span>
+                    <StatusLabel status="critical">
+                      {t("raidRole.failed")}
+                    </StatusLabel>
                   ) : m.role === "rebuilding" ? (
-                    <span className="block">
-                      {t("raidRole.rebuilding")}
-                      <span className="block text-sm text-muted-foreground">
-                        {words.progressText(state.progress)}
-                      </span>
+                    <span className="flex flex-col gap-line">
+                      <span>{t("raidRole.rebuilding")}</span>
+                      <ProgressBar
+                        size="compact"
+                        aria-label={t("array.disks.rebuildingOnto", {
+                          device: shortDevice(m.device),
+                        })}
+                        value={state.progress?.percent ?? null}
+                        valueText={words.progressText(state.progress)}
+                        className="w-32 @max-[40rem]:hidden"
+                      />
                     </span>
                   ) : m.role === "spare" ? (
-                    <span className="block">
-                      {t("raidRole.spare")}
-                      <span className="block text-sm text-muted-foreground">
-                        {t("raidRole.spareHint")}
-                      </span>
-                    </span>
+                    <span>{t("raidRole.spare")}</span>
                   ) : m.role === "other" ? (
                     <Identifier>{m.words}</Identifier>
                   ) : (
@@ -542,26 +610,24 @@ export function ArrayDisks({
           })}
         </TableBody>
       </Table>
-      {report !== null && report.known && report.spares > 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t("array.disks.spareNote")}
-        </p>
-      ) : null}
-      {!rolesKnown && report !== null ? (
-        <p className="max-w-prose">{t("raidRole.unreadBlocks")}</p>
-      ) : null}
-      {[...blockedWorking].map((text) => (
-        <p key={text} className="max-w-prose">
-          {text}
-        </p>
-      ))}
-      {check.result === undefined ? (
-        <p className="text-sm">
-          <Link to="/storage/disks" className={routerLinkClass}>
-            {t("array.disks.checkLink")}
-          </Link>
-        </p>
-      ) : null}
+      <div className="-mt-[calc(var(--space-group)-var(--space-pair))] flex max-w-prose flex-col gap-line text-sm text-muted-foreground">
+        {report !== null && report.known && report.spares > 0 ? (
+          <p>{t("array.disks.spareNote")}</p>
+        ) : null}
+        {!rolesKnown && report !== null ? (
+          <p className="text-foreground">{t("raidRole.unreadBlocks")}</p>
+        ) : null}
+        {[...blockedWorking].map((text) => (
+          <p key={text}>{text}</p>
+        ))}
+        {check.result === undefined ? (
+          <p>
+            <Link to="/storage/disks" className={routerLinkClass}>
+              {t("array.disks.checkLink")}
+            </Link>
+          </p>
+        ) : null}
+      </div>
 
       <CheckedDialog
         open={member !== null}
@@ -645,6 +711,13 @@ export function ArrayDisks({
         onConfirm={() => void confirm()}
         openerRef={openerRef}
       >
+        {level !== null && members !== null && member !== null ? (
+          <TakeOutPicture
+            level={level}
+            members={members}
+            id={shortDevice(member.device)}
+          />
+        ) : null}
         {typed ? (
           <div className="flex flex-col gap-2 text-base">
             {report !== null &&

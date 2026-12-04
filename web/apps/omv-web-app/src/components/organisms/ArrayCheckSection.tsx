@@ -118,7 +118,11 @@ export function ArrayCheckSection({
   };
 
   return (
-    <PageSection heading={t("raidCheck.title")} lead={t("raidCheck.intro")}>
+    <PageSection
+      id="array-check"
+      heading={t("raidCheck.title")}
+      lead={t("raidCheck.intro")}
+    >
       {decision.allowed ? (
         <div className="flex flex-col gap-1">
           {decision.action === "idle" ? (
@@ -137,7 +141,7 @@ export function ArrayCheckSection({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-pair">
           <Button
             variant="neutral"
             disabled
@@ -146,7 +150,7 @@ export function ArrayCheckSection({
           >
             {t("raidCheck.open")}
           </Button>
-          <p id={reasonId} className="max-w-prose">
+          <p id={reasonId} className="max-w-prose text-muted-foreground">
             {decision.blocker.kind === "busy"
               ? t("raidCheck.blocked.busy", {
                   what: words.busyWord(decision.blocker.what),

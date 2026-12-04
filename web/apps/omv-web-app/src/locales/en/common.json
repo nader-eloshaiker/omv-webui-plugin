@@ -3538,8 +3538,9 @@
   },
   "raid": {
     "title": "RAID",
-    "intro": "RAID combines several disks so that the NAS keeps working, and your files stay safe, when one disk fails. It is not a backup: a file deleted or damaged by mistake is gone from every disk at once.",
+    "intro": "RAID keeps the NAS working when a disk fails. It is not a backup.",
     "create": "Create array",
+    "toolbar": "RAID actions",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
     "readAt": "Read at {{time}}.",
@@ -3547,29 +3548,114 @@
     "pollFailed": "Could not update since {{time}}.",
     "loading": "Loading the RAID arrays…",
     "loadFailed": "Could not read the RAID arrays.",
-    "empty": "There are no RAID arrays yet. Create one to combine two or more disks so that your files survive a failed disk.",
+    "empty": "There are no RAID arrays yet.",
+    "emptyBody": "An array combines disks so the NAS keeps working when one fails.",
+    "emptyOther": "To combine disks without RAID, use {{link}}.",
+    "emptyOtherLink": "Add storage",
     "usedUnknown": "Could not check what the arrays hold. Arrays cannot be deleted until this has been checked.",
     "tableLabel": "RAID arrays",
     "col": {
       "array": "Array",
-      "state": "State",
-      "level": "Level",
-      "size": "Size",
+      "status": "Status",
+      "why": "Why",
       "disks": "Disks",
-      "usedBy": "Used by"
+      "space": "Space",
+      "holds": "Holds"
     },
     "name": "RAID {{device}}",
     "open": "Open RAID {{device}}",
     "noPage": "This page cannot open this array. Manage it in the classic interface.",
-    "disksWorking": "{{working}} of {{total}} disks working",
+    "level": {
+      "raid1": "Mirror, RAID1",
+      "raid5": "Parity, RAID5",
+      "raid6": "Double parity, RAID6",
+      "raid10": "Mirror and stripe, RAID10",
+      "raid0": "Stripe, RAID0",
+      "raid4": "Parity disk, RAID4",
+      "linear": "Joined, linear",
+      "unknown": "Level not known"
+    },
     "disksCount_one": "{{count}} disk",
     "disksCount_other": "{{count}} disks",
-    "andSpares_one": "and {{count}} spare",
-    "andSpares_other": "and {{count}} spares",
-    "usedBy": {
+    "disks": {
+      "working": "{{working}} of {{total}} working",
+      "rebuilding_one": "{{count}} rebuilding",
+      "rebuilding_other": "{{count}} rebuilding",
+      "failed_one": "{{count}} failed",
+      "failed_other": "{{count}} failed",
+      "missing_one": "{{count}} missing",
+      "missing_other": "{{count}} missing",
+      "spare_one": "{{count}} spare",
+      "spare_other": "{{count}} spares",
+      "separator": ", "
+    },
+    "holds": {
+      "none": "Nothing yet",
+      "addStorage": "Add storage on it",
+      "addStorageName": "Add storage on it: {{device}}",
       "other": "Other storage",
-      "none": "Nothing",
+      "found": "A file system not set up on this NAS",
       "unknown": "Not known"
+    },
+    "summary": {
+      "reading": "Reading the arrays…",
+      "count_one": "{{count}} array.",
+      "count_other": "{{count}} arrays.",
+      "needYou_one": "{{count}} of {{total}} arrays needs you.",
+      "needYou_other": "{{count}} of {{total}} arrays need you.",
+      "problem": {
+        "failedDisk_one": "{{device}} has a failed disk.",
+        "failedDisk_other": "{{device}} has {{count}} failed disks.",
+        "missingDisk_one": "{{device}} is missing a disk.",
+        "missingDisk_other": "{{device}} is missing {{count}} disks.",
+        "short": "{{device}} is missing a disk, or one has failed.",
+        "rebuilding": "{{device}} is rebuilding onto a new disk.",
+        "rebuildingDone": "{{device}} is rebuilding onto a new disk, {{percent}} done.",
+        "notRunning": "{{device}} is not running.",
+        "failed": "{{device}} has failed, and its files cannot be reached.",
+        "unread": "The state of {{device}} could not be read.",
+        "unrecognised": "The state of {{device}} is not one this page recognises."
+      },
+      "busy": {
+        "resync": "{{device}} is synchronising its disks.",
+        "resyncWaiting": "{{device}} is waiting to synchronise its disks.",
+        "reshape": "{{device}} is being reshaped.",
+        "check": "{{device}} is being checked.",
+        "repair": "{{device}} is being repaired."
+      },
+      "busyDone": {
+        "resync": "{{device}} is synchronising its disks, {{percent}} done.",
+        "resyncWaiting": "{{device}} is waiting to synchronise its disks.",
+        "reshape": "{{device}} is being reshaped, {{percent}} done.",
+        "check": "{{device}} is being checked, {{percent}} done.",
+        "repair": "{{device}} is being repaired, {{percent}} done."
+      },
+      "more": {
+        "problems_one": "{{count}} more needs you.",
+        "problems_other": "{{count}} more need you.",
+        "busy_one": "{{count}} more is busy.",
+        "busy_other": "{{count}} more are busy."
+      },
+      "fine": {
+        "it": {
+          "kept": "It is working and protected.",
+          "bare": "It is working."
+        },
+        "both": {
+          "kept": "Both are working and protected.",
+          "bare": "Both are working."
+        },
+        "all": {
+          "kept": "All are working and protected.",
+          "bare": "All are working."
+        },
+        "others": {
+          "kept_one": "The other array is working and protected.",
+          "kept_other": "The other {{count}} arrays are working and protected.",
+          "bare_one": "The other array is working.",
+          "bare_other": "The other {{count}} arrays are working."
+        }
+      }
     },
     "alerts": {
       "on": "When a disk in an array fails, the NAS emails you. Which events send email is set under Notifications in the classic interface.",
@@ -3590,30 +3676,35 @@
       "link": "Plugins in the classic interface"
     },
     "otherRun": "Another change to RAID is under way in this session. Its steps are shown on its own page; wait until it ends, or dismiss its result there.",
-    "otherRunLink": "Show that change",
-    "rollUp_one": "{{number}} of {{count}} array: {{status}}",
-    "rollUp_other": "{{number}} of {{count}} arrays: {{status}}"
+    "otherRunLink": "Show that change"
   },
   "raidState": {
     "unread": "Could not read its state.",
     "inactive": "Not running. Some of its disks are missing, so its files cannot be reached.",
     "failed": "Failed. Too many of its disks are missing or have failed, so its files cannot be reached.",
-    "rebuilding": "A disk is missing. Rebuilding onto {{disk}}: {{progress}}. Until this ends it cannot lose another disk.",
-    "rebuildingOneLeft": "A disk is missing. Rebuilding onto {{disk}}: {{progress}}. Until this ends it can lose one more disk.",
-    "rebuildingNoDisk": "A disk is missing. Rebuilding: {{progress}}. Until this ends it cannot lose another disk.",
+    "rebuilding": "A disk is missing or has failed. Rebuilding onto {{disk}}. Until this ends it cannot lose another disk.",
+    "rebuildingOneLeft": "A disk is missing or has failed. Rebuilding onto {{disk}}. Until this ends it can lose one more disk.",
+    "rebuildingNoDisk": "A disk is missing or has failed. Rebuilding. Until this ends it cannot lose another disk.",
     "degraded": "A disk is missing or has failed. If one more fails, its files are lost. Replace the disk.",
     "degradedOneLeft": "A disk is missing or has failed. It can lose one more disk, but replace this one soon.",
-    "reshaping": "Being reshaped to use the added disks: {{progress}}. Do not turn off the NAS until this ends.",
+    "reshaping": "Being reshaped to use the added disks. Do not turn off the NAS until this ends.",
     "resyncPending": "Waiting to synchronise its disks. This starts when something is first written to it.",
     "resyncDelayed": "Waiting to synchronise its disks until another array on the same disks has finished.",
-    "resyncing": "Synchronising its disks: {{progress}}. Its files can be used, but it is not fully protected until this ends.",
-    "checking": "Being checked: {{progress}}. This can take hours.",
-    "repairing": "Being repaired: {{progress}}. This can take hours.",
+    "resyncing": "Synchronising its disks. Its files can be used, but it is not fully protected until this ends.",
+    "checking": "Being checked. This can take hours.",
+    "repairing": "Being repaired. This can take hours.",
     "unrecognised": "Its state is “{{state}}”, which this page does not recognise.",
     "unknownBlocks": "Its state could not be read, so it cannot be changed now.",
     "progress": "{{percent}} done, about {{left}} left",
+    "progressShort": "{{percent}}, about {{left}} left",
     "progressNoTime": "{{percent}} done",
-    "progressUnknown": "progress not known"
+    "progressUnknown": "progress not known",
+    "work": {
+      "rebuild": "Rebuilding RAID {{device}}",
+      "resync": "Synchronising RAID {{device}}",
+      "reshape": "Reshaping RAID {{device}}",
+      "check": "Checking RAID {{device}}"
+    }
   },
   "raidLevel": {
     "raid1": "Mirror (RAID1)",
@@ -3632,17 +3723,42 @@
     "two": "It can lose 2 disks.",
     "raid10": "It can lose 1 disk, and sometimes more, depending on which ones fail.",
     "none": "It cannot lose any disk. If one fails, everything on all of them is lost.",
-    "noMore": "It cannot lose another disk."
+    "noMore": "It cannot lose another disk.",
+    "disks_one": "{{count}} disk",
+    "disks_other": "{{count}} disks",
+    "keeps_one": "Keeps working if {{disks}} fails.",
+    "keeps_other": "Keeps working if {{disks}} fail.",
+    "keepsMore": "Keeps working if {{disks}} fails, and sometimes more.",
+    "losesAll": "One failing disk loses everything.",
+    "losesAllSummary": "If any disk fails, everything on all of them is lost."
   },
   "raidRole": {
     "working": "Working",
     "rebuilding": "Rebuilding",
     "spare": "Spare",
-    "spareHint": "Takes over by itself when a disk fails.",
     "failed": "Failed",
-    "missing": "Missing: not connected, or failed and taken out",
+    "missing": "Missing",
     "unknown": "Not known",
     "unreadBlocks": "Could not tell what each disk is doing, so this cannot be done now."
+  },
+  "raidPicture": {
+    "level": {
+      "raid1": "Mirror",
+      "raid5": "Parity",
+      "raid6": "Double parity",
+      "raid10": "Mirror and stripe",
+      "raid0": "Stripe",
+      "raid4": "Parity disk",
+      "linear": "Joined"
+    },
+    "role": {
+      "working": "Working",
+      "rebuilding": "Rebuilding",
+      "spare": "Spare",
+      "failed": "Failed",
+      "missing": "Missing",
+      "joining": "New"
+    }
   },
   "array": {
     "breadcrumb": "RAID",
@@ -3654,32 +3770,68 @@
     "notFound": "There is no array with this name on this NAS. It may have been deleted, or have a new name after a restart.",
     "showAll": "Show all arrays",
     "changed": "This is a different array from the one this page showed. Its details have been read again.",
-    "fact": {
-      "state": "State",
-      "level": "Level",
-      "size": "Size",
-      "sizeHint": "What files can use. Each disk counts as the smallest one in the array.",
-      "sizeGrowing": "It becomes bigger when the reshape ends.",
-      "disks": "Disks",
-      "name": "Name",
-      "device": "Device name"
+    "onThisPage": "On this page",
+    "jump": {
+      "check": "Check",
+      "delete": "Delete"
     },
-    "names": {
-      "show": "Other names for this array",
-      "hide": "Hide other names",
-      "uuid": "RAID UUID",
-      "copy": "Copy RAID UUID"
+    "answer": {
+      "ok": "It is working.",
+      "allWorking": "Every disk is working.",
+      "spare": "A spare takes over by itself when a disk fails.",
+      "failed_one": "A disk failed.",
+      "failed_other": "{{count}} disks failed.",
+      "missing_one": "A disk is missing.",
+      "missing_other": "{{count}} disks are missing.",
+      "stillHas": "The array still has every file.",
+      "rebuilding": "A disk is missing, and the NAS is rebuilding the array onto {{disk}}.",
+      "rebuildingFailed": "A disk failed, and the NAS is rebuilding the array onto {{disk}}.",
+      "rebuildingNoDisk": "A disk is missing, and the NAS is rebuilding the array.",
+      "until": "Until this ends it cannot lose another disk.",
+      "untilOneLeft": "Until this ends it can lose one more disk.",
+      "growing": "It becomes bigger when this ends."
+    },
+    "polling": {
+      "rebuild": "Updated every 30 seconds while it rebuilds.",
+      "resync": "Updated every 30 seconds while it synchronises its disks.",
+      "reshape": "Updated every 30 seconds while it is reshaped.",
+      "check": "Updated every 30 seconds while it is checked."
     },
     "now": {
       "failedTitle": "Replace the failed disk",
-      "failedBody": "The disk {{device}} ({{model}}, serial number {{serial}}) has failed. Replace it with a disk at least {{size}} large.",
-      "wayFree": "If the NAS has a free place for a disk: connect the new disk, then press Add the new disk.",
-      "wayNoFree": "If not: take the failed disk out of the array, turn off the NAS, swap the disks, turn it on, then come back here.",
+      "kind": {
+        "hdd": "hard disk",
+        "ssd": "SSD",
+        "nvme": "NVMe drive",
+        "disk": "disk"
+      },
+      "sizedKind": "{{size}} {{kind}}",
+      "failedDisk": {
+        "full": "The {{what}} {{device}} has failed: {{model}}, serial number {{serial}}.",
+        "serial": "The {{what}} {{device}} has failed: serial number {{serial}}.",
+        "model": "The {{what}} {{device}} has failed: {{model}}.",
+        "none": "The {{what}} {{device}} has failed."
+      },
+      "stillDisk": {
+        "full": "the {{what}} {{device}}: {{model}}, serial number {{serial}}.",
+        "serial": "the {{what}} {{device}}, serial number {{serial}}.",
+        "model": "the {{what}} {{device}}: {{model}}.",
+        "none": "the {{what}} {{device}}."
+      },
+      "replaceSize": "Replace it with a disk at least {{size}} large.",
+      "replaceNoSize": "Replace it with a disk at least as large as the others in the array.",
+      "stepTakeOut": "Take the failed disk out of the array.",
+      "stepSwap": "Turn off the NAS, swap the disks, and turn it on again.",
+      "stepAdd": "Add the new disk to the array.",
+      "freePlace": "If the NAS has a free place for a disk, connect the new disk there instead of steps 1 and 2, then add it.",
       "addNew": "Add the new disk…",
-      "takeOut": "Take the failed disk out…",
+      "takeOut": "Take {{device}} out…",
       "missingTitle": "Replace the missing disk",
+      "missingLead": "A disk of this array is not connected any more, so the NAS cannot show which one it was. This disk is still in the array:",
+      "missingOne": "The disk that is not this one is the one to replace.",
       "missingBody": "A disk of this array is not connected any more, so the NAS cannot show which one it was. These disks are still in the array: {{list}}. The disk that is not in this list is the one to replace.",
-      "missingConnect": "Connect a disk at least {{size}} large, then press Add the new disk.",
+      "stepConnect": "Connect a disk at least {{size}} large.",
+      "stepConnectNoSize": "Connect a disk at least as large as the others in the array.",
       "rescan": "Look for new disks",
       "rescanning": "Looking…",
       "rebuildingTitle": "Rebuilding",
@@ -3702,42 +3854,50 @@
         "role": "Role",
         "health": "Health"
       },
-      "missing": "Missing",
-      "notChecked": "Not checked",
+      "missing": "No disk",
+      "missingWhy": "Not connected, or failed and taken out.",
+      "rebuildingOnto": "Rebuilding onto {{device}}",
       "checkLink": "Check disk health on the Disks page",
       "takeOut": "Take out…",
       "takeOutName": "Take {{device}} out of RAID {{array}}",
       "spareNote": "A spare waits and takes over by itself when a disk fails.",
       "serial": "Serial number {{serial}}"
     },
-    "usedBy": {
-      "title": "Used by",
-      "fs": "File system",
+    "holds": {
+      "title": "What it holds",
+      "checking": "Checking what is stored on this array…",
+      "failed": "Could not check what is stored on this array.",
       "openFs": "Open file system {{name}}",
-      "found": "File system {{name}} ({{type}}), not used on this NAS",
+      "space": "{{name}}: space used",
+      "folders_one": "{{count}} shared folder is on it.",
+      "folders_other": "{{count}} shared folders are on it.",
+      "noFolders": "No shared folder is on it yet.",
+      "found": "The file system {{name}} ({{type}}) is on it, but it is not used on this NAS.",
       "openList": "Open File systems",
       "other": "Used by other storage this page does not show, such as LVM.",
       "none": "Nothing is stored on this array yet.",
       "addStorage": "Add storage on this array",
-      "addRefused": "Replace its missing disk first.",
-      "failed": "Could not check what is stored on this array.",
-      "checking": "Checking what is stored on this array…",
+      "addRefused": "Storage can be added once every disk of the array is working.",
       "growFs": "Grow the file system so it uses the added space.",
       "growFsLink": "Grow file system {{name}}"
     },
     "details": {
       "title": "Technical details",
-      "intro": "mdadm's own report on the array: how it was made and what each disk is doing. The NAS's own name is left out.",
+      "intro": "The array's names and mdadm's own report on it: how it was made and what each disk is doing. The NAS's own name is left out.",
       "show": "Show technical details",
       "hide": "Hide technical details",
+      "device": "Device name",
+      "name": "Name",
+      "uuid": "RAID UUID",
+      "copyUuid": "Copy RAID UUID",
       "label": "Technical details of RAID {{device}}",
       "copy": "Copy report",
       "failed": "Could not read the technical details."
     }
   },
   "raidCreate": {
-    "breadcrumb": "Create array",
     "title": "Create a RAID array",
+    "line": "Combine disks so the NAS keeps working when one fails.",
     "documentTitle": "Create array – RAID",
     "preflightBody": "Apply or undo them before you create an array, so that only these changes are applied at the end.",
     "looking": "Looking for disks that can go into an array…",
@@ -3745,55 +3905,78 @@
     "disks": "Disks to combine",
     "min": "Choose at least 2 disks.",
     "minFor": "Choose at least {{count}} disks for {{level}}.",
-    "mixedSizes": "These disks differ in size. Each counts as the smallest, {{size}}; {{lost}} on the larger ones is not used.",
+    "mixedSizes": "These disks differ in size. Each counts as the smallest, {{size}}.",
     "notEnough": "An array needs at least two disks that can be erased. Connect more disks, or free some that are in use.",
-    "holdsUnknown": "No file system was found, but the disk is not empty: it may hold old partitions, or be part of a RAID array from another computer.",
     "cannotUsb": "It is connected by USB. The RAID plugin does not use USB disks, because a USB connection can drop and break the array.",
-    "selectAll": "Select all",
-    "selectNone": "Select none",
-    "level": "Level",
-    "mirror": "Mirror (RAID1), recommended",
-    "mirrorHint": "Every file is kept on every disk. It can lose all but one disk. You can use the space of one disk: about {{usable}}.",
-    "raid5Hint": "It can lose 1 disk. You can use all but one disk's space: about {{usable}}. If a second disk fails while it rebuilds, everything is lost.",
-    "raid6Hint": "It can lose 2 disks. You can use all but two disks' space: about {{usable}}.",
-    "raid10Hint": "Faster than parity. It can lose 1 disk, and sometimes more. You can use half the space: about {{usable}}.",
-    "mirrorHintNoSize": "Every file is kept on every disk. It can lose all but one disk. You can use the space of one disk.",
-    "raid5HintNoSize": "It can lose 1 disk. You can use all but one disk's space. If a second disk fails while it rebuilds, everything is lost.",
-    "raid6HintNoSize": "It can lose 2 disks. You can use all but two disks' space.",
-    "raid10HintNoSize": "Faster than parity. It can lose 1 disk, and sometimes more. You can use half the space.",
+    "question": {
+      "disks": "Which disks?",
+      "level": "How should they protect your files?",
+      "hold": "What should it hold?"
+    },
+    "levelLabel": "How the disks protect your files",
     "needs": "Needs at least {{count}} disks.",
     "group": {
       "protected": "Protected",
       "unprotected": "Not protected"
     },
-    "stripe": "Stripe (RAID0), no protection",
-    "stripeHint": "No protection. If one disk fails, everything on all of them is lost. It uses all the space and is fast: about {{usable}}. It cannot be made bigger or repaired later.",
-    "stripeHintNoSize": "No protection. If one disk fails, everything on all of them is lost. It uses all the space and is fast. It cannot be made bigger or repaired later.",
-    "combineAlt": "For one large space without protection, Combine disks (BTRFS) under File systems can also join disks, so that a failed disk loses only the files on it.",
-    "combineAltLink": "Combine disks (BTRFS)",
-    "useForFilesBody": "Put a file system on it and mount it, so you can make shared folders on it.",
-    "useForFilesHint": "Untick this to leave the array empty, for example to use it for something set up in the classic interface. You can add storage on it later.",
-    "continue": "Continue",
-    "summaryTitle": "Ready to create the array",
-    "sum": {
-      "erase_one": "Erase {{count}} disk. Everything on it is lost, including anything left on it from an earlier array:",
-      "erase_other": "Erase {{count}} disks. Everything on them is lost, including anything left on them from an earlier array:",
-      "combine": "Combine them into a new array: {{level}}. About {{usable}} can be used. {{protection}}",
-      "sync": "The disks then synchronise, which takes hours for large disks. The array can be used meanwhile, but it is not fully protected until this ends.",
-      "stripeTitle": "This array has no protection",
-      "stripeBody": "If one disk fails, everything on all {{count}} disks is lost: every file on the array, not only the files on that disk. Keep a backup of anything you store on it.",
-      "create": {
-        "ext4": "Create an EXT4 file system on the array.",
-        "xfs": "Create an XFS file system on the array.",
-        "btrfs": "Create a BTRFS file system on the array."
+    "levels": {
+      "mirror": {
+        "title": "Mirror",
+        "term": "RAID1",
+        "noun": "mirror",
+        "band": "as a mirror"
       },
-      "saveAndMount": "Then save the array and mount the file system, which applies the changes for them. Nothing else is pending.",
-      "save": "Then save the array's settings, which applies the changes for it. Nothing else is pending."
+      "raid5": {
+        "title": "Parity",
+        "term": "RAID5",
+        "noun": "parity array",
+        "band": "with parity"
+      },
+      "raid6": {
+        "title": "Double parity",
+        "term": "RAID6",
+        "noun": "double parity array",
+        "band": "with double parity"
+      },
+      "raid10": {
+        "title": "Mirror and stripe",
+        "term": "RAID10",
+        "noun": "mirror and stripe array",
+        "band": "as a mirror and stripe"
+      },
+      "stripe": {
+        "title": "Stripe, no protection",
+        "term": "RAID0",
+        "noun": "stripe",
+        "band": "as a stripe"
+      }
     },
-    "typePrompt": "Type {{devices}} to confirm.",
-    "typeHint": "The button is available once the names match.",
-    "confirm_one": "Erase {{count}} disk and create array",
-    "confirm_other": "Erase {{count}} disks and create array",
+    "combineAlt": "To combine disks so a failed one loses only its own files, use <go>Add storage</go>.",
+    "hold": {
+      "label": "What it holds",
+      "statement": "Storage for shared folders, formatted as <strong>Standard</strong> (EXT4).",
+      "empty": "Leave it empty",
+      "emptyLine": "For something set up in the classic interface. You can add storage on it later."
+    },
+    "primary": {
+      "erase_one": "Erase {{count}} disk and create {{noun}}",
+      "erase_other": "Erase {{count}} disks and create {{noun}}",
+      "create": "Create array"
+    },
+    "summary": {
+      "made": "Makes a {{noun}} with about {{size}} you can use.",
+      "madeLater": "Makes an array from the disks you choose.",
+      "sync": "Then synchronises its disks, which takes hours. Its files can be used meanwhile.",
+      "format": "Formats it as {{format}} and mounts it, so shared folders can use it at once.",
+      "empty": "Leaves it empty, for something set up in the classic interface. You can add storage on it later."
+    },
+    "picture": {
+      "array": "RAID array"
+    },
+    "run": {
+      "heading_one": "Creating the array from {{count}} disk",
+      "heading_other": "Creating the array from {{count}} disks"
+    },
     "step": {
       "check": "Check the disks again",
       "create": "Create the array",
@@ -3826,12 +4009,18 @@
       "clearBody": "Nothing else was erased. The array stays: you can add storage on it under File systems, or delete it on its page."
     },
     "alsoBody": "Also pending from elsewhere: {{list}}. Saving applies them too.",
-    "doneTitle": "The RAID array is ready.",
-    "doneBody": "RAID {{device}} ({{level}}, about {{size}}) is synchronising its disks. Its files can be used now; it is fully protected when this ends.",
-    "doneBodyStripe": "RAID {{device}} (Stripe (RAID0), about {{size}}) is ready. It has no protection: if one disk fails, everything on it is lost.",
-    "doneFs": "{{name}} is mounted and ready, with {{size}} free.",
+    "done": {
+      "title": "The array is ready",
+      "body": "{{name}} is a {{noun}} with about {{size}}, mounted for shared folders.",
+      "bodyEmpty": "{{name}} is a {{noun}} with about {{size}}. It is empty: you can add storage on it later.",
+      "stripe": "It has no protection: if one disk fails, everything on it is lost.",
+      "syncing": "It is synchronising its disks now",
+      "meanwhile": "{{progress}}. Its files can be used meanwhile.",
+      "open": "Open the array"
+    },
+    "again": "Create another array",
+    "endedTitle": "Creating the array stopped",
     "openArray": "Open RAID {{device}}",
-    "addStorage": "Add storage on this array",
     "toList": "Go to RAID",
     "chooseLevel": "Choose how to protect your files."
   },
@@ -3859,39 +4048,69 @@
       "check": "being checked",
       "rebuild": "rebuilding"
     },
-    "breadcrumb": "Add a disk",
-    "title": "Add a disk to RAID {{device}}",
-    "documentTitle": "Add a disk – RAID {{device}} – RAID",
+    "title": "Add a disk to {{name}}",
+    "documentTitle": "Add a disk – {{name}} – RAID",
+    "line": {
+      "replace": "Replace the missing disk, so {{name}} is protected again.",
+      "replaceFailed": "Replace the failed disk, so {{name}} is protected again.",
+      "spare": "Give {{name}} a spare disk, which takes over when a disk fails.",
+      "either": "Give {{name}} a disk that waits for a failure, or more space.",
+      "any": "Give an array another disk."
+    },
     "looking": "Looking for disks that can be added…",
+    "question": {
+      "purpose": "What is the disk for?",
+      "disk": "Which disk?",
+      "disks": "Which disks?"
+    },
     "fixed": {
-      "replace": "The disk replaces the missing one.",
-      "spare": "The disk is kept as a spare."
+      "replace": "It <strong>replaces the missing disk</strong>. {{name}} then rebuilds onto it.",
+      "replaceFailed": "It <strong>replaces the failed disk</strong>. {{name}} then rebuilds onto it, and the failed disk is taken out.",
+      "spare": "It <strong>is kept as a spare</strong>. It waits, and {{name}} rebuilds onto it by itself when a disk fails."
     },
     "purpose": "What the disk is for",
     "purposeChoose": "Choose what the disk is for.",
     "purposeSpare": "Keep it as a spare",
-    "purposeSpareHint": "It waits, and the NAS rebuilds onto it by itself when a disk fails. It adds no space. You can take it out again later.",
+    "purposeSpareLine": "It waits, and the NAS rebuilds onto it by itself when a disk fails. It adds no space.",
+    "purposeSpareFact": "You can take it out again later.",
     "purposeBigger": "Make the array bigger",
-    "purposeBiggerHint": "Adds about {{added}} for each disk. Reshaping the array takes many hours, often a day or more for large disks, and cannot be undone. The file system on it is grown afterwards, on its page.",
+    "purposeBiggerLine": "Adds about {{added}} for each disk.",
+    "purposeBiggerFact": "Takes many hours, often a day or more, and cannot be undone.",
     "disk": "Disk",
     "disks": "Disks to add",
     "chooseDisk": "Choose a disk.",
     "chooseDisks": "Choose at least one disk.",
     "cannotSmall": "It is smaller than the array's disks ({{size}}). A disk added to an array must be at least as large as the smallest one.",
     "none": "No disk can be added right now. Connect a disk at least {{size}} large, or free one that is in use.",
-    "removedNote": "A disk taken out of an array keeps the array's marks, so it is offered under Erase and reuse: it is erased first.",
-    "summaryTitle_one": "Ready to add the disk",
-    "summaryTitle_other": "Ready to add the disks",
-    "sum": {
-      "replace": "Add it to RAID {{array}} in place of the missing disk. The NAS then copies {{size}} onto it to rebuild the array. This takes hours on a large disk; the array can be used meanwhile, and it is protected again when this ends.",
-      "spare": "Add it to RAID {{array}} as a spare. It waits, and the NAS rebuilds onto it by itself when a disk fails.",
-      "bigger": "Add them to RAID {{array}} and reshape it to use them: it becomes about {{new}} (now {{size}}). Reshaping cannot be undone and takes many hours, often a day or more. Do not turn off the NAS until it ends. The array can be used meanwhile, and its size grows only when the reshape ends.",
-      "growFs": "Then grow the file system on it, on the file system's page, so it uses the new space.",
-      "takeOutFailed": "Then take the failed disk {{device}} ({{model}}, serial number {{serial}}) out of the array, so you can disconnect it.",
-      "save": "Then save the array's settings, which applies the changes for it. Nothing else is pending."
+    "removedNote": "A disk taken out of an array keeps the array's marks, so it is listed with the disks that hold something, and erased first.",
+    "primary": {
+      "add": "Add the disk",
+      "replace": "Erase {{device}} and replace the missing disk",
+      "replaceFailed": "Erase {{device}} and replace the failed disk",
+      "spare": "Erase {{device}} and keep it as a spare",
+      "bigger": "Erase {{device}} and make {{name}} bigger",
+      "biggerSeveral": "Erase {{count}} disks and make {{name}} bigger"
     },
-    "confirm_one": "Erase disk and add it",
-    "confirm_other": "Erase {{count}} disks and add them",
+    "summary": {
+      "choose": "Choose what the disk is for, and this says what happens to {{name}}.",
+      "replace": "{{name}} rebuilds onto {{device}}. It takes about as long as reading the whole disk, and its files can be used meanwhile.",
+      "replaceLater": "{{name}} rebuilds onto the disk you choose.",
+      "takeOut": "Then takes the failed disk {{device}} ({{model}}, serial number {{serial}}) out of the array, so you can disconnect it.",
+      "again": "Then it can lose {{disks}} again.",
+      "left": "Then it can lose {{disks}}.",
+      "stillNone": "It still cannot lose a disk until the other missing disks are replaced.",
+      "spare": "{{device}} waits as a spare. When a disk fails, {{name}} rebuilds onto it by itself.",
+      "spareLater": "The disk you choose waits as a spare. When a disk fails, {{name}} rebuilds onto it by itself.",
+      "spareAfter": "It adds no space. You can take it out again later.",
+      "bigger": "{{name}} grows to about {{new}}, now {{size}}. Reshaping takes many hours, often a day or more, and cannot be undone. Do not turn off the NAS until it ends.",
+      "biggerLater": "{{name}} grows by the disks you choose. Reshaping takes many hours, often a day or more, and cannot be undone.",
+      "growFs": "Then grow the file system on it, on the file system's page, so it uses the new space."
+    },
+    "run": {
+      "heading": "Adding {{device}} to {{name}}",
+      "headingSeveral": "Adding {{count}} disks to {{name}}"
+    },
+    "endedTitle": "Adding the disk stopped",
     "step": {
       "check": "Check the disk and the array again",
       "add": "Add {{device}} to the array",

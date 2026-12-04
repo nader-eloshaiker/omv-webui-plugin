@@ -4,8 +4,9 @@
 // on it is set up (mounted, used, or only set up), being created, other storage is built on it, or the
 // reads this needs failed (fail closed; "Checking…" while they load, never the fail-closed state). The
 // dialog reads everything again, then refuses, says the array changed or is gone, or confirms: red,
-// naming the level, size and every member disk, typing the array's device name. "Delete array" checks
-// once more. No classic link round a refusal (P10).
+// naming the level, size and every member disk, typing the array's device name, with the array drawn
+// as it stands (redesign-raid 3.4). "Delete array" checks once more. No classic link round a refusal
+// (P10).
 import type {
   DiskDevice,
   MdArray,
@@ -30,6 +31,7 @@ import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useRaidApi } from "../../hooks/useRaidApi.ts";
 import type { ArrayView } from "../../hooks/useRaidView.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
+import type { PictureMember } from "../../raid/arrayPicture.ts";
 import { bytesOf, diskOf } from "../../raid/raidChoices.ts";
 import {
   arrayState,
@@ -37,10 +39,12 @@ import {
   deleteBlockers,
   sameArray,
   type DeleteBlocker,
+  type KnownLevel,
 } from "../../raid/raidModel.ts";
 import { recordChanged } from "../../raid/raidSession.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { Slotted } from "../atoms/Slotted.tsx";
+import { ArrayPicture } from "../molecules/ArrayPicture.tsx";
 import {
   CheckedDialog,
   type CheckedPhase,
@@ -123,6 +127,8 @@ export function ArrayDeleteSection({
   view,
   disks,
   slaves,
+  level,
+  members,
   changing,
   onRetry,
   onDeleted,
@@ -131,6 +137,10 @@ export function ArrayDeleteSection({
   view: ArrayView;
   disks: readonly DiskDevice[] | undefined;
   slaves: readonly MdDisk[] | undefined;
+  /** The level, when these pages know it: the dialog's picture is drawn only then. */
+  level: KnownLevel | null;
+  /** The members as the picture draws them; null when the roles are not known. */
+  members: PictureMember[] | null;
   changing: boolean;
   onRetry: () => void;
   onDeleted: (deleted: Deleted) => void;
@@ -312,8 +322,10 @@ export function ArrayDeleteSection({
 
   return (
     <PageSection
+      id="array-delete"
       heading={t("raidDelete.title")}
       lead={t("raidDelete.intro")}
+      // After a rule: the destructive act sits apart (style guide 5.2).
       className="border-t border-border pt-6"
     >
       {blockers === null ? (
@@ -321,7 +333,7 @@ export function ArrayDeleteSection({
           {t("raidDelete.checking")}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-start gap-3">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-pair">
         <Button
           ref={openerRef}
           variant="neutral"
@@ -337,7 +349,10 @@ export function ArrayDeleteSection({
           {t("raidDelete.open")}
         </Button>
         {blockers !== null && blockers.length > 0 ? (
-          <div id={reasonId} className="flex flex-col gap-pair">
+          <div
+            id={reasonId}
+            className="flex max-w-[60ch] flex-[1_1_18rem] flex-col gap-pair"
+          >
             <BlockerLines blockers={blockers} />
             {blockers.some((b) => b.kind === "unread") ? (
               <p>
@@ -390,6 +405,18 @@ export function ArrayDeleteSection({
         openerRef={openerRef}
       >
         <div className="flex flex-col gap-2 text-base">
+          {level !== null && members !== null ? (
+            <div
+              aria-hidden="true"
+              className="flex justify-center rounded-md bg-muted px-5 pt-4 pb-3"
+            >
+              <ArrayPicture
+                level={level}
+                members={members}
+                words={words.pictureWords(level)}
+              />
+            </div>
+          ) : null}
           <p>
             {t("raidDelete.arrayLine", {
               level: words.levelWord(shown.level),

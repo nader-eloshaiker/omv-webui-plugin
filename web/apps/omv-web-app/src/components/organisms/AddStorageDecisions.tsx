@@ -12,11 +12,9 @@
 import {
   ActionBar,
   ConsequenceList,
-  ErasedDisks,
   ErrorSummary,
   FormLayout,
   FormReviewSheet,
-  TypeToConfirmDialog,
   useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
@@ -51,6 +49,7 @@ import { useRaidPlugin } from "../../hooks/useRaidReads.ts";
 import { useStorageChoices } from "../../hooks/useStorageChoices.ts";
 import { useZfsPlugin } from "../../hooks/useZfsReads.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
+import { EraseDisksDialog } from "../molecules/EraseDisksDialog.tsx";
 import { StoragePicture } from "../molecules/StoragePicture.tsx";
 import { AddStorageQuestions, NothingToUse } from "./AddStorageQuestions.tsx";
 import { AddStorageRun } from "./AddStorageRun.tsx";
@@ -364,22 +363,14 @@ export function AddStorageDecisions({
           }}
         />
       </FormReviewSheet>
-      <TypeToConfirmDialog
+      <EraseDisksDialog
         open={confirm && run === null && chosen.length > 0}
         onOpenChange={setConfirm}
-        title={dialog.title}
-        description={dialog.description}
-        confirmText={dialog.confirmText}
-        prompt={dialog.prompt}
-        confirmLabel={dialog.confirmLabel}
+        words={dialog}
         cancelLabel={t("addStorage.cancel")}
+        listLabel={t("addStorage.erase.listLabel")}
         onConfirm={start}
-      >
-        <ErasedDisks
-          disks={dialog.disks}
-          listLabel={t("addStorage.erase.listLabel")}
-        />
-      </TypeToConfirmDialog>
+      />
     </>
   );
 }

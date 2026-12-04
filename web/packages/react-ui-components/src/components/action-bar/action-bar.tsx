@@ -123,7 +123,9 @@ function ActionBar({
         variant="primary"
         size="lg"
         loading={pending}
-        className={cn(bar && "flex-1")}
+        // Never wider than its column: a long label ("Erase sdb and replace the missing disk") wraps
+        // in the rail as it does in the bar, rather than running past the column's edge.
+        className={cn("max-w-full", bar && "flex-1")}
         onClick={onPrimary}
         aria-keyshortcuts="Control+Enter Meta+Enter"
       >
