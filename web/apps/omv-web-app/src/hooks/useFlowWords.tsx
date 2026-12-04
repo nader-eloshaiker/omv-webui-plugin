@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Flow A's words (phase 5 file-systems design 6.4, 6.5, 6.6, 7.2): each device named exactly, as the
 // wipe confirmation names it (device, model, serial number, size with the size on its label), what is
-// on a disk that will be erased, the summary's items in the order the steps run, and the step labels.
+// on a disk that will be erased, and the step labels. Add storage's own form words are in
+// useAddStorageWords; the RAID and ZFS pages use the device lines here.
 // Server values sit in our sentences as text, each isolated (Slotted, UI-2).
 import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
 import { Identifier } from "@omv-webui/react-ui-components";
@@ -16,10 +17,8 @@ import {
   type PlanStep,
   type Target,
 } from "../filesystems/flowRun.ts";
-import { fsName, splitTags } from "../filesystems/fsModel.ts";
-import { btrfsUsable, diskBytes } from "../filesystems/storageChoices.ts";
+import { fsName } from "../filesystems/fsModel.ts";
 import { formatBytes, parseByteCount } from "../format/format.ts";
-import { levelKey } from "../raid/raidModel.ts";
 import { useFsWords } from "./useFsWords.ts";
 
 export function useFlowWords() {
@@ -110,89 +109,6 @@ export function useFlowWords() {
 
   const formatWord = (choices: FlowChoices) => words.typeWord(choices.format);
 
-  /** The way's name in a sentence: "Mirror (RAID1)", without the option's "recommended". */
-  const wayWord = (choices: FlowChoices) =>
-    t(`addStorage.multi.wayName.${choices.profile ?? "raid1"}`);
-
-  /** 6.5, 7.2: one item per action, in the order they run. */
-  const summaryItems = (choices: FlowChoices): ReactNode[] => {
-    const items: ReactNode[] = [];
-    const target = choices.targets[0];
-    if (choices.kind === "multi") {
-      items.push(
-        <>
-          {t("addStorage.multi.sum.erase", { count: choices.targets.length })}
-          <ul className="mt-1 flex list-[circle] flex-col gap-1 ps-5">
-            {choices.targets.map((each) =>
-              each.kind === "disk" ? (
-                <li key={each.disk.devicefile}>{diskLine(each)}</li>
-              ) : null,
-            )}
-          </ul>
-        </>,
-      );
-      const usable = btrfsUsable(
-        choices.targets.map((each) =>
-          each.kind === "disk" ? diskBytes(each.disk) : 0,
-        ),
-        choices.profile ?? "raid1",
-      );
-      items.push(
-        t("addStorage.multi.sum.combine", {
-          way: wayWord(choices),
-          usable: formatBytes(usable),
-        }),
-      );
-    } else if (target?.kind === "raid") {
-      const { size } = sizes(target.array.size);
-      items.push(
-        <Slotted
-          sentence={(tokens) =>
-            t("addStorage.sum.useWholeRaid", { ...tokens, size })
-          }
-          values={{
-            device: <Identifier>{target.array.devicefile}</Identifier>,
-          }}
-        />,
-      );
-      items.push(
-        <Slotted
-          // One sentence per format, so each language words its article and the type together.
-          sentence={(tokens) =>
-            t(`addStorage.sum.createOnRaid.${choices.format}`, tokens)
-          }
-          values={{
-            // The device, never mdadm's "host:name" (RAID design 0.1, D3).
-            name: <Identifier>{target.array.devicefile}</Identifier>,
-          }}
-        />,
-      );
-      if (levelKey(target.array.level) === "raid0") {
-        items.push(t("addStorage.raidNoProtection"));
-      }
-    } else if (target !== undefined) {
-      items.push(diskLine(target));
-      items.push(t(`addStorage.sum.create.${choices.format}`));
-    }
-    const tags = splitTags(choices.tags);
-    if (tags.length > 0) {
-      items.push(
-        <Slotted
-          sentence={(tokens) => t("addStorage.sum.tags", tokens)}
-          values={{ tags: tags.join(", ") }}
-        />,
-      );
-    }
-    items.push(
-      choices.level > 0
-        ? t("addStorage.sum.level", { level: `${String(choices.level)}%` })
-        : t("addStorage.sum.noLevel"),
-    );
-    items.push(t("addStorage.sum.mount"));
-    items.push(t("addStorage.sum.shareNext"));
-    return items;
-  };
-
   /** A step's label, as the step list says it (6.6, 7.3). */
   const stepLabel = (step: PlanStep, choices: FlowChoices): string => {
     const first = choices.targets[0];
@@ -220,5 +136,5 @@ export function useFlowWords() {
     }
   };
 
-  return { diskOption, diskLine, holdsText, summaryItems, stepLabel, sizes };
+  return { diskOption, diskLine, holdsText, stepLabel, sizes };
 }

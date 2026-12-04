@@ -9,7 +9,7 @@ import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { answerWithScenario, STORAGE_CALLS } from "./support/scenarioRoute.ts";
-import { openNavGroup } from "./support/shell.ts";
+import { expectDashboard, openNavGroup } from "./support/shell.ts";
 
 // Typed into the mock only; no real system is involved.
 const PASSWORD = "not-a-real-password";
@@ -23,15 +23,11 @@ async function signInWithZfs(page: Page) {
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   // The storage calls are the scenario's from a fresh load of the start page on.
   const calls = await answerWithScenario(page, "fsZfs", STORAGE_CALLS);
   await page.goto("/ui/");
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   return calls;
 }
 
@@ -115,14 +111,15 @@ test("Add storage never offers a ZFS pool's disks", async ({ page, rpc }) => {
   expect(rpc.calls).toContain("Session.login");
   await page.goto("/ui/storage/filesystems/add");
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.addStorage.title }),
+    page.getByRole("heading", { level: 1, name: copy.addStorage.title }),
   ).toBeVisible();
+  // A drive card's name ends with its device: "8.0 GiB disk, /dev/sdd".
   await expect(
-    page.getByRole("radio", { name: /^\/dev\/sdd, / }),
+    page.getByRole("radio", { name: /, \/dev\/sdd$/ }),
   ).toBeVisible();
   for (const device of ["sdb", "sdc"]) {
     await expect(
-      page.getByRole("radio", { name: new RegExp(`^/dev/${device}, `) }),
+      page.getByRole("radio", { name: new RegExp(`, /dev/${device}$`) }),
     ).toHaveCount(0);
   }
   await page
@@ -143,15 +140,11 @@ async function signInWith(
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   expect(rpc.calls).toContain("Session.login");
   const calls = await answerWithScenario(page, scenario, STORAGE_CALLS);
   await page.goto("/ui/");
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   return calls;
 }
 

@@ -251,16 +251,21 @@ test.describe("shares on the VM", () => {
 
     // A. Flow A on the scratch disk, then its handover to "Add a shared folder".
     await page.goto("/ui/storage/filesystems/add");
+    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/sdd".
     const empty = page
-      .getByRole("group", { name: copy.addStorage.group.empty })
-      .getByRole("radio", { name: new RegExp(`^${device}, `) });
+      .getByRole("group", { name: copy.addStorage.drives.empty })
+      .getByRole("radio", { name: new RegExp(`, ${device}$`) });
     const preflight = page.getByText(copy.addStorage.preflightTitle);
-    const continueButton = page.getByRole("button", {
-      name: copy.addStorage.continue,
+    const storageForm = page.getByRole("heading", {
+      name: copy.addStorage.whatThisDoes,
     });
     await expect(
-      preflight.or(continueButton).or(page.getByText(copy.addStorage.none)),
+      preflight.or(storageForm).or(page.getByText(copy.addStorage.none)),
     ).toBeVisible({ timeout: 60_000 });
+    // The form looks for disks first; the cards follow.
+    await expect(page.getByText(copy.addStorage.looking)).toHaveCount(0, {
+      timeout: 120_000,
+    });
     test.skip(
       await preflight.isVisible(),
       "Changes are pending on the VM; Flow A does not start, and nothing is created.",
@@ -271,16 +276,22 @@ test.describe("shares on the VM", () => {
     );
     await empty.click();
     await page
+      .getByRole("button", { name: /^More options: tags, warning level/ })
+      .click();
+    await page
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
-    await continueButton.click();
     await page
+      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .click();
+    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
-    await page.getByRole("button", { name: copy.addStorage.confirm }).click();
-    await expect(page.getByText(copy.addStorage.doneTitle)).toBeVisible({
-      timeout: 240_000,
-    });
+    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await expect(
+      page.getByRole("heading", { name: copy.addStorage.doneTitle }),
+    ).toBeVisible({ timeout: 240_000 });
     await page
       .getByRole("button", { name: copy.addStorage.handover.button })
       .or(page.getByRole("link", { name: copy.addStorage.handover.button }))

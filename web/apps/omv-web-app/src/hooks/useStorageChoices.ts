@@ -28,7 +28,15 @@ type Candidates =
   | { state: "done"; list: FilesystemCandidate[] }
   | { state: "failed"; error: unknown };
 
-export function useStorageChoices() {
+export function useStorageChoices({
+  lookOnOpen = true,
+}: {
+  /**
+   * Run the candidate task when the form opens. False when it opens on a run already under way: its
+   * questions show what the run was started with, and the task runs when the form is used again.
+   */
+  lookOnOpen?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const api = useFsApi();
   const disks = useDiskList();
@@ -65,7 +73,7 @@ export function useStorageChoices() {
   // Once when the form opens (R9 allows reads on opening; nothing is changed). The ref keeps it to
   // one task even when StrictMode runs the effect twice.
   useEffect(() => {
-    if (!startedRef.current) {
+    if (lookOnOpen && !startedRef.current) {
       startedRef.current = true;
       look();
     }
@@ -119,6 +127,7 @@ export function useStorageChoices() {
     if (zfs.failed) {
       void zfs.refetch();
     }
+    startedRef.current = true;
     look();
   };
 

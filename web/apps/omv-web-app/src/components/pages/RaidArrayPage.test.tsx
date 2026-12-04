@@ -358,7 +358,7 @@ describe("an array's page", () => {
       LONG,
     );
     await user.click(add);
-    await screen.findByRole("heading", { level: 2, name: "Add storage" }, LONG);
+    await screen.findByRole("heading", { level: 1, name: "Add storage" }, LONG);
     expect(window.location.pathname).toBe("/ui/storage/filesystems/add");
     expect(window.location.search).toBe("");
   });

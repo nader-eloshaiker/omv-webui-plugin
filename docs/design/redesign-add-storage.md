@@ -56,7 +56,7 @@ Sticky beside the questions at 1024px and wider; a bottom bar with "Review" belo
 
 **The picture** (`aria-hidden`; the summary says the same in words): the chosen disk drawn as its
 kind → a band "Erased, then formatted as Standard (EXT4)" → the new storage node with its size
-("New storage, about 7.8 GiB") → "Ready for shared folders" (a ghost folder). With several disks,
+("New storage, 8.0 GiB"; with several disks "about", from the way's usable space) → "Ready for shared folders" (a ghost folder). With several disks,
 the disks stand side by side and join into the one storage node through the way's glyph. Before a
 disk is chosen, the disk node is a dashed ghost.
 
@@ -66,8 +66,9 @@ disk is chosen, the disk node is a dashed ghost.
    - Holds something: "**Erases sdd**: the file system old-pc (NTFS, 8.0 GiB) and everything in it."
    - Empty: "**Erases sdb**, an empty 8.0 GiB hard disk. Anything left on it is overwritten."
    - Several: "**Erases 3 disks**: sdb, sdc and sdd (3 × 8.0 GiB)."
-2. What is made: "Makes **new storage** with about **7.8 GiB** for shared folders." (several: "...
-   as a **mirror** with about **8.0 GiB**")
+2. What is made: "Makes **new storage** from the whole **8.0 GiB**, formatted as Standard (EXT4), for
+   shared folders." The size is the disk's own; the page does not guess what the file system's records
+   take. Several: "Makes **new storage** as a **mirror** with about **8.0 GiB** for shared folders."
 3. Several only: "Keeps working if 1 disk fails." or, in the warning shape, "If any disk fails,
    everything on all of them is lost."
 4. "Warns you when it is **85%** full." (or "Never warns you when it fills up.")
