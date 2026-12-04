@@ -63,5 +63,11 @@ export const WAY_COLUMN = 14;
 export const WAY_GAP = 4;
 export const WAY_TALL = 40;
 
+/**
+ * How much larger a choice card draws its glyph than the band of the outcome picture does: its
+ * letters must read on their own (owner, 2026-12-04). The drawing is the same; only the box grows.
+ */
+export const GLYPH_SCALE = 1.5;
+
 export const wayWidth = (disks: number): number =>
   disks * WAY_COLUMN + (disks - 1) * WAY_GAP;

@@ -3,6 +3,7 @@
 // piece of a file, the same letter twice for a copy, P and Q for parity. Drawn at (x, y) inside an
 // SVG: the level's glyph on its choice card, and over the bracket of the array picture. The geometry is
 // Add storage's way glyph, so the two read alike. Decorative.
+import { GLYPH_SCALE } from "../../filesystems/storagePicture.ts";
 import {
   LEVEL_COLUMN,
   LEVEL_GAP,
@@ -89,8 +90,8 @@ export function LevelGlyph({
     <svg
       aria-hidden="true"
       focusable="false"
-      width={w}
-      height={LEVEL_TALL}
+      width={w * GLYPH_SCALE}
+      height={LEVEL_TALL * GLYPH_SCALE}
       viewBox={`0 0 ${String(w)} ${String(LEVEL_TALL)}`}
       className="block overflow-visible"
     >

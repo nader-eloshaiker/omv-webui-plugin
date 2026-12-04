@@ -1254,3 +1254,10 @@ What it names and the typed check are unchanged from the file systems design (6.
 storage" and "Combine disks" become one form, and `/storage/filesystems/add-multi` opens it with
 several disks chosen. Create a RAID array and ZFS follow the same confirmation when they are
 redesigned.
+
+## 2026-12-04 — RAID's prototypes agreed; the card glyphs drawn larger (owner)
+
+The owner saw the RAID prototypes ([design/redesign-raid.md](design/redesign-raid.md): the list, an
+array's page, Create a RAID array and Add a disk) and agreed them. One change: the glyphs on the
+choice cards were hard to read, so they are drawn one and a half times larger (`GLYPH_SCALE`). Add
+storage's way glyphs follow, so the two forms stay alike.

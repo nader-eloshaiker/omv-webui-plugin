@@ -1,6 +1,8 @@
 # RAID: design spec (redesign step 5)
 
-Status (2026-12-04): **prototyped in the lab, for the owner's review** (plan step 6):
+Status (2026-12-04): **agreed; being built.** The owner saw the lab prototypes (plan step 6) and
+agreed them, with the level glyphs on the choice cards drawn larger (journal, 2026-12-04). The
+prototypes:
 `/ui/lab?screen=raid-list`, `screen=raid-array`, `screen=raid-create` and `screen=raid-add`.
 
 Scope: `RaidPage`, `RaidArrayPage`, `RaidCreatePage`, `RaidAddPage` and what they compose. No

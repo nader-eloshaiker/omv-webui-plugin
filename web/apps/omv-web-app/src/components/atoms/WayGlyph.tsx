@@ -3,6 +3,7 @@
 // lays on two to four disks. Decorative: the card's words say what the way does.
 import type { BtrfsProfile } from "../../filesystems/storageChoices.ts";
 import {
+  GLYPH_SCALE,
   glyphDisks,
   WAY_TALL,
   wayWidth,
@@ -23,8 +24,8 @@ export function WayGlyph({
     <svg
       aria-hidden="true"
       focusable="false"
-      width={w}
-      height={WAY_TALL}
+      width={w * GLYPH_SCALE}
+      height={WAY_TALL * GLYPH_SCALE}
       viewBox={`0 0 ${String(w)} ${String(WAY_TALL)}`}
       className="block overflow-visible"
     >

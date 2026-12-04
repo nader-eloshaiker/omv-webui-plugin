@@ -234,8 +234,8 @@ relying on those three.
 
 RAID (2026-12-04): designed in [design/redesign-raid.md](design/redesign-raid.md) and prototyped in the
 lab (`/ui/lab?screen=raid-pictures`, `raid-list`, `raid-array`, `raid-create`, `raid-add`), on the branch
-`redesign-raid`, waiting for the owner's review (step 6). The array is drawn as its disks, each wearing
+`redesign-raid`. The owner agreed them on 2026-12-04, with the card glyphs drawn larger. The array is drawn as its disks, each wearing
 its role (`ArrayPicture`), and the create form is Add storage's form with one more question.
 
-Next: build RAID from the prototype once the owner has seen it; then ZFS, shared folders, users and
+Next: build RAID from the prototype (in progress); then ZFS, shared folders, users and
 groups, services, network, logs and processes, and the account pages.
