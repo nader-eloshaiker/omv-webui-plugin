@@ -5,12 +5,15 @@
 // number), draws what is lost, and asks for every device name to be typed. It is the library's
 // TypeToConfirmDialog (style guide 5.4, UI-8): focus starts on Cancel, Enter in the field does not
 // confirm, and the destructive button is unavailable until the text matches.
-import { TypeToConfirmDialog } from "@omv-webui/react-ui-components";
+import type { ErasedDisk } from "@omv-webui/react-ui-components";
+import {
+  ErasedDisks,
+  TypeToConfirmDialog,
+} from "@omv-webui/react-ui-components";
 import type { ReactNode } from "react";
 import { listWords } from "./model.ts";
 import type { StorageDevice } from "./storageModel.ts";
 import { confirmLabel, confirmText, deviceTitle } from "./storageModel.ts";
-import { ErasePicture } from "./StoragePicture.tsx";
 
 /** The second line that names it: its model and serial number, or the array's disks. */
 function identity(device: StorageDevice): ReactNode {
@@ -24,6 +27,22 @@ function identity(device: StorageDevice): ReactNode {
       <span className="whitespace-nowrap">{device.serial ?? "unknown"}</span>
     </>
   );
+}
+
+/** The disk as the library's erase picture and its rows draw it: what is on it, struck through. */
+function erased(device: StorageDevice): ErasedDisk {
+  return {
+    id: device.id,
+    kind: device.kind === "raid" ? "array" : device.kind,
+    holds: Boolean(device.holds),
+    what: device.holds
+      ? `${device.holds.name}, ${device.holds.type}`
+      : device.raid
+        ? "Nothing found on the array"
+        : "Nothing found on it",
+    title: deviceTitle(device),
+    detail: identity(device),
+  };
 }
 
 function consequence(chosen: readonly StorageDevice[]): string {
@@ -77,25 +96,10 @@ export function EraseDialog({
       onConfirm={onConfirm}
       className="lf-erase-dialog"
     >
-      {several ? (
-        <ul className="lf-erase-list" aria-label="The disks that are erased">
-          {chosen.map((device) => (
-            <li key={device.id} className="lf-erase-row">
-              <ErasePicture device={device} small />
-              <span className="lf-erase-words">
-                <span className="lf-erase-title">{deviceTitle(device)}</span>
-                <span className="lf-erase-model">{identity(device)}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="lf-erase-one">
-          <ErasePicture device={first} />
-          <p className="lf-erase-title">{deviceTitle(first)}</p>
-          <p className="lf-erase-model">{identity(first)}</p>
-        </div>
-      )}
+      <ErasedDisks
+        disks={chosen.map(erased)}
+        listLabel="The disks that are erased"
+      />
     </TypeToConfirmDialog>
   );
 }

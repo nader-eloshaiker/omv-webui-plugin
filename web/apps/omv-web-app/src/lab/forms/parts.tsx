@@ -1,36 +1,50 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The form pattern's pieces (rethink spec 3.1 to 3.9), lab-local until the owner has seen them:
-// development only (UI-11). Each is a candidate for the library (spec 8: FormLayout, FormSection,
-// StatementRow, ChoiceCard, ToggleCard, MoreOptions, ConsequenceList, ErrorSummary, ActionBar, and
-// the run's step list). Styling is forms.css; geometry reaches the CSS as custom properties through
-// the CSSOM (UI-1).
+// The form pattern's pieces as the prototypes use them (rethink spec 3.1 to 3.9). Development only
+// (UI-11). The pieces themselves are the library's (FormHeader, FormLayout, FormSection,
+// StatementRow, ChoiceCards, MoreOptions, ConsequenceList, ErrorSummary, ActionBar, RunSteps,
+// FormReviewSheet); what is here gives them the prototypes' words and model types, since the library
+// carries no words of its own. ToggleCard, Help, Tip, Address and SettingRow stay lab-local: Add
+// storage does not use them. Styling of the lab-local pieces is forms.css; geometry reaches the CSS
+// as custom properties through the CSSOM (UI-1).
+import type {
+  Consequence,
+  RunStep as LibraryRunStep,
+  RunStepState,
+} from "@omv-webui/react-ui-components";
 import {
   Button,
+  ChoiceCard,
+  ChoiceCardGroup,
   CopyButton,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  FormColumn,
-  LeavingItem,
+  FormReviewSheet,
+  ActionBar as LibraryActionBar,
+  ChoiceCards as LibraryChoiceCards,
+  ConsequenceList as LibraryConsequenceList,
+  ErrorSummary as LibraryErrorSummary,
+  FormHeader as LibraryFormHeader,
+  FormLayout as LibraryFormLayout,
+  FormSection as LibraryFormSection,
+  MoreOptions as LibraryMoreOptions,
+  RunSteps as LibraryRunSteps,
+  StatementRow as LibraryStatementRow,
   Switch,
-  useLeavingItems,
 } from "@omv-webui/react-ui-components";
-import type { CSSProperties, ReactNode, RefObject } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
+import { useId, useState } from "react";
 import type { FormIconName } from "./FormIcon.tsx";
 import { FormIcon } from "./FormIcon.tsx";
 import type { Sentence } from "./model.ts";
 
+const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" };
+
 // ─── Header and layout ────────────────────────────────────────────────────────────────────────
 
 /**
- * The page's title and one sentence on what it makes. The page it belongs to is one link above the
- * title: a single level needs no trail and no separator glyph. With `icon`, the object's icon on its
- * plate before the title (3.1).
+ * The page's title and one sentence on what it makes, the page it belongs to one link above (the
+ * lab never navigates, so the parent is drawn as a link and goes nowhere).
  */
 export function FormHeader({
   title,
@@ -44,30 +58,21 @@ export function FormHeader({
   icon?: FormIconName;
 }) {
   return (
-    <header className="lf-head">
-      <nav aria-label="Breadcrumbs" className="lf-crumbs">
-        <span className="lf-crumb-parent">{parent}</span>
-      </nav>
-      <div className="lf-head-row">
-        {icon ? (
-          <span className="lf-head-plate" aria-hidden="true">
-            <FormIcon name={icon} size={24} />
-          </span>
-        ) : null}
-        <div className="lf-head-words">
-          <h1 className="lf-title">{title}</h1>
-          <p className="lf-line">{line}</p>
-        </div>
-      </div>
-    </header>
+    <LibraryFormHeader
+      className="lf-head"
+      title={title}
+      line={line}
+      icon={icon ? <FormIcon name={icon} size={24} /> : undefined}
+      parent={
+        <nav aria-label="Breadcrumbs" className="lf-crumbs">
+          <span className="lf-crumb-parent">{parent}</span>
+        </nav>
+      }
+    />
   );
 }
 
-/**
- * Questions on the left at a readable measure, the outcome rail on the right, sticky (3.1). Under
- * the rail's width the rail's contents follow the questions and the action bar sticks to the bottom
- * of the viewport, with the page keeping its height so it never covers a focused control (3.7).
- */
+/** The library's FormLayout, its rail named "What this does". */
 export function FormLayout({
   layoutRef,
   wide,
@@ -84,24 +89,21 @@ export function FormLayout({
   busy: boolean;
 }) {
   return (
-    <div
+    <LibraryFormLayout
       ref={layoutRef}
-      className="lf-layout"
-      data-wide={wide || undefined}
-      data-busy={busy || undefined}
-    >
-      <FormColumn className="lf-questions">{questions}</FormColumn>
-      <aside className="lf-rail" aria-label="What this does">
-        <div className="lf-rail-inner">{rail}</div>
-      </aside>
-      {wide ? null : bar}
-    </div>
+      wide={wide}
+      busy={busy}
+      railLabel="What this does"
+      questions={questions}
+      rail={rail}
+      bar={bar}
+    />
   );
 }
 
 // ─── Questions ────────────────────────────────────────────────────────────────────────────────
 
-/** One question (3.1), its words as the heading. No number: the order is not the content. */
+/** One question, its words as the heading. No number: the order is not the content. */
 export function FormSection({
   question,
   help,
@@ -113,21 +115,14 @@ export function FormSection({
   children: ReactNode;
   flagged?: boolean;
 }) {
-  const id = useId();
   return (
-    <section
-      className="lf-section"
-      aria-labelledby={id}
+    <LibraryFormSection
+      question={question}
+      help={help}
       data-flagged={flagged || undefined}
     >
-      <div className="lf-section-head">
-        <h2 id={id} className="lf-question">
-          {question}
-        </h2>
-        {help}
-      </div>
-      <div className="lf-section-body">{children}</div>
-    </section>
+      {children}
+    </LibraryFormSection>
   );
 }
 
@@ -142,13 +137,12 @@ export function StatementRow({
   fact?: ReactNode;
 }) {
   return (
-    <p className="lf-statement">
-      <span className="lf-statement-icon" aria-hidden="true">
-        <FormIcon name={icon} size={20} />
-      </span>
-      <span className="lf-statement-words">{children}</span>
-      {fact ? <span className="lf-statement-fact">{fact}</span> : null}
-    </p>
+    <LibraryStatementRow
+      icon={<FormIcon name={icon} size={20} />}
+      action={fact}
+    >
+      {children}
+    </LibraryStatementRow>
   );
 }
 
@@ -171,11 +165,7 @@ export interface ChoiceOption<V extends string> {
   warn?: string;
 }
 
-/**
- * A choice of a few (3.6): a radio list, one option per row with its radio at the start, so arrows
- * move between them and nothing is built by hand. Not a row of same-shaped tiles: the options read
- * down like a list. Selected is the selection ground, never the accent.
- */
+/** A choice of a few (3.6), as the library's radio ChoiceCards. */
 export function ChoiceCards<V extends string>({
   label,
   name,
@@ -189,69 +179,29 @@ export function ChoiceCards<V extends string>({
   options: readonly ChoiceOption<V>[];
   onChange: (value: V) => void;
 }) {
-  const glyphs = options.some((o) => o.glyph);
   return (
-    <fieldset className="lf-cards" data-glyphs={glyphs || undefined}>
-      <legend className="sr-only">{label}</legend>
-      {options.map((option) => {
-        const checked = option.value === value;
-        return (
-          <label
-            key={option.value}
-            className="lf-card"
-            data-checked={checked || undefined}
-            data-unavailable={option.unavailable ? true : undefined}
-          >
-            <input
-              type="radio"
-              className="lf-card-input"
-              name={name}
-              value={option.value}
-              checked={checked}
-              disabled={Boolean(option.unavailable)}
-              onChange={() => {
-                onChange(option.value);
-              }}
-            />
-            <span className="lf-card-dot" aria-hidden="true" />
-            <span className="lf-card-title">
-              {option.title}
-              {option.term ? (
-                <span className="lf-term"> {option.term}</span>
-              ) : null}
-            </span>
-            <span className="lf-card-line">
-              {option.unavailable ?? option.line}
-            </span>
-            {option.fact && !option.unavailable ? (
-              <span className="lf-card-fact">{option.fact}</span>
-            ) : null}
-            {option.used !== undefined && !option.unavailable ? (
-              <span className="lf-card-bar" aria-hidden="true">
-                <span
-                  className="lf-card-bar-fill"
-                  style={{ "--v": option.used } as CSSProperties}
-                />
-              </span>
-            ) : null}
-            {option.warn && !option.unavailable ? (
-              <span className="lf-card-warn">
-                <FormIcon name="warning" />
-                {option.warn}
-              </span>
-            ) : null}
-            {option.recommended ? (
-              <span className="lf-recommended">Recommended</span>
-            ) : null}
-            {option.glyph ? (
-              <span className="lf-card-glyph" aria-hidden="true">
-                {option.glyph}
-              </span>
-            ) : null}
-          </label>
-        );
-      })}
-    </fieldset>
+    <LibraryChoiceCards<V>
+      aria-label={label}
+      name={name}
+      value={value}
+      onValueChange={onChange}
+    >
+      {options.map((option) => (
+        <ChoiceCard
+          key={option.value}
+          value={option.value}
+          title={option.title}
+          term={option.term}
+          line={option.line}
+          fact={option.fact}
+          used={option.used}
+          warning={option.warn}
+          recommended={option.recommended ? "Recommended" : undefined}
+          unavailable={option.unavailable}
+          glyph={option.glyph}
+        />
+      ))}
+    </LibraryChoiceCards>
   );
 }
 
@@ -279,10 +229,9 @@ export interface DriveGroup {
 }
 
 /**
- * The devices to choose from (redesign-add-storage 1.3), one row per device in its group: a radio for
- * one disk, a checkbox for several. Each row draws the disk as its kind, then its size large, its
- * model, its device in mono and its serial number, so a person can tell the new 4 TB drive from the
- * old SSD. Rows apart by hairlines, the chosen one on the selection ground (never the accent).
+ * The devices to choose from (redesign-add-storage 1.3), as the library's ChoiceCards in their
+ * groups: radio cards for one disk, checkbox cards for several, each with the disk drawn as its kind,
+ * its size large, its model, its device in mono and its serial number.
  */
 export function DriveCards({
   label,
@@ -301,94 +250,61 @@ export function DriveCards({
   value: readonly string[];
   onChange: (value: string[]) => void;
   flagged?: boolean;
-  /** The error under the list, so each input is described by it. */
+  /** The error under the list, so the choice is described by it. */
   errorId?: string;
 }) {
-  const id = useId();
-  return (
-    <fieldset
-      className="lf-drives"
-      data-flagged={flagged || undefined}
-      aria-describedby={errorId}
-    >
-      <legend className="sr-only">{label}</legend>
-      {groups.map((group) => (
-        <div
-          key={group.id}
-          className="lf-drive-group"
-          role="group"
-          aria-labelledby={`${id}-${group.id}`}
+  const cards = groups.map((group) => (
+    <ChoiceCardGroup key={group.id} heading={group.heading}>
+      {group.options.map((option) => (
+        <ChoiceCard
+          key={option.value}
+          value={option.value}
+          title={option.size}
+          term={option.kind}
+          titleSize="large"
+          picture={option.picture}
+          line={option.model}
         >
-          <p id={`${id}-${group.id}`} className="lf-drive-heading">
-            {group.heading}
-          </p>
-          <div className="lf-drive-list">
-            {group.options.map((option) => {
-              const checked = value.includes(option.value);
-              return (
-                <label
-                  key={option.value}
-                  className="lf-drive"
-                  data-checked={checked || undefined}
-                >
-                  <input
-                    type={multiple ? "checkbox" : "radio"}
-                    className="lf-card-input"
-                    name={name}
-                    value={option.value}
-                    checked={checked}
-                    onChange={(event) => {
-                      if (!multiple) {
-                        onChange([option.value]);
-                        return;
-                      }
-                      onChange(
-                        event.target.checked
-                          ? [...value, option.value]
-                          : value.filter((v) => v !== option.value),
-                      );
-                    }}
-                  />
-                  {multiple ? (
-                    <span className="lf-chip-box" aria-hidden="true">
-                      <svg viewBox="0 0 24 24">
-                        <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} />
-                      </svg>
-                    </span>
-                  ) : (
-                    <span className="lf-card-dot" aria-hidden="true" />
-                  )}
-                  <span className="lf-drive-picture" aria-hidden="true">
-                    {option.picture}
-                  </span>
-                  <span className="lf-drive-words">
-                    <span className="lf-drive-size">
-                      {option.size}{" "}
-                      <span className="lf-drive-kind">{option.kind}</span>
-                    </span>
-                    {option.model ? (
-                      <span className="lf-drive-model">{option.model}</span>
-                    ) : null}
-                    <span className="lf-drive-ids">
-                      <code className="lf-drive-device">{option.device}</code>
-                      {option.serial ? (
-                        <span className="lf-drive-serial">
-                          Serial number{" "}
-                          <span className="lf-mono">{option.serial}</span>
-                        </span>
-                      ) : null}
-                    </span>
-                    {option.holds ? (
-                      <span className="lf-drive-holds">{option.holds}</span>
-                    ) : null}
-                  </span>
-                </label>
-              );
-            })}
-          </div>
-        </div>
+          <span className="lf-drive-ids">
+            <code className="lf-drive-device">{option.device}</code>
+            {option.serial ? (
+              <span className="lf-drive-serial">
+                Serial number <span className="lf-mono">{option.serial}</span>
+              </span>
+            ) : null}
+          </span>
+          {option.holds ? (
+            <span className="lf-drive-holds">{option.holds}</span>
+          ) : null}
+        </ChoiceCard>
       ))}
-    </fieldset>
+    </ChoiceCardGroup>
+  ));
+  return multiple ? (
+    <LibraryChoiceCards
+      type="checkbox"
+      aria-label={label}
+      aria-describedby={errorId}
+      invalid={flagged}
+      name={name}
+      value={value}
+      onValueChange={onChange}
+    >
+      {cards}
+    </LibraryChoiceCards>
+  ) : (
+    <LibraryChoiceCards
+      aria-label={label}
+      aria-describedby={errorId}
+      invalid={flagged}
+      name={name}
+      value={value[0] ?? null}
+      onValueChange={(next) => {
+        onChange([next]);
+      }}
+    >
+      {cards}
+    </LibraryChoiceCards>
   );
 }
 
@@ -448,10 +364,7 @@ export function ToggleCard({
   );
 }
 
-/**
- * Pro options for one question, named for what is inside (3.5), saying when it hides a change. The
- * count glides: the old number leaves upward as the new one arrives.
- */
+/** Pro options for one question (3.5), named for what is inside, saying when it hides a change. */
 export function MoreOptions({
   what,
   changed,
@@ -466,23 +379,15 @@ export function MoreOptions({
   children: ReactNode;
 }) {
   return (
-    <Disclosure open={open} onOpenChange={onOpenChange} className="lf-more">
-      <DisclosureTrigger>
-        More options: {what}
-        {changed > 0 ? (
-          <span className="lf-more-changed">
-            {", "}
-            <span key={changed} className="lf-count">
-              {changed}
-            </span>{" "}
-            changed
-          </span>
-        ) : null}
-      </DisclosureTrigger>
-      <DisclosurePanel>
-        <div className="lf-more-body">{children}</div>
-      </DisclosurePanel>
-    </Disclosure>
+    <LibraryMoreOptions
+      label={`More options: ${what}`}
+      changed={changed}
+      changedLabel={`, ${String(changed)} changed`}
+      open={open}
+      onOpenChange={onOpenChange}
+    >
+      {children}
+    </LibraryMoreOptions>
   );
 }
 
@@ -581,9 +486,7 @@ function SentenceWords({ parts }: { parts: string[] }) {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <strong key={`b${String(i)}:${part}`} className="lf-strong">
-            {part}
-          </strong>
+          <strong key={`b${String(i)}:${part}`}>{part}</strong>
         ) : (
           <span key={`p${String(i)}:${part}`}>{part}</span>
         ),
@@ -592,12 +495,30 @@ function SentenceWords({ parts }: { parts: string[] }) {
   );
 }
 
-/**
- * The live consequence summary (3.7): one fact per sentence, generated from the answers. What is
- * there when the page opens is simply there. Afterwards, in answer to the person: a new sentence
- * fades in, a removed one leaves and gives up its height, a changed one crossfades its words (7.4
- * "A summary sentence changes").
- */
+/** The model's sentences as the library's consequences: odd parts are the object names, in bold. */
+function consequences(
+  sentences: readonly Sentence[],
+  iconFor?: Partial<Record<Sentence["icon"], FormIconName>>,
+): Consequence[] {
+  return sentences.map((s) => ({
+    id: s.id,
+    words: s.parts.join(""),
+    content: <SentenceWords parts={s.parts} />,
+    tone: s.tone ?? "default",
+    icon: <FormIcon name={iconFor?.[s.icon] ?? SENTENCE_ICON[s.icon]} />,
+    action: s.copy ? (
+      <CopyButton
+        text={s.copy.text}
+        label={s.copy.label}
+        copiedLabel="Copied"
+        selectedLabel="Selected. Press Ctrl+C to copy."
+        size="icon-sm"
+      />
+    ) : undefined,
+  }));
+}
+
+/** The live consequence summary (3.7), from the model's sentences. */
 export function ConsequenceList({
   sentences,
   iconFor,
@@ -606,61 +527,15 @@ export function ConsequenceList({
   /** Icons that differ from the shared ones for this form. */
   iconFor?: Partial<Record<Sentence["icon"], FormIconName>>;
 }) {
-  const { entries, left } = useLeavingItems(sentences, (s) => s.id);
-  // The sentences and their words as the page opened with them: those never animate in.
-  const [opened] = useState(
-    () =>
-      new Set(sentences.flatMap((s) => [s.id, `${s.id}|${s.parts.join("")}`])),
-  );
   return (
-    <ul className="lf-sum" aria-label="What pressing the button does">
-      {entries.map(({ key, item, leaving }) => (
-        <LeavingItem
-          key={key}
-          leaving={leaving}
-          onLeft={() => {
-            left(key);
-          }}
-          className={opened.has(key) ? "lf-sum-item" : "lf-sum-item lf-arrive"}
-          data-tone={item.tone}
-        >
-          <div className="lf-sum-row">
-            <span className="lf-sum-icon" aria-hidden="true">
-              <FormIcon
-                name={iconFor?.[item.icon] ?? SENTENCE_ICON[item.icon]}
-              />
-            </span>
-            <span
-              key={item.parts.join("")}
-              className={
-                opened.has(`${item.id}|${item.parts.join("")}`)
-                  ? "lf-sum-words"
-                  : "lf-sum-words lf-fade"
-              }
-            >
-              <SentenceWords parts={item.parts} />
-            </span>
-            {item.copy ? (
-              <CopyButton
-                text={item.copy.text}
-                label={item.copy.label}
-                copiedLabel="Copied"
-                selectedLabel="Selected. Press Ctrl+C to copy."
-                size="icon-sm"
-                className="lf-sum-copy"
-              />
-            ) : null}
-          </div>
-        </LeavingItem>
-      ))}
-    </ul>
+    <LibraryConsequenceList
+      aria-label="What pressing the button does"
+      items={consequences(sentences, iconFor)}
+    />
   );
 }
 
-/**
- * The error summary (3.8): shown after a press of the primary finds problems, focused once, one
- * link per problem that moves focus to its field.
- */
+/** The error summary (3.8), its count in words. */
 export function ErrorSummary({
   problems,
   attempt,
@@ -671,45 +546,17 @@ export function ErrorSummary({
   attempt: number;
   onGo: (field: string) => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (attempt > 0) {
-      ref.current?.focus();
-    }
-  }, [attempt]);
-  if (problems.length === 0) {
-    return null;
-  }
   return (
-    <div
-      key={attempt}
-      ref={ref}
-      tabIndex={-1}
-      role="alert"
-      className="lf-errors"
-    >
-      <p className="lf-errors-title">
-        <FormIcon name="error" />
-        {problems.length === 1
+    <LibraryErrorSummary
+      title={
+        problems.length === 1
           ? "There is 1 thing to fix."
-          : `There are ${problems.length} things to fix.`}
-      </p>
-      <ul className="lf-errors-list">
-        {problems.map((p) => (
-          <li key={p.field}>
-            <button
-              type="button"
-              className="lf-errors-link"
-              onClick={() => {
-                onGo(p.field);
-              }}
-            >
-              {p.text}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
+          : `There are ${String(problems.length)} things to fix.`
+      }
+      problems={problems.map((p) => ({ id: p.field, message: p.text }))}
+      attempt={attempt}
+      onGo={onGo}
+    />
   );
 }
 
@@ -727,70 +574,46 @@ export function ActionBar({
   disabled?: boolean;
   narrow?: { first: ReactNode; onReview: () => void };
 }) {
-  const mac =
-    typeof navigator !== "undefined" && /Mac/u.test(navigator.platform);
-  const buttons = (
-    <div className="lf-actions">
-      <Button
-        variant="primary"
-        size="lg"
-        className="lf-primary"
-        onClick={onPrimary}
-        disabled={disabled}
-        aria-keyshortcuts={mac ? "Meta+Enter" : "Control+Enter"}
-      >
-        <span className="lf-primary-words">{primary}</span>
-        <kbd className="lf-kbd" aria-hidden="true">
-          {mac ? "⌘ Enter" : "Ctrl Enter"}
-        </kbd>
-      </Button>
-      <Button variant="ghost" size="lg" onClick={onCancel} disabled={disabled}>
-        Cancel
-      </Button>
-    </div>
-  );
-  if (!narrow) {
-    return buttons;
-  }
   return (
-    <div className="lf-bar" role="region" aria-label="Create">
-      <div className="lf-bar-inner">
-        <p className="lf-bar-first">{narrow.first}</p>
-        <button
-          type="button"
-          className="lf-bar-review"
-          onClick={narrow.onReview}
-        >
-          Review
-        </button>
-        {buttons}
-      </div>
-    </div>
+    <LibraryActionBar
+      primaryLabel={primary}
+      onPrimary={onPrimary}
+      cancelLabel="Cancel"
+      onCancel={onCancel}
+      shortcut={SHORTCUT}
+      pending={disabled}
+      {...(narrow
+        ? {
+            placement: "bar" as const,
+            summary: narrow.first,
+            reviewLabel: "Review",
+            onReview: narrow.onReview,
+            role: "region",
+            "aria-label": "Create",
+          }
+        : {})}
+    />
   );
 }
 
 // ─── The run and its end ──────────────────────────────────────────────────────────────────────
 
-export type StepState = "waiting" | "running" | "done" | "failed";
+export type StepState = RunStepState;
 
-export interface RunStep {
-  id: string;
+export interface RunStep extends LibraryRunStep {
   label: string;
-  state: StepState;
 }
 
-const STEP_WORD: Record<StepState, string> = {
+const STEP_WORD = {
   waiting: "Waiting",
   running: "Running",
   done: "Done",
   failed: "Failed",
-};
+} as const;
 
 /**
- * The run in place of the summary (3.9, 7.4 "The run"), a checklist rather than a numbered
- * stepper: a step still to come is an empty circle; the step in progress has a ring that fills over
- * the step's expected time; a finished step is OK's check, drawn as it lands; a failed one is the
- * critical cross. Every state also has its word.
+ * The run in place of the summary (3.9), a checklist rather than a numbered stepper. With `accent`
+ * the step in progress takes the accent ring and word (redesign-add-storage 1.6); without it, Sky.
  */
 export function RunSteps({
   steps,
@@ -799,56 +622,16 @@ export function RunSteps({
 }: {
   steps: RunStep[];
   stepMs: number;
-  /** The step in progress in the accent (redesign-add-storage 1.6): its ring and its word. */
   accent?: boolean;
 }) {
   return (
-    <ol
-      className="lf-run"
-      data-accent={accent || undefined}
+    <LibraryRunSteps
       aria-label="Steps"
-      style={{ "--step-ms": `${stepMs}ms` } as CSSProperties}
-    >
-      {steps.map((step) => (
-        <li
-          key={step.id}
-          className="lf-run-step"
-          data-state={step.state}
-          aria-current={step.state === "running" ? "step" : undefined}
-        >
-          <span className="lf-run-disc" aria-hidden="true">
-            <svg viewBox="0 0 32 32" className="lf-run-svg">
-              <circle className="lf-run-face" cx="16" cy="16" r="11.5" />
-              <circle
-                className="lf-run-ring"
-                cx="16"
-                cy="16"
-                r="15"
-                pathLength={1}
-              />
-              {step.state === "done" ? (
-                <path
-                  className="lf-run-check"
-                  d="m11 16.5 3.5 3.5 6.5-7.5"
-                  pathLength={1}
-                />
-              ) : null}
-              {step.state === "failed" ? (
-                <path className="lf-run-cross" d="m12 12 8 8M20 12l-8 8" />
-              ) : null}
-            </svg>
-          </span>
-          <span className="lf-run-label">{step.label}</span>
-          <span className="lf-run-word">{STEP_WORD[step.state]}</span>
-        </li>
-      ))}
-      <li className="sr-only" role="status">
-        {steps
-          .filter((s) => s.state !== "waiting")
-          .map((s) => `${s.label}: ${STEP_WORD[s.state]}`)
-          .at(-1)}
-      </li>
-    </ol>
+      steps={steps}
+      stateWords={STEP_WORD}
+      stepMs={stepMs}
+      ring={accent ? "accent" : "selected"}
+    />
   );
 }
 
@@ -920,7 +703,7 @@ export function SettingRow({
 
 /**
  * The full summary on a narrow screen (3.7: "Review opens the full summary as a sheet"), the same
- * way on every form: the picture, the sentences and the action bar, in a dialog.
+ * way on every form: the picture, the sentences and the action bar, in the library's sheet.
  */
 export function ReviewSheet({
   open,
@@ -940,24 +723,24 @@ export function ReviewSheet({
   onPrimary: () => void;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="lf-sheet">
-        <DialogHeader>
-          <DialogTitle>What this does</DialogTitle>
-        </DialogHeader>
-        {picture}
-        <ConsequenceList sentences={sentences} iconFor={iconFor} />
-        <ActionBar
-          primary={primary}
-          onPrimary={() => {
-            onOpenChange(false);
-            onPrimary();
-          }}
-          onCancel={() => {
-            onOpenChange(false);
-          }}
-        />
-      </DialogContent>
-    </Dialog>
+    <FormReviewSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title="What this does"
+      className="lf-sheet"
+    >
+      {picture}
+      <ConsequenceList sentences={sentences} iconFor={iconFor} />
+      <ActionBar
+        primary={primary}
+        onPrimary={() => {
+          onOpenChange(false);
+          onPrimary();
+        }}
+        onCancel={() => {
+          onOpenChange(false);
+        }}
+      />
+    </FormReviewSheet>
   );
 }

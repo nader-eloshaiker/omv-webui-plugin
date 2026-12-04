@@ -25,8 +25,8 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import type { KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { EraseDialog } from "./EraseDialog.tsx";
 import type { FormIconName } from "./FormIcon.tsx";
@@ -49,7 +49,7 @@ import {
   Tip,
 } from "./parts.tsx";
 import type { StorageState } from "./states.ts";
-import { useFocusOnPhase, useWide } from "./states.ts";
+import { useFocusOnPhase } from "./states.ts";
 import type {
   BlockedDevice,
   Format,
@@ -294,7 +294,7 @@ export function AddStorage({
     return progress(all, state === "done" ? all.length : 0, "waiting");
   });
   const layoutRef = useRef<HTMLDivElement>(null);
-  const wide = useWide(layoutRef);
+  const wide = useFormLayoutWide(layoutRef);
   const disksRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
   const railHeadingId = useId();
@@ -374,15 +374,10 @@ export function AddStorage({
 
   const go = () => {
     disksRef.current
-      ?.querySelector<HTMLInputElement>("input:not(:disabled)")
+      ?.querySelector<HTMLElement>(
+        "[data-slot=choice-card-control]:not([data-disabled])",
+      )
       ?.focus();
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      submit();
-    }
   };
 
   const look = () => {
@@ -504,7 +499,7 @@ export function AddStorage({
   });
 
   const questions = (
-    <div className="lf-form" inert={busy || undefined} onKeyDown={onKeyDown}>
+    <div className="lf-form" inert={busy || undefined}>
       <a className="lf-skip" href={`#${railHeadingId}`}>
         Skip to summary
       </a>

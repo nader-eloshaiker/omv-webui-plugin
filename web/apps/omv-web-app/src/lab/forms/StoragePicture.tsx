@@ -2,13 +2,12 @@
 // The Add storage pictures (docs/design/redesign-add-storage.md 1.4 and 1.5): development only
 // (UI-11). The outcome picture draws the chosen disk as its kind, the band that says it is erased and
 // formatted, the new storage with its size and the shared folders it is ready for; with several disks
-// they stand side by side and join through the way's glyph. The erase picture, for the confirmation,
-// draws what is lost: the old file system on the disk, its cells left blank.
+// they stand side by side and join through the way's glyph. The erase picture of the confirmation is
+// the library's (ErasePicture, ErasedDisks).
 //
-// Both are aria-hidden: the consequence summary and the dialog's words say the same facts. JSX from
+// It is aria-hidden: the consequence summary says the same facts. JSX from
 // props, never an SVG string (UI-2); geometry reaches the CSS as custom properties (UI-1).
 import { DrivePicture, Icon } from "@omv-webui/react-ui-components";
-import type { CSSProperties } from "react";
 import { fit, useLight } from "./lineage.ts";
 import { Line, Node } from "./LineageStrip.tsx";
 import type { Format, StorageDevice, Way } from "./storageModel.ts";
@@ -349,93 +348,6 @@ export function StoragePicture({
           pathLength={1}
         />
       ) : null}
-    </svg>
-  );
-}
-
-// ─── The erase picture, for the confirmation ─────────────────────────────────────────────────
-
-const CELLS = 10;
-
-/**
- * What erasing loses (1.5, in DeletePicture's language): the disk as its kind and, beside it, what is
- * on it as a block whose cells are left blank. A disk that holds nothing shows its blank block with
- * "Nothing found on it". The cells empty once, in answer to the dialog opening; the drawing at rest
- * is the finished state.
- */
-export function ErasePicture({
-  device,
-  small = false,
-}: {
-  device: StorageDevice;
-  small?: boolean;
-}) {
-  const w = small ? 40 : 52;
-  const h = small ? 56 : 72;
-  const holds = device.holds;
-  const what = holds
-    ? `${holds.name}, ${holds.type}`
-    : device.raid
-      ? "Nothing found on the array"
-      : "Nothing found on it";
-  const blockX = w + 16;
-  const blockW = CELLS * 13 + 14;
-  const top = (h - 48) / 2;
-  return (
-    <svg
-      className="lf-erase-picture"
-      width={blockX + blockW + 2}
-      height={h}
-      viewBox={`0 0 ${String(blockX + blockW + 2)} ${String(h)}`}
-      aria-hidden="true"
-      data-holds={holds ? true : undefined}
-    >
-      {device.kind === "raid" ? (
-        <g>
-          <rect
-            className="lf-node-plate"
-            x={1}
-            y={(h - 44) / 2}
-            width={w - 2}
-            height={44}
-            rx={8}
-          />
-          <g
-            transform={`translate(${String(w / 2 - 10)} ${String(h / 2 - 10)})`}
-          >
-            <Icon name="raid-array" size={20} motion="none" />
-          </g>
-        </g>
-      ) : (
-        <DrivePicture kind={device.kind} size={small ? "tile" : "large"} />
-      )}
-      <path
-        className="lf-erase-link"
-        d={`M ${String(w + 3)} ${String(h / 2)} H ${String(blockX - 2)}`}
-      />
-      <rect
-        className="lf-erase-block"
-        x={blockX}
-        y={top}
-        width={blockW}
-        height={48}
-        rx={6}
-      />
-      <text className="lf-erase-what" x={blockX + 8} y={top + 18}>
-        {fit(what, 22)}
-      </text>
-      {Array.from({ length: CELLS }, (_, i) => (
-        <rect
-          key={`cell-${String(i)}`}
-          className="lf-erase-cell"
-          x={blockX + 7 + i * 13}
-          y={top + 27}
-          width={10}
-          height={12}
-          rx={2}
-          style={{ "--i": i } as CSSProperties}
-        />
-      ))}
     </svg>
   );
 }

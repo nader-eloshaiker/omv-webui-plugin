@@ -187,3 +187,18 @@ export * from "./components/panel/panel";
 export { panelClass } from "./components/panel/panel-class";
 export * from "./components/scan-line/scan-line";
 export * from "./components/shortcuts/shortcuts";
+
+// The form pattern (rethink 3, redesign-add-storage 1): the page, its questions, the outcome rail
+// and the erase confirmation's drawing.
+export * from "./components/action-bar/action-bar";
+export * from "./components/choice-cards/choice-cards";
+export * from "./components/consequence-list/consequence-list";
+export * from "./components/erase-picture/erase-picture";
+export * from "./components/error-summary/error-summary";
+export * from "./components/form-header/form-header";
+export * from "./components/form-layout/form-layout";
+export * from "./components/form-layout/use-form-layout-wide";
+export * from "./components/form-section/form-section";
+export * from "./components/more-options/more-options";
+export * from "./components/run-steps/run-steps";
+export * from "./components/statement-row/statement-row";

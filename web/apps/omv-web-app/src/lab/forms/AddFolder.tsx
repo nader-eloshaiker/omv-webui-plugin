@@ -11,8 +11,8 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import type { KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { AccessRow } from "./AccessRows.tsx";
 import { AccessRows } from "./AccessRows.tsx";
@@ -61,7 +61,7 @@ import {
   ToggleCard,
 } from "./parts.tsx";
 import type { FolderState } from "./states.ts";
-import { useFocusOnPhase, useWide } from "./states.ts";
+import { useFocusOnPhase } from "./states.ts";
 
 type Phase = "edit" | "run" | "done" | "failed";
 
@@ -174,7 +174,7 @@ export function AddFolder({
   });
   const [live, setLive] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
-  const wide = useWide(layoutRef);
+  const wide = useFormLayoutWide(layoutRef);
   const nameRef = useRef<HTMLInputElement>(null);
   const whoRef = useRef<HTMLDivElement>(null);
   const computerRef = useRef<HTMLInputElement>(null);
@@ -266,16 +266,13 @@ export function AddFolder({
     if (field === "name") {
       nameRef.current?.focus();
     } else if (field === "who") {
-      whoRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+      whoRef.current
+        ?.querySelector<HTMLElement>(
+          "[data-slot=choice-card-control][data-checked]",
+        )
+        ?.focus();
     } else {
       computerRef.current?.focus();
-    }
-  };
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      submit();
     }
   };
 
@@ -319,7 +316,7 @@ export function AddFolder({
   );
 
   const questions = (
-    <div className="lf-form" inert={busy || undefined} onKeyDown={onKeyDown}>
+    <div className="lf-form" inert={busy || undefined}>
       <a className="lf-skip" href={`#${railHeadingId}`}>
         Skip to summary
       </a>
