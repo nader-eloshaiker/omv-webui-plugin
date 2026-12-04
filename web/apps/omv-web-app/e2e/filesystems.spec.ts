@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // File systems and Flow A in the production build, under the snippet's headers (UI-1, Trusted Types
-// enforced), on the app's remembering file-system mock (phase 5 file-systems design 1 to 7): the list
-// from the menu, a file system's page with its refusal and its report read only on request, Flow A from
-// an empty disk to mounted and handed over for sharing, and Combine disks. Nothing is created before the
-// typed name, and never before step 1's re-check. Any CSP or Trusted Types violation, console error,
-// page error or request to another origin fails a test (support/fixtures.ts). Each page is also shown
-// at 320 CSS px without sideways scroll.
+// enforced), on the app's remembering file-system mock (phase 5 file-systems design 1 to 7): the
+// list from the menu, one table with what is found on the disks, a file system's page with its
+// refusal and its report read only on request, Flow A from an empty disk to mounted and handed over
+// for sharing, and Combine disks. Nothing is created before the typed name, and never before step
+// 1's re-check. Any CSP or Trusted Types violation, console error, page error or request to another
+// origin fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways
+// scroll.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
@@ -62,10 +63,12 @@ test("the File systems list from the menu, with what is found and the mount dial
   await expect(
     table.getByRole("link", { name: "Open file system EXT4 on /dev/sda1" }),
   ).toBeVisible();
-  const found = page.getByRole("table", {
-    name: copy.filesystems.found.tableLabel,
-  });
-  const mount = found.getByRole("button", { name: "Mount cidata" });
+  // One table: what is found on the disks is its second group, with "Mount…" on each row.
+  await expect(table.getByText(copy.filesystems.group.found)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Combine disks (BTRFS)" }),
+  ).toHaveCount(0);
+  const mount = table.getByRole("button", { name: "Mount cidata" });
   await mount.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Mount cidata" });
@@ -77,7 +80,7 @@ test("the File systems list from the menu, with what is found and the mount dial
   expect(calls).not.toContain("FileSystemMgmt.getDetails");
   // At a phone's width a device name stays whole: "/dev/sr0" is one line, not a character per line.
   await page.setViewportSize({ width: 390, height: 800 });
-  const sr0 = found.getByText("/dev/sr0", { exact: true });
+  const sr0 = table.getByText("/dev/sr0", { exact: true });
   const box = await sr0.boundingBox();
   const fontSize = await sr0.evaluate((el) =>
     Number.parseFloat(getComputedStyle(el).fontSize),

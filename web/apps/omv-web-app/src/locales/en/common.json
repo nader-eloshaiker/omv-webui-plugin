@@ -2904,45 +2904,34 @@
   "filesystems": {
     "title": "File systems",
     "documentTitle": "File systems",
-    "intro": "A file system is how a disk stores files. Shared folders live on a file system, so it must be mounted for its folders to be reached.",
     "add": "Add storage",
-    "addMulti": "Combine disks (BTRFS)",
+    "toolbar": "File system actions",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
-    "readAt": "Read at {{time}}.",
-    "loading": "Loading the file systems…",
+    "readAt": "Read at {{time}}",
     "loadFailed": "Could not read the file systems.",
-    "empty": "There is no storage for files yet. Add a disk and create a file system on it to start.",
-    "rollUp_one": "{{count}} of {{total}} file system: {{status}}",
-    "rollUp_other": "{{count}} of {{total}} file systems: {{status}}",
     "tableLabel": "File systems",
     "col": {
       "name": "File system",
-      "state": "State",
+      "status": "Status",
+      "why": "Why",
+      "space": "Space",
       "usage": "Usage",
-      "type": "Type",
+      "folders": "Shared folders",
       "on": "On",
-      "usedBy": "Used by"
+      "actions": "Actions"
     },
     "open": "Open file system {{name}}",
     "noReading": "No reading",
     "diskGone": "Disk not connected",
-    "usedBy": {
-      "yes": "Shared folders or other settings",
-      "no": "Nothing"
-    },
-    "usedByNote": "Used by: whether shared folders or other settings use the file system. Its page says which.",
     "showProgress": "Show progress",
     "noId": "This file system has no ID this page can use. Manage it in the classic interface.",
     "zfsLine": "Part of ZFS pool {{pool}}. ZFS file systems are managed on the ZFS pages.",
     "system": {
       "name": "System drive",
-      "line": "Where openmediavault is installed. It is managed by the system, not here."
+      "line": "Where openmediavault is installed"
     },
     "found": {
-      "title": "Found on the disks, not mounted",
-      "intro": "These file systems are on the disks but not set up on this NAS. Mount one to use its files. Mounting changes nothing on the disk.",
-      "tableLabel": "File systems found on the disks",
       "mount": "Mount…",
       "mountName": "Mount {{name}}",
       "cannotMount": "This NAS cannot mount {{type}} file systems.",
@@ -2960,7 +2949,73 @@
     "zfsUnknown_one": "{{count}} ZFS file system is not known to OMV yet, for example one made outside the NAS's pages. Add it with Discover in the classic interface.",
     "zfsUnknown_other": "{{count}} ZFS file systems are not known to OMV yet, for example ones made outside the NAS's pages. Add them with Discover in the classic interface.",
     "zfsUnknownLink": "ZFS in the classic interface",
-    "openZfs": "Open ZFS file system {{name}}"
+    "openZfs": "Open ZFS file system {{name}}",
+    "summary": {
+      "reading": "Reading the file systems…",
+      "count_one": "{{count}} file system.",
+      "count_other": "{{count}} file systems.",
+      "onlySystem": "Only the system drive is mounted.",
+      "one": {
+        "missing": "{{name}} is missing: its disk may be disconnected or have failed.",
+        "notMounted": "{{name}} is not mounted, so its files cannot be reached.",
+        "full": "{{name}} is full: nothing more can be written to it.",
+        "pastLevel": "{{name}} is {{percent}} full, past its warning level of {{level}}.",
+        "unread": "How full {{name}} is could not be read."
+      },
+      "several": {
+        "missing": "{{count}} file systems are missing: their disks may be disconnected or have failed.",
+        "notMounted": "{{count}} file systems are not mounted, so their files cannot be reached.",
+        "full": "{{count}} file systems are full: nothing more can be written to them.",
+        "pastLevel": "{{count}} file systems are past their warning level.",
+        "unread": "How full {{count}} file systems are could not be read."
+      },
+      "fullest": "The fullest is {{percent}} full.",
+      "found_one": "1 more was found on a disk and is not mounted.",
+      "found_other": "{{count}} more were found on the disks and are not mounted."
+    },
+    "group": {
+      "mounted": "Mounted",
+      "found": "Found on the disks, not mounted",
+      "foundLine": "They are on the disks but not set up on this NAS. Mounting one changes nothing on its disk.",
+      "count_one": "{{count}} file system",
+      "count_other": "{{count}} file systems"
+    },
+    "status": {
+      "missing": "Missing",
+      "notMounted": "Not mounted"
+    },
+    "reason": {
+      "missing": "Its disk may be disconnected or have failed.",
+      "notMounted": "Its files cannot be reached.",
+      "pastLevel": "Past its warning level of {{level}}.",
+      "unread": "How full it is could not be read."
+    },
+    "space": {
+      "notRead": "Not read",
+      "notReadMore": "it is read once it is mounted",
+      "missingMore": "its disk cannot be read"
+    },
+    "folders": {
+      "count_one": "{{count}} folder",
+      "count_other": "{{count}} folders",
+      "label_one": "{{count}} folder, on {{name}}",
+      "label_other": "{{count}} folders, on {{name}}",
+      "none": "None",
+      "noneMore": "no shared folder is kept on it",
+      "other": "In use by other settings",
+      "reading": "Reading…",
+      "failed": "Could not be read",
+      "failedMore": "the shared folders could not be read"
+    },
+    "menu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "folders": "Its shared folders"
+    },
+    "empty": {
+      "title": "There is no storage for shared folders yet",
+      "body": "The system drive is kept for openmediavault. Add storage turns a disk into space for shared folders."
+    }
   },
   "filesystem": {
     "state": {

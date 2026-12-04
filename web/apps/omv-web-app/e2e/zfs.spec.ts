@@ -80,11 +80,10 @@ test("the dashboard, File systems and Disks load with a ZFS pool present", async
   await expect(
     table.getByRole("link", { name: "Open file system EXT4 on /dev/sda1" }),
   ).toBeVisible();
-  await expect(
-    page
-      .getByRole("table", { name: copy.filesystems.found.tableLabel })
-      .getByText("tank/media"),
-  ).toHaveCount(0);
+  // Never in the group found on the disks, and never offered for mounting.
+  await expect(page.getByRole("button", { name: /^Mount tank/ })).toHaveCount(
+    0,
+  );
 
   // Disks: the pool's disks are part of it.
   await openNavGroup(page, "storage");

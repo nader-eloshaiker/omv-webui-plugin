@@ -62,6 +62,7 @@ export function FsUsageView({
   usage,
   label,
   variant = "compact",
+  withStatus = true,
 }: {
   row: Pick<
     ConfiguredFilesystem,
@@ -71,6 +72,8 @@ export function FsUsageView({
   /** What the meter measures, for assistive technology: the file system's name. */
   label: string;
   variant?: "compact" | "default";
+  /** False where a status column beside it already says Warning or Critical and why (the list). */
+  withStatus?: boolean;
 }) {
   const { t } = useTranslation();
   const format = useFormat();
@@ -140,7 +143,7 @@ export function FsUsageView({
             : t("filesystem.usage.cell", { percent, free: formatBytes(free) })
         }
       />
-      {over === null ? null : page ? (
+      {over === null || !withStatus ? null : page ? (
         <span className="text-sm">{over}</span>
       ) : (
         // A cell has no room for the status word: it goes here, with the reason.

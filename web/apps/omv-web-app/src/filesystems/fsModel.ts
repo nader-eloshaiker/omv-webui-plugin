@@ -239,29 +239,6 @@ export function fsUsage(
   });
 }
 
-export type RowStatus = "ok" | "warning" | "critical" | "unknown";
-
-const WORSE: Record<RowStatus, number> = {
-  critical: 3,
-  warning: 2,
-  unknown: 1,
-  ok: 0,
-};
-
-/**
- * One file system's place in the roll-up (1.4): the worse of its state and its usage. A pending mount
- * and one being created count as fine here: the band and the Running pill say those.
- */
-export function rowStatus(state: FsMountState, usage: FsUsage): RowStatus {
-  const fromState: RowStatus =
-    state === "notMounted" || state === "missing" ? "critical" : "ok";
-  const fromUsage: RowStatus =
-    usage === "critical" || usage === "warning" || usage === "unknown"
-      ? usage
-      : "ok";
-  return WORSE[fromUsage] > WORSE[fromState] ? fromUsage : fromState;
-}
-
 // ---- What uses it (0.6) --------------------------------------------------------------------------
 
 export type UsedBy =
@@ -272,11 +249,15 @@ export type UsedBy =
   | { kind: "none" };
 
 /**
- * The shared folders on a file system: by the mount entry's UUID when it was read, else by the folder
- * their mount entry names. `_used` with no folder found is "something else" (Pattern G).
+ * The shared folders on a file system: by the mount entry's UUID when it was read, else by what their
+ * mount entry names (its folder, its stable path or its device, as ShareMgmt.getList reports it with
+ * each folder). `_used` with no folder found is "something else" (Pattern G).
  */
 export function usedBy(
-  row: Pick<ConfiguredFilesystem, "_used" | "mountpoint" | "devicefile">,
+  row: Pick<
+    ConfiguredFilesystem,
+    "_used" | "mountpoint" | "devicefile" | "canonicaldevicefile"
+  >,
   entry: MountEntry | false | undefined,
   shares: { data?: readonly SharedFolder[]; error?: unknown; failed: boolean },
 ): UsedBy {
@@ -289,7 +270,9 @@ export function usedBy(
     entry
       ? folder.mntentref === entry.uuid
       : (row.mountpoint !== "" && folder.mntent?.dir === row.mountpoint) ||
-        (row.devicefile !== "" && folder.mntent?.fsname === row.devicefile),
+        (row.devicefile !== "" && folder.mntent?.fsname === row.devicefile) ||
+        (row.canonicaldevicefile !== "" &&
+          folder.mntent?.devicefile === row.canonicaldevicefile),
   );
   if (folders.length > 0) {
     return { kind: "shares", folders };

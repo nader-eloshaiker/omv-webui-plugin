@@ -61,6 +61,9 @@ export const FS_SCENARIOS = [
   "fsDetailsFail",
   "fsSmbOn",
   "fsZfs",
+  "fsNone",
+  "fsListFails",
+  "fsSharesFail",
 ] as const;
 export type FsScenarioName = (typeof FS_SCENARIOS)[number];
 
@@ -88,6 +91,9 @@ export const FS_SCENARIO_LABELS: Record<FsScenarioName, string> = {
   fsSmbOn: "Sharing handover: SMB/CIFS already on",
   fsZfs:
     "ZFS: the mirror tank on sdb and sdc with tank/media, known to OMV, no UUIDs (captured)",
+  fsNone: "File systems: none set up, only the system drive",
+  fsListFails: "File systems: reading the list fails",
+  fsSharesFail: "File systems: reading the shared folders fails",
 };
 
 export const isFsScenario = (name: string): name is FsScenarioName =>
@@ -517,6 +523,11 @@ export function newFsMockState(name: string): FsMockState {
       state.detected = clone(ZFS_DETECTED);
       state.free = state.free.filter((c) => !ZFS_DISKS.includes(c.devicefile));
       break;
+    case "fsNone":
+      // Nothing set up besides the system drive: sda's file system is only found on its disk.
+      state.configured = [];
+      state.entries = {};
+      break;
     case "fsMany":
       state.configured = manyRows();
       state.entries = listEntries(state.configured, state.entries);
@@ -665,6 +676,12 @@ export function fsAnswers(
   const base: Record<string, (call: { params: unknown }) => FixedAnswer> = {
     // A ZFS pool's own folder and file systems join the lists as OMV reports them (zfsScenarios.ts).
     fileSystemMgmtGetList: () => {
+      if (name === "fsListFails") {
+        return fail(
+          500,
+          "No file system backend exists for the type 'zfs_member'.",
+        );
+      }
       const data = [...state.configured, ...zfsFsRows(state.zfs, "configured")];
       return ok({ total: data.length, data });
     },
@@ -854,15 +871,34 @@ export function fsAnswers(
             const folder = clone(
               CONTRACT_EXAMPLES.shareMgmtGetList.populated.value.data[0],
             );
+            // Their mount entry is scratch's, as ShareMgmt.getList reports it with each folder.
+            const scratch = state.configured.find((r) => r.label === "scratch");
             const data = ["photos", "music"].map((n, i) => ({
               ...folder,
               uuid: `00000000-0000-4000-8000-00000000080${String(i)}`,
               name: n,
               reldirpath: `${n}/`,
               mntentref: uuidFor(92),
+              device: scratch?.canonicaldevicefile ?? folder.device,
+              mntent: {
+                ...folder.mntent,
+                devicefile: scratch?.canonicaldevicefile ?? "",
+                fsname: scratch?.devicefile ?? "",
+                dir: scratch?.mountpoint ?? "",
+              },
+              absdirpath: `${scratch?.mountpoint ?? ""}/${n}/`,
             }));
             return ok({ total: data.length, data });
           },
+        }
+      : {}),
+    ...(name === "fsSharesFail"
+      ? {
+          shareMgmtGetList: () =>
+            fail(
+              500,
+              "No file system backend exists for the type 'zfs_member'.",
+            ),
         }
       : {}),
     servicesGetStatus: () => {

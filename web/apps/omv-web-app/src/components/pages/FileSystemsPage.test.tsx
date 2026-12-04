@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Storage > File systems through the whole app on MSW (phase 5 file-systems design 1, 3): the reads on
-// opening and none that wakes a disk or looks for candidates, the system drive first, each row's state,
-// usage, type, disks and use in words, the found section and the mount dialog, the unfinished-work
-// notices, every state, backend text as text, and a normal user kept off the page without a call.
+// Storage > File systems through the whole app on MSW (redesign-add-storage 2): the reads on opening,
+// the shared folders among them, and none that wakes a disk or looks for candidates; the summary under
+// the title; one table in two groups, sorted status first and then the fullest; each row's status,
+// space, shared folders and disks in words; "Mount…" and the mount dialog; the unfinished-work
+// notices; every state; backend text as text; and a normal user kept off the page without a call.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -11,6 +12,10 @@ import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
 const SDA1 = CONTRACT_EXAMPLES.fileSystemMgmtGetList.configured.value.data[0];
+const NOT_READ = {
+  status: 500,
+  message: "No file system backend exists for the type 'zfs_member'.",
+} as const;
 
 async function list(options: Parameters<typeof renderApp>[0] = {}) {
   const app = await renderApp({
@@ -23,11 +28,23 @@ async function list(options: Parameters<typeof renderApp>[0] = {}) {
 }
 
 const table = () => screen.getByRole("table", { name: "File systems" });
+/** The summary under the title: the first live region of the page's header. */
+const summary = () =>
+  within(
+    screen
+      .getByRole("heading", { level: 1, name: "File systems" })
+      .closest("header") as HTMLElement,
+  ).getAllByRole("status")[0] as HTMLElement;
 // The compact meter repeats the name for assistive technology, so the first match is the cell's.
 const rowOf = async (name: RegExp | string) => {
   const cells = await within(table()).findAllByText(name);
   return cells[0]?.closest("tr") as HTMLElement;
 };
+/** The rows' accessible names, in the table's order (each name link, or its text). */
+const openNames = () =>
+  within(table())
+    .getAllByRole("link", { name: /^Open file system / })
+    .map((l) => l.textContent);
 /** Text broken up by elements (a device in code type), matched on one element's whole text. */
 const whole = (text: string | RegExp) => (_: string, node: Element | null) =>
   node !== null &&
@@ -43,7 +60,7 @@ const settled = (app: { queryClient: { isFetching(): number } }) =>
   waitFor(() => expect(app.queryClient.isFetching()).toBe(0));
 
 describe("Storage > File systems", () => {
-  it("reads the lists on opening, never the candidates task or a report, and names the page", async () => {
+  it("reads the lists and the shared folders on opening, never the candidates task or a report", async () => {
     const { app } = await list();
     await rowOf("System drive");
     await settled(app);
@@ -52,6 +69,7 @@ describe("Storage > File systems", () => {
       "FileSystemMgmt.getMountCandidates",
       "FileSystemMgmt.enumerateMountedFilesystems",
       "DiskMgmt.getList",
+      "ShareMgmt.getList",
     ]) {
       expect(callNames()).toContain(call);
       expect(seenCalls.find((c) => c.call === call)?.background).toBe(false);
@@ -61,6 +79,8 @@ describe("Storage > File systems", () => {
       "FileSystemMgmt.getDetails",
       "FileSystemMgmt.create",
       "FileSystemMgmt.setMountPoint",
+      // The disks' kinds come from the store and this session: no disk is read for one here.
+      "Smart.getInformation",
     ]) {
       expect(callNames()).not.toContain(call);
     }
@@ -74,18 +94,36 @@ describe("Storage > File systems", () => {
     ).toHaveTextContent("File systems");
   });
 
-  it("lists the system drive first, then each file system with its facts in words", async () => {
+  it("answers in a summary: how many, how full the fullest is, and how many more were found", async () => {
     await list();
     await rowOf("System drive");
-    const rows = within(table()).getAllByRole("row").slice(1);
-    expect(rows[0]).toHaveTextContent("System drive");
-    const system = await rowOf("System drive");
-    expect(system).toHaveTextContent(
-      "Where openmediavault is installed. It is managed by the system, not here.",
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "2 file systems. The fullest is 10% full. 1 more was found on a disk and is not mounted.",
+      ),
     );
+    expect(screen.getByText(/^Read at \d/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
+  });
+
+  it("lists one table in two groups, each file system with its facts in words", async () => {
+    await list();
+    const system = await rowOf("System drive");
+    expect(within(table()).getByText("Mounted")).toBeInTheDocument();
+    expect(
+      within(table()).getByText("Found on the disks, not mounted"),
+    ).toBeInTheDocument();
+    expect(
+      within(table()).getByText(
+        "They are on the disks but not set up on this NAS. Mounting one changes nothing on its disk.",
+      ),
+    ).toBeInTheDocument();
+    expect(system).toHaveTextContent("Where openmediavault is installed");
     expect(
       within(system).queryByRole("link", { name: /^Open file system/ }),
     ).toBeNull();
+    expect(within(system).queryByRole("button")).toBeNull();
+
     const link = await within(table()).findByRole("link", {
       name: "Open file system EXT4 on /dev/sda1",
     });
@@ -97,32 +135,71 @@ describe("Storage > File systems", () => {
     expect(row).toHaveTextContent("OK");
     expect(within(row).getByRole("meter")).toHaveAttribute(
       "aria-valuetext",
-      "1% full · 7.8 GiB free of 7.8 GiB",
+      "1% full · 7.8\u00a0GiB free of 7.8\u00a0GiB",
     );
     expect(row).toHaveTextContent("EXT4");
     expect(
       within(row).getByRole("link", { name: "Open disk /dev/sda" }),
     ).toHaveAttribute("href", "/ui/storage/disks/sda");
-    expect(row).toHaveTextContent("Shared folders or other settings");
-    expect(
-      screen.getByText(
-        "Used by: whether shared folders or other settings use the file system. Its page says which.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Add storage" })).toHaveAttribute(
-      "href",
-      "/ui/storage/filesystems/add",
+    // The shared folders on it, counted, and linked to their list.
+    await waitFor(() =>
+      expect(
+        within(row).getByRole("link", {
+          name: "1 folder, on EXT4 on /dev/sda1",
+        }),
+      ).toHaveAttribute("href", "/ui/storage/shared-folders"),
     );
+
+    const cd = await rowOf("cidata");
+    expect(cd).toHaveTextContent("Not mounted");
+    expect(cd).toHaveTextContent("Not read");
+    expect(cd).toHaveTextContent("None");
     expect(
-      screen.getByRole("link", { name: "Combine disks (BTRFS)" }),
-    ).toHaveAttribute("href", "/ui/storage/filesystems/add-multi");
+      within(cd).getByRole("button", { name: "Mount cidata" }),
+    ).toHaveTextContent("Mount…");
+
+    // The toolbar has the one action, and Combine disks is gone from here.
+    const toolbar = screen.getByRole("toolbar", {
+      name: "File system actions",
+    });
+    expect(
+      within(toolbar).getByRole("link", { name: "Add storage" }),
+    ).toHaveAttribute("href", "/ui/storage/filesystems/add");
+    expect(screen.queryByRole("link", { name: /Combine disks/ })).toBeNull();
     expect(
       screen.getByRole("link", {
         name: "File systems in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/storage/filesystems");
-    // Everything is fine: no roll-up line.
-    expect(screen.queryByText(/file systems?: /)).toBeNull();
+  });
+
+  it("opens a file system's menu, whose Open goes to its page", async () => {
+    const { user } = await list();
+    const row = (
+      await within(table()).findByRole("link", {
+        name: "Open file system EXT4 on /dev/sda1",
+      })
+    ).closest("tr") as HTMLElement;
+    await waitFor(() =>
+      expect(
+        within(row).getByRole("link", { name: /^1 folder/ }),
+      ).toBeVisible(),
+    );
+    await user.click(
+      within(row).getByRole("button", {
+        name: "Actions for EXT4 on /dev/sda1",
+      }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Its shared folders" }),
+    ).toBeVisible();
+    await user.click(screen.getByRole("menuitem", { name: "Open" }));
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "File system EXT4 on /dev/sda1",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("keeps a normal user off the page without a file-system call", async () => {
@@ -132,71 +209,85 @@ describe("Storage > File systems", () => {
       path: "/storage/filesystems",
     });
     await screen.findByText(/only administrators/i);
-    expect(callNames().filter((c) => c.startsWith("FileSystemMgmt"))).toEqual(
-      [],
-    );
+    expect(
+      callNames().filter(
+        (c) => c.startsWith("FileSystemMgmt") || c.startsWith("ShareMgmt"),
+      ),
+    ).toEqual([]);
   });
 
   it("says when the list cannot be read, with the server's words and Try again", async () => {
-    await list({
-      answers: {
-        fileSystemMgmtGetList: {
-          status: 500,
-          message: "No file system backend exists for the type 'zfs_member'.",
-        },
-      },
-    });
+    await list({ answers: { fileSystemMgmtGetList: NOT_READ } });
     expect(
       await screen.findByText("Could not read the file systems."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "No file system backend exists for the type 'zfs_member'.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(NOT_READ.message)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(document.body).not.toHaveTextContent("mock trace");
+    // Said once, in the table: the summary does not repeat it.
+    expect(summary()).toBeEmptyDOMElement();
+    // What is found on the disks is still listed.
+    expect(
+      await within(table()).findByRole("button", { name: "Mount cidata" }),
+    ).toBeVisible();
   });
 
-  it("says there is no storage yet, under the system drive, with a link to add it", async () => {
+  it("says there is no storage for shared folders yet, under the system drive", async () => {
     await list({
       answers: {
         fileSystemMgmtGetList: { status: 200, value: { total: 0, data: [] } },
       },
     });
     expect(
-      await screen.findByText(
-        "There is no storage for files yet. Add a disk and create a file system on it to start.",
+      await screen.findByText("There is no storage for shared folders yet"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The system drive is kept for openmediavault. Add storage turns a disk into space for shared folders.",
       ),
     ).toBeInTheDocument();
     await rowOf("System drive");
-    expect(
-      within(table()).getByRole("link", { name: "Add storage" }),
-    ).toHaveAttribute("href", "/ui/storage/filesystems/add");
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "Only the system drive is mounted. 1 more was found on a disk and is not mounted.",
+      ),
+    );
   });
 
-  it("shows every state in words, and backend text as text", async () => {
+  it("shows every state in words, worst first, and backend text as text", async () => {
     await list({ scenario: "fsVariety" });
-    expect(
-      await screen.findByText(/of 13 file systems: Critical$/),
-    ).toBeInTheDocument();
+    await rowOf("backups");
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        [
+          "13 file systems.",
+          "2 file systems are missing: their disks may be disconnected or have failed.",
+          "not-mounted is not mounted, so its files cannot be reached.",
+          "backups is full: nothing more can be written to it.",
+          "media is 91% full, past its warning level of 85%.",
+          "How full usb-disk is could not be read.",
+          "1 more was found on a disk and is not mounted.",
+        ].join(" "),
+      ),
+    );
     const full = await rowOf("backups");
     expect(full).toHaveTextContent("Critical");
     expect(full).toHaveTextContent("Full. Nothing more can be written to it.");
     const nearly = await rowOf("media");
     expect(nearly).toHaveTextContent("Warning");
-    expect(nearly).toHaveTextContent("At or above its warning level of 85%");
+    expect(nearly).toHaveTextContent("Past its warning level of 85%.");
     expect(nearly).toHaveTextContent("Media, Photos");
     const unread = await rowOf("usb-disk");
-    expect(unread).toHaveTextContent("Could not read how full it is");
+    expect(unread).toHaveTextContent("Unknown");
+    expect(unread).toHaveTextContent("How full it is could not be read.");
     const notMounted = await rowOf("not-mounted");
-    expect(notMounted).toHaveTextContent(
-      "Not mounted. Its files cannot be reached.",
-    );
-    expect(notMounted).toHaveTextContent("No reading");
+    expect(notMounted).toHaveTextContent("Not mounted");
+    expect(notMounted).toHaveTextContent("Its files cannot be reached.");
+    expect(notMounted).toHaveTextContent("Not read");
     const missing = await rowOf("old-backups");
+    expect(missing).toHaveTextContent("Missing");
     expect(missing).toHaveTextContent(
-      "Missing. Its disk may be disconnected or have failed.",
+      "Its disk may be disconnected or have failed.",
     );
     expect(missing).toHaveTextContent("Disk not connected");
     // A missing one recorded by disk ID has no UUID, and so no page.
@@ -211,12 +302,25 @@ describe("Storage > File systems", () => {
     expect(pool).toHaveTextContent("/dev/sde/dev/sdf");
     const array = await rowOf("array");
     expect(array).toHaveTextContent("RAID /dev/md0");
+    // Status first, then the fullest: the critical ones, the full one ahead of those with no
+    // reading; then the one past its level; then the unread one; then the rest.
+    const order = within(table())
+      .getAllByRole("row")
+      .map((r) => r.textContent ?? "");
+    const at = (text: string) => order.findIndex((t) => t.includes(text));
+    expect(at("backups")).toBeLessThan(at("not-mounted"));
+    expect(at("backups")).toBeLessThan(at("old-backups"));
+    expect(at("not-mounted")).toBeLessThan(at("media"));
+    expect(at("old-backups")).toBeLessThan(at("media"));
+    expect(at("media")).toBeLessThan(at("usb-disk"));
+    expect(at("usb-disk")).toBeLessThan(at("System drive"));
     // Markup in a label or tags is shown as text; nothing is made of it.
     expect(
       (await within(table()).findAllByText('<img src=x onerror="alert(1)">'))
         .length,
     ).toBeGreaterThan(0);
     expect(table().querySelector("img")).toBeNull();
+    expect(document.querySelector("main img")).toBeNull();
     expect(
       within(table()).getByText("<b>tag</b>, javascript:alert(2)"),
     ).toBeInTheDocument();
@@ -226,13 +330,11 @@ describe("Storage > File systems", () => {
     );
     // A file system that also lists "/" is the system drive's row, once.
     expect(
-      within(table()).getAllByText(
-        "Where openmediavault is installed. It is managed by the system, not here.",
-      ),
+      within(table()).getAllByText("Where openmediavault is installed"),
     ).toHaveLength(1);
   });
 
-  it("marks a mount that is set up and not applied with the pending words, not a health pill", async () => {
+  it("marks a mount that is set up and not applied with the pending words, not a problem", async () => {
     await list({ scenario: "fsMountPending" });
     const link = await within(table()).findByRole("link", {
       name: "Open file system EXT4 on /dev/sdd1",
@@ -244,37 +346,74 @@ describe("Storage > File systems", () => {
     );
     expect(row).not.toHaveTextContent("Critical");
     // A pending mount is not counted as a problem: the band says it.
-    expect(screen.queryByText(/file systems?: Critical/)).toBeNull();
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(/^3 file systems\. The fullest/),
+    );
   });
 
-  it("sorts by name and by usage, and says so", async () => {
-    const { user } = await list({ scenario: "fsMany" });
+  it("sorts status first, then the fullest", async () => {
+    await list({ scenario: "fsMany" });
     await rowOf("disk1");
-    await user.click(screen.getByRole("button", { name: "Usage" }));
-    expect(screen.getByText("Sorted by Usage, ascending")).toBeInTheDocument();
-    const names = () =>
-      within(table())
-        .getAllByRole("link", { name: /^Open file system / })
-        .map((l) => l.textContent);
-    expect(names()[0]).toBe("EXT4 on /dev/sda1");
-    await user.click(screen.getByRole("button", { name: "Usage" }));
-    expect(names()[0]).toBe("disk19");
-    await user.click(screen.getByRole("button", { name: "File system" }));
-    expect(names().slice(0, 3)).toEqual(["disk1", "disk2", "disk3"]);
+    // Past their level of 85%: disk19 (95%) and disk17 (85%); then the fullest of the rest.
+    expect(openNames().slice(0, 4)).toEqual([
+      "disk19",
+      "disk17",
+      "disk18",
+      "disk16",
+    ]);
+    expect(openNames().at(-1)).toBe("EXT4 on /dev/sda1");
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent(
+        "2 file systems are past their warning level.",
+      ),
+    );
   });
 
-  it("lists what is found on the disks, and mounts one through the dialog into the band", async () => {
-    const { user } = await list();
-    const found = await screen.findByRole("table", {
-      name: "File systems found on the disks",
+  it("counts the shared folders on each, and says when OMV says something else uses one", async () => {
+    await list({ scenario: "fsShared" });
+    const scratch = await rowOf("scratch");
+    await waitFor(() =>
+      expect(
+        within(scratch).getByRole("link", { name: "2 folders, on scratch" }),
+      ).toBeVisible(),
+    );
+    // sda1 is used, and no shared folder of this story is on it.
+    const sda1 = (
+      await within(table()).findByRole("link", {
+        name: "Open file system EXT4 on /dev/sda1",
+      })
+    ).closest("tr") as HTMLElement;
+    expect(sda1).toHaveTextContent("In use by other settings");
+  });
+
+  it("keeps the table when the shared folders cannot be read, and says so in their column", async () => {
+    await list({ answers: { shareMgmtGetList: NOT_READ } });
+    const link = await within(table()).findByRole("link", {
+      name: "Open file system EXT4 on /dev/sda1",
     });
+    const row = link.closest("tr") as HTMLElement;
+    await waitFor(() => expect(row).toHaveTextContent("Could not be read"));
+    expect(within(row).getByRole("meter")).toBeInTheDocument();
+    expect(row).toHaveTextContent("OK");
+    expect(await rowOf("cidata")).toHaveTextContent("None");
+  });
+
+  it("reads everything again on Refresh, the shared folders too", async () => {
+    const { app, user } = await list();
+    await rowOf("System drive");
+    await settled(app);
+    const before = callNames().filter((c) => c === "ShareMgmt.getList").length;
+    await user.click(screen.getByRole("button", { name: "Refresh" }));
+    await settled(app);
     expect(
-      screen.getByText(
-        "These file systems are on the disks but not set up on this NAS. Mount one to use its files. Mounting changes nothing on the disk.",
-      ),
-    ).toBeInTheDocument();
+      callNames().filter((c) => c === "ShareMgmt.getList").length,
+    ).toBeGreaterThan(before);
+  });
+
+  it("mounts one found on the disks through the dialog into the band", async () => {
+    const { user } = await list();
     await user.click(
-      within(found).getByRole("button", { name: "Mount cidata" }),
+      await within(table()).findByRole("button", { name: "Mount cidata" }),
     );
     const dialog = await screen.findByRole("dialog", { name: "Mount cidata" });
     expect(dialog).toHaveTextContent(
@@ -310,12 +449,17 @@ describe("Storage > File systems", () => {
     ).toHaveAttribute("role", "status");
     // A CD's ID is a time stamp, not a UUID, so its row has no page and its name is text.
     const moved = await rowOf("cidata");
-    expect(moved).toHaveTextContent("Not applied yet");
+    await waitFor(() =>
+      expect(moved.closest("tr")).toHaveTextContent("Not applied yet"),
+    );
     expect(
       await screen.findByText(/4 changes waiting to be applied/),
     ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "Mount cidata" })).toBeNull(),
+    );
     expect(
-      screen.queryByRole("table", { name: "File systems found on the disks" }),
+      within(table()).queryByText("Found on the disks, not mounted"),
     ).toBeNull();
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Refresh" })).toHaveFocus(),
@@ -326,11 +470,8 @@ describe("Storage > File systems", () => {
     const { user } = await list({
       answers: { fileSystemMgmtSetMountPoint: "alreadyExists" },
     });
-    const found = await screen.findByRole("table", {
-      name: "File systems found on the disks",
-    });
     await user.click(
-      within(found).getByRole("button", { name: "Mount cidata" }),
+      await within(table()).findByRole("button", { name: "Mount cidata" }),
     );
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
@@ -378,25 +519,35 @@ describe("Storage > File systems", () => {
         name: "Open file system EXT4 on /dev/sda1",
       }),
     ).toHaveAttribute("href", `/ui/storage/filesystems/${SDA1.uuid}`);
-    // Never under "Found on the disks, not mounted", and never offered for mounting.
-    for (const node of screen.getAllByText("tank/media")) {
-      expect(table().contains(node)).toBe(true);
-    }
+    // Never in the group found on the disks, and never offered for mounting.
+    expect(
+      within(table()).queryByText("Found on the disks, not mounted"),
+    ).toBeNull();
     expect(screen.queryByRole("button", { name: /^Mount tank/ })).toBeNull();
   });
 
-  it("says when it cannot look for unmounted file systems, and keeps the main table", async () => {
+  it("says when it cannot look for unmounted file systems, and keeps the rest of the table", async () => {
     await list({ scenario: "fsFoundFail" });
     expect(
-      await screen.findByText(
+      await within(table()).findByText(
         "Could not look for file systems that are not mounted.",
       ),
     ).toBeInTheDocument();
+    expect(
+      within(table()).getByText(
+        "Failed to execute command 'blkid': exit code '2'.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(table()).getByRole("button", { name: "Try again" }),
+    ).toBeVisible();
     expect(
       await within(table()).findByRole("link", {
         name: "Open file system EXT4 on /dev/sda1",
       }),
     ).toBeVisible();
+    // The summary says nothing of what could not be counted.
+    expect(summary()).not.toHaveTextContent(/more w(as|ere) found/);
   });
 
   it("offers the next step for this session's unfinished work (R8)", async () => {
