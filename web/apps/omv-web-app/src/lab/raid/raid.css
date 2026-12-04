@@ -1,0 +1,24 @@
+/* The RAID prototypes' own layout (docs/design/redesign-raid.md). Development only (UI-11): the lab's
+   files are not a Tailwind source, so the lab's layout lives here. */
+.lr-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 48px 40px;
+}
+.lr-gallery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 32px 40px;
+}
+.lr-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+}
+.lr-figure figcaption {
+  color: var(--theme-muted-foreground, inherit);
+  font-size: var(--text-sm);
+}

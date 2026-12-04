@@ -1,0 +1,8 @@
+/* The RAID form prototypes' own styling (docs/design/redesign-raid.md 4, 5). Development only
+   (UI-11): the lab's files are not a Tailwind source, so a class only they use lives here, in the
+   system's semantic tokens, with the lrf- prefix. */
+
+/* The array as it will be, at the top of Add a disk's rail: room above for the level's name. */
+.lrf-array {
+  padding-block: 4px 8px;
+}

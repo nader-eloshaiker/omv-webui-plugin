@@ -181,7 +181,7 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 | 2. Visual foundation and three directions | done: `f58cedd`                                  |
 | 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                       |
 | 4. Design system rewrite                  | done: #28, `08eeaa8`                             |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems and Add storage done |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage and RAID done |
 | 6. Process change                         | in force from now                                |
 | 7. Remaining domains                      | waiting on 5                                     |
 
@@ -219,19 +219,28 @@ twenty habits of generated design. Done on `main`:
   the first form in the form pattern, whose pieces moved from the lab into the library; one form for
   one disk or several; the erase confirmed in a dialog (owner, journal 2026-12-04, rethink decision
   6). The file systems list is one table, problems first, with each file system's shared folders.
+- **RAID** ([design/redesign-raid.md](design/redesign-raid.md)): an array is drawn as its disks, each
+  as its kind and wearing its role, with the blocks each keeps (`ArrayPicture`). The list answers
+  first which array needs the person; an array's page is composed as a disk's, with "What to do now"
+  as numbered steps that end in their buttons; Create a RAID array is Add storage's form with one
+  more question, and Add a disk follows it. Prototyped in the lab and agreed (journal, 2026-12-04).
 
 Open (2026-12-04): `pnpm test:browser` had stopped at sign-in since the dashboard redesign; the
-fixtures now pass it, and 480 tests pass. Eleven still fail on what earlier slices changed and the
-tests did not follow: the dashboard's parts (`pages`, `monitoring`, two of `zfs`), the disk-kind read
-the dashboard makes (two of `disks`, one of `smart`, which expect no `Smart.getInformation`), and
-three phone-width checks of tables that now stack (two of `network`, one of `raid`). CI does not run
+fixtures now pass it. Ten still fail on what earlier slices changed and the tests did not follow:
+the dashboard's parts (`pages`, `monitoring`, two of `zfs`), the disk-kind read the dashboard makes
+(two of `disks`, one of `smart`, which expect no `Smart.getInformation`), and two phone-width checks
+of tables that now stack (`network`). `raid.spec.ts` was brought up to date with RAID's redesign. CI does not run
 this suite. Fix them as their pages are re-composed, or in one housekeeping branch.
+
+Also open (2026-12-04): the router's page-change view transition (`defaultViewTransition` in
+`src/router.ts`) throws an unhandled "Transition was aborted… Viewport size changed" when the window
+is resized during a page change. `raid.spec.ts` waits for the transition to end; the router is not
+fixed yet. It affects every page.
 
 Also open (2026-12-04): three tests of `pnpm test:vm` fail that no recent change touched: a file
 system's mount entry, the sign-in with a second factor, and the 401 when signed out. Their messages
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: RAID (its create form reuses Add storage's
-pieces and erase dialog), ZFS, shared folders, users and groups, services, network, logs and processes, and the
-account pages.
+Next: the remaining pages in the order of step 5: ZFS (its create form reuses the RAID form's pieces and erase dialog), shared folders, users and
+groups, services, network, logs and processes, and the account pages.

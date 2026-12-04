@@ -2,7 +2,8 @@
 // What the RAID create and add flows offer (phase 5 RAID design 0.7, 3.1, 4.2): the plugin's candidates
 // (MdMgmt.getCandidates, read when the form opens and on "Try again" or "Look for new disks") and the
 // disk-use inputs, placed by raidChoices (the stricter wins). Fail closed: any failed input offers
-// nothing. A 404 means the plugin is not installed.
+// nothing. A 404 means the plugin is not installed. A form that opens on a run of this session does
+// not look (`look: false`) until it is used again: "Try again" and "Look for new disks" still read.
 import { getMdMgmtGetCandidatesQueryOptions } from "@omv-webui/react-api-omv/generated";
 import { useTasks } from "@omv-webui/react-api-omv/tasks";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
@@ -23,12 +24,16 @@ import {
 import { useFsApi } from "./useFsApi.ts";
 import { useZfsPoolDisks } from "./useZfsReads.ts";
 
-export function useRaidDiskChoices(minSize: number | null = null) {
+export function useRaidDiskChoices(
+  minSize: number | null = null,
+  { look = true }: { look?: boolean } = {},
+) {
   const api = useFsApi();
   const candidates = useQuery({
     ...getMdMgmtGetCandidatesQueryOptions(),
     ...ON_OPEN,
     retry: false,
+    enabled: look,
   });
   const disks = useDiskList();
   const configured = useConfiguredFs();

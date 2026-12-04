@@ -24,27 +24,45 @@ async function page(address = "md0", scenario: ScenarioName = "raidMirror") {
 const calls = (call: string) => seenCalls.filter((c) => c.call === call);
 const disks = () =>
   screen.findByRole("table", { name: "Disks of RAID /dev/md0" }, LONG);
+/** The answer under the title: the status word and what it means now. */
+const answer = () =>
+  screen
+    .getAllByRole("status")
+    .find(
+      (el) =>
+        el.tagName === "P" &&
+        /^(OK|Warning|Critical|Unknown)\./.test(el.textContent),
+    ) as HTMLElement;
 const fact = (label: string) =>
   screen.getByText(label, { selector: "dt" }).nextElementSibling as HTMLElement;
 
 describe("an array's page", () => {
-  it("names the array by its device and level, never its UUID or a host part", async () => {
-    await page();
+  it("names the array by its device and level, answers first, and keeps its names in the details", async () => {
+    const { user } = await page();
     await screen.findByRole(
       "heading",
       { level: 1, name: "RAID /dev/md0" },
       LONG,
     );
     expect(document.title).toBe("RAID /dev/md0 – RAID – openmediavault");
-    expect(screen.getByText("Mirror (RAID1), 8.0 GiB")).toBeVisible();
+    expect(screen.getByText("Mirror, RAID1, 8.0 GiB")).toBeVisible();
+    // The answer, from the report: the status word and what it means now.
     await waitFor(
-      () => expect(fact("Disks")).toHaveTextContent("2 of 2 disks working"),
+      () =>
+        expect(answer()).toHaveTextContent(
+          /^OK\. Every disk is working\. It can lose 1 disk/,
+        ),
       LONG,
     );
-    expect(fact("Level")).toHaveTextContent(
-      "Mirror (RAID1)It can lose 1 disk and keep every file.",
+    expect(
+      screen.getByRole("navigation", { name: "On this page" }),
+    ).toBeVisible();
+    // The names are in the technical details, and an array without its own name shows none.
+    await user.click(
+      screen.getByRole("button", { name: "Show technical details" }),
     );
     expect(fact("Device name")).toHaveTextContent("/dev/md0");
+    expect(fact("RAID UUID")).toBeVisible();
     expect(screen.queryByText("Name", { selector: "dt" })).toBeNull();
     // The report is read with the row's devicefile, never the address.
     expect(calls("MdMgmt.getDetail")[0]?.params).toEqual({
@@ -53,7 +71,16 @@ describe("an array's page", () => {
     expect(calls("MdMgmt.getSlaves")[0]?.params).toEqual({
       devicefile: "/dev/md0",
     });
-    expect(callNames()).not.toContain("MdMgmt.setSyncAction");
+    // Nothing is written on load: no change to an array, the store only read, no disk woken.
+    for (const call of [
+      "MdMgmt.setSyncAction",
+      "MdMgmt.remove",
+      "MdMgmt.delete",
+      "WebGui.setLocalStorageItem",
+      "Smart.getInformation",
+    ]) {
+      expect(callNames()).not.toContain(call);
+    }
   });
 
   it.each(["md9999", "MD0", "md0%2F..%2F..%2Frpc.php", "sdb"])(
@@ -95,6 +122,20 @@ describe("an array's page", () => {
         LONG,
       ),
     ).toBeVisible();
+    // The answer says what happened, from the report; the notice names the disk as it is labelled.
+    await waitFor(
+      () =>
+        expect(answer()).toHaveTextContent(
+          /^Critical\. A disk failed\. The array still has every file\./,
+        ),
+      LONG,
+    );
+    const notice = screen
+      .getByRole("heading", { name: "Replace the failed disk" })
+      .closest("section") as HTMLElement;
+    expect(notice).toHaveTextContent(
+      /sdb has failed: .*serial number EXAMPLE-SERIAL-0003\./,
+    );
     const t = await disks();
     await waitFor(() => expect(t).toHaveTextContent("Failed"), LONG);
     // The working disk of a degraded array cannot be taken out; the reason is said once.
@@ -108,9 +149,7 @@ describe("an array's page", () => {
         "The array is already missing a disk. Taking out another would leave it without protection, or destroy it.",
       ),
     ).toBeVisible();
-    await user.click(
-      screen.getByRole("button", { name: "Take the failed disk out…" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Take sdb out…" }));
     const dialog = await screen.findByRole("alertdialog", {}, LONG);
     await within(dialog).findByRole(
       "heading",
