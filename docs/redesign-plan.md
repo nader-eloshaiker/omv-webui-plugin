@@ -181,7 +181,7 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 | 2. Visual foundation and three directions | done: `f58cedd`                                  |
 | 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                       |
 | 4. Design system rewrite                  | done: #28, `08eeaa8`                             |
-| 5. Re-compose built pages                 | in progress: dashboard, file systems, disks done |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems and Add storage done |
 | 6. Process change                         | in force from now                                |
 | 7. Remaining domains                      | waiting on 5                                     |
 
@@ -212,14 +212,26 @@ twenty habits of generated design. Done on `main`:
   from `TableCell`'s `narrow` and `label`.
 - **Schedules choose a day with buttons** (#39, `adbfe5f`): `DayChoice`, the weekdays in one row and
   the days of a month like a month's page, in the schedule field and the disk health set-up.
-- **Disk kinds in OMV's per-user store**: a stored kind is drawn without a read, awake or asleep; a
-  kind read from an awake disk is stored, under a hash (journal, 2026-12-04; UI-4's one exception).
+- **Disk kinds in OMV's per-user store** (#41, `9b09acf`): a stored kind is drawn without a read, awake
+  or asleep; a kind read from an awake disk is stored, under a hash (journal, 2026-12-04; UI-4's one
+  exception).
+- **Add storage and the file systems list** ([design/redesign-add-storage.md](design/redesign-add-storage.md)):
+  the first form in the form pattern, whose pieces moved from the lab into the library; one form for
+  one disk or several; the erase confirmed in a dialog (owner, journal 2026-12-04, rethink decision
+  6). The file systems list is one table, problems first, with each file system's shared folders.
 
-Open (2026-12-04): three tests of `pnpm test:vm` fail that no recent change touched: a file
+Open (2026-12-04): `pnpm test:browser` had stopped at sign-in since the dashboard redesign; the
+fixtures now pass it, and 480 tests pass. Eleven still fail on what earlier slices changed and the
+tests did not follow: the dashboard's parts (`pages`, `monitoring`, two of `zfs`), the disk-kind read
+the dashboard makes (two of `disks`, one of `smart`, which expect no `Smart.getInformation`), and
+three phone-width checks of tables that now stack (two of `network`, one of `raid`). CI does not run
+this suite. Fix them as their pages are re-composed, or in one housekeeping branch.
+
+Also open (2026-12-04): three tests of `pnpm test:vm` fail that no recent change touched: a file
 system's mount entry, the sign-in with a second factor, and the 401 when signed out. Their messages
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: the rest of file systems and Add
-storage, RAID, ZFS, shared folders, users and groups, services, network, logs and processes, and the
+Next: the remaining pages in the order of step 5: RAID (its create form reuses Add storage's
+pieces and erase dialog), ZFS, shared folders, users and groups, services, network, logs and processes, and the
 account pages.

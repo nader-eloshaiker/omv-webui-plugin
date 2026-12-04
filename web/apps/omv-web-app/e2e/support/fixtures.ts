@@ -7,6 +7,9 @@
 //   test). Any of them fails the test.
 // - `extraAllowances` (option): console errors a test's own failing replies cause, each with its
 //   reason; none by default.
+// - `welcomeSeen` (option): this browser has seen the dashboard's first visit, so the
+//   dashboard opens on its title, as it does for anyone after their first visit. A test of the welcome
+//   itself sets it to false.
 // - `openedAt` (option): the host the page is opened at, such as a network story's address
 //   ("192.0.2.10"); null (the default) opens it at the server's own loopback origin. The production
 //   build reads where it was opened from `location` only (src/network/pageLocation.ts), so the network
@@ -40,6 +43,7 @@ interface TestFixtures {
   observed: Observed;
   extraAllowances: { list: readonly ConsoleAllowance[] };
   openedAt: string | null;
+  welcomeSeen: boolean;
   /** The page's origin: the server's, or `http://<openedAt>`. */
   pageOrigin: string;
 }
@@ -55,6 +59,30 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   ],
 
   openedAt: [null, { option: true }],
+
+  welcomeSeen: [true, { option: true }],
+
+  // The browser starts with what the welcome's preference store writes once it has been seen
+  // (src/stores/useWelcomeStore.ts, WELCOME_STORAGE_KEY), set before the page loads.
+  storageState: async ({ pageOrigin, welcomeSeen }, provide) => {
+    await provide({
+      cookies: [],
+      origins: [
+        {
+          origin: pageOrigin,
+          localStorage: [
+            {
+              name: "omv-webui.seen.dashboard-welcome",
+              value: JSON.stringify({
+                state: { seen: welcomeSeen },
+                version: 1,
+              }),
+            },
+          ],
+        },
+      ],
+    });
+  },
 
   pageOrigin: async ({ server, openedAt }, provide) => {
     await provide(openedAt === null ? server.origin : `http://${openedAt}`);

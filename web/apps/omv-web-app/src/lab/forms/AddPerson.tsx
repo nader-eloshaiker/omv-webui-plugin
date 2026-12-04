@@ -14,8 +14,9 @@ import {
   FieldHint,
   FieldLabel,
   IconButton,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import type { CSSProperties, KeyboardEvent, RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { useId, useRef, useState } from "react";
 import type { AccessRow } from "./AccessRows.tsx";
 import { AccessRows } from "./AccessRows.tsx";
@@ -49,7 +50,7 @@ import {
   SettingRow,
 } from "./parts.tsx";
 import type { PersonState } from "./states.ts";
-import { useFocusOnPhase, useWide } from "./states.ts";
+import { useFocusOnPhase } from "./states.ts";
 
 type Phase = "edit" | "run" | "done";
 
@@ -156,7 +157,7 @@ export function AddPerson({
     return state === "done" ? progress(all, all.length) : all;
   });
   const layoutRef = useRef<HTMLDivElement>(null);
-  const wide = useWide(layoutRef);
+  const wide = useFormLayoutWide(layoutRef);
   const nameRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const againRef = useRef<HTMLInputElement>(null);
@@ -208,13 +209,6 @@ export function AddPerson({
     run();
   };
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-      event.preventDefault();
-      submit();
-    }
-  };
-
   const errorSummary = (
     <ErrorSummary
       problems={problems}
@@ -252,7 +246,7 @@ export function AddPerson({
   });
 
   const questions = (
-    <div className="lf-form" inert={busy || undefined} onKeyDown={onKeyDown}>
+    <div className="lf-form" inert={busy || undefined}>
       <a className="lf-skip" href={`#${railHeadingId}`}>
         Skip to summary
       </a>

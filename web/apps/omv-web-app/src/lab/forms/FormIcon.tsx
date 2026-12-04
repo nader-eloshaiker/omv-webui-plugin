@@ -4,7 +4,8 @@
 // few names in FALLBACK, which stay on lucide until it does:
 //   administrator (a person with a shield plane), give-access (key into the object), and the form
 //   furniture: info, warning, error, help, tip, takes-effect, check, close, reveal, conceal, and
-//   suggest (a password field, for "Suggest a strong password").
+//   suggest (a password field, for "Suggest a strong password"), and for Add storage: survive (a disk
+//   can fail and nothing is lost), level (the warning level) and tag.
 import type { IconName } from "@omv-webui/react-ui-components";
 import { Icon } from "@omv-webui/react-ui-components";
 import type { LucideIcon } from "lucide-react";
@@ -14,11 +15,14 @@ import {
   CircleHelp,
   Eye,
   EyeOff,
+  Gauge,
   Info,
   KeyRound,
   Lightbulb,
   RectangleEllipsis,
+  ShieldCheck,
   ShieldUser,
+  Tag,
   TriangleAlert,
   X,
 } from "lucide-react";
@@ -35,6 +39,15 @@ const FROM_SET = {
   ssh: { name: "service-ssh" },
   "create-shared-folder": { name: "shared-folder", mark: "create" },
   "add-person": { name: "person", mark: "create" },
+  "add-storage": { name: "file-system", mark: "create" },
+  disk: { name: "disk" },
+  "disk-hdd": { name: "disk-hdd" },
+  "disk-ssd": { name: "disk-ssd" },
+  "disk-nvme": { name: "disk-nvme" },
+  "disk-usb": { name: "disk-usb" },
+  "raid-array": { name: "raid-array" },
+  mount: { name: "mount" },
+  wipe: { name: "wipe" },
 } as const satisfies Record<string, { name: IconName; mark?: "create" }>;
 
 const FALLBACK = {
@@ -51,6 +64,9 @@ const FALLBACK = {
   reveal: Eye,
   conceal: EyeOff,
   suggest: RectangleEllipsis,
+  survive: ShieldCheck,
+  level: Gauge,
+  tag: Tag,
 } satisfies Record<string, LucideIcon>;
 
 export type FormIconName = keyof typeof FROM_SET | keyof typeof FALLBACK;

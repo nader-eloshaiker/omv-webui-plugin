@@ -928,3 +928,94 @@
 .lt-meter * {
   animation: none;
 }
+
+/* ─── File systems list (redesign-add-storage 2) ──────────────────────────────────────────────── */
+/* The summary in whole sentences: the first is the answer in the body ink, the rest secondary. */
+.lt-fs-sentences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 0.4em;
+  max-width: 44rem;
+}
+.lt-fs-lead {
+  color: var(--theme-foreground);
+  font-weight: var(--font-weight-semibold);
+}
+/* Over two lines the icon stays with the first. */
+.lt-fs-sentences .lt-summary-problem {
+  align-items: flex-start;
+}
+.lt-fs-sentences .lt-summary-problem > svg {
+  flex: none;
+  margin-block-start: 0.3em;
+}
+.lt-fs-read {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  white-space: nowrap;
+}
+.lt-fs-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-muted-foreground);
+}
+.lt-fs-on code {
+  color: var(--theme-foreground);
+  font-size: var(--text-sm);
+}
+.lt-fs-link {
+  color: var(--theme-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.lt-fs-link:focus-visible {
+  outline: 2px solid var(--theme-focus-ring);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.lt-fs-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+/* Five columns and the row's actions in a 944px frame (1280 less the side bar): the name column
+   gives way first, wrapping the system drive's second line. */
+.lt-fs-table .lt-identity {
+  min-width: 0;
+}
+/* The name and its format stay on one line; the second line wraps under them. */
+.lt-fs-table .lt-name-row {
+  flex-wrap: nowrap;
+}
+.lt-fs-table .lt-name {
+  white-space: nowrap;
+}
+/* The reason's own line only when stacked; wide, it sits under the status word. */
+.lt-fs-table .lt-fs-why {
+  display: none;
+}
+@container (width < 40rem) {
+  .lt-fs-table td.lt-fs-why:has(> [data-slot="table-cell-value"]:not(:empty)) {
+    display: grid;
+  }
+  .lt-fs-table .lt-fs-status .lt-reason {
+    display: none;
+  }
+  /* The row's actions close the item at its end, as the menu button does on a wide row. */
+  .lt-fs-table .lt-fs-end {
+    width: auto;
+  }
+  /* The figures go under the bar when the value column is narrower than the bar and its figures. */
+  .lt-fs-table [data-slot="segment-bar"] {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}

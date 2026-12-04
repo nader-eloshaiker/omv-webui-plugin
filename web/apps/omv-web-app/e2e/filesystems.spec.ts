@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // File systems and Flow A in the production build, under the snippet's headers (UI-1, Trusted Types
-// enforced), on the app's remembering file-system mock (phase 5 file-systems design 1 to 7): the list
-// from the menu, a file system's page with its refusal and its report read only on request, Flow A from
-// an empty disk to mounted and handed over for sharing, and Combine disks. Nothing is created before the
-// typed name, and never before step 1's re-check. Any CSP or Trusted Types violation, console error,
-// page error or request to another origin fails a test (support/fixtures.ts). Each page is also shown
-// at 320 CSS px without sideways scroll.
+// enforced), on the app's remembering file-system mock (phase 5 file-systems design 1 to 7): the
+// list from the menu, one table with what is found on the disks, a file system's page with its
+// refusal and its report read only on request, Flow A from an empty disk to mounted and handed over
+// for sharing, and Combine disks. Nothing is created before the typed name, and never before step
+// 1's re-check. Any CSP or Trusted Types violation, console error, page error or request to another
+// origin fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways
+// scroll.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { answerWithScenario, STORAGE_CALLS } from "./support/scenarioRoute.ts";
-import { openNavGroup } from "./support/shell.ts";
+import { expectDashboard, openNavGroup } from "./support/shell.ts";
 
 // Typed into the mock only; no real system is involved.
 const PASSWORD = "not-a-real-password";
@@ -22,9 +23,7 @@ async function signIn(page: Page) {
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
 }
 
 async function expectNoSidewaysScroll(page: Page) {
@@ -62,10 +61,12 @@ test("the File systems list from the menu, with what is found and the mount dial
   await expect(
     table.getByRole("link", { name: "Open file system EXT4 on /dev/sda1" }),
   ).toBeVisible();
-  const found = page.getByRole("table", {
-    name: copy.filesystems.found.tableLabel,
-  });
-  const mount = found.getByRole("button", { name: "Mount cidata" });
+  // One table: what is found on the disks is its second group, with "Mount…" on each row.
+  await expect(table.getByText(copy.filesystems.group.found)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Combine disks (BTRFS)" }),
+  ).toHaveCount(0);
+  const mount = table.getByRole("button", { name: "Mount cidata" });
   await mount.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Mount cidata" });
@@ -77,7 +78,7 @@ test("the File systems list from the menu, with what is found and the mount dial
   expect(calls).not.toContain("FileSystemMgmt.getDetails");
   // At a phone's width a device name stays whole: "/dev/sr0" is one line, not a character per line.
   await page.setViewportSize({ width: 390, height: 800 });
-  const sr0 = found.getByText("/dev/sr0", { exact: true });
+  const sr0 = table.getByText("/dev/sr0", { exact: true });
   const box = await sr0.boundingBox();
   const fontSize = await sr0.evaluate((el) =>
     Number.parseFloat(getComputedStyle(el).fontSize),
@@ -140,17 +141,23 @@ test("Flow A creates and mounts a file system on an empty disk, only after the t
   await page.goto("/ui/storage/filesystems");
   await page.getByRole("link", { name: copy.filesystems.add }).click();
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.addStorage.title }),
+    page.getByRole("heading", { level: 1, name: copy.addStorage.title }),
   ).toBeVisible();
-  const sdd = page.getByRole("radio", { name: /^\/dev\/sdd, / });
+  // A drive card's name is its size and kind, then its device: "8.0 GiB disk, /dev/sdd".
+  const sdd = page.getByRole("radio", { name: /, \/dev\/sdd$/ });
   await expect(sdd).toBeVisible();
   await expectNoSidewaysScroll(page);
   await sdd.click();
-  await page.getByRole("button", { name: copy.addStorage.continue }).click();
-  await expect(page.getByText(copy.addStorage.summaryTitle)).toBeVisible();
-  const confirm = page.getByRole("button", { name: copy.addStorage.confirm });
+  await page.getByRole("button", { name: "Erase sdd and add storage" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Erase sdd?" });
+  await expect(dialog).toBeVisible();
+  // Focus starts on Cancel; the destructive button waits for the typed name.
+  await expect(
+    dialog.getByRole("button", { name: copy.addStorage.cancel }),
+  ).toBeFocused();
+  const confirm = dialog.getByRole("button", { name: "Erase sdd and add" });
   await expect(confirm).toHaveAttribute("aria-disabled", "true");
-  const field = page.getByRole("textbox", {
+  const field = dialog.getByRole("textbox", {
     name: "Type /dev/sdd to confirm.",
   });
   await field.fill("/dev/sdd");
@@ -158,9 +165,9 @@ test("Flow A creates and mounts a file system on an empty disk, only after the t
   expect(calls).not.toContain("FileSystemMgmt.create");
   const before = calls.length;
   await confirm.click();
-  await expect(page.getByText(copy.addStorage.doneTitle)).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(
+    page.getByRole("heading", { name: copy.addStorage.doneTitle }),
+  ).toBeVisible({ timeout: 30_000 });
   const run = calls.slice(before);
   expect(run.indexOf("FileSystemMgmt.getCandidatesBg")).toBeLessThan(
     run.indexOf("FileSystemMgmt.create"),
@@ -172,13 +179,10 @@ test("Flow A creates and mounts a file system on an empty disk, only after the t
     run.indexOf("Config.applyChangesBg"),
   );
   expect(run).not.toContain("DiskMgmt.wipe");
-  const handover = page.getByRole("region", {
-    name: copy.addStorage.handover.title,
-  });
-  // The handover is one button to "Add a shared folder" (shares design 6.7).
+  // The end leads to "Add a shared folder" (shares design 6.7).
   await expect(
-    handover.getByRole("link", { name: copy.addStorage.handover.button }),
-  ).toBeVisible();
+    page.getByRole("link", { name: copy.addStorage.handover.button }),
+  ).toHaveAttribute("href", "/ui/storage/shared-folders/add");
   await expectNoSidewaysScroll(page);
 });
 
@@ -193,20 +197,21 @@ test("Combine disks confirms every device name and creates one BTRFS file system
   const calls = await answerWithScenario(page, "admin", STORAGE_CALLS);
   await page.goto("/ui/storage/filesystems/add-multi");
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.addStorage.multi.title }),
-  ).toBeVisible();
-  await page.getByRole("checkbox", { name: /^\/dev\/sdb, / }).click();
-  await page.getByRole("checkbox", { name: /^\/dev\/sdc, / }).click();
-  await page.getByRole("button", { name: copy.addStorage.continue }).click();
-  await page
+    page.getByRole("radio", { name: copy.addStorage.mode.several }),
+  ).toBeChecked();
+  await page.getByRole("checkbox", { name: /, \/dev\/sdb$/ }).click();
+  await page.getByRole("checkbox", { name: /, \/dev\/sdc$/ }).click();
+  await page.getByRole("button", { name: "Erase 2 disks and combine" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Erase 2 disks?" });
+  await dialog
     .getByRole("textbox", { name: "Type /dev/sdb /dev/sdc to confirm." })
     .fill("/dev/sdb  /dev/sdc");
-  await page
-    .getByRole("button", { name: "Erase 2 disks and create file system" })
+  await dialog
+    .getByRole("button", { name: "Erase 2 disks and combine" })
     .click();
-  await expect(page.getByText(copy.addStorage.doneTitle)).toBeVisible({
-    timeout: 30_000,
-  });
+  await expect(
+    page.getByRole("heading", { name: copy.addStorage.doneTitle }),
+  ).toBeVisible({ timeout: 30_000 });
   expect(calls.filter((c) => c === "FileSystemMgmt.createBtrfs")).toHaveLength(
     1,
   );

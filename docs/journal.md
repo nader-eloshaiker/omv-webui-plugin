@@ -1237,3 +1237,20 @@ exception to the rule, the owner chose the exception: `WebGui.setLocalStorageIte
 disks, keyed by a hash. It is written into UI-4 by name, and the dashboard's test allows that write
 and no other.
 
+
+## 2026-12-04 — Add storage's erase is confirmed in a dialog (owner)
+
+The owner saw the lab prototypes of Add storage and the file systems list
+([design/redesign-add-storage.md](design/redesign-add-storage.md)) and agreed the erase confirmation,
+the rethink's decision 6, as prototyped:
+
+- The form's panel says what will happen, with the erase first in the warning colour. The button
+  names it: "Erase sdd and add storage".
+- The button opens a dialog instead of the summary page. It draws each disk with what is lost struck
+  through, and names each disk by device, kind, size, model and serial number.
+- The person types every device name. Focus starts on Cancel, and Enter in the field does nothing.
+
+What it names and the typed check are unchanged from the file systems design (6.5, 7.2). "Add
+storage" and "Combine disks" become one form, and `/storage/filesystems/add-multi` opens it with
+several disks chosen. Create a RAID array and ZFS follow the same confirmation when they are
+redesigned.

@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one page title per page (style guide 5.1). It names the browser tab, and after a navigation it
 // takes focus, so the reader starts at the top of the new page (pageFocus.ts).
-import { useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import { usePageFocus } from "../../shell/pageFocus.ts";
+import type { ReactNode } from "react";
+import { usePageTitle } from "../../hooks/usePageTitle.ts";
 
 /**
  * A heading that is not plain text (a device set in code type: "Disk /dev/sdb") names the tab through
@@ -38,21 +36,9 @@ export function PageTitle({
   variant = "page",
   id,
 }: PageTitleProps) {
-  const { t } = useTranslation();
-  const ref = useRef<HTMLHeadingElement>(null);
-  const focus = usePageFocus();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-
-  const page = documentTitle ?? (typeof children === "string" ? children : "");
-  useEffect(() => {
-    document.title = t("app.documentTitle", { page });
-  }, [page, t]);
-
-  useEffect(() => {
-    if (focus.navigated()) {
-      ref.current?.focus();
-    }
-  }, [pathname, focus]);
+  const ref = usePageTitle(
+    documentTitle ?? (typeof children === "string" ? children : ""),
+  );
 
   return (
     <h1 ref={ref} id={id} tabIndex={-1} className={TITLE_CLASS[variant]}>

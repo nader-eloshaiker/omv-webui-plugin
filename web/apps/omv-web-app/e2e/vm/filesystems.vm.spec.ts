@@ -178,22 +178,27 @@ test.describe("file systems on the VM", () => {
     await signIn(page, vm.admin);
     await page.goto("/ui/storage/filesystems/add");
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.addStorage.title }),
+      page.getByRole("heading", { level: 1, name: copy.addStorage.title }),
     ).toBeVisible();
     // Pending changes from elsewhere stop the flow first (R1); then nothing more is checked here.
     const preflight = page.getByText(copy.addStorage.preflightTitle);
-    const form = page.getByRole("button", { name: copy.addStorage.continue });
+    const form = page.getByRole("heading", {
+      name: copy.addStorage.whatThisDoes,
+    });
     await expect(
       preflight.or(form).or(page.getByText(copy.addStorage.none)),
     ).toBeVisible({ timeout: 60_000 });
     if (await form.isVisible()) {
+      await expect(page.getByText(copy.addStorage.looking)).toHaveCount(0, {
+        timeout: 120_000,
+      });
       const disks = field(seen.replies.get("DiskMgmt.getList"), "data");
       for (const disk of Array.isArray(disks) ? disks : []) {
         if (field(disk, "isroot") === true) {
           await expect(
             page.getByRole("radio", {
               name: new RegExp(
-                `^${String(field(disk, "canonicaldevicefile"))}, `,
+                `, ${String(field(disk, "canonicaldevicefile"))}$`,
               ),
             }),
           ).toHaveCount(0);
@@ -224,16 +229,21 @@ test.describe("file systems on the VM", () => {
     const seen = watch(page);
     await signIn(page, vm.admin);
     await page.goto("/ui/storage/filesystems/add");
+    // A drive card's name is its size and kind, then its device: "8.0 GiB hard disk, /dev/sdd".
     const empty = page
-      .getByRole("group", { name: copy.addStorage.group.empty })
-      .getByRole("radio", { name: new RegExp(`^${device}, `) });
+      .getByRole("group", { name: copy.addStorage.drives.empty })
+      .getByRole("radio", { name: new RegExp(`, ${device}$`) });
     const preflight = page.getByText(copy.addStorage.preflightTitle);
-    const continueButton = page.getByRole("button", {
-      name: copy.addStorage.continue,
+    const storageForm = page.getByRole("heading", {
+      name: copy.addStorage.whatThisDoes,
     });
     await expect(
-      preflight.or(continueButton).or(page.getByText(copy.addStorage.none)),
+      preflight.or(storageForm).or(page.getByText(copy.addStorage.none)),
     ).toBeVisible({ timeout: 60_000 });
+    // The form looks for disks first; the cards follow.
+    await expect(page.getByText(copy.addStorage.looking)).toHaveCount(0, {
+      timeout: 120_000,
+    });
     test.skip(
       await preflight.isVisible(),
       "Changes are pending on the VM; Flow A does not start, and nothing is created.",
@@ -246,22 +256,28 @@ test.describe("file systems on the VM", () => {
     // A. Flow A: the disk, EXT4, a tag, the typed name, and the run to the end.
     await empty.click();
     await page
+      .getByRole("button", { name: /^More options: tags, warning level/ })
+      .click();
+    await page
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
-    await continueButton.click();
     await page
+      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .click();
+    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
     expect(seen.calls).not.toContain("FileSystemMgmt.create");
-    await page.getByRole("button", { name: copy.addStorage.confirm }).click();
-    await expect(page.getByText(copy.addStorage.doneTitle)).toBeVisible({
-      timeout: 240_000,
-    });
+    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await expect(
+      page.getByRole("heading", { name: copy.addStorage.doneTitle }),
+    ).toBeVisible({ timeout: 240_000 });
     expect(
       seen.calls.filter((c) => c === "FileSystemMgmt.create"),
     ).toHaveLength(1);
     await expect(
-      page.getByRole("region", { name: copy.addStorage.handover.title }),
+      page.getByRole("link", { name: copy.addStorage.handover.button }),
     ).toBeVisible();
 
     // B. Its page: mounted and reachable; then unmount it through the check and the confirmation.

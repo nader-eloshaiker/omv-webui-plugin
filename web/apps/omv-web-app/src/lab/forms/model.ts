@@ -300,7 +300,18 @@ export function folderProblems(form: FolderForm): Problem[] {
 /** One fact of the consequence summary. `parts` alternate plain and bold, starting plain. */
 export interface Sentence {
   id: string;
-  icon: "made" | "people" | "smb" | "nfs" | "nas" | "warning" | "effect";
+  icon:
+    | "made"
+    | "people"
+    | "smb"
+    | "nfs"
+    | "nas"
+    | "warning"
+    | "effect"
+    | "survive"
+    | "level"
+    | "tag"
+    | "mount";
   parts: string[];
   /** A value to copy beside the sentence: an address. */
   copy?: { text: string; label: string };

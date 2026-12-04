@@ -2,7 +2,7 @@
 // The table prototypes (rethink spec 8 rows 4 and 5) in the lab: development only (UI-11). They
 // render in the system's own look (react-ui-components on css-ui-style), inside a static copy of the
 // shell, so a screenshot shows the real thing. The query string selects what is shown and never acts
-// (UI-4): screen=folders-table|disks-table, state=<one of each table's states>, tips=on|off,
+// (UI-4): screen=folders-table|disks-table|fs-table, state=<one of each table's states>, tips=on|off,
 // motion=full|reduced, theme=dark|light, density=comfortable|compact, width=full|900|390 (frames
 // the page to show the list form), chrome=0 hides the lab's controls and cause buttons.
 import {
@@ -29,16 +29,19 @@ import { FormIcon } from "../forms/FormIcon.tsx";
 import "../forms/forms.css";
 import { Toggle } from "../forms/FormsLab.tsx";
 import { DisksTable } from "./DisksTable.tsx";
+import { FileSystemsTable } from "./FileSystemsTable.tsx";
 import { FoldersTable } from "./FoldersTable.tsx";
 import type {
   DiskTableState,
   FolderTableState,
+  FsTableState,
   LabWidth,
   TableScreen,
 } from "./states.ts";
 import {
   DISK_TABLE_STATES,
   FOLDER_TABLE_STATES,
+  FS_TABLE_STATES,
   TABLE_SCREENS,
   WIDTHS,
 } from "./states.ts";
@@ -63,8 +66,27 @@ interface View {
 }
 
 function statesOf(screen: TableScreen) {
-  return screen === "folders-table" ? FOLDER_TABLE_STATES : DISK_TABLE_STATES;
+  switch (screen) {
+    case "folders-table":
+      return FOLDER_TABLE_STATES;
+    case "disks-table":
+      return DISK_TABLE_STATES;
+    case "fs-table":
+      return FS_TABLE_STATES;
+  }
 }
+
+const TITLE: Record<TableScreen, string> = {
+  "folders-table": "Shared folders table",
+  "disks-table": "Disks table",
+  "fs-table": "File systems table",
+};
+
+const BUTTON: Record<TableScreen, string> = {
+  "folders-table": "Folders",
+  "disks-table": "Disks",
+  "fs-table": "File systems",
+};
 
 function readView(): View & { chrome: boolean } {
   const q = new URLSearchParams(window.location.search);
@@ -74,7 +96,7 @@ function readView(): View & { chrome: boolean } {
     state: pick(
       q.get("state"),
       statesOf(screen).map((s) => s.id) as readonly string[],
-      "populated",
+      statesOf(screen)[0].id,
     ),
     tips: q.get("tips") !== "off",
     motion: pick(q.get("motion"), ["full", "reduced"] as const, "full"),
@@ -127,7 +149,7 @@ export default function TablesLab() {
       delete root.dataset.density;
     }
     root.dataset.motion = view.motion;
-    document.title = `Lab: ${view.screen === "folders-table" ? "Shared folders table" : "Disks table"}`;
+    document.title = `Lab: ${TITLE[view.screen]}`;
   }, [view.theme, view.density, view.motion, view.screen]);
 
   useEffect(() => {
@@ -149,6 +171,7 @@ export default function TablesLab() {
     setView((v) => ({ ...v, ...patch }));
   };
   const folders = view.screen === "folders-table";
+  const disks = view.screen === "disks-table";
   const key = `${view.screen}:${view.state}`;
 
   return (
@@ -175,8 +198,10 @@ export default function TablesLab() {
                 <SideNavItem>Interfaces</SideNavItem>
               </SideNavGroup>
               <SideNavGroup label="Storage" icon={<HardDrive />} current>
-                <SideNavItem current={!folders}>Disks</SideNavItem>
-                <SideNavItem>File systems</SideNavItem>
+                <SideNavItem current={disks}>Disks</SideNavItem>
+                <SideNavItem current={view.screen === "fs-table"}>
+                  File systems
+                </SideNavItem>
                 <SideNavItem current={folders}>Shared folders</SideNavItem>
               </SideNavGroup>
               <SideNavGroup label="Services" icon={<Share2 />}>
@@ -200,12 +225,18 @@ export default function TablesLab() {
                 chrome={chrome}
                 onNote={onNote}
               />
-            ) : (
+            ) : disks ? (
               <DisksTable
                 key={key}
                 state={view.state as DiskTableState}
                 tips={view.tips}
                 chrome={chrome}
+                onNote={onNote}
+              />
+            ) : (
+              <FileSystemsTable
+                key={key}
+                state={view.state as FsTableState}
                 onNote={onNote}
               />
             )}
@@ -227,10 +258,10 @@ export default function TablesLab() {
                   type="button"
                   aria-pressed={view.screen === s}
                   onClick={() => {
-                    update({ screen: s, state: "populated" });
+                    update({ screen: s, state: statesOf(s)[0].id });
                   }}
                 >
-                  {s === "folders-table" ? "Folders" : "Disks"}
+                  {BUTTON[s]}
                 </button>
               ))}
             </div>

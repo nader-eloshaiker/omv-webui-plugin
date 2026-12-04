@@ -6,13 +6,14 @@
 // retracts on the exit curve when it turns off. Reduced motion: lines and nodes crossfade.
 // The picture is aria-hidden; the consequence summary says the same facts in words.
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTween } from "../motion.ts";
 import type { FormIconName } from "./FormIcon.tsx";
 import { FormIcon } from "./FormIcon.tsx";
+import { fit, useLight } from "./lineage.ts";
 import type { Access } from "./model.ts";
 
-function Line({
+export function Line({
   d,
   on,
   index = 0,
@@ -35,7 +36,7 @@ function Line({
   );
 }
 
-function Node({
+export function Node({
   x,
   y,
   w,
@@ -69,44 +70,6 @@ function Node({
       {children}
     </g>
   );
-}
-
-/** Text that is cut to fit a node's label: the picture is a sketch; the words are in the summary. */
-function fit(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
-}
-
-/** Runs the one travelling light along `path` when `go` turns true (7.4 "It is live"). */
-function useLight(go: boolean) {
-  const ref = useRef<SVGPathElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!go || !node) {
-      return;
-    }
-    const reduced =
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      node.closest("[data-motion='reduced']") !== null;
-    if (reduced) {
-      return;
-    }
-    const glide =
-      parseFloat(getComputedStyle(node).getPropertyValue("--duration-glide")) ||
-      640;
-    const animation = node.animate(
-      [
-        { strokeDashoffset: 0.14, opacity: 1 },
-        { strokeDashoffset: -0.9, opacity: 1, offset: 0.92 },
-        { strokeDashoffset: -1, opacity: 0 },
-      ],
-      // One glide (640ms), the "It is live" timing of the motion catalogue.
-      { duration: glide, easing: "cubic-bezier(0.2, 0, 0, 1)" },
-    );
-    return () => {
-      animation.cancel();
-    };
-  }, [go]);
-  return ref;
 }
 
 // ─── Add a shared folder: drive → folder → ways in → people ──────────────────────────────────

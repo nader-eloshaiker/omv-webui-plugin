@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The form prototypes (rethink spec 8 rows 2 and 3) in the lab: development only (UI-11). They
-// render in the system's own look (react-ui-components on css-ui-style), inside a static copy of
-// the shell, so a screenshot shows the real thing. The query string selects what is shown and never
-// acts (UI-4): screen=add-folder|add-person, state=<one of each form's states>, drives=one|several,
+// The form prototypes (rethink spec 8 rows 2 and 3, redesign-add-storage 1) in the lab: development
+// only (UI-11). They render in the system's own look (react-ui-components on css-ui-style), inside a
+// static copy of the shell, so a screenshot shows the real thing. The query string selects what is
+// shown and never acts (UI-4): screen=add-folder|add-person|add-storage, state=<one of each form's
+// states>, drives=one|several,
 // https=0|1, tips=on|off, motion=full|reduced, theme=dark|light, density=comfortable|compact,
 // chrome=0 hides the lab's controls.
 import {
   NoticeBanner,
+  PendingBand,
   Shell,
   SideNav,
   SideNavGroup,
@@ -28,11 +30,42 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { AddFolder } from "./AddFolder.tsx";
 import { AddPerson } from "./AddPerson.tsx";
+import { AddStorage } from "./AddStorage.tsx";
 import { FormIcon } from "./FormIcon.tsx";
 import "./forms.css";
 import { DRIVES_ONE, DRIVES_SEVERAL } from "./model.ts";
-import type { FolderState, FormScreen, PersonState } from "./states.ts";
-import { FOLDER_STATES, FORM_SCREENS, PERSON_STATES } from "./states.ts";
+import type {
+  FolderState,
+  FormScreen,
+  PersonState,
+  StorageState,
+} from "./states.ts";
+import {
+  FOLDER_STATES,
+  FORM_SCREENS,
+  PERSON_STATES,
+  STORAGE_STATES,
+} from "./states.ts";
+
+const TITLE: Record<FormScreen, string> = {
+  "add-folder": "Add a shared folder",
+  "add-person": "Add a person",
+  "add-storage": "Add storage",
+};
+
+const SCREEN_WORD: Record<FormScreen, string> = {
+  "add-folder": "Shared folder",
+  "add-person": "Person",
+  "add-storage": "Storage",
+};
+
+function statesOf(screen: FormScreen) {
+  return screen === "add-folder"
+    ? FOLDER_STATES
+    : screen === "add-person"
+      ? PERSON_STATES
+      : STORAGE_STATES;
+}
 
 function pick<T extends string>(
   value: string | null,
@@ -56,10 +89,7 @@ interface View {
 function readView(): View & { chrome: boolean } {
   const q = new URLSearchParams(window.location.search);
   const screen = pick(q.get("screen"), FORM_SCREENS, "add-folder");
-  const states =
-    screen === "add-folder"
-      ? FOLDER_STATES.map((s) => s.id)
-      : PERSON_STATES.map((s) => s.id);
+  const states = statesOf(screen).map((s) => s.id);
   return {
     screen,
     state: pick(q.get("state"), states as readonly string[], "empty"),
@@ -82,6 +112,8 @@ export default function FormsLab() {
   const [view, setView] = useState<View>(initial);
   const [chrome, setChrome] = useState(initial.chrome);
   const [note, setNote] = useState<{ id: number; text: string } | null>(null);
+  // The pre-flight's pending changes, shown as the shell's band until they are applied.
+  const [pendingDone, setPendingDone] = useState(false);
 
   // The query string mirrors the view, so it can be reopened or screenshotted. It never acts.
   useEffect(() => {
@@ -118,7 +150,7 @@ export default function FormsLab() {
       delete root.dataset.density;
     }
     root.dataset.motion = view.motion;
-    document.title = `Lab: ${view.screen === "add-folder" ? "Add a shared folder" : "Add a person"}`;
+    document.title = `Lab: ${TITLE[view.screen]}`;
   }, [view.theme, view.density, view.motion, view.screen]);
 
   useEffect(() => {
@@ -137,10 +169,13 @@ export default function FormsLab() {
     setNote({ id: Date.now(), text: `${text} (Not part of this prototype.)` });
   };
   const update = (patch: Partial<View>) => {
+    setPendingDone(false);
     setView((v) => ({ ...v, ...patch }));
   };
-  const states = view.screen === "add-folder" ? FOLDER_STATES : PERSON_STATES;
+  const states = statesOf(view.screen);
   const formKey = `${view.screen}:${view.state}:${view.drives}`;
+  const storage = view.screen === "add-storage";
+  const pending = storage && view.state === "preflight" && !pendingDone;
 
   return (
     <UiProvider>
@@ -155,12 +190,28 @@ export default function FormsLab() {
             />
           }
           notices={
-            view.https ? null : (
-              <NoticeBanner label="Connection notice">
-                This connection is not encrypted. Passwords and settings you
-                send can be read by others on the network.
-              </NoticeBanner>
-            )
+            <>
+              {view.https ? null : (
+                <NoticeBanner label="Connection notice">
+                  This connection is not encrypted. Passwords and settings you
+                  send can be read by others on the network.
+                </NoticeBanner>
+              )}
+              <PendingBand
+                label="Pending changes"
+                open={pending}
+                shrinkOnScroll={false}
+                message="2 changes waiting to be applied: Windows and Mac sharing, Network"
+                applyLabel="Apply 2 changes"
+                undoLabel="Undo 2 changes"
+                onApply={() => {
+                  onNote("The band's Apply does what Apply them now does.");
+                }}
+                onUndo={() => {
+                  onNote("Undo would ask you to confirm what is undone.");
+                }}
+              />
+            </>
           }
           sidebar={
             <SideNav aria-label="Main">
@@ -176,10 +227,10 @@ export default function FormsLab() {
               <SideNavGroup
                 label="Storage"
                 icon={<HardDrive />}
-                current={view.screen === "add-folder"}
+                current={view.screen === "add-folder" || storage}
               >
                 <SideNavItem>Disks</SideNavItem>
-                <SideNavItem>File systems</SideNavItem>
+                <SideNavItem current={storage}>File systems</SideNavItem>
                 <SideNavItem current={view.screen === "add-folder"}>
                   Shared folders
                 </SideNavItem>
@@ -203,7 +254,17 @@ export default function FormsLab() {
             </SideNav>
           }
         >
-          {view.screen === "add-folder" ? (
+          {storage ? (
+            <AddStorage
+              key={formKey}
+              state={view.state as StorageState}
+              tips={view.tips}
+              onNote={onNote}
+              onPendingDone={() => {
+                setPendingDone(true);
+              }}
+            />
+          ) : view.screen === "add-folder" ? (
             <AddFolder
               key={formKey}
               state={view.state as FolderState}
@@ -239,7 +300,7 @@ export default function FormsLab() {
                     update({ screen: s, state: "empty" });
                   }}
                 >
-                  {s === "add-folder" ? "Shared folder" : "Person"}
+                  {SCREEN_WORD[s]}
                 </button>
               ))}
             </div>

@@ -2904,45 +2904,34 @@
   "filesystems": {
     "title": "File systems",
     "documentTitle": "File systems",
-    "intro": "A file system is how a disk stores files. Shared folders live on a file system, so it must be mounted for its folders to be reached.",
     "add": "Add storage",
-    "addMulti": "Combine disks (BTRFS)",
+    "toolbar": "File system actions",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
-    "readAt": "Read at {{time}}.",
-    "loading": "Loading the file systems…",
+    "readAt": "Read at {{time}}",
     "loadFailed": "Could not read the file systems.",
-    "empty": "There is no storage for files yet. Add a disk and create a file system on it to start.",
-    "rollUp_one": "{{count}} of {{total}} file system: {{status}}",
-    "rollUp_other": "{{count}} of {{total}} file systems: {{status}}",
     "tableLabel": "File systems",
     "col": {
       "name": "File system",
-      "state": "State",
+      "status": "Status",
+      "why": "Why",
+      "space": "Space",
       "usage": "Usage",
-      "type": "Type",
+      "folders": "Shared folders",
       "on": "On",
-      "usedBy": "Used by"
+      "actions": "Actions"
     },
     "open": "Open file system {{name}}",
     "noReading": "No reading",
     "diskGone": "Disk not connected",
-    "usedBy": {
-      "yes": "Shared folders or other settings",
-      "no": "Nothing"
-    },
-    "usedByNote": "Used by: whether shared folders or other settings use the file system. Its page says which.",
     "showProgress": "Show progress",
     "noId": "This file system has no ID this page can use. Manage it in the classic interface.",
     "zfsLine": "Part of ZFS pool {{pool}}. ZFS file systems are managed on the ZFS pages.",
     "system": {
       "name": "System drive",
-      "line": "Where openmediavault is installed. It is managed by the system, not here."
+      "line": "Where openmediavault is installed"
     },
     "found": {
-      "title": "Found on the disks, not mounted",
-      "intro": "These file systems are on the disks but not set up on this NAS. Mount one to use its files. Mounting changes nothing on the disk.",
-      "tableLabel": "File systems found on the disks",
       "mount": "Mount…",
       "mountName": "Mount {{name}}",
       "cannotMount": "This NAS cannot mount {{type}} file systems.",
@@ -2960,7 +2949,73 @@
     "zfsUnknown_one": "{{count}} ZFS file system is not known to OMV yet, for example one made outside the NAS's pages. Add it with Discover in the classic interface.",
     "zfsUnknown_other": "{{count}} ZFS file systems are not known to OMV yet, for example ones made outside the NAS's pages. Add them with Discover in the classic interface.",
     "zfsUnknownLink": "ZFS in the classic interface",
-    "openZfs": "Open ZFS file system {{name}}"
+    "openZfs": "Open ZFS file system {{name}}",
+    "summary": {
+      "reading": "Reading the file systems…",
+      "count_one": "{{count}} file system.",
+      "count_other": "{{count}} file systems.",
+      "onlySystem": "Only the system drive is mounted.",
+      "one": {
+        "missing": "{{name}} is missing: its disk may be disconnected or have failed.",
+        "notMounted": "{{name}} is not mounted, so its files cannot be reached.",
+        "full": "{{name}} is full: nothing more can be written to it.",
+        "pastLevel": "{{name}} is {{percent}} full, past its warning level of {{level}}.",
+        "unread": "How full {{name}} is could not be read."
+      },
+      "several": {
+        "missing": "{{count}} file systems are missing: their disks may be disconnected or have failed.",
+        "notMounted": "{{count}} file systems are not mounted, so their files cannot be reached.",
+        "full": "{{count}} file systems are full: nothing more can be written to them.",
+        "pastLevel": "{{count}} file systems are past their warning level.",
+        "unread": "How full {{count}} file systems are could not be read."
+      },
+      "fullest": "The fullest is {{percent}} full.",
+      "found_one": "1 more was found on a disk and is not mounted.",
+      "found_other": "{{count}} more were found on the disks and are not mounted."
+    },
+    "group": {
+      "mounted": "Mounted",
+      "found": "Found on the disks, not mounted",
+      "foundLine": "They are on the disks but not set up on this NAS. Mounting one changes nothing on its disk.",
+      "count_one": "{{count}} file system",
+      "count_other": "{{count}} file systems"
+    },
+    "status": {
+      "missing": "Missing",
+      "notMounted": "Not mounted"
+    },
+    "reason": {
+      "missing": "Its disk may be disconnected or have failed.",
+      "notMounted": "Its files cannot be reached.",
+      "pastLevel": "Past its warning level of {{level}}.",
+      "unread": "How full it is could not be read."
+    },
+    "space": {
+      "notRead": "Not read",
+      "notReadMore": "it is read once it is mounted",
+      "missingMore": "its disk cannot be read"
+    },
+    "folders": {
+      "count_one": "{{count}} folder",
+      "count_other": "{{count}} folders",
+      "label_one": "{{count}} folder, on {{name}}",
+      "label_other": "{{count}} folders, on {{name}}",
+      "none": "None",
+      "noneMore": "no shared folder is kept on it",
+      "other": "In use by other settings",
+      "reading": "Reading…",
+      "failed": "Could not be read",
+      "failedMore": "the shared folders could not be read"
+    },
+    "menu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "folders": "Its shared folders"
+    },
+    "empty": {
+      "title": "There is no storage for shared folders yet",
+      "body": "The system drive is kept for openmediavault. Add storage turns a disk into space for shared folders."
+    }
   },
   "filesystem": {
     "state": {
@@ -3186,7 +3241,6 @@
     "applyFailed": "{{name}} was removed, but applying the remaining changes failed."
   },
   "addStorage": {
-    "breadcrumb": "Add storage",
     "title": "Add storage",
     "documentTitle": "Add storage – File systems",
     "loading": "Loading…",
@@ -3207,7 +3261,6 @@
     "option": "{{device}}, {{model}}, {{size}}",
     "optionNoModel": "{{device}}, {{size}}",
     "optionSerial": "Serial number <serial></serial>",
-    "raidOption": "RAID {{device}} ({{level}}, {{count}} disks), {{size}}",
     "holds": {
       "fsUnused": "Holds the file system {{name}} ({{type}}, {{size}}), not used on this NAS.",
       "fsUnusedNoSize": "Holds the file system {{name}} ({{type}}), not used on this NAS.",
@@ -3218,8 +3271,6 @@
     "none": "No disk can hold new storage right now. Connect a new disk, or free one that is in use.",
     "rescan": "Look for new disks",
     "rescanning": "Looking…",
-    "combineHint": "To combine several disks into one file system, use Combine disks (BTRFS).",
-    "combineLink": "Combine disks (BTRFS)",
     "formatLegend": "Format",
     "format": {
       "ext4": "Standard (EXT4), recommended",
@@ -3229,38 +3280,23 @@
       "btrfs": "BTRFS",
       "btrfsHint": "Can keep snapshots of earlier versions of your files. Snapshots are managed in the classic interface.",
       "f2fs": "F2FS",
-      "f2fsHint": "Made for flash cards and USB sticks. Not for hard disks."
+      "f2fsHint": "Made for flash cards and USB sticks. Not for hard disks.",
+      "standard": "Standard",
+      "change": "Change",
+      "statement": "<strong>Standard</strong> <term>EXT4</term>. Works well for almost everything.",
+      "combined": "Combined disks use <strong>BTRFS</strong>, the format that can spread files over several disks."
     },
     "tagsPlaceholder": "For example: Media",
     "sharingNext": "Sharing a folder on it with your computers is the next step.",
-    "continue": "Continue",
-    "summaryTitle": "Ready to add storage",
     "sum": {
       "erase": "Erase {{device}} ({{model}}, serial number {{serial}}, {{size}} ({{label}} on the label)). Everything on it is lost: {{what}}",
       "useWhole": "Use the whole of {{device}} ({{model}}, serial number {{serial}}, {{size}} ({{label}} on the label)). Anything on it is overwritten.",
-      "useWholeRaid": "Use the whole of the RAID array {{device}} ({{size}}). Anything on it is overwritten.",
-      "create": {
-        "ext4": "Create an EXT4 file system on it.",
-        "xfs": "Create an XFS file system on it.",
-        "btrfs": "Create a BTRFS file system on it.",
-        "f2fs": "Create an F2FS file system on it."
-      },
-      "createOnRaid": {
-        "ext4": "Create an EXT4 file system on the RAID array {{name}}, which keeps its disks as they are.",
-        "xfs": "Create an XFS file system on the RAID array {{name}}, which keeps its disks as they are.",
-        "btrfs": "Create a BTRFS file system on the RAID array {{name}}, which keeps its disks as they are.",
-        "f2fs": "Create an F2FS file system on the RAID array {{name}}, which keeps its disks as they are."
-      },
       "tags": "Tag it {{tags}}.",
       "level": "Warn when it is {{level}} full.",
       "noLevel": "No warning when it fills up.",
-      "mount": "Then mount it, which applies the changes for it. Nothing else is pending.",
       "shareNext": "Sharing a folder on it comes next."
     },
     "typePrompt": "Type {{device}} to confirm.",
-    "typeHint": "The button is available once the name matches.",
-    "confirm": "Erase disk and create file system",
-    "confirmRaid": "Erase array and create file system",
     "back": "Change choices",
     "steps": "Steps",
     "state": {
@@ -3325,7 +3361,7 @@
     "undone": "The mount was undone. The file system stays on the disk and is listed under Found on the disks, not mounted.",
     "toList": "Go to File systems",
     "dismiss": "Dismiss",
-    "doneTitle": "The new storage is ready.",
+    "doneTitle": "The new storage is ready",
     "doneBody": "{{name}} is mounted and ready, with {{size}} free.",
     "doneBodyNoSize": "{{name}} is mounted and ready.",
     "openFs": "Open the file system",
@@ -3335,8 +3371,6 @@
       "button": "Share a folder on it"
     },
     "multi": {
-      "breadcrumb": "Combine disks",
-      "title": "Combine disks (BTRFS)",
       "documentTitle": "Combine disks – File systems",
       "disks": "Disks to combine",
       "min": "Choose at least {{count}} disks.",
@@ -3344,31 +3378,7 @@
       "selectAll": "Select all",
       "selectNone": "Select none",
       "way": "How to combine them",
-      "raid1": "Mirror (RAID1), recommended",
-      "raid1Hint": "Every file is kept on two disks, so one disk can fail without losing anything. You can use about half the total space: about {{usable}}.",
-      "raid1HintNoSize": "Every file is kept on two disks, so one disk can fail without losing anything. You can use about half the total space.",
-      "raid10": "Mirror and stripe (RAID10)",
-      "raid10Hint": "Like a mirror, and faster with many disks. One disk can fail. About {{usable}}.",
-      "raid10HintNoSize": "Like a mirror, and faster with many disks. One disk can fail.",
-      "raid0": "Stripe (RAID0)",
-      "raid0Hint": "Uses all the space and is fast, but if any one disk fails, everything on all of them is lost. About {{usable}}.",
-      "raid0HintNoSize": "Uses all the space and is fast, but if any one disk fails, everything on all of them is lost.",
-      "single": "Join (single)",
-      "singleHint": "Uses all the space, filling one disk after another. If any one disk fails, files on it are lost, and the file system may not open. About {{usable}}.",
-      "singleHintNoSize": "Uses all the space, filling one disk after another. If any one disk fails, files on it are lost, and the file system may not open.",
-      "wayName": {
-        "raid1": "Mirror (RAID1)",
-        "raid10": "Mirror and stripe (RAID10)",
-        "raid0": "Stripe (RAID0)",
-        "single": "Join (single)"
-      },
-      "sum": {
-        "erase_one": "Erase {{count}} disk:",
-        "erase_other": "Erase {{count}} disks:",
-        "combine": "Combine them into one BTRFS file system: {{way}}. About {{usable}} can be used."
-      },
       "typePrompt": "Type {{devices}} to confirm.",
-      "confirm": "Erase {{count}} disks and create file system",
       "step": {
         "check": "Check the disks again",
         "create": "Create the BTRFS file system"
@@ -3380,13 +3390,151 @@
     },
     "raidSyncing": "Still synchronising its disks; that goes on while the file system is created.",
     "raidNoProtection": "No protection: if one disk fails, everything on it is lost.",
-    "raidCannot": "RAID {{device}} cannot hold new storage now: {{reason}}",
     "raidCannotOpen": "Open RAID {{device}}",
-    "combineHintRaid": "To combine several disks, use Combine disks (BTRFS), or create a RAID array under RAID. RAID makes the disks act as one disk, with any file system on it.",
     "combineRaidLink": "Create a RAID array",
-    "combineHintZfs": "To combine several disks, use Combine disks (BTRFS), create a RAID array under RAID, or create a ZFS pool under ZFS.",
-    "combineHintZfsOnly": "To combine several disks, use Combine disks (BTRFS), or create a ZFS pool under ZFS.",
-    "combineZfsLink": "Create a ZFS pool"
+    "combineZfsLink": "Create a ZFS pool",
+    "line": "Turn a disk into space for shared folders.",
+    "cancel": "Cancel",
+    "review": "Review",
+    "whatThisDoes": "What this does",
+    "summaryLabel": "What pressing the button does",
+    "skipToSummary": "Skip to the summary",
+    "problems_one": "There is {{count}} thing to fix.",
+    "problems_other": "There are {{count}} things to fix.",
+    "recommended": "Recommended",
+    "question": {
+      "disk": "Which disk?",
+      "disks": "Which disks?",
+      "way": "How should they be combined?",
+      "format": "How should it keep files?"
+    },
+    "mode": {
+      "label": "How many disks",
+      "one": "One disk",
+      "oneLine": "The disk becomes one new storage.",
+      "several": "Several disks, combined",
+      "severalLine": "They become one storage, and can keep working when one fails."
+    },
+    "drives": {
+      "empty": "Empty",
+      "raid": "RAID arrays",
+      "reuse": "Holds something: erased if you choose it",
+      "raidLine": "{{level}}, {{count}} disks"
+    },
+    "kind": {
+      "hdd": "hard disk",
+      "ssd": "SSD",
+      "nvme": "NVMe SSD",
+      "disk": "disk",
+      "raid": "RAID array"
+    },
+    "way": {
+      "raid1": {
+        "title": "Mirror",
+        "term": "RAID1",
+        "as": "as a mirror"
+      },
+      "raid10": {
+        "title": "Mirror and stripe",
+        "term": "RAID10",
+        "as": "as a mirror and stripe"
+      },
+      "raid0": {
+        "title": "Stripe",
+        "term": "RAID0",
+        "as": "as a stripe"
+      },
+      "single": {
+        "title": "Join",
+        "term": "single",
+        "as": "by joining them"
+      },
+      "keeps": "Keeps working if a disk fails.",
+      "losesAll": "One failing disk loses everything.",
+      "losesSome": "One failing disk loses its files, and the rest may not open.",
+      "usable": "About {{usable}} to use of {{total}}.",
+      "more_one": "Choose {{count}} more disk.",
+      "more_other": "Choose {{count}} more disks.",
+      "needs": "Needs {{count}} disks that can be used."
+    },
+    "otherWays": "Other ways to combine disks:",
+    "moreOptions": "More options: tags, warning level",
+    "moreChanged_one": ", {{count}} changed",
+    "moreChanged_other": ", {{count}} changed",
+    "standardFormat": "Standard (EXT4)",
+    "summary": {
+      "erases": "Erases {{device}}",
+      "erasesCount_one": "Erases {{count}} disk",
+      "erasesCount_other": "Erases {{count}} disks",
+      "lossEmpty": "{{erases}}, an empty {{size}} {{kind}}. Anything left on it is overwritten.",
+      "lossHolds": "{{erases}}: {{what}} and everything in it.",
+      "lossUnknown": "{{erases}}: no file system was found on it, but it is not empty, for example old partitions. Everything on it is lost.",
+      "lossRaid": "{{erases}}, an empty {{size}} RAID array. Anything left on it is overwritten; its disks stay in the array.",
+      "lossSeveral": "{{erases}}: {{devices}} ({{sizes}}).",
+      "lossSeveralHolding": "{{erases}}: {{devices}} ({{sizes}}), with {{what}}.",
+      "fs": "the file system {{name}} ({{type}}, {{size}})",
+      "fsNoSize": "the file system {{name}} ({{type}})",
+      "on": "{{what}} on {{device}}",
+      "sameSizes": "{{count}} × {{size}}",
+      "newStorage": "new storage",
+      "made": "Makes {{storage}} from the whole {{size}}, formatted as {{format}}, for shared folders.",
+      "madeSeveral": "Makes {{storage}} {{way}} with about {{size}} for shared folders.",
+      "madeLater": "Makes new storage for shared folders on the disk you choose.",
+      "madeLaterSeveral": "Makes new storage for shared folders from the disks you choose.",
+      "survives": "Keeps working if 1 disk fails.",
+      "losesAll": "If any disk fails, everything on all of them is lost.",
+      "losesSome": "If any disk fails, the files on it are lost, and the rest may not open.",
+      "level": "Warns you when it is {{level}} full.",
+      "noLevel": "Never warns you when it fills up.",
+      "tags": "Tagged {{tags}}, so you can tell it apart.",
+      "mount": "Mounts it, so shared folders can use it at once.",
+      "effect": "Takes effect when you press {{button}}."
+    },
+    "primary": {
+      "erase": "Erase {{device}} and add storage",
+      "eraseSeveral": "Erase {{count}} disks and combine",
+      "combine": "Combine disks"
+    },
+    "erase": {
+      "title": "Erase {{device}}?",
+      "titleSeveral": "Erase {{count}} disks?",
+      "empty": "Anything left on it is overwritten. This cannot be undone.",
+      "holds": "Everything on it is erased: {{what}}. This cannot be undone.",
+      "unknown": "Everything on it is erased, including old partitions. This cannot be undone.",
+      "raid": "Anything left on the array is overwritten; its disks stay in the array. This cannot be undone.",
+      "several": "Everything on these disks is erased. This cannot be undone.",
+      "severalHolding": "Everything on these disks is erased, including {{what}}. This cannot be undone.",
+      "diskTitle": "{{device}}, {{size}} {{kind}}",
+      "whatNothing": "Nothing found on it",
+      "whatArray": "Nothing found on the array",
+      "whatUnknown": "Old partitions",
+      "whatFs": "{{name}}, {{type}}",
+      "serial": "serial number <serial></serial>",
+      "label": "{{label}} on the label",
+      "confirm": "Erase {{device}} and add",
+      "confirmSeveral": "Erase {{count}} disks and combine",
+      "listLabel": "The disks that are erased"
+    },
+    "picture": {
+      "aDisk": "A disk",
+      "twoOrMore": "Two or more disks",
+      "fact": "{{size}} {{kind}}",
+      "band": "<erased>Erased</erased>, then formatted",
+      "bandSeveral": "<erased>Erased</erased>, then combined",
+      "asFormat": "as {{format}}",
+      "storage": "New storage",
+      "about": "about {{size}}",
+      "readyFor": "Ready for",
+      "sharedFolders": "shared folders"
+    },
+    "run": {
+      "heading": "Adding storage on {{device}}",
+      "headingSeveral": "Combining {{count}} disks",
+      "canLeave": "You can leave this page; the work carries on."
+    },
+    "again": "Add more storage",
+    "startAgain": "Start again",
+    "endedTitle": "Adding storage stopped"
   },
   "raid": {
     "title": "RAID",

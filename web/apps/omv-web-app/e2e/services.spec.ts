@@ -18,6 +18,7 @@ import {
 } from "../src/mocks/servicesScenarios.ts";
 import { expect, test } from "./support/fixtures.ts";
 import { answerWithScenario, STORAGE_CALLS } from "./support/scenarioRoute.ts";
+import { expectDashboard } from "./support/shell.ts";
 
 /** A name as the page writes it: each name inside it isolated (FSI and PDI), which a match ignores. */
 const isolated = (text: string): RegExp =>
@@ -45,9 +46,7 @@ async function signInWith(
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   return answerWithScenario(page, scenario, SERVICES_CALLS);
 }
 

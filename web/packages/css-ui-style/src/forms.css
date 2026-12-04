@@ -1,0 +1,87 @@
+/* The form pattern's motions (rethink 3.5, 3.7, 3.9; redesign-add-storage 1.5 and 1.6), in the
+ * stylesheet so nothing is inserted at run time (UI-1). The parts are react-ui-components'
+ * `MoreOptions`, `RunSteps` and `ErasePicture`, named with `data-slot` and `data-part`; the only
+ * geometry from data is a step's expected time (`--step-ms`) and a cell's place (`--i`), set through
+ * React's `style`, which writes them through the CSSOM.
+ *
+ * Each motion answers a cause, runs once and has no colour of its own:
+ *   - "1 changed": the new count glides up into place when the count changes (not on load).
+ *   - the run: the step in progress fills its ring over the step's expected time; a finished step's
+ *     check draws as it lands.
+ *   - the erase picture: what the disk holds empties cell by cell once, as the dialog opens; at rest
+ *     the cells are blank.
+ *
+ * Under reduced motion (the system setting, or `MotionScope reduced`, `data-motion="reduced"`) the
+ * ring stands still half filled and the cells are blank at once: the meaning stays, the travel goes.
+ */
+@layer components {
+  /* ─── More options: the count that changed ─────────────────────────────────────────────────── */
+  [data-slot="more-options-count"][data-arrived] {
+    display: inline-block;
+    animation: form-count var(--duration-base) var(--ease-settle) both;
+  }
+
+  /* ─── The run ──────────────────────────────────────────────────────────────────────────────── */
+  [data-slot="run-step"] [data-part="ring"] {
+    transform: rotate(-90deg);
+    transform-origin: 16px 16px;
+    visibility: hidden;
+  }
+  [data-slot="run-step"][data-state="running"] [data-part="ring"] {
+    visibility: visible;
+    animation: run-ring var(--step-ms, 900ms) linear both;
+  }
+  [data-slot="run-step"] [data-part="check"] {
+    animation: draw var(--duration-base) var(--ease-standard) both;
+  }
+
+  /* ─── The erase picture ────────────────────────────────────────────────────────────────────── */
+  [data-slot="erase-picture"][data-holds] [data-part="cell"] {
+    animation: erase-dissolve var(--duration-slow) var(--ease-standard)
+      calc(160ms + var(--i, 0) * 50ms) both;
+  }
+
+  /* ─── Reduced ──────────────────────────────────────────────────────────────────────────────── */
+  [data-motion="reduced"]
+    [data-slot="run-step"][data-state="running"]
+    [data-part="ring"],
+  [data-motion="reduced"]
+    [data-slot="erase-picture"][data-holds]
+    [data-part="cell"] {
+    animation-name: none;
+  }
+  [data-motion="reduced"]
+    [data-slot="run-step"][data-state="running"]
+    [data-part="ring"] {
+    stroke-dashoffset: 0.5;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="run-step"][data-state="running"] [data-part="ring"],
+    [data-slot="erase-picture"][data-holds] [data-part="cell"] {
+      animation-name: none;
+    }
+    [data-slot="run-step"][data-state="running"] [data-part="ring"] {
+      stroke-dashoffset: 0.5;
+    }
+  }
+}
+
+/* The new count arrives from half a rise below. */
+@keyframes form-count {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--motion-rise) / 2);
+  }
+}
+/* The ring fills to just short of whole: the check closes it. */
+@keyframes run-ring {
+  to {
+    stroke-dashoffset: 0.06;
+  }
+}
+/* A cell starts filled with what the disk holds and is left blank. */
+@keyframes erase-dissolve {
+  from {
+    fill: var(--theme-art-line);
+  }
+}

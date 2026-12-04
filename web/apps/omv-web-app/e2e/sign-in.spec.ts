@@ -11,7 +11,11 @@ import { join } from "node:path";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
 import { breakThePolicy, CANARY_VIOLATIONS } from "./support/observer.ts";
-import { openNavGroup, revealPendingBand } from "./support/shell.ts";
+import {
+  expectDashboard,
+  openNavGroup,
+  revealPendingBand,
+} from "./support/shell.ts";
 import { DIST } from "./support/snippetServer.ts";
 
 // Typed into the mock only; no real system is involved.
@@ -40,9 +44,7 @@ test("signed out, an administrator signs in and out", async ({ page, rpc }) => {
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
 
-  await expect(
-    page.getByRole("heading", { name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   await expect(page.getByLabel(copy.signIn.password)).toHaveCount(0);
 
   await signOut(page);
@@ -67,9 +69,7 @@ test("signed out, a user with a one-time code signs in and out", async ({
   await code.fill("123456");
   await page.getByRole("button", { name: copy.totp.submit }).click();
 
-  await expect(
-    page.getByRole("heading", { name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   await signOut(page);
   await expect(page.getByLabel(copy.signIn.username)).toBeVisible();
 
@@ -87,9 +87,7 @@ test("an administrator uses the shell: menus, a classic-only page, and applying 
   rpc.withPendingChanges();
   await page.goto("/ui/");
   await signIn(page, "example-admin");
-  await expect(
-    page.getByRole("heading", { name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
 
   // The user menu: who is signed in, the appearance, the classic interface, About.
   await page.getByRole("button", { name: ACCOUNT }).click();

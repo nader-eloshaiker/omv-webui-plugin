@@ -205,9 +205,7 @@ test.describe("a ZFS pool on the VM", () => {
     }
     // Never among the file systems found on the disks and offered for mounting.
     await expect(
-      page
-        .getByRole("table", { name: copy.filesystems.found.tableLabel })
-        .getByText(new RegExp(`^${POOL}(/|$)`)),
+      page.getByRole("button", { name: new RegExp(`^Mount ${POOL}(/|$)`) }),
     ).toHaveCount(0);
 
     // Disks: at least two disks, the mirror's, part of the pool.

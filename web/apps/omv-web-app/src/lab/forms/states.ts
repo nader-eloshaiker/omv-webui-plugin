@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The form prototypes' screens and the states the lab's switcher can show (rethink spec 8 rows 2
-// and 3). Development only (UI-11). `?state=` picks one; it only seeds what is shown (UI-4).
+// and 3; redesign-add-storage 1.7). Development only (UI-11). `?state=` picks one; it only seeds what is shown (UI-4).
 import type { RefObject } from "react";
 import { useEffect, useLayoutEffect, useState } from "react";
 
-export const FORM_SCREENS = ["add-folder", "add-person"] as const;
+export const FORM_SCREENS = [
+  "add-folder",
+  "add-person",
+  "add-storage",
+] as const;
 export type FormScreen = (typeof FORM_SCREENS)[number];
 
 export const FOLDER_STATES = [
@@ -32,6 +36,26 @@ export const PERSON_STATES = [
   { id: "done", name: "Done" },
 ] as const;
 export type PersonState = (typeof PERSON_STATES)[number]["id"];
+
+/** Add storage's states (redesign-add-storage 1.7). */
+export const STORAGE_STATES = [
+  { id: "empty", name: "Nothing chosen yet" },
+  { id: "one-empty", name: "sdb, an empty disk" },
+  { id: "one-holds", name: "sdd, which holds old-pc" },
+  { id: "several", name: "2 disks, a way unavailable" },
+  { id: "formats", name: "Other formats open" },
+  { id: "options", name: "More options, 1 changed" },
+  { id: "errors", name: "Pressed with nothing chosen" },
+  { id: "confirm-one", name: "Confirm: sdd" },
+  { id: "confirm-three", name: "Confirm: 3 disks" },
+  { id: "run", name: "Running" },
+  { id: "failed", name: "Failed at the mount" },
+  { id: "done", name: "Done" },
+  { id: "nothing", name: "No disk can be used" },
+  { id: "looking", name: "Looking for disks" },
+  { id: "preflight", name: "Changes pending" },
+] as const;
+export type StorageState = (typeof STORAGE_STATES)[number]["id"];
 
 /** Whether the layout's own width holds the questions and the rail side by side (3.1). */
 export function useWide(ref: RefObject<HTMLElement | null>, min = 900) {

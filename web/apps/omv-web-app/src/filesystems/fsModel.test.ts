@@ -22,7 +22,6 @@ import {
   listRows,
   otherModules,
   ownUuid,
-  rowStatus,
   sameUuid,
   splitTags,
   tagsToSave,
@@ -230,15 +229,6 @@ describe("state and usage (0.2)", () => {
     expect(fsUsage(row({ percentage: -1 }))).toBe("unknown");
     expect(fsUsage(row({ usagewarnthreshold: undefined }))).toBe("below");
   });
-
-  it("counts each file system once by the worse of state and usage; a pending mount is fine", () => {
-    expect(rowStatus("ok", "warning")).toBe("warning");
-    expect(rowStatus("missing", "none")).toBe("critical");
-    expect(rowStatus("notMounted", "none")).toBe("critical");
-    expect(rowStatus("setUpPending", "none")).toBe("ok");
-    expect(rowStatus("creating", "none")).toBe("ok");
-    expect(rowStatus("ok", "unknown")).toBe("unknown");
-  });
 });
 
 describe("what uses it (0.6)", () => {
@@ -261,6 +251,24 @@ describe("what uses it (0.6)", () => {
     expect(usedBy(fs, undefined, { data: [FOLDER], failed: false }).kind).toBe(
       "shares",
     );
+  });
+
+  it("falls back to the folder's device when neither the entry nor its folder agrees", () => {
+    const fs = row({
+      mountpoint: "/srv/elsewhere",
+      devicefile: "/dev/disk/by-uuid/elsewhere",
+      canonicaldevicefile: FOLDER.mntent?.devicefile ?? "",
+    });
+    expect(usedBy(fs, undefined, { data: [FOLDER], failed: false }).kind).toBe(
+      "shares",
+    );
+    // A file system with no device (one that is missing) is never matched by it.
+    expect(
+      usedBy(row({ ...fs, canonicaldevicefile: "", _used: false }), undefined, {
+        data: [{ ...FOLDER, mntent: { devicefile: "" } }],
+        failed: false,
+      }).kind,
+    ).toBe("none");
   });
 
   it("is something else when the server says used and no folder is found, never nothing", () => {

@@ -25,6 +25,17 @@ const FOLDERS = [
   "nas-front",
   "scan-line",
   "panel",
+  "form-header",
+  "form-layout",
+  "form-section",
+  "statement-row",
+  "choice-cards",
+  "more-options",
+  "consequence-list",
+  "error-summary",
+  "action-bar",
+  "run-steps",
+  "erase-picture",
 ] as const;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
