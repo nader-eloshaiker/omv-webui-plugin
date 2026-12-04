@@ -10,6 +10,7 @@ import copy from "../src/locales/en/common.json" with { type: "json" };
 import type { ScenarioName } from "../src/mocks/scenarios.ts";
 import { expect, test } from "./support/fixtures.ts";
 import { answerWithScenario, STORAGE_CALLS } from "./support/scenarioRoute.ts";
+import { expectDashboard } from "./support/shell.ts";
 
 // Typed into the mock only.
 const PASSWORD = "not-a-real-password";
@@ -27,9 +28,7 @@ async function signInWith(
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByRole("button", { name: copy.signIn.submit }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   return answerWithScenario(page, scenario, SHARES_CALLS);
 }
 

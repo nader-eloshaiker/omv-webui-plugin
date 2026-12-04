@@ -28,7 +28,7 @@ import type { ScenarioName } from "../src/mocks/scenarios.ts";
 import { expect, test } from "./support/fixtures.ts";
 import type { ConsoleAllowance } from "./support/observer.ts";
 import { answerWithScenario } from "./support/scenarioRoute.ts";
-import { revealPendingBand } from "./support/shell.ts";
+import { expectDashboard, revealPendingBand } from "./support/shell.ts";
 
 // Typed into the mock only.
 const PASSWORD = "not-a-real-password";
@@ -81,9 +81,7 @@ async function signInWith(
   await page.getByLabel(copy.signIn.username).fill("example-admin");
   await page.getByLabel(copy.signIn.password).fill(PASSWORD);
   await page.getByLabel(copy.signIn.password).press("Enter");
-  await expect(
-    page.getByRole("heading", { level: 1, name: copy.dashboard.title }),
-  ).toBeVisible();
+  await expectDashboard(page);
   return answerWithScenario(page, scenario, STORY_CALLS);
 }
 
