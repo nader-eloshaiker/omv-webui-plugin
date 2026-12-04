@@ -1,0 +1,427 @@
+/* The RAID list and an array's page, prototyped (docs/design/redesign-raid.md 2 and 3). Development
+   only (UI-11): the lab's files are not a Tailwind source, so the layout the library's props do not
+   give lives here, on the system's tokens. Each width rule follows the table's own width (its frame is
+   a container), as the library's stacking does. */
+
+/* ---- The title and the summary (2) --------------------------------------------------------- */
+
+.lrp-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lrp-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-foreground);
+}
+.lrp-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-pair) 24px;
+}
+.lrp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.4em;
+  max-width: 44rem;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--theme-muted-foreground);
+}
+.lrp-summary-lead {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lrp-summary-problem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+}
+.lrp-summary-problem[data-status="critical"] {
+  color: var(--theme-critical-label);
+}
+.lrp-summary-problem[data-status="warning"] {
+  color: var(--theme-warning-label);
+}
+.lrp-read-at {
+  display: flex;
+  align-items: center;
+  gap: var(--space-pair);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lrp-intro {
+  max-width: 65ch;
+  color: var(--theme-muted-foreground);
+}
+.lrp-muted {
+  color: var(--theme-muted-foreground);
+}
+.lrp-prose {
+  max-width: 65ch;
+}
+
+/* ---- The list's table (2) ------------------------------------------------------------------ */
+
+/* Wide, the reason sits under the status word; stacked, it is a line of its own. */
+@container (min-width: 40rem) {
+  .lrp-stacked-only {
+    display: none;
+  }
+  .lrp-row td {
+    vertical-align: top;
+  }
+  .lrp-status-cell {
+    min-width: 13rem;
+  }
+}
+@container (max-width: 40rem) {
+  .lrp-wide-only {
+    display: none;
+  }
+}
+.lrp-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.lrp-glyph {
+  display: flex;
+  flex: none;
+  /* The glyph is 40px tall; in a row it reads at about 28px, the size of the row's first lines. */
+  height: 30px;
+  align-items: center;
+}
+.lrp-glyph svg {
+  height: 30px;
+  width: auto;
+}
+.lrp-identity-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  min-width: 0;
+}
+.lrp-name {
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--theme-foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--theme-border-control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.lrp-name:hover,
+.lrp-row:hover .lrp-name {
+  color: var(--theme-link);
+  text-decoration-color: currentColor;
+}
+.lrp-level {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  white-space: nowrap;
+}
+.lrp-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+}
+.lrp-ok-word {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lrp-why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  max-width: 19rem;
+  font-size: var(--text-sm);
+}
+.lrp-row-progress {
+  width: 100%;
+  max-width: 12rem;
+}
+.lrp-size {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.lrp-holds,
+.lrp-holds-none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.lrp-holds-none {
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.lrp-holds-none button {
+  text-align: start;
+}
+.lrp-holds-icon {
+  color: var(--theme-muted-foreground);
+}
+@container (max-width: 40rem) {
+  .lrp-space-cell [data-slot="segment-bar"] {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .lrp-holds-none {
+    flex-direction: row;
+    column-gap: 12px;
+  }
+}
+
+/* ---- No array yet (2) ---------------------------------------------------------------------- */
+
+.lrp-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-group) 48px;
+  padding: 8px 0;
+}
+.lrp-empty-picture {
+  flex: none;
+  padding: 20px 28px 12px;
+  border-radius: var(--radius-lg);
+  background: var(--theme-muted);
+}
+.lrp-empty-words {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 34rem;
+}
+.lrp-empty-title {
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  line-height: var(--text-section--line-height);
+  color: var(--theme-foreground);
+}
+.lrp-empty-action {
+  margin-top: var(--space-pair);
+  margin-bottom: var(--space-pair);
+}
+
+/* ---- The footer ---------------------------------------------------------------------------- */
+
+.lrp-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  font-size: var(--text-sm);
+}
+.lrp-footer-classic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+
+/* ---- An array's page: the header (3.1) ---------------------------------------------------- */
+
+.lrp-aside {
+  display: flex;
+  justify-content: center;
+  padding: 20px 28px 16px;
+}
+.lrp-answer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 65ch;
+}
+/* The answer at the size the disk page's sentence uses, its status word leading it. */
+.lrp-answer {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--theme-foreground);
+}
+.lrp-answer-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: 4px;
+  font-weight: 600;
+  vertical-align: top;
+}
+.lrp-answer-word [data-icon] {
+  align-self: center;
+}
+.lrp-answer-word[data-status="critical"] {
+  color: var(--theme-critical-label);
+}
+.lrp-answer-word[data-status="ok"] {
+  color: var(--theme-ok-label);
+}
+.lrp-answer-progress {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: var(--space-line);
+}
+.lrp-read {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lrp-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-pair) 20px;
+  font-size: var(--text-sm);
+}
+
+/* ---- What to do now (3.2) ------------------------------------------------------------------ */
+
+/* The words wrap round the drive, so a phone's narrow notice keeps its full width for them. */
+.lrp-named {
+  display: flow-root;
+  max-width: 65ch;
+}
+.lrp-named-drive {
+  position: relative;
+  float: inline-start;
+  display: flex;
+  margin-inline-end: 16px;
+  margin-bottom: 4px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--theme-surface);
+}
+/* A block, not a flex box, so its lines flow round the floated drive. */
+.lrp-named-words {
+  display: block;
+}
+.lrp-named-words strong {
+  font-weight: 700;
+  color: var(--theme-foreground);
+}
+.lrp-notice-aside {
+  max-width: 65ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* ---- Sections ------------------------------------------------------------------------------ */
+
+.lrp-fs {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+}
+.lrp-fs-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--text-lg);
+}
+.lrp-fs-name .lrp-muted {
+  font-size: var(--text-sm);
+}
+.lrp-disk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lrp-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+}
+.lrp-slot {
+  flex: none;
+  width: 16px;
+  height: 20px;
+  border: 1.5px dashed var(--theme-critical-stroke);
+  border-radius: 3px;
+}
+.lrp-model {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.lrp-serial {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lrp-role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.lrp-role-progress {
+  width: 8rem;
+}
+.lrp-actions-cell {
+  text-align: end;
+}
+@container (min-width: 40rem) {
+  .lrp-model {
+    min-width: 14rem;
+  }
+}
+@container (max-width: 40rem) {
+  .lrp-actions-cell {
+    text-align: start;
+  }
+}
+.lrp-table-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  max-width: 65ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lrp-blocked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pair) 16px;
+}
+.lrp-blocked-stack {
+  align-items: flex-start;
+}
+.lrp-blocked-why {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--space-line);
+  max-width: 60ch;
+}
+.lrp-details {
+  gap: var(--space-group);
+}
+.lrp-uuid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+/* A serial number is matched against a label: it never breaks across lines. */
+.lrp-named-words strong {
+  white-space: nowrap;
+}

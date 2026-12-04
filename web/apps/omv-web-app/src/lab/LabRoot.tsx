@@ -9,7 +9,8 @@
 // screen=fs-table the table prototypes (src/lab/tables/TablesLab.tsx); screen=motion the motion reel (src/lab/reel/MotionLab.tsx);
 // screen=guidance the guidance prototype (src/lab/guidance/GuidanceLab.tsx); screen=charts the
 // chart candidates (src/lab/charts-lab/ChartsLab.tsx); screen=welcome the first visit's welcome
-// candidates (src/lab/welcome/WelcomeLab.tsx).
+// candidates (src/lab/welcome/WelcomeLab.tsx); screen=raid-pictures, raid-list, raid-array, raid-create
+// and raid-add the RAID prototypes (src/lab/raid/RaidLab.tsx).
 import ChartsLab from "./charts-lab/ChartsLab.tsx";
 import { CHARTS_SCREENS } from "./charts-lab/states.ts";
 import NasMapLab from "./dashboard/NasMapLab.tsx";
@@ -18,6 +19,8 @@ import { FORM_SCREENS } from "./forms/states.ts";
 import GuidanceLab from "./guidance/GuidanceLab.tsx";
 import { GUIDANCE_SCREENS } from "./guidance/states.ts";
 import "./lab.css";
+import RaidLab from "./raid/RaidLab.tsx";
+import { RAID_SCREENS } from "./raid/states.ts";
 import MotionLab from "./reel/MotionLab.tsx";
 import { REEL_SCREENS } from "./reel/states.ts";
 import { TABLE_SCREENS } from "./tables/states.ts";
@@ -45,6 +48,9 @@ export default function LabRoot() {
   }
   if (WELCOME_SCREENS.some((s) => s === screen)) {
     return <WelcomeLab />;
+  }
+  if (RAID_SCREENS.some((s) => s === screen)) {
+    return <RaidLab />;
   }
   if (FORM_SCREENS.some((s) => s === screen)) {
     return <FormsLab />;

@@ -181,7 +181,7 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 | 2. Visual foundation and three directions | done: `f58cedd`                                  |
 | 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                       |
 | 4. Design system rewrite                  | done: #28, `08eeaa8`                             |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems and Add storage done |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems and Add storage done; RAID prototyped |
 | 6. Process change                         | in force from now                                |
 | 7. Remaining domains                      | waiting on 5                                     |
 
@@ -232,6 +232,10 @@ system's mount entry, the sign-in with a second factor, and the 401 when signed 
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: RAID (its create form reuses Add storage's
-pieces and erase dialog), ZFS, shared folders, users and groups, services, network, logs and processes, and the
-account pages.
+RAID (2026-12-04): designed in [design/redesign-raid.md](design/redesign-raid.md) and prototyped in the
+lab (`/ui/lab?screen=raid-pictures`, `raid-list`, `raid-array`, `raid-create`, `raid-add`), on the branch
+`redesign-raid`, waiting for the owner's review (step 6). The array is drawn as its disks, each wearing
+its role (`ArrayPicture`), and the create form is Add storage's form with one more question.
+
+Next: build RAID from the prototype once the owner has seen it; then ZFS, shared folders, users and
+groups, services, network, logs and processes, and the account pages.

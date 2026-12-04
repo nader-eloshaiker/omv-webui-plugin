@@ -5,6 +5,10 @@
 // through the way's glyph. Before a disk is chosen it is a dashed ghost. When the storage is ready a
 // light runs once from the disks to the folders.
 //
+// Create a RAID array (docs/design/redesign-raid.md 4.1) draws the same outcome with its level's
+// blocks in the band instead of a BTRFS way's (`blocks`), and, for an array left empty, ends at the
+// array itself with no folders after it (`end="array"`).
+//
 // aria-hidden: the summary beside it says the same in words. JSX from props, never an SVG string
 // (UI-2); the words are given translated, and a device's name is drawn as text.
 import {
@@ -103,23 +107,37 @@ function Ghost({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
 const LABEL = "fill-foreground text-[12px] font-semibold";
 const FACT = "fill-muted-foreground text-[11px]";
 
+/**
+ * What the band draws for several disks: a BTRFS way's blocks, or blocks the caller draws (an mdadm
+ * level's `LevelBlocks`) at the origin, `width` wide and the way glyph's height.
+ */
+type Band =
+  | { way: BtrfsProfile; blocks?: never }
+  | { way?: never; blocks: { width: number; node: ReactNode } };
+
 export function StoragePicture({
   several,
   devices,
   way,
+  blocks,
   ready,
   live,
   words,
-}: {
+  end = "folders",
+}: Band & {
   several: boolean;
   /** The chosen devices, in the order listed. */
   devices: readonly PictureDevice[];
-  way: BtrfsProfile;
   /** Enough is chosen for the new storage to have a size. */
   ready: boolean;
   /** The run succeeded: the light runs once. */
   live: boolean;
   words: StoragePictureWords;
+  /**
+   * `folders`: the new storage, then the shared folders it is ready for. `array`: an array left
+   * empty, drawn as itself, with nothing after it.
+   */
+  end?: "folders" | "array";
 }) {
   const lightRef = useTravellingLight(live);
   const [first] = devices;
@@ -130,7 +148,9 @@ export function StoragePicture({
     { length: slots },
     (_, i) => left + i * (SLOT_W + SLOT_GAP) + SLOT_W / 2,
   );
-  const glyphW = wayWidth(glyphDisks(way, devices.length));
+  const glyphW =
+    blocks?.width ?? wayWidth(glyphDisks(way ?? "raid1", devices.length));
+  const folders = end === "folders";
   const band = {
     x: 170,
     from: several ? 170 - glyphW / 2 - 6 : 152,
@@ -220,12 +240,20 @@ export function StoragePicture({
               : "opacity-45 transition-opacity duration-base ease-standard"
           }
         >
-          <WayBlocks
-            way={way}
-            disks={glyphDisks(way, devices.length)}
-            x={band.x - glyphW / 2}
-            y={MID - WAY_TALL / 2}
-          />
+          {blocks ? (
+            <g
+              transform={`translate(${String(band.x - glyphW / 2)} ${String(MID - WAY_TALL / 2)})`}
+            >
+              {blocks.node}
+            </g>
+          ) : way ? (
+            <WayBlocks
+              way={way}
+              disks={glyphDisks(way, devices.length)}
+              x={band.x - glyphW / 2}
+              y={MID - WAY_TALL / 2}
+            />
+          ) : null}
         </g>
       ) : (
         <g
@@ -253,7 +281,7 @@ export function StoragePicture({
         y={MID}
         w={56}
         h={48}
-        icon="file-system"
+        icon={folders ? "file-system" : "raid-array"}
         state={ready ? "on" : "new"}
       />
       <text
@@ -270,26 +298,30 @@ export function StoragePicture({
         {words.storageFact}
       </text>
 
-      <PictureLine d={`M 292 ${String(MID)} H 334`} on={ready} />
-      <PictureNode
-        x={358}
-        y={MID}
-        w={44}
-        h={38}
-        icon="shared-folder"
-        state="off"
-      />
-      <text x={358} y={MID + 36} textAnchor="middle" className={FACT}>
-        {words.ready[0]}
-      </text>
-      <text x={358} y={MID + 49} textAnchor="middle" className={FACT}>
-        {words.ready[1]}
-      </text>
+      {folders ? (
+        <>
+          <PictureLine d={`M 292 ${String(MID)} H 334`} on={ready} />
+          <PictureNode
+            x={358}
+            y={MID}
+            w={44}
+            h={38}
+            icon="shared-folder"
+            state="off"
+          />
+          <text x={358} y={MID + 36} textAnchor="middle" className={FACT}>
+            {words.ready[0]}
+          </text>
+          <text x={358} y={MID + 49} textAnchor="middle" className={FACT}>
+            {words.ready[1]}
+          </text>
+        </>
+      ) : null}
 
       {ready ? (
         <path
           ref={lightRef}
-          d={`M ${several ? String(centres[0] ?? 50) : "76"} ${String(MID)} H 336`}
+          d={`M ${several ? String(centres[0] ?? 50) : "76"} ${String(MID)} H ${folders ? "336" : "236"}`}
           pathLength={1}
           strokeLinecap="round"
           className="fill-none stroke-trace stroke-4 opacity-0 [stroke-dasharray:0.14_1] [stroke-dashoffset:0.14]"
