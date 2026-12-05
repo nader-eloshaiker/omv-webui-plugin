@@ -4,7 +4,10 @@
 // tank/media, each listed with no UUID (null). The dashboard, File systems, Disks, a member disk's page
 // and Add storage all load without a page error (support/fixtures.ts fails the test on any page error,
 // console error or CSP violation), show the ZFS file systems with their usage and no page of their own,
-// and never offer the pool's disks.
+// and never offer the pool's disks. Then the rebuilt ZFS pages on the remembering ZFS mock
+// (redesign-zfs.md 2 to 4): the list's summary, a pool's page, creating a pool from one form whose
+// primary opens the shared erase confirmation where every device name is typed, a snapshot, and the
+// typed deletes.
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
@@ -17,6 +20,13 @@ const ZFS_LINE =
   "Part of the ZFS pool tank. It is managed with the pool in the classic interface, not here.";
 const ZFS_BLOCKER =
   "It is part of the ZFS pool tank. Wiping it would damage the pool.";
+
+/** A locale string with its {{tokens}} filled, as i18next would. */
+function say(template: string, values: Record<string, string | number>) {
+  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) =>
+    String(values[key]),
+  );
+}
 
 async function signInWithZfs(page: Page) {
   await page.goto("/ui/");
@@ -38,18 +48,20 @@ test("the dashboard, File systems and Disks load with a ZFS pool present", async
   const calls = await signInWithZfs(page);
   expect(rpc.calls).toContain("Session.login");
 
-  // Dashboard: the pool as one item for its file systems (ZFS design 10.1), as text: this story has
-  // no ZFS plugin answering, so the pool has no page here.
-  const storage = page.getByRole("region", {
-    name: copy.dashboard.storage.title,
-  });
+  // Dashboard: the pool is one row of the map for its file systems (ZFS design 10.1), as text: this
+  // story has no ZFS plugin answering, so the pool has no page here.
+  const map = page.getByRole("list", { name: copy.dashboard.map.rowsLabel });
+  const pool = map.getByRole("listitem", { name: /^tank: / });
   await expect(
-    storage.getByRole("meter", { name: "ZFS pool tank" }),
+    pool.getByRole("meter", {
+      name: say(copy.dashboard.map.space, { name: "tank" }),
+    }),
   ).toBeVisible();
+  // Its file systems are not rows of their own.
+  await expect(map.getByRole("listitem", { name: /^tank\// })).toHaveCount(0);
   await expect(
-    storage.getByText("2 file systems share this space"),
-  ).toBeVisible();
-  await expect(storage.getByRole("link", { name: /tank/ })).toHaveCount(0);
+    page.getByRole("main").locator('a[href^="/ui/storage/zfs"]'),
+  ).toHaveCount(0);
   expect(calls).toContain("FileSystemMgmt.enumerateMountedFilesystems");
 
   // File systems: listed, said to be managed with the pool, no page and no action.
@@ -148,21 +160,48 @@ async function signInWith(
   return calls;
 }
 
-async function expectNoSidewaysScroll(page: Page, tables: string[] = []) {
-  await page.setViewportSize({ width: 320, height: 800 });
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+/** A page change runs in a view transition; resizing during one aborts it, and the router leaves that
+ * rejection unhandled. Waits until no transition is running. */
+async function transitionEnded(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) =>
+          (a.effect as KeyframeEffect | null)?.pseudoElement?.startsWith(
+            "::view-transition",
+          ),
+        )
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
   );
-  expect(overflow, "the page scrolls sideways at 320px").toBeLessThanOrEqual(0);
+}
+
+async function expectNoSidewaysScroll(page: Page, tables: string[] = []) {
+  await transitionEnded(page);
+  await page.setViewportSize({ width: 320, height: 800 });
+  // The forms and tables choose their layout from their own width, a frame after a resize: the page
+  // is measured once it has had that frame.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth -
+            document.documentElement.clientWidth,
+        ),
+      { message: "the page scrolls sideways at 320px", timeout: 2_000 },
+    )
+    .toBeLessThanOrEqual(0);
   // The named tables keep their key facts on screen: their frames do not scroll sideways either.
   for (const name of tables) {
     const frame = page.getByRole("region", { name, exact: true });
-    const inside = await frame.evaluate(
-      (el) => el.scrollWidth - el.clientWidth,
-    );
-    expect(inside, `${name} scrolls sideways at 320px`).toBeLessThanOrEqual(1);
+    await expect
+      .poll(() => frame.evaluate((el) => el.scrollWidth - el.clientWidth), {
+        message: `${name} scrolls sideways at 320px`,
+        timeout: 2_000,
+      })
+      .toBeLessThanOrEqual(1);
   }
   await page.setViewportSize({ width: 1280, height: 720 });
 }
@@ -210,10 +249,15 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "zfsDegraded");
-  // The dashboard reads getPoolStatus once, and names the degraded pool (10.1, P14).
+  // The dashboard reads getPoolStatus once, and names the degraded pool with its page (10.1, P14).
+  const needs = page
+    .getByRole("region", { name: copy.dashboard.needs.label })
+    .getByRole("listitem")
+    .filter({ hasText: copy.dashboard.attention.zfsDegraded });
+  await expect(needs).toContainText("tank");
   await expect(
-    page.getByText("ZFS pool tank: a disk is missing or has failed."),
-  ).toBeVisible();
+    needs.getByRole("link", { name: say(copy.zfs.open, { pool: "tank" }) }),
+  ).toHaveAttribute("href", "/ui/storage/zfs/pools/tank");
   expect(calls).not.toContain("Zfs.listPools");
   await openNavGroup(page, "storage");
   await page
@@ -223,11 +267,23 @@ test("the ZFS menu item, the list and a pool's page, changing nothing; the dashb
   await expect(
     page.getByRole("heading", { level: 1, name: copy.zfs.title }),
   ).toBeVisible();
-  await expect(page.getByText("1 of 1 pool: Critical")).toBeVisible();
+  // The summary under the title counts the pools and names the one that needs the reader.
+  const summary = page
+    .getByRole("status")
+    .filter({ hasText: say(copy.zfs.pages.summary.count_one, { count: 1 }) });
+  await expect(summary).toContainText(
+    say(copy.zfs.pages.summary.problem.offlineDisk_one, { pool: "tank" }),
+  );
   await expectNoSidewaysScroll(page);
-  await page.getByRole("link", { name: "Open pool tank" }).click();
+  await page
+    .getByRole("table", { name: copy.zfs.tableLabel })
+    .getByRole("link", { name: say(copy.zfs.open, { pool: "tank" }) })
+    .click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Pool tank" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: say(copy.zfs.pages.pool.name, { pool: "tank" }),
+    }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: copy.zfsPool.todo.offlineTitle }),
@@ -248,46 +304,81 @@ test("creates a mirror with the file system data at one checkpoint, after the ty
   await expect(
     page.getByRole("heading", { level: 1, name: copy.zfsCreate.title }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("radio", { name: /^Mirror, recommended/ }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("radio", { name: /^No protection \(stripe\)/ }),
-  ).not.toBeChecked();
+  const layouts = page.getByRole("radiogroup", {
+    name: copy.zfsCreate.layoutLabel,
+  });
+  const mirror = layouts.getByRole("radio", {
+    name: copy.zfsCreate.layouts.mirror.title,
+    exact: true,
+  });
+  const stripe = layouts.getByRole("radio", {
+    name: copy.zfsCreate.layouts.basic.title,
+    exact: true,
+  });
+  // Nothing is chosen until disks are, and Stripe never is (P3).
+  await expect(mirror).not.toBeChecked();
+  await expect(stripe).not.toBeChecked();
+  // The first free name, and a first file system "data" for shared folders.
+  const name = page.getByRole("textbox", { name: copy.zfsCreate.name });
+  await expect(name).toHaveValue("pool1");
+  await expect(page.getByText(/^A file system named/)).toHaveText(
+    "A file system named data, for shared folders.",
+  );
   await expectNoSidewaysScroll(page);
-  await page.getByRole("checkbox", { name: /^\/dev\/sdb\s?, / }).click();
-  await page.getByRole("checkbox", { name: /^\/dev\/sdc\s?, / }).click();
-  await page.getByRole("textbox", { name: copy.zfsCreate.name }).fill("tank");
-  await page.getByRole("button", { name: copy.zfsCreate.continue }).click();
-  await expect(page.getByText(copy.zfsCreate.summaryTitle)).toBeVisible();
-  const confirm = page.getByRole("button", {
-    name: "Erase 2 disks and create pool",
+  // A drive card's name is its size and kind, then its device: "8.0 GiB disk, /dev/sdb".
+  const disks = page.getByRole("group", { name: copy.zfsCreate.disksLabel });
+  await disks.getByRole("checkbox", { name: /, \/dev\/sdb$/ }).click();
+  await disks.getByRole("checkbox", { name: /, \/dev\/sdc$/ }).click();
+  // Two disks: the mirror is the layout shown.
+  await expect(mirror).toBeChecked();
+  await expect(stripe).not.toBeChecked();
+  await name.fill("tank");
+  const primary = say(copy.zfsCreate.confirm_other, { count: 2 });
+  await page.getByRole("button", { name: primary }).first().click();
+  const dialog = page.getByRole("alertdialog", {
+    name: say(copy.addStorage.erase.titleSeveral, { count: 2 }),
   });
+  await expect(dialog).toBeVisible();
+  // Focus starts on Cancel; the destructive button waits for every typed name.
+  await expect(
+    dialog.getByRole("button", { name: copy.addStorage.cancel }),
+  ).toBeFocused();
+  const confirm = dialog.getByRole("button", { name: primary });
   await expect(confirm).toHaveAttribute("aria-disabled", "true");
-  const field = page.getByRole("textbox", {
-    name: "Type /dev/sdb /dev/sdc to confirm.",
+  const field = dialog.getByRole("textbox", {
+    name: say(copy.addStorage.multi.typePrompt, {
+      devices: "/dev/sdb /dev/sdc",
+    }),
   });
+  await field.fill("/dev/sdb");
+  await expect(confirm).toHaveAttribute("aria-disabled", "true");
   await field.fill("/dev/sdb /dev/sdc");
   await field.press("Enter");
   expect(calls).not.toContain("Zfs.addPool");
   const before = calls.length;
   await confirm.click();
-  await expect(page.getByText(copy.zfsCreate.doneTitle)).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(
+    page.getByRole("heading", {
+      name: say(copy.zfsCreate.done.title, { name: "tank" }),
+    }),
+  ).toBeVisible({ timeout: 60_000 });
   const run = calls.slice(before);
   expect(run.indexOf("Zfs.getEmptyCandidates")).toBeLessThan(
     run.indexOf("Zfs.addPool"),
   );
   expect(run.indexOf("Zfs.addPool")).toBeLessThan(run.indexOf("Zfs.addObject"));
   expect(run.filter((c) => c === "Config.applyChangesBg")).toHaveLength(1);
+  // The end leads to "Share a folder on it" (shares design 6.7).
   await expect(
-    page.getByRole("region", { name: copy.addStorage.handover.title }),
-  ).toBeVisible();
+    page.getByRole("link", { name: copy.addStorage.handover.button }),
+  ).toHaveAttribute("href", "/ui/storage/shared-folders/add");
   await expectNoSidewaysScroll(page);
-  await page.getByRole("link", { name: "Open pool tank" }).click();
+  await page.getByRole("link", { name: copy.zfsCreate.done.open }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Pool tank" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: say(copy.zfs.pages.pool.name, { pool: "tank" }),
+    }),
   ).toBeVisible();
 });
 

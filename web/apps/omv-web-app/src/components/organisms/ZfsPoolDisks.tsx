@@ -10,10 +10,11 @@ import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
+  Icon,
   Identifier,
   PageSection,
   ServerMessage,
-  StatusPill,
+  StatusLabel,
   Table,
   TableBody,
   TableCell,
@@ -34,9 +35,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
 import { useDiskCheck } from "../../hooks/useDiskCheck.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
+import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
+import { shortDevice } from "../../hooks/useZfsPoolPicture.ts";
 import type { PoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { bytesOf, diskOf } from "../../raid/raidChoices.ts";
+import type { ShapeOf } from "../../raid/raidPages.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { deviceOf } from "../../zfs/zfsChoices.ts";
 import {
@@ -54,6 +58,7 @@ import {
   type PoolDisks,
   type ReportGroup,
 } from "../../zfs/zfsModel.ts";
+import { withOffline, type PoolPictureData } from "../../zfs/zfsPages.ts";
 import { handOffReplace } from "../../zfs/zfsSession.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import {
@@ -61,10 +66,40 @@ import {
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
 import { DiskHealthStatus } from "../molecules/DiskHealthStatus.tsx";
+import { PoolPicture } from "../molecules/PoolPicture.tsx";
 
 const COLUMNS = 6;
 
-function DiskCell({ d, disk }: { d: PoolDisk; disk: DiskDevice | undefined }) {
+const KIND_ICON = {
+  hdd: "disk-hdd",
+  ssd: "disk-ssd",
+  nvme: "disk-nvme",
+  disk: "disk",
+} as const;
+
+/** The drive's kind as its icon (redesign-zfs 3.3), then its device. */
+function DiskCell({
+  d,
+  disk,
+  shapeOf,
+}: {
+  d: PoolDisk;
+  disk: DiskDevice | undefined;
+  shapeOf: ShapeOf;
+}) {
+  return (
+    <span className="flex items-start gap-2.5">
+      <Icon
+        name={KIND_ICON[d.role === "missing" ? "disk" : shapeOf(d.path)]}
+        size={20}
+        className="mt-0.5 shrink-0 text-muted-foreground"
+      />
+      <DiskName d={d} disk={disk} />
+    </span>
+  );
+}
+
+function DiskName({ d, disk }: { d: PoolDisk; disk: DiskDevice | undefined }) {
   const { t } = useTranslation();
   if (d.role === "missing" || disk === undefined) {
     return (
@@ -103,14 +138,20 @@ export function RoleCell({ d, view }: { d: PoolDisk; view: PoolView }) {
   const detail = words.roleDetail(d);
   return (
     <span className="flex flex-col items-start gap-1">
-      <span className="flex flex-wrap items-center gap-2">
-        {isBroken(d.role) ? (
-          <StatusPill status="critical">{t("health.critical")}</StatusPill>
-        ) : d.role === "workingErrors" ? (
-          <StatusPill status="warning">{t("health.warning")}</StatusPill>
-        ) : null}
+      {/* A problem is its status's icon and the role in its label ink; the rest is the word alone. */}
+      {isBroken(d.role) ? (
+        <StatusLabel status="critical">
+          {words.roleWord(d.role)}
+          <span className="sr-only">, {t("health.critical")}</span>
+        </StatusLabel>
+      ) : d.role === "workingErrors" ? (
+        <StatusLabel status="warning">
+          {words.roleWord(d.role)}
+          <span className="sr-only">, {t("health.warning")}</span>
+        </StatusLabel>
+      ) : (
         <span>{words.roleWord(d.role)}</span>
-      </span>
+      )}
       {d.role === "rebuilding" ? (
         <span className="text-sm text-muted-foreground">
           {words.progressText(view.state.scan)}
@@ -134,6 +175,9 @@ export function ZfsPoolDisks({
   view,
   disks: poolDisks,
   omvDisks,
+  shapeOf,
+  picture,
+  id,
   changing,
   onChanged,
   handle,
@@ -141,12 +185,18 @@ export function ZfsPoolDisks({
   view: PoolView;
   disks: PoolDisks;
   omvDisks: readonly DiskDevice[] | undefined;
+  /** Each drive's kind, from OMV's per-user store. */
+  shapeOf: ShapeOf;
+  /** The pool drawn, for the take-offline dialog; null when its report could not be read. */
+  picture: PoolPictureData | null;
+  id: string;
   changing: boolean;
   onChanged: () => void;
   handle?: Ref<ZfsDisksHandle>;
 }) {
   const { t } = useTranslation();
   const words = useZfsWords();
+  const page = useZfsPageWords();
   const api = useZfsApi();
   const navigate = useNavigate();
   const check = useDiskCheck();
@@ -304,7 +354,7 @@ export function ZfsPoolDisks({
       out.push(
         <TableRow key={d.path}>
           <TableCell narrow="title" className="whitespace-nowrap">
-            <DiskCell d={d} disk={disk} />
+            <DiskCell d={d} disk={disk} shapeOf={shapeOf} />
           </TableCell>
           <TableCell
             label={t("zfsPool.disks.col.model")}
@@ -449,7 +499,7 @@ export function ZfsPoolDisks({
         })();
 
   return (
-    <PageSection heading={t("zfsPool.disks.title")}>
+    <PageSection id={id} heading={t("zfsPool.disks.title")}>
       {!poolDisks.known ? (
         <p className="max-w-prose">{t("zfsRole.notKnownBlocks")}</p>
       ) : null}
@@ -584,7 +634,21 @@ export function ZfsPoolDisks({
         }
         onConfirm={() => void confirm()}
         openerRef={openerRef}
-      />
+      >
+        {/* The pool as it will be: that disk faded and dashed (redesign-zfs 3.4). */}
+        {open?.act === "offline" && picture !== null ? (
+          <div
+            aria-hidden="true"
+            className="flex max-w-full justify-center overflow-x-auto rounded-md bg-muted px-5 pt-4 pb-3"
+          >
+            <PoolPicture
+              groups={withOffline(picture.groups, shortDevice(shownDevice))}
+              spares={picture.spares}
+              words={page.pictureWords}
+            />
+          </div>
+        ) : null}
+      </CheckedDialog>
     </PageSection>
   );
 }

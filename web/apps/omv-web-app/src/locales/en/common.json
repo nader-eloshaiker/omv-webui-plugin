@@ -4320,6 +4320,269 @@
       "volume": "A volume is a part of the pool that acts as a separate disk, for virtual machines or iSCSI. This page lists volumes but does not manage them.",
       "snapshot": "A snapshot keeps a file system's files as they were at one moment. It takes no space at first, and grows as the files change.",
       "check": "A check reads every file on the pool and compares it with its copies. ZFS repairs what it finds from a good copy."
+    },
+    "pages": {
+      "intro": "A pool keeps your files on its disks and checks every file it reads. It is not a backup, but its snapshots can bring back older files.",
+      "toolbar": "ZFS actions",
+      "col": {
+        "pool": "Pool",
+        "status": "Status",
+        "why": "Why",
+        "disks": "Disks",
+        "space": "Space",
+        "holds": "Holds",
+        "lastCheck": "Last check"
+      },
+      "summary": {
+        "reading": "Reading the pools…",
+        "count_one": "{{count}} pool.",
+        "count_other": "{{count}} pools.",
+        "needYou_one": "{{count}} of {{total}} pools needs you.",
+        "needYou_other": "{{count}} of {{total}} pools need you.",
+        "problem": {
+          "missingDisk_one": "{{pool}} is missing a disk.",
+          "missingDisk_other": "{{pool}} is missing {{count}} disks.",
+          "failedDisk_one": "{{pool}} has a failed disk.",
+          "failedDisk_other": "{{pool}} has {{count}} failed disks.",
+          "offlineDisk_one": "{{pool}} has a disk offline.",
+          "offlineDisk_other": "{{pool}} has {{count}} disks offline.",
+          "short": "{{pool}} is missing a disk, or one has failed.",
+          "rebuilding": "{{pool}} is rebuilding onto a new disk.",
+          "rebuildingDone": "{{pool}} is rebuilding onto a new disk, {{percent}} done.",
+          "unusable": "{{pool}} cannot be used.",
+          "suspended": "{{pool}} stopped after errors on its disks.",
+          "damaged": "{{pool}} has damaged files.",
+          "diskErrors": "A disk of {{pool}} reported errors.",
+          "unread": "The state of {{pool}} could not be read.",
+          "unrecognised": "The state of {{pool}} is not one this page recognises."
+        },
+        "full": {
+          "warning": "{{pool}} is {{percent}} full. ZFS slows down above 80%.",
+          "critical": "{{pool}} is {{percent}} full. Saving files may fail."
+        },
+        "busy": {
+          "check": "{{pool}} is being checked.",
+          "checkPaused": "The check of {{pool}} is paused.",
+          "copying": "{{pool}} is copying data onto a new disk.",
+          "removing": "{{pool}} is moving data off a disk group."
+        },
+        "busyDone": {
+          "check": "{{pool}} is being checked, {{percent}} done.",
+          "checkPaused": "The check of {{pool}} is paused at {{percent}}.",
+          "copying": "{{pool}} is copying data onto a new disk, {{percent}} done.",
+          "removing": "{{pool}} is moving data off a disk group."
+        },
+        "more": {
+          "problems_one": "{{count}} more needs you.",
+          "problems_other": "{{count}} more need you.",
+          "busy_one": "{{count}} more is busy.",
+          "busy_other": "{{count}} more are busy."
+        },
+        "fine": {
+          "it": {
+            "kept": "It is working and protected.",
+            "bare": "It is working."
+          },
+          "both": {
+            "kept": "Both are working and protected.",
+            "bare": "Both are working."
+          },
+          "all": {
+            "kept": "All are working and protected.",
+            "bare": "All are working."
+          },
+          "others": {
+            "kept_one": "The other pool is working and protected.",
+            "kept_other": "The other {{count}} pools are working and protected.",
+            "bare_one": "The other pool is working.",
+            "bare_other": "The other {{count}} pools are working."
+          }
+        }
+      },
+      "disks": {
+        "working": "{{working}} of {{total}} working",
+        "missing": "{{count}} missing",
+        "failed": "{{count}} failed",
+        "offline": "{{count}} offline",
+        "rebuilding": "{{count}} rebuilding",
+        "spare_one": "{{count}} spare",
+        "spare_other": "{{count}} spares",
+        "unknown": "Not known"
+      },
+      "space": {
+        "line": "{{percent}} full, {{free}} free",
+        "unknown": "Not known"
+      },
+      "holds": {
+        "none": "Nothing yet",
+        "add": "Add a file system",
+        "addLabel": "Add a file system to {{pool}}",
+        "more": "and {{count}} more",
+        "and": "and"
+      },
+      "checkAdvice": "Check it about once a month.",
+      "empty": {
+        "title": "There are no ZFS pools yet.",
+        "body": "A pool joins disks into one store of space, checks every file, and can keep snapshots.",
+        "import": "A pool from another NAS is imported in the classic interface."
+      },
+      "picture": {
+        "layouts": {
+          "mirror": "Mirror",
+          "raidz1": "Parity",
+          "raidz2": "Double parity",
+          "raidz3": "Triple parity",
+          "single": "Single disk",
+          "stripe": "Stripe",
+          "draid": "dRAID"
+        },
+        "roles": {
+          "working": "Working",
+          "workingErrors": "Errors",
+          "rebuilding": "Rebuilding",
+          "failing": "Failing",
+          "failed": "Failed",
+          "missing": "Missing",
+          "removed": "Removed",
+          "offline": "Offline",
+          "spare": "Spare",
+          "standingIn": "Standing in",
+          "other": "Not known",
+          "joining": "New"
+        },
+        "spareNote": "Waits",
+        "was": "Was {{device}}",
+        "classes": {
+          "logs": "Write log",
+          "cache": "Read cache",
+          "special": "Metadata disks",
+          "dedup": "Deduplication table"
+        }
+      },
+      "bar": {
+        "ofLimit": "{{used}} of {{limit}}",
+        "others_one": "{{count}} other file system",
+        "others_other": "{{count}} other file systems",
+        "theOthers": "The others on the pool",
+        "ownFolder": "The pool's own folder",
+        "free": "Free"
+      },
+      "line": {
+        "now": "Now",
+        "newest": "Newest",
+        "lost": "Changes since then are lost",
+        "older": "{{count}} older"
+      },
+      "pool": {
+        "name": "ZFS pool {{pool}}",
+        "subtitle": "{{layout}}, about {{space}} for files",
+        "onThisPage": "On this page",
+        "jump": {
+          "holds": "What it holds",
+          "disks": "Disks",
+          "check": "Check",
+          "details": "Technical details",
+          "delete": "Delete"
+        },
+        "answer": {
+          "ok": "Every disk is working.",
+          "checking": "It is being checked, which can take hours. Every disk is working.",
+          "checkPaused": "Its check is paused at {{percent}}. Every disk is working.",
+          "copying": "ZFS is copying data onto <disk></disk>. The pool is fully protected again when this ends.",
+          "degradedRebuilding": "A disk is missing or has failed, and ZFS is rebuilding onto <disk></disk>. {{protection}}"
+        },
+        "progress": {
+          "check": "Checking {{pool}}",
+          "rebuild": "Rebuilding {{pool}}"
+        },
+        "polling": {
+          "check": "Updated every 30 seconds while it is checked.",
+          "rebuild": "Updated every 30 seconds while it rebuilds."
+        },
+        "now": {
+          "failed": {
+            "full": "The disk <device></device> has failed: {{model}}, serial number <serial></serial>.",
+            "serial": "The disk <device></device> has failed: serial number <serial></serial>.",
+            "model": "The disk <device></device> has failed: {{model}}.",
+            "none": "The disk <device></device> has failed."
+          },
+          "stepConnect": "Connect a disk at least {{size}} large. If the NAS has no free place for it, turn the NAS off first, swap the old disk for the new one, and turn it on again.",
+          "stepConnectNoSize": "Connect a disk at least as large as the others in its group. If the NAS has no free place for it, turn the NAS off first, swap the old disk for the new one, and turn it on again.",
+          "stepReplaceFailed": "Put the new disk in the failed one's place. ZFS then rebuilds onto it.",
+          "stepReplaceMissing": "Put the new disk in the missing one's place. ZFS then rebuilds onto it.",
+          "errorsBody": "ZFS found errors on <device></device> ({{model}}, serial number <serial></serial>) and repaired them from a copy. A loose cable can cause this as well as a failing disk.",
+          "stepCheck": "Check the pool, so ZFS reads every file again and repairs what it finds.",
+          "stepClear": "Once you have fixed the cause, such as a cable, clear the error counts, so new errors show.",
+          "errorsAfter": "If the errors come back, replace <device></device>. ZFS keeps using it while it copies everything onto the new disk."
+        },
+        "holds": {
+          "title": "What it holds",
+          "none": "Nothing is kept in a file system on this pool yet."
+        },
+        "details": {
+          "lead": "The pool's folder and settings, and ZFS's own report on the pool: how its disks are arranged, their error counts, the last check, and any damaged files."
+        },
+        "delete": {
+          "item": "{{pool}}, its own folder",
+          "caption_zero": "{{pool}}'s own folder and its files are deleted.",
+          "caption_one": "{{pool}}'s own folder and its {{count}} snapshot are deleted.",
+          "caption_other": "{{pool}}'s own folder and its {{count}} snapshots are deleted."
+        }
+      },
+      "fs": {
+        "name": "ZFS file system {{fs}}",
+        "rootTitle": "{{pool}}, the pool's own folder",
+        "subtitle": "ZFS file system on {{pool}}, {{used}} used",
+        "answer": {
+          "ok": "Mounted and ready.",
+          "noFolder": "It has no folder on the NAS, so nothing can be shared on it. It was made so in the classic interface.",
+          "poolState": "Pool <pool></pool> is {{status}}. <reason></reason>"
+        },
+        "sharesSpace_one": "It shares {{pool}}'s free space with {{count}} other file system.",
+        "sharesSpace_other": "It shares {{pool}}'s free space with {{count}} other file systems.",
+        "alone": "It has {{pool}}'s free space to itself.",
+        "limit": "It may grow to {{limit}}, its limit.",
+        "jump": {
+          "shared": "Shared folders",
+          "snapshots": "Snapshots",
+          "settings": "Settings",
+          "details": "Technical details",
+          "delete": "Delete"
+        },
+        "shared": {
+          "title": "Shared folders on it",
+          "button": "Share a folder on it"
+        },
+        "snap": {
+          "noneYet": "There are no snapshots yet. Take one before a big change, so you can go back."
+        },
+        "delete": {
+          "caption_zero": "{{fs}} and its files are deleted. Nothing else uses it.",
+          "caption_one": "{{fs}}, its files and its snapshot are deleted. Nothing else uses it.",
+          "caption_other": "{{fs}}, its files and its {{count}} snapshots are deleted. Nothing else uses it.",
+          "snapshot": "Snapshot {{name}}"
+        }
+      },
+      "settings": {
+        "limit": "How large may it grow?",
+        "none": "No limit",
+        "noneLine": "It can use all of {{pool}}'s free space.",
+        "upTo": "Up to a size",
+        "upToLine": "A limit keeps it from filling the pool for the others.",
+        "amount": "Largest size",
+        "unit": "Unit",
+        "amountHint": "It holds {{used}} now.",
+        "invalid": "Enter a whole number of GiB or TiB, from 1.",
+        "compression": "Compression",
+        "on": "On",
+        "onTerm": "LZ4",
+        "recommended": "Recommended",
+        "onLine": "Files take less space, with no noticeable cost in speed.",
+        "off": "Off",
+        "offLine": "Files are stored as they are.",
+        "keep": "Keep {{value}}",
+        "keepLine": "Set in the classic interface. Files saved from now on keep using it."
+      }
     }
   },
   "zfsState": {
@@ -4689,7 +4952,97 @@
     "toList": "Go to ZFS",
     "stopped": "Stopped. Nothing else was done.",
     "backingOut": "To remove the pool, delete its file system and then the pool on its page.",
-    "runnerTitle": "Disks, layout and name"
+    "runnerTitle": "Disks, layout and name",
+    "line": "Join disks into one store of space that checks every file.",
+    "question": {
+      "disks": "Which disks?",
+      "layout": "How should they protect your files?",
+      "name": "What is it called?",
+      "hold": "What should it hold?"
+    },
+    "disksLabel": "Disks for the pool",
+    "layoutLabel": "How the disks protect your files",
+    "layouts": {
+      "mirror": {
+        "title": "Mirror",
+        "term": "",
+        "noun": "mirror",
+        "band": "as a mirror"
+      },
+      "raidz1": {
+        "title": "Parity",
+        "term": "RAID-Z1",
+        "noun": "parity (RAID-Z1)",
+        "band": "with parity"
+      },
+      "raidz2": {
+        "title": "Double parity",
+        "term": "RAID-Z2",
+        "noun": "double parity (RAID-Z2)",
+        "band": "with double parity"
+      },
+      "raidz3": {
+        "title": "Triple parity",
+        "term": "RAID-Z3",
+        "noun": "triple parity (RAID-Z3)",
+        "band": "with triple parity"
+      },
+      "basic": {
+        "title": "Stripe, no protection",
+        "term": "",
+        "noun": "stripe",
+        "band": "as a stripe"
+      }
+    },
+    "sizesDiffer": "These disks differ in size. Each counts as the smallest, {{size}}.",
+    "oneDisk": "One disk cannot be protected. Choose <strong>Stripe</strong> to use it alone, or add a disk.",
+    "oneDiskStorage": "For one disk, <go>Add storage</go> makes a simpler file system that needs no plugin.",
+    "folderHint": "Its folder on the NAS is <folder></folder>.",
+    "hold": {
+      "label": "What the pool holds",
+      "statement": "A file system named <name></name>, for shared folders.",
+      "fs": "A file system for shared folders",
+      "fsLine": "Shared folders keep their files in it. It can have its own size limit and snapshots.",
+      "empty": "Leave it empty",
+      "emptyLine": "For something set up in the classic interface. You can add a file system later."
+    },
+    "create": "Create pool",
+    "summary": {
+      "madeA": "Makes the pool {{name}}, a {{noun}} with about {{size}} you can use.",
+      "madeWith": "Makes the pool {{name}} with {{noun}} and about {{size}} you can use.",
+      "madeOne": "Makes the pool {{name}} on one disk, with about {{size}} you can use.",
+      "madeLater": "Makes a pool from the disks you choose.",
+      "madeChoose": "Makes a pool once you choose how it protects your files.",
+      "losesAll": "If any disk fails, everything on the pool is lost.",
+      "losesAllOne": "If the disk fails, everything on the pool is lost.",
+      "fs": "Makes the file system {{path}}, ready for shared folders.",
+      "empty": "Leaves it empty, for something set up in the classic interface. You can add a file system later.",
+      "checks": "Compression is on. ZFS checks every file it reads."
+    },
+    "picture": {
+      "disks": "1 or more disks",
+      "band": "<erased>Erased</erased>, then joined",
+      "bandOne": "<erased>Erased</erased>, then made",
+      "bandWayOne": "into a pool",
+      "pool": "ZFS pool {{name}}",
+      "readyFor": "{{name}}, ready for"
+    },
+    "run": {
+      "heading_one": "Creating {{name}} from {{count}} disk",
+      "heading_other": "Creating {{name}} from {{count}} disks"
+    },
+    "done": {
+      "title": "{{name}} is ready",
+      "bodyA": "{{name}} is a {{noun}} with about {{size}} for files. {{protection}}",
+      "bodyWith": "{{name}} has {{noun}}, with about {{size}} for files. {{protection}}",
+      "bodyStripe": "{{name}} is a stripe with about {{size}} for files. It has no protection: if a disk fails, everything on it is lost.",
+      "bodyOne": "{{name}} is on one disk, with about {{size}} for files. It has no protection: if the disk fails, everything on it is lost.",
+      "fs": "<fs></fs> is mounted and ready for shared folders, with {{size}} free.",
+      "empty": "It holds nothing yet. Add a file system on it to keep shared folders there.",
+      "open": "Open the pool"
+    },
+    "again": "Create another pool",
+    "endedTitle": "Creating the pool stopped"
   },
   "zfsName": {
     "pool": {
@@ -4742,7 +5095,49 @@
       "notMounted": "{{name}} was made but is not mounted."
     },
     "done": "<fs></fs> is mounted and ready, with {{free}} free.",
-    "runnerTitle": "Name and size limit"
+    "runnerTitle": "Name and size limit",
+    "titlePool": "Add a file system to {{pool}}",
+    "line": "Keep a set of files apart, with its own size limit and snapshots.",
+    "question": {
+      "name": "What is it called?",
+      "limit": "How large may it grow?"
+    },
+    "nameEmpty": "Name the file system.",
+    "namePlaceholder": "For example: photos",
+    "nameRule": "Letters, digits, hyphens, underscores and full stops.",
+    "folderHint": "Its folder on the NAS is <folder></folder>.",
+    "limitLabel": "How large it may grow",
+    "noLimit": "No limit",
+    "noLimitLine": "It can use all of {{pool}}'s free space, {{free}}.",
+    "upTo": "Up to",
+    "upToLine": "A limit keeps it from filling the pool for the others.",
+    "space": {
+      "caption": "<pool></pool>, {{size}} for files",
+      "part": "<name></name> {{used}}",
+      "partLimit": "<name></name> {{used}} of {{limit}}",
+      "others_one": "<name>{{count}} other file system</name> {{used}}",
+      "others_other": "<name>{{count}} other file systems</name> {{used}}",
+      "ownFolder": "<name>The pool's own folder</name> {{used}}",
+      "free": "<name>Free</name> {{free}}",
+      "planned": "<name></name> can grow into {{size}}",
+      "plannedLimit": "<name></name> up to {{size}}",
+      "newFs": "The new file system"
+    },
+    "summary": {
+      "made": "Makes {{path}} in the folder {{folder}}.",
+      "madeLater": "Makes a file system on {{pool}}, once you name it.",
+      "limit": "It can grow to {{size}}.",
+      "shares": "It shares {{pool}}'s {{free}} free.",
+      "compression": "Compression is {{compression}}, as for the pool."
+    },
+    "run": {
+      "heading": "Adding {{path}}"
+    },
+    "doneTitle": "{{path}} is ready.",
+    "doneBody": "It is mounted, with {{free}} free, shared with the other file systems on {{pool}}. Shared folders can use it now.",
+    "doneBodyLimit": "It is mounted, with room for {{size}}. Shared folders can use it now.",
+    "openFs": "Open the file system",
+    "endedTitle": "Adding the file system stopped"
   },
   "zfsFs": {
     "title": "{{fs}}",
@@ -4942,7 +5337,77 @@
       "erased": "{{device}} was erased.",
       "notSeen": "Rebuilding was started but the new disk has not appeared in the pool yet."
     },
-    "runnerTitle": "The old disk and the new one"
+    "runnerTitle": "The old disk and the new one",
+    "titleDisk": "Replace {{device}} in {{pool}}",
+    "titleAny": "Replace a disk in {{pool}}",
+    "line": {
+      "broken": "Put a new disk in {{device}}'s place, so {{pool}} is protected again.",
+      "working": "Put a new disk in {{device}}'s place before it fails.",
+      "any": "Put a new disk in the place of one of {{pool}}'s disks."
+    },
+    "question": {
+      "old": "Which disk is being replaced?",
+      "new": "Which disk takes its place?"
+    },
+    "oldLabel": "The disk being replaced",
+    "newLabel": "New disk",
+    "statement": "<device></device>, a {{size}} {{kind}}: {{model}}, serial number <serial></serial>.",
+    "statementNoSerial": "<device></device>, a {{size}} {{kind}}: {{model}}.",
+    "statementGone": "<device></device>, last seen as <path></path>.",
+    "roleSentence": "{{role}}.",
+    "primary": {
+      "replace": "Erase {{device}} and replace {{old}}",
+      "choose": "Replace {{old}}",
+      "any": "Replace a disk"
+    },
+    "summary": {
+      "what_one": "{{device}} takes {{old}}'s place in {{pool}}. ZFS rebuilds onto it from the other disk; it takes hours on a large disk.",
+      "what_other": "{{device}} takes {{old}}'s place in {{pool}}. ZFS rebuilds onto it from the other disks; it takes hours on a large disk.",
+      "whatLater": "The new disk takes {{old}}'s place in {{pool}}, once you choose it.",
+      "chooseOld": "Replaces the disk you choose in {{pool}}.",
+      "again": "Then {{pool}} can lose {{disks}} again.",
+      "againGroup": "Then its group can lose {{disks}} again.",
+      "keeps": "ZFS keeps using {{old}} until the rebuild ends. Then take it out."
+    },
+    "run": {
+      "heading": "Replacing {{old}} with {{device}}"
+    },
+    "endedTitle": "Replacing the disk stopped",
+    "picture": {
+      "inPlace": "In place of {{device}}",
+      "was": "Was {{device}}",
+      "layouts": {
+        "mirror": "Mirror",
+        "raidz1": "Parity",
+        "raidz2": "Double parity",
+        "raidz3": "Triple parity",
+        "single": "Single disk",
+        "stripe": "Stripe",
+        "draid": "dRAID",
+        "other": ""
+      },
+      "roles": {
+        "working": "Working",
+        "workingErrors": "Errors",
+        "rebuilding": "Rebuilding",
+        "failing": "Failing",
+        "failed": "Failed",
+        "missing": "Missing",
+        "removed": "Removed",
+        "offline": "Offline",
+        "spare": "Spare",
+        "standingIn": "Standing in",
+        "other": "Not known",
+        "joining": "New"
+      },
+      "spareNote": "Waits",
+      "classes": {
+        "logs": "Write log",
+        "cache": "Read cache",
+        "special": "Metadata disks",
+        "dedup": "Deduplication table"
+      }
+    }
   },
   "zfsOffline": {
     "button": "Take offline…",

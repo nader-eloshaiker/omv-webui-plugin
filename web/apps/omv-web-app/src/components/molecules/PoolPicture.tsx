@@ -20,6 +20,7 @@ import {
   ArrayGroup,
   type ArrayPictureWords,
   Drive,
+  MemberDrive,
   Progress,
 } from "./ArrayPicture.tsx";
 
@@ -290,4 +291,9 @@ function SmallPool({
       )}
     </svg>
   );
+}
+
+/** One disk of the pool drawn alone, beside the words that name it ("What to do now"). */
+export function PoolDrive({ member }: { member: PoolMember }) {
+  return <MemberDrive member={asPicture(member)} />;
 }

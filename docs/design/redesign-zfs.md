@@ -1,6 +1,6 @@
 # ZFS: design spec (redesign step 5)
 
-Status (2026-12-05): **agreed with the owner** (journal, 2026-12-05), being built. The prototypes:
+Status (2026-12-05): **agreed with the owner** (journal, 2026-12-05) and built. The prototypes:
 `/ui/lab?screen=zfs-pictures`, `screen=zfs-list`, `screen=zfs-pool`, `screen=zfs-create`,
 `screen=zfs-replace`, `screen=zfs-fs` and `screen=zfs-fs-add`.
 
@@ -244,8 +244,8 @@ counts…", as built.
   "Delete pool…" is unavailable and names each one with a link to its page. The dialog then draws
   what is left to lose: the pool's own folder struck through (`DeletePicture`) beside the pool, and
   names each disk freed with its label size and serial number.
-- **Take a disk offline** (old 7.7): typed for the last working copy of a group, plain otherwise. The
-  dialog draws the pool with that disk faded and dashed, and says what protection is left: "tank keeps
+- **Take a disk offline** (old 7.7): plain (P10). Taking the last working copy of a group is refused
+  before the dialog (0.10), so the dialog never puts the pool's files at stake. The dialog draws the pool with that disk faded and dashed, and says what protection is left: "tank keeps
   working, but it cannot lose another disk."
 - **Clear the error counts**, **Check now**, **Stop the check**: old 6.2 and 7.8, plain.
 

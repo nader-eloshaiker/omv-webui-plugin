@@ -1,449 +1,441 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Creating a pool: the decisions, the summary and the one typed confirmation (phase 5 ZFS design 3.2,
-// 3.3; owner, P3 to P6). The disks in the groups the stricter of the plugin's list and the disk-use
-// model allows, with every disk that cannot be used listed with why; the layout in two headed groups,
-// Mirror the default, "No protection (stripe)" last under "Not protected" and never chosen by anything
-// but the reader's own press (not by default, not when it is the only layout one disk allows, not after
-// "Change choices"); the pool's name; a first file system "data", ticked by default; the fixed settings
-// as text. Then one summary in plain words, the "no protection" warning repeated just before the typed
-// field, and every chosen device name typed. Nothing is chosen from the address.
+// Create a ZFS pool as one form (docs/design/redesign-zfs.md 4; phase 5 ZFS design 3, where 4 keeps
+// it): the questions on the left, the outcome rail on the right (the picture with the layout's blocks,
+// the pool and the file system it makes, "What this does" with the loss first, the action bar), and on
+// a narrow page the bar with Review. The primary opens Add storage's erase confirmation for every
+// chosen disk, each device name typed (UI-8), with "This pool has no protection" above the typed
+// field for a stripe (P4); the run then happens in place, the questions read only and the rail showing
+// its steps, its decisions and its end (ZfsRunView).
+//
+// What is offered is the stricter of the plugin's list and the disk-use model, and nothing when any
+// read fails, the pools' list included (zfsChoices, 0.8). The layout follows the disks until the
+// person chooses one; Stripe is never chosen for them (P3), not even from a draft (P4). The pool's
+// name is the first free one until they type another (9.1). Nothing is chosen from the address. One
+// ZFS run at a time per session (zfsRun).
 import {
+  ActionBar,
   Button,
-  CheckboxField,
-  CheckboxListField,
-  CheckboxOptionGroup,
-  Disclosure,
-  DisclosurePanel,
-  DisclosureTrigger,
+  ConsequenceList,
   EmptyState,
-  JobSummary,
-  RadioGroupField,
-  RadioOption,
-  RadioOptionGroup,
+  ErrorSummary,
+  FormLayout,
+  FormReviewSheet,
+  InlineAlert,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { devicesToType } from "../../filesystems/storageChoices.ts";
-import { formatBytes, naturalCompare } from "../../format/format.ts";
-import { useFlowWords } from "../../hooks/useFlowWords.tsx";
+import { useDiskList } from "../../hooks/useDiskReads.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
+import { useKeptDriveKinds } from "../../hooks/useKeptDriveKinds.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
-import { useZfsCreateSummary } from "../../hooks/useZfsCreateSummary.tsx";
 import { useZfsDiskChoices } from "../../hooks/useZfsDiskChoices.ts";
+import { useZfsFormWords } from "../../hooks/useZfsFormWords.tsx";
 import { useZfsList } from "../../hooks/useZfsReads.ts";
-import { useZfsWords } from "../../hooks/useZfsWords.tsx";
-import { bytesOf } from "../../raid/raidChoices.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import type { ZfsDiskChoice } from "../../zfs/zfsChoices.ts";
+import { levelWidth } from "../../raid/arrayPicture.ts";
+import { useMemoryStore } from "../../shell/memoryStore.ts";
+import { layoutBlocks, layoutGlyphDisks } from "../../zfs/poolPicture.ts";
+import type { ZfsChoices } from "../../zfs/zfsChoices.ts";
 import {
-  CREATE_LAYOUTS,
-  fsNameProblem,
-  layoutOfCreate,
-  MIN_DISKS,
-  poolNameProblem,
-  pools,
-  usableSize,
-  type CreateLayout,
-} from "../../zfs/zfsModel.ts";
+  blankCreateForm,
+  choicesOfTargets,
+  chosenOf,
+  createChoicesOf,
+  createFormOfDraft,
+  createFormOfRun,
+  createProblems,
+  draftOfCreateForm,
+  enoughFor,
+  inDeviceOrder,
+  layoutOf,
+  offeredOf,
+  poolNameOf,
+  type CreateForm,
+} from "../../zfs/zfsForm.ts";
+import { layoutOfCreate, pools } from "../../zfs/zfsModel.ts";
 import {
+  clearZfsFlow,
   saveCreateDraft,
   startZfsFlow,
-  targetDevice,
   zfsFlowStore,
-  type CreateChoices,
-  type CreateDraft,
 } from "../../zfs/zfsRun.ts";
-import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { ZfsCannotUse, ZfsDiskHint } from "../molecules/ZfsDiskOptions.tsx";
-import { ZfsNameField } from "../molecules/ZfsNameField.tsx";
+import { LevelBlocks } from "../atoms/LevelBlocks.tsx";
+import { CannotUseList } from "../molecules/CannotUseList.tsx";
+import { EraseDisksDialog } from "../molecules/EraseDisksDialog.tsx";
+import { StoragePicture } from "../molecules/StoragePicture.tsx";
+import { ZfsCreateQuestions } from "./ZfsCreateQuestions.tsx";
+import { ZfsRunView } from "./ZfsRunView.tsx";
 
-const PROTECTED: readonly CreateLayout[] = [
-  "mirror",
-  "raidz1",
-  "raidz2",
-  "raidz3",
-];
-
-/** "No protection" is never preselected (P4): a draft that had it comes back with no layout chosen. */
-const withoutStripe = (draft: CreateDraft): CreateDraft =>
-  draft.layout === "basic" ? { ...draft, layout: null } : draft;
-
-const initialDraft = (): CreateDraft => {
-  const saved = zfsFlowStore.getState().create;
-  return saved === null
-    ? { chosen: [], layout: "mirror", name: "", withFs: true, fsName: "data" }
-    : withoutStripe(saved);
-};
-
-type Problem = "min" | "layout" | "name" | "fsName" | null;
+const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" } as const;
 
 export function ZfsCreateDecisions() {
   const { t } = useTranslation();
-  const words = useZfsWords();
-  const flow = useFlowWords();
+  const words = useZfsFormWords();
   const fsApi = useFsApi();
   const zfsApi = useZfsApi();
-  const summaryOf = useZfsCreateSummary();
+  const navigate = useNavigate();
+  const store = useMemoryStore(zfsFlowStore);
+  const run = store.run?.choices.kind === "create" ? store.run : null;
+  const live = useZfsDiskChoices();
   const list = useZfsList();
-  const { choices, retry, rescan, rescanning } = useZfsDiskChoices();
-  const [draft, setDraft] = useState<CreateDraft>(initialDraft);
-  const [stage, setStage] = useState<"form" | "summary">("form");
-  const [fixed, setFixed] = useState<CreateChoices | null>(null);
-  const [problem, setProblem] = useState<Problem>(null);
-  const [nameTouched, setNameTouched] = useState(false);
-  const [returned, setReturned] = useState(false);
-  const summaryRef = useRef<HTMLDivElement>(null);
+  const disks = useDiskList();
+  const kinds = useKeptDriveKinds(disks.data?.data);
+
+  const [form, setForm] = useState<CreateForm>(() => {
+    const { run: now, create } = zfsFlowStore.getState();
+    return now?.choices.kind === "create"
+      ? createFormOfRun(now.choices, create)
+      : createFormOfDraft(create);
+  });
+  const [attempt, setAttempt] = useState(0);
+  const [confirm, setConfirm] = useState(false);
+  const [review, setReview] = useState(false);
+  const [holdOpen, setHoldOpen] = useState(form.hold !== "fs");
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const layoutRef = useRef<HTMLDivElement>(null);
+  const wide = useFormLayoutWide(layoutRef);
+  const disksRef = useRef<HTMLDivElement>(null);
+  const layoutsRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const fsNameRef = useRef<HTMLInputElement>(null);
+  const railHeadingId = useId();
+  const diskErrorId = useId();
+  const layoutErrorId = useId();
 
-  useEffect(() => {
-    if (stage === "summary") {
-      summaryRef.current?.focus();
-    } else if (returned) {
-      // Back from the summary: focus goes to the layout, which the reader may have to choose again.
-      layoutRef.current?.focus();
-    }
-  }, [stage, returned]);
+  // The pools' names are part of what the form must know before anything is offered: the name's
+  // default and its check. A failed read offers nothing (fail closed).
+  const offeredNow: ZfsChoices = list.isError
+    ? { state: "failed", error: list.error }
+    : list.data === undefined && live.choices.state !== "failed"
+      ? { state: "loading" }
+      : live.choices;
+  const taken = pools(list.data?.data ?? []).map((r) => r.path);
 
-  if (choices.state === "failed" || list.isError) {
-    return (
-      <ReadFailed
-        error={choices.state === "failed" ? choices.error : list.error}
-        onRetry={() => {
-          retry();
-          void list.refetch();
-        }}
-      >
-        {t("zfsCreate.checkFailed")}
-      </ReadFailed>
-    );
-  }
-  if (choices.state === "loading" || list.data === undefined) {
-    return (
-      <p role="status" aria-busy="true" className="text-muted-foreground">
-        {t("zfsCreate.looking")}
-      </p>
-    );
-  }
-  const rows = list.data.data;
-  const taken = pools(rows).map((r) => r.path);
+  // While a run lasts, the questions show what it was started with, whatever the disks are now.
+  const shown =
+    run?.choices.kind === "create"
+      ? createFormOfRun(run.choices, store.create)
+      : form;
+  const offered =
+    run?.choices.kind === "create"
+      ? choicesOfTargets(run.choices.targets)
+      : offeredNow;
+  const known = offered.state === "known" ? offered : null;
+  const chosen = known === null ? [] : chosenOf(shown.disks, offeredOf(known));
+  const ordered = inDeviceOrder(chosen);
+  const count = chosen.length;
+  const layout = layoutOf(shown, count);
+  const enough = enoughFor(layout, count);
+  const poolName =
+    run?.choices.kind === "create" ? run.choices.name : poolNameOf(form, taken);
+  const problems = attempt > 0 ? createProblems(form, count, taken) : [];
+  const primary = words.createPrimary(layout, count);
+  const items = words.createConsequences({
+    chosen: ordered,
+    layout,
+    name: poolName,
+    hold: shown.hold,
+    fsName: shown.fsName,
+    kinds,
+    primary,
+  });
 
-  const offered = [...choices.empty, ...choices.reuse];
-  const offeredKeys = new Set(offered.map((c) => c.disk.devicefile));
-  const chosen = draft.chosen.filter((k) => offeredKeys.has(k));
-  const chosenChoices = offered.filter((c) =>
-    chosen.includes(c.disk.devicefile),
-  );
-  const edit = (change: Partial<CreateDraft>) => {
-    setDraft({ ...draft, chosen, ...change });
-    setProblem(null);
+  const change = (patch: Partial<CreateForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
   };
 
-  if (stage === "summary" && fixed !== null) {
-    const devices = fixed.targets.map(targetDevice);
-    const confirmText = devicesToType(devices);
-    const { items, notice } = summaryOf(fixed);
-    return (
-      <div ref={summaryRef} tabIndex={-1} className="outline-hidden">
-        <JobSummary
-          title={t("zfsCreate.summaryTitle")}
-          items={items}
-          notice={notice}
-          typedConfirmation={{
-            confirmText,
-            prompt: t("zfsCreate.typePrompt", { devices: confirmText }),
-          }}
-          confirmLabel={t("zfsCreate.confirm", { count: devices.length })}
-          backLabel={t("zfsCreate.changeChoices")}
-          onBack={() => {
-            setDraft(withoutStripe);
-            setReturned(true);
-            setStage("form");
-          }}
-          onConfirm={() => {
-            startZfsFlow(
-              fsApi,
-              zfsApi,
-              {
-                erase: (device) => t("addStorage.task.erase", { device }),
-                apply: t("pending.applyTask"),
-              },
-              fixed,
-            );
-          }}
-        />
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t("zfsCreate.typeHint")}
-        </p>
-      </div>
-    );
-  }
+  const press = () => {
+    if (run !== null) {
+      return;
+    }
+    if (createProblems(form, count, taken).length > 0) {
+      setAttempt((a) => a + 1);
+      return;
+    }
+    setConfirm(true);
+  };
 
-  if (offered.length === 0) {
+  const start = () => {
+    const next = createChoicesOf(form, chosen, taken);
+    if (run !== null || next === null) {
+      return;
+    }
+    saveCreateDraft(draftOfCreateForm(form));
+    setConfirm(false);
+    setReview(false);
+    startZfsFlow(
+      fsApi,
+      zfsApi,
+      {
+        erase: (device) => t("addStorage.task.erase", { device }),
+        apply: t("pending.applyTask"),
+      },
+      next,
+    );
+  };
+
+  /**
+   * "Change choices": the run is forgotten, the disks and the pools read again, the choices kept.
+   * Stripe is never brought back (P4): the layout follows the disks again.
+   */
+  const back = () => {
+    setAttempt(0);
+    setForm((f) => (f.layout === "basic" ? { ...f, layout: null } : f));
+    clearZfsFlow();
+    live.retry();
+    void list.refetch();
+  };
+
+  /** "Start again", "Create another pool": a fresh form. */
+  const again = () => {
+    setForm(blankCreateForm());
+    setHoldOpen(false);
+    setOptionsOpen(false);
+    setAttempt(0);
+    clearZfsFlow();
+    live.retry();
+    void list.refetch();
+  };
+
+  const retry = () => {
+    live.retry();
+    void list.refetch();
+  };
+
+  const goTo = (id: string) => {
+    if (id === "name" || id === "fsName") {
+      if (id === "fsName") {
+        setHoldOpen(true);
+      }
+      requestAnimationFrame(() => {
+        const input = id === "name" ? nameRef.current : fsNameRef.current;
+        input?.focus();
+        input?.scrollIntoView?.({ block: "nearest" });
+      });
+      return;
+    }
+    const root = id === "layout" ? layoutsRef.current : disksRef.current;
+    const control = root?.querySelector<HTMLElement>(
+      "[data-slot=choice-card-control]:not([data-disabled])",
+    );
+    control?.focus();
+    control?.scrollIntoView?.({ block: "nearest" });
+  };
+
+  if (run === null && known !== null && offeredOf(known).length === 0) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex max-w-160 flex-col gap-5">
         <EmptyState
           action={
             <Button
               variant="neutral"
-              loading={rescanning}
-              onClick={rescanning ? undefined : () => void rescan()}
+              loading={live.rescanning}
+              onClick={live.rescanning ? undefined : () => void live.rescan()}
             >
-              {rescanning ? t("addStorage.rescanning") : t("addStorage.rescan")}
+              {live.rescanning
+                ? t("addStorage.rescanning")
+                : t("addStorage.rescan")}
             </Button>
           }
         >
           {t("zfsCreate.notEnough")}
         </EmptyState>
-        <ZfsCannotUse unusable={choices.unusable} defaultOpen />
+        <CannotUseList
+          unusable={known.unusable}
+          kinds={kinds}
+          defaultOpen
+          zfs
+        />
       </div>
     );
   }
 
-  const nameProblem = poolNameProblem(draft.name, taken);
-  const nameError =
-    (nameTouched || problem === "name") && nameProblem !== null
-      ? t(`zfsName.pool.${nameProblem}`, { name: draft.name })
-      : null;
-  const fsProblem = draft.withFs
-    ? fsNameProblem(draft.fsName, [], draft.name)
-    : null;
-  const fsError =
-    problem === "fsName" && fsProblem !== null
-      ? t(`zfsName.fs.${fsProblem}`, { name: draft.fsName, pool: draft.name })
-      : null;
+  const errorSummary = (
+    <ErrorSummary
+      title={t("addStorage.problems", { count: problems.length })}
+      problems={problems.map((p) => ({
+        id: p.field,
+        message: words.problemText(p),
+      }))}
+      attempt={problems.length > 0 ? attempt : 0}
+      onGo={goTo}
+    />
+  );
 
-  const layout = draft.layout;
-  const need = layout === null ? 1 : MIN_DISKS[layout];
-  const onContinue = () => {
-    if (layout === null) {
-      setProblem("layout");
-      return;
-    }
-    if (chosen.length < need) {
-      setProblem("min");
-      return;
-    }
-    if (nameProblem !== null) {
-      setNameTouched(true);
-      setProblem("name");
-      return;
-    }
-    if (fsProblem !== null) {
-      setProblem("fsName");
-      return;
-    }
-    const next: CreateChoices = {
-      kind: "create",
-      // In device order, as the disks list them: the summary and the typed names follow it.
-      targets: [...chosenChoices].sort((a, b) =>
-        naturalCompare(a.disk.devicename, b.disk.devicename),
-      ),
-      layout,
-      name: draft.name,
-      fs: draft.withFs ? draft.fsName : null,
-      usable: usableSize(
-        layout,
-        chosenChoices.map((c) => bytesOf(c.disk.size)),
-      ),
-    };
-    saveCreateDraft({ ...draft, chosen });
-    setFixed(next);
-    setStage("summary");
-  };
-
-  const sizes = chosenChoices.map((c) => bytesOf(c.disk.size));
-  const smallest = sizes.length === 0 ? 0 : Math.min(...sizes);
-  const lost = sizes.reduce((sum, s) => sum + (s - smallest), 0);
-  const hint = (l: CreateLayout): ReactNode => {
-    const enough = chosenChoices.length >= MIN_DISKS[l];
-    const usable = formatBytes(usableSize(l, sizes));
-    if (l === "basic") {
-      const text = !enough
-        ? t("zfsCreate.stripeHintNoSize")
-        : chosenChoices.length === 1
-          ? t("zfsCreate.stripeHintOne", { usable })
-          : t("zfsCreate.stripeHintMany", { usable });
-      return (
-        <span className="flex items-start gap-1.5 text-foreground">
-          <TriangleAlert
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0"
+  // One disk chosen alone (Stripe) is drawn as Add storage draws one disk: erased, then made a pool.
+  const stripe = layout === "basic";
+  const alone = count === 1 && stripe;
+  const shownKey = layoutOfCreate(layout ?? "mirror", Math.max(1, count));
+  const glyphDisks = layoutGlyphDisks(shownKey, count);
+  const picture = (
+    <StoragePicture
+      several={!alone}
+      devices={words.pictureDevices(ordered, kinds)}
+      blocks={{
+        width: levelWidth(glyphDisks),
+        node: (
+          <LevelBlocks
+            rows={layoutBlocks(shownKey, glyphDisks)}
+            disks={glyphDisks}
           />
-          <span>{text}</span>
-        </span>
-      );
-    }
-    return enough
-      ? t(`zfsCreate.${l}Hint`, { usable })
-      : `${t(`zfsCreate.${l}HintNoSize`)} ${t("zfsCreate.needs", { count: MIN_DISKS[l] })}`;
+        ),
+      }}
+      ready={enough}
+      live={run?.phase.kind === "done"}
+      end={shown.hold === "empty" ? "array" : "folders"}
+      nodes={{ storage: "zfs-pool", end: "file-system", endMade: true }}
+      words={words.createPictureWords({
+        chosen: ordered,
+        layout,
+        name: poolName,
+        fsName: shown.fsName,
+        alone,
+      })}
+    />
+  );
+  const summary = (
+    <ConsequenceList aria-label={t("addStorage.summaryLabel")} items={items} />
+  );
+  const cancel = () => {
+    void navigate({ to: "/storage/zfs" });
   };
-  const layoutLabel = (l: CreateLayout) =>
-    l === "basic" ? t("zfsCreate.stripe") : t(`zfsCreate.${l}`);
-  const minText =
-    layout !== null && need > 1
-      ? t("zfsCreate.minFor", {
-          count: need,
-          layout: words.layoutWord(layoutOfCreate(layout, need)),
-        })
-      : t("zfsCreate.minOne");
-  const sections = [
-    { key: "empty" as const, list: choices.empty },
-    { key: "reuse" as const, list: choices.reuse },
-  ].filter((s) => s.list.length > 0);
-  const toggle = (choice: ZfsDiskChoice, on: boolean) =>
-    edit({
-      chosen: on
-        ? [...chosen, choice.disk.devicefile]
-        : chosen.filter((k) => k !== choice.disk.devicefile),
-    });
+  const actionBar = (placement: "rail" | "bar") => (
+    <ActionBar
+      placement={placement}
+      primaryLabel={primary}
+      onPrimary={press}
+      cancelLabel={t("addStorage.cancel")}
+      onCancel={cancel}
+      shortcut={SHORTCUT}
+      summary={placement === "bar" ? items[0]?.words : undefined}
+      reviewLabel={placement === "bar" ? t("addStorage.review") : undefined}
+      onReview={
+        placement === "bar"
+          ? () => {
+              setReview(true);
+            }
+          : undefined
+      }
+    />
+  );
+
+  const rail = (
+    <>
+      {picture}
+      {run === null ? (
+        <>
+          {wide ? errorSummary : null}
+          <h2
+            id={railHeadingId}
+            tabIndex={-1}
+            className="text-section text-foreground outline-hidden"
+          >
+            {t("addStorage.whatThisDoes")}
+          </h2>
+          {summary}
+          {wide ? actionBar("rail") : null}
+        </>
+      ) : (
+        <ZfsRunView
+          run={run}
+          headingId={railHeadingId}
+          onBack={back}
+          onAgain={again}
+        />
+      )}
+    </>
+  );
 
   return (
-    <div className="flex flex-col gap-5">
-      <CheckboxListField
-        legend={t("zfsCreate.disks")}
-        error={problem === "min" ? minText : undefined}
-        footer={
-          <>
-            {problem === "min" ? null : (
-              <span className="block">
-                {t("zfsCreate.needs", { count: need })}
-              </span>
-            )}
-            {lost > 0 && layout !== "basic" ? (
-              <span className="block">
-                {t("zfsCreate.mixedSizes", {
-                  size: formatBytes(smallest),
-                  lost: formatBytes(lost),
-                })}
-              </span>
-            ) : null}
-          </>
-        }
-        selectAll={
-          offered.length > 9
-            ? {
-                selectAllLabel: t("zfsCreate.selectAll"),
-                selectNoneLabel: t("zfsCreate.selectNone"),
-                onSelectAll: () =>
-                  edit({ chosen: offered.map((c) => c.disk.devicefile) }),
-                onSelectNone: () => edit({ chosen: [] }),
-              }
-            : undefined
-        }
-      >
-        {sections.map((section) => (
-          <CheckboxOptionGroup
-            key={section.key}
-            label={t(`addStorage.group.${section.key}`)}
-            description={
-              section.key === "reuse" ? t("addStorage.reuseIntro") : undefined
-            }
-          >
-            {section.list.map((choice) => (
-              <CheckboxField
-                key={choice.disk.devicefile}
-                label={flow.diskOption(choice.disk)}
-                hint={<ZfsDiskHint choice={choice} />}
-                checked={chosen.includes(choice.disk.devicefile)}
-                onCheckedChange={(on: boolean) => toggle(choice, on)}
-              />
-            ))}
-          </CheckboxOptionGroup>
-        ))}
-      </CheckboxListField>
-      <ZfsCannotUse unusable={choices.unusable} defaultOpen={false} />
-
-      <div ref={layoutRef} tabIndex={-1} className="outline-hidden">
-        <RadioGroupField
-          legend={t("zfsCreate.layout")}
-          value={draft.layout ?? ""}
-          onValueChange={(value) => {
-            const picked = CREATE_LAYOUTS.find((l) => l === value);
-            if (picked !== undefined) {
-              edit({ layout: picked });
-            }
-          }}
-          error={problem === "layout" ? t("zfsCreate.chooseLayout") : undefined}
-        >
-          <RadioOptionGroup label={t("zfsCreate.group.protected")}>
-            {PROTECTED.map((l) => (
-              <RadioOption
-                key={l}
-                value={l}
-                label={layoutLabel(l)}
-                hint={hint(l)}
-              />
-            ))}
-          </RadioOptionGroup>
-          <RadioOptionGroup label={t("zfsCreate.group.unprotected")}>
-            <RadioOption
-              value="basic"
-              label={layoutLabel("basic")}
-              hint={hint("basic")}
+    <>
+      <FormLayout
+        ref={layoutRef}
+        wide={wide}
+        busy={run !== null}
+        railLabel={t("addStorage.whatThisDoes")}
+        questions={
+          <div className="flex flex-col">
+            <a
+              href={`#${railHeadingId}`}
+              className="sr-only rounded-control focus:not-sr-only focus:mb-4 focus:self-start focus:px-2 focus:py-1 focus:underline"
+            >
+              {t("addStorage.skipToSummary")}
+            </a>
+            {wide ? null : errorSummary}
+            <ZfsCreateQuestions
+              form={shown}
+              onChange={change}
+              choices={offered}
+              kinds={kinds}
+              poolName={poolName}
+              problems={problems}
+              attempt={attempt}
+              ids={{ disks: diskErrorId, layout: layoutErrorId }}
+              refs={{
+                disks: disksRef,
+                layouts: layoutsRef,
+                name: nameRef,
+                fsName: fsNameRef,
+              }}
+              holdOpen={holdOpen}
+              onHoldOpen={() => {
+                setHoldOpen(true);
+              }}
+              optionsOpen={optionsOpen}
+              onOptionsOpen={setOptionsOpen}
+              onRetry={retry}
             />
-          </RadioOptionGroup>
-        </RadioGroupField>
-      </div>
-      <p className="max-w-prose text-sm text-muted-foreground">
-        {t("zfsCreate.oneDiskAlt")}{" "}
-        <Link to="/storage/filesystems/add" className={routerLinkClass}>
-          {t("zfsCreate.oneDiskAltLink")}
-        </Link>
-      </p>
-      <p className="max-w-prose text-sm text-muted-foreground">
-        {t("zfsCreate.checksums")}
-      </p>
-
-      <ZfsNameField
-        label={t("zfsCreate.name")}
-        value={draft.name}
-        onChange={(name) => edit({ name })}
-        onBlur={() => setNameTouched(draft.name !== "")}
-        hint={
-          draft.name === ""
-            ? t("zfsCreate.nameHintEmpty")
-            : t("zfsCreate.nameHint", { name: draft.name })
+          </div>
         }
-        error={nameError}
+        rail={rail}
+        bar={run === null ? actionBar("bar") : undefined}
       />
-
-      <CheckboxField
-        label={t("zfsCreate.firstFs")}
-        hint={t("zfsCreate.firstFsHint")}
-        checked={draft.withFs}
-        onCheckedChange={(on: boolean) => edit({ withFs: on })}
-      />
-      {draft.withFs ? (
-        <ZfsNameField
-          label={t("zfsCreate.firstFsName")}
-          value={draft.fsName}
-          onChange={(fsName) => edit({ fsName })}
-          hint={t("zfsFsAdd.nameHint", {
-            pool: draft.name === "" ? "…" : draft.name,
-            name: draft.fsName,
-          })}
-          error={fsError}
+      <FormReviewSheet
+        open={review && run === null}
+        onOpenChange={setReview}
+        title={t("addStorage.whatThisDoes")}
+      >
+        {picture}
+        {summary}
+        <ActionBar
+          primaryLabel={primary}
+          onPrimary={() => {
+            setReview(false);
+            press();
+          }}
+          cancelLabel={t("addStorage.cancel")}
+          onCancel={() => {
+            setReview(false);
+          }}
+        />
+      </FormReviewSheet>
+      {ordered.length > 0 ? (
+        <EraseDisksDialog
+          open={confirm && run === null}
+          onOpenChange={setConfirm}
+          words={words.eraseWords(ordered, kinds, primary)}
+          cancelLabel={t("addStorage.cancel")}
+          listLabel={t("addStorage.erase.listLabel")}
+          onConfirm={start}
+          notice={
+            stripe ? (
+              <InlineAlert
+                tone="neutral"
+                icon="warning"
+                role="note"
+                title={t("zfsCreate.sum.noProtectTitle")}
+              >
+                <p>
+                  {count === 1
+                    ? t("zfsCreate.sum.noProtectOne")
+                    : t("zfsCreate.sum.noProtectMany", { count })}
+                </p>
+              </InlineAlert>
+            ) : undefined
+          }
         />
       ) : null}
-
-      <Disclosure>
-        <DisclosureTrigger>{t("zfsCreate.chosen.title")}</DisclosureTrigger>
-        <DisclosurePanel>
-          <ul className="flex list-disc flex-col gap-1 ps-5">
-            <li>{t("zfsCreate.chosen.compression")}</li>
-            <li>{t("zfsCreate.chosen.ids")}</li>
-            <li>{t("zfsCreate.chosen.blocks")}</li>
-            <li>{t("zfsCreate.chosen.case")}</li>
-            <li>{t("zfsCreate.chosen.later")}</li>
-          </ul>
-        </DisclosurePanel>
-      </Disclosure>
-      <p className="max-w-prose text-sm">{t("zfsCreate.sharingNext")}</p>
-      <div>
-        <Button onClick={onContinue}>{t("zfsCreate.continue")}</Button>
-      </div>
-    </div>
+    </>
   );
 }

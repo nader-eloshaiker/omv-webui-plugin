@@ -13,6 +13,7 @@ import {
 } from "@omv-webui/react-ui-components";
 import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
+import { useNow } from "../../hooks/useNow.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
 import type { PoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
@@ -37,11 +38,13 @@ export interface ZfsCheckHandle {
 }
 
 export function ZfsCheckSection({
+  id,
   view,
   changing,
   onChanged,
   handle,
 }: {
+  id: string;
   view: PoolView;
   changing: boolean;
   onChanged: () => void;
@@ -50,6 +53,7 @@ export function ZfsCheckSection({
   const { t } = useTranslation();
   const words = useZfsWords();
   const api = useZfsApi();
+  const now = useNow(60_000);
   const reasonId = useId();
   const openerRef = useRef<HTMLButtonElement | null>(null);
   const pool = view.row.path;
@@ -151,6 +155,7 @@ export function ZfsCheckSection({
 
   return (
     <PageSection
+      id={id}
       heading={t("zfsCheck.title")}
       lead={
         <>
@@ -158,6 +163,8 @@ export function ZfsCheckSection({
         </>
       }
     >
+      {/* The last check's words first (redesign-zfs 3.3). */}
+      <LastCheck view={view} now={now} />
       {finished && scan.repaired !== null && !/^0B?$/.test(scan.repaired) ? (
         <p className="max-w-prose">
           {t("zfsCheck.repaired", { amount: scan.repaired })}
@@ -245,5 +252,37 @@ export function ZfsCheckSection({
         openerRef={openerRef}
       />
     </PageSection>
+  );
+}
+
+function LastCheck({ view, now }: { view: PoolView; now: number }) {
+  const { t } = useTranslation();
+  const words = useZfsWords();
+  if (view.reportRead === "loading") {
+    return null;
+  }
+  const last = words.lastCheck(
+    view.row,
+    view.reportRead === "read" ? view.report : null,
+    now,
+  );
+  return (
+    <div className="flex max-w-prose flex-col gap-line">
+      <p className="font-semibold">
+        {/* "Not known" alone says nothing: it is named as the last check's. */}
+        {last.main === t("zfsCheck.notKnown")
+          ? `${t("zfsPool.fact.lastCheck")}: ${last.main}`
+          : last.main}
+        {last.date === null ? null : (
+          <span className="font-normal text-muted-foreground">
+            {" "}
+            ({last.date})
+          </span>
+        )}
+      </p>
+      {last.old ? (
+        <p className="text-sm text-muted-foreground">{t("zfs.checkAdvice")}</p>
+      ) : null}
+    </div>
   );
 }

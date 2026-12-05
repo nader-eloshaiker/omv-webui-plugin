@@ -62,17 +62,27 @@ describe("the pools list (1)", () => {
     expect(
       await within(row).findAllByText("Mirror, 2 disks", {}, LONG),
     ).not.toHaveLength(0);
-    expect(within(row).getAllByText("1 file system").length).toBeGreaterThan(0);
+    // What it holds, by name and linked (redesign-zfs 2).
+    expect(
+      within(row).getByRole("link", { name: "Open file system tank/media" }),
+    ).toHaveAttribute("href", "/ui/storage/zfs/fs/tank/media");
     expect(screen.queryByText(/Updated every 30 seconds/)).toBeNull();
-    // No roll-up when every pool is fine.
-    expect(screen.queryByText(/of 1 pool:/)).toBeNull();
+    // The summary answers first: one pool, and it is fine.
+    const summary = await screen.findByText("1 pool.", {}, LONG);
+    expect(summary.closest("[role=status]")).toHaveTextContent(
+      "1 pool. It is working and protected.",
+    );
+    expect(screen.queryByText(/needs? you/)).toBeNull();
   });
 
-  it("puts a degraded pool in the roll-up as Critical, with the reason in words", async () => {
+  it("puts a degraded pool first in the summary, with the reason in words", async () => {
     await open("zfsDegraded");
-    expect(
-      await screen.findByText("1 of 1 pool: Critical", {}, LONG),
-    ).toBeVisible();
+    const summary = await screen.findByText("1 pool.", {}, LONG);
+    await waitFor(() =>
+      expect(summary.closest("[role=status]")).toHaveTextContent(
+        "1 pool. tank has a disk offline.",
+      ),
+    );
     expect(
       (
         await screen.findAllByText(
@@ -87,7 +97,7 @@ describe("the pools list (1)", () => {
   it("says a check is under way and polls while it runs (P13)", async () => {
     await open("zfsChecking");
     expect(
-      (await screen.findAllByText(/Being checked:/, {}, LONG)).length,
+      (await screen.findAllByText(/is being checked/, {}, LONG)).length,
     ).toBeGreaterThan(0);
     expect(
       await screen.findByText(
@@ -121,7 +131,11 @@ describe("a pool's page (2)", () => {
   it("lists the disks with their roles, the file systems, and the actions allowed", async () => {
     await open("zfsMirror", "/storage/zfs/pools/tank");
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Pool tank" }, LONG),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "ZFS pool tank" },
+        LONG,
+      ),
     ).toBeVisible();
     const disks = await screen.findByRole(
       "table",

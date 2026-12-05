@@ -1,34 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A ZFS flow's run as the reader sees it (phase 5 ZFS design 3.4 to 3.7, 4.2, 7.2): the step list with
-// each state in words (announced politely by the list), a task step's running time and output, the
-// decision a failure needs with focus moved to it (assertive), the pause when other changes became
-// pending (R10), and the result with the sharing handover. The run lives in memory for the session
-// (zfsRun.ts), so this view shows it again when the reader comes back. A failed checkpoint offers "Try
-// again", never "Undo": the pool already exists on its disks. A refused create may have changed the
-// disks (observed), so it sends the reader back to choose again, which reads the disks again.
+// A ZFS flow's run, in the form's rail (docs/design/redesign-zfs.md 4.2, 6, 7; phase 5 ZFS design 3.4
+// to 3.7, 4.2, 7.2): the steps with each state in words, the running one numbered in the accent, the
+// running or failed step's task (its running time and output), the decision a failure needs with
+// focus moved to it, the pause when other changes became pending (R10), and the end. Creating ends
+// with "pool1 is ready" and its space, then "Share a folder on it" (or, with no file system, "Add a
+// file system") and "Open the pool"; adding a file system ends with "Share a folder on it" and "Open
+// the file system"; replacing a disk ends with the rebuild started, "Open pool tank" and what to do
+// with the old disk. A failed checkpoint offers "Try again", never "Undo": the pool already exists on
+// its disks. A refused create may have changed the disks (observed), so it sends the reader back to
+// choose again, which reads the disks again. The run lives in memory for the session (zfsRun.ts), so
+// the rail shows it again when the reader comes back.
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
+  Button,
+  buttonClass,
+  Icon,
   JobFailure,
-  JobResult,
-  JobStepList,
-  type JobStep,
+  RunSteps,
+  type RunStep,
+  type RunStepState,
   type TaskStatus,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
+import { useZfsFormWords } from "../../hooks/useZfsFormWords.tsx";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
+import { handOverFs } from "../../sharedFolders/sharesSession.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
+import { deviceOf } from "../../zfs/zfsChoices.ts";
+import { shortName } from "../../zfs/zfsForm.ts";
+import { createProtection, isFsAddress } from "../../zfs/zfsModel.ts";
 import {
-  createProtection,
-  isFsAddress,
-  layoutOfCreate,
-} from "../../zfs/zfsModel.ts";
-import {
-  clearZfsFlow,
   fsPathOf,
   poolOfRun,
   targetDevice,
@@ -41,15 +47,17 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 import { WipeBlockers } from "../molecules/WipeBlockers.tsx";
-import { SharingHandover } from "./SharingHandover.tsx";
 
-const STATES: readonly TaskStatus[] = [
-  "waiting",
-  "running",
-  "succeeded",
-  "failed",
-  "cancelled",
-];
+const STEP_STATE: Record<TaskStatus, RunStepState> = {
+  waiting: "waiting",
+  running: "running",
+  succeeded: "done",
+  failed: "failed",
+  cancelled: "waiting",
+};
+
+const HEADING = "text-section text-foreground outline-hidden";
+const ACTIONS = "flex flex-wrap gap-2.5";
 
 function useStepLabel() {
   const { t } = useTranslation();
@@ -92,41 +100,70 @@ function useStepLabel() {
   };
 }
 
-export function ZfsRunView({ run }: { run: ZfsRun }) {
+/** The disk a replace run takes out: "sdb", by its device on this NAS, else ZFS's name for it. */
+const oldName = (run: ZfsRun): string =>
+  run.choices.kind !== "replace"
+    ? ""
+    : shortName(
+        run.choices.oldDisk?.canonicaldevicefile ??
+          deviceOf(run.choices.old, undefined),
+      );
+
+export function ZfsRunView({
+  run,
+  headingId,
+  onBack,
+  onAgain,
+}: {
+  run: ZfsRun;
+  /** The rail's heading, the target of the form's skip link. */
+  headingId: string;
+  /** "Change choices": back to the form, the disks read again. */
+  onBack: () => void;
+  /** "Start again", "Create another pool": the run is forgotten and the form opens fresh. */
+  onAgain: () => void;
+}) {
   const { t } = useTranslation();
   const words = useZfsWords();
+  const formWords = useZfsFormWords();
   const stepLabel = useStepLabel();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const decisionRef = useRef<HTMLDivElement>(null);
   const { phase, choices, busy } = run;
   const pool = poolOfRun(choices);
 
+  // Focus follows the run: the decision a failure needs, or the rail's heading as the run starts and
+  // when it ends.
   useEffect(() => {
     if (phase.kind === "failed" || phase.kind === "alsoPending") {
       decisionRef.current?.focus();
+    } else {
+      headingRef.current?.focus();
     }
   }, [phase.kind]);
 
-  const statusLabels = Object.fromEntries(
-    STATES.map((s) => [s, t(`addStorage.state.${s}`)]),
-  ) as Record<TaskStatus, string>;
+  const stateWords: Record<RunStepState, string> = {
+    waiting: t("addStorage.state.waiting"),
+    running: t("addStorage.state.running"),
+    done: t("addStorage.state.succeeded"),
+    failed: t("addStorage.state.failed"),
+  };
   const failedAt = phase.kind === "failed" ? phase.at : null;
-  const steps: JobStep[] = run.steps.map((step) => {
-    const state = run.state[step.id] ?? { status: "waiting" as const };
-    const label = stepLabel(step, run);
-    return {
-      id: step.id,
-      label,
-      status: state.status,
-      detail:
-        state.taskId === undefined ? undefined : (
-          <StepTask
-            taskId={state.taskId}
-            label={label}
-            failed={failedAt === step.id && step.kind !== "save"}
-          />
-        ),
-    };
+  const steps: RunStep[] = run.steps.map((step) => ({
+    id: step.id,
+    label: stepLabel(step, run),
+    state: STEP_STATE[run.state[step.id]?.status ?? "waiting"],
+  }));
+  // The task of the step that runs, or that failed: its running time and its output.
+  const shownTask = run.steps.find((step) => {
+    const state = run.state[step.id];
+    return (
+      state?.taskId !== undefined &&
+      (state.status === "running" || failedAt === step.id)
+    );
   });
+  const shownTaskId =
+    shownTask === undefined ? undefined : run.state[shownTask.id]?.taskId;
 
   const serverMessage = (error: unknown) =>
     isRpcError(error)
@@ -134,10 +171,12 @@ export function ZfsRunView({ run }: { run: ZfsRun }) {
       : undefined;
   const stop = {
     label: t("addStorage.stop"),
-    onUndo: () => zfsFlowAction("stop"),
+    onUndo: () => {
+      zfsFlowAction("stop");
+    },
   };
   const retryBusy = busy === "retry" ? ("retry" as const) : undefined;
-  const backToForm = () => clearZfsFlow();
+  const backToForm = onBack;
   const back = t("zfsCreate.changeChoices");
 
   const failure = (f: Failure): ReactNode => {
@@ -404,6 +443,230 @@ export function ZfsRunView({ run }: { run: ZfsRun }) {
     }
   };
 
+  const fsPath = fsPathOf(choices);
+  const poolButton = (primary: boolean, label: string) => (
+    <Link
+      to="/storage/zfs/pools/$pool"
+      params={{ pool }}
+      className={buttonClass({
+        variant: primary ? "primary" : "neutral",
+        size: "lg",
+      })}
+    >
+      {label}
+    </Link>
+  );
+  const shareButton =
+    run.omvRow === null ? null : (
+      <Link
+        to="/storage/shared-folders/add"
+        className={buttonClass({ variant: "primary", size: "lg" })}
+        onClick={() => {
+          if (run.omvRow !== null) {
+            handOverFs(run.omvRow.devicefile);
+          }
+        }}
+      >
+        {t("addStorage.handover.button")}
+      </Link>
+    );
+  const doneHeading = (icon: ReactNode, title: string) => (
+    <h2
+      ref={headingRef}
+      id={headingId}
+      tabIndex={-1}
+      className={`${HEADING} flex items-center gap-2.5`}
+    >
+      <span aria-hidden="true" className="flex shrink-0 text-ok-label">
+        {icon}
+      </span>
+      {title}
+    </h2>
+  );
+
+  if (phase.kind === "done" && choices.kind === "create") {
+    const count = choices.targets.length;
+    const size = formatBytes(
+      run.root === null ? choices.usable : run.root.used + run.root.available,
+    );
+    const noun = formWords.layoutNoun(choices.layout);
+    const protection = words.protectionText(
+      createProtection(choices.layout, count),
+    );
+    const values = { name: pool, noun, size, protection };
+    const body =
+      choices.layout === "basic"
+        ? count === 1
+          ? t("zfsCreate.done.bodyOne", values)
+          : t("zfsCreate.done.bodyStripe", values)
+        : choices.layout === "mirror"
+          ? t("zfsCreate.done.bodyA", values)
+          : t("zfsCreate.done.bodyWith", values);
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        {doneHeading(
+          <Icon name="zfs-pool" size={24} mark="create" state="done" />,
+          t("zfsCreate.done.title", { name: pool }),
+        )}
+        <p className="max-w-prose">{body}</p>
+        <p className="max-w-prose">
+          {run.fsRow !== null && fsPath !== null ? (
+            <Trans
+              i18nKey="zfsCreate.done.fs"
+              values={{ size: formatBytes(run.fsRow.available) }}
+              components={{ fs: <IdentifierText value={fsPath} /> }}
+            />
+          ) : (
+            t("zfsCreate.done.empty")
+          )}
+        </p>
+        <div className={ACTIONS}>
+          {choices.fs === null ? (
+            <Link
+              to="/storage/zfs/pools/$pool/add"
+              params={{ pool }}
+              className={buttonClass({ variant: "primary", size: "lg" })}
+            >
+              {t("zfsCreate.addFs")}
+            </Link>
+          ) : (
+            shareButton
+          )}
+          {poolButton(
+            choices.fs !== null && shareButton === null,
+            t("zfsCreate.done.open"),
+          )}
+        </div>
+        <div>
+          <Button variant="plain" size="sm" onClick={onAgain}>
+            {t("zfsCreate.again")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase.kind === "done" && choices.kind === "addFs") {
+    const path = fsPath ?? "";
+    const free = formatBytes(run.fsRow?.available ?? 0);
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        {doneHeading(
+          <Icon name="file-system" size={24} mark="create" state="done" />,
+          t("zfsFsAdd.doneTitle", { path }),
+        )}
+        <p className="max-w-prose">
+          {choices.limit === null
+            ? t("zfsFsAdd.doneBody", { free, pool })
+            : t("zfsFsAdd.doneBodyLimit", {
+                size: `${choices.limit.amount} ${choices.limit.unit === "G" ? t("format.gib") : t("format.tib")}`,
+              })}
+        </p>
+        <div className={ACTIONS}>
+          {shareButton}
+          {run.fsRow !== null && isFsAddress(path) ? (
+            <Link
+              to="/storage/zfs/fs/$"
+              params={{ _splat: path }}
+              className={buttonClass({
+                variant: shareButton === null ? "primary" : "neutral",
+                size: "lg",
+              })}
+            >
+              {t("zfsFsAdd.openFs")}
+            </Link>
+          ) : (
+            poolButton(shareButton === null, t("zfsCreate.openPool", { pool }))
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (phase.kind === "done" && choices.kind === "replace") {
+    const device = shortName(targetDevice(choices.target));
+    const old = choices.oldDisk;
+    const working =
+      choices.old.role === "working" || choices.old.role === "workingErrors";
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        {doneHeading(
+          <Icon name="zfs-pool" size={24} state="done" />,
+          t("zfsReplace.doneTitle", { device }),
+        )}
+        <p className="max-w-prose">{t("zfsReplace.doneBody")}</p>
+        {working && old !== null ? (
+          <p className="max-w-prose">
+            <Trans
+              i18nKey="zfsReplace.doneOld"
+              values={{ model: old.model.trim() }}
+              components={{
+                old: <IdentifierText value={old.canonicaldevicefile} />,
+                serial: <IdentifierText value={old.serialnumber.trim()} />,
+              }}
+            />{" "}
+            {t("zfsReplace.doneOldKept")} {t("zfsReplace.wipeAdvice")}
+          </p>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {poolButton(true, t("zfsReplace.openPool", { pool }))}
+          {old === null ? null : (
+            <Link
+              to="/storage/disks/$disk"
+              params={{ disk: old.devicename }}
+              className={routerLinkClass}
+            >
+              {t("zfsReplace.openOld", { device: old.canonicaldevicefile })}
+            </Link>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (phase.kind === "stopped") {
+    const exists = choices.kind !== "create" || run.created;
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+          {choices.kind === "create"
+            ? t("zfsCreate.endedTitle")
+            : choices.kind === "addFs"
+              ? t("zfsFsAdd.endedTitle")
+              : t("zfsReplace.endedTitle")}
+        </h2>
+        <RunSteps
+          aria-label={t("addStorage.steps")}
+          stateWords={stateWords}
+          steps={steps}
+        />
+        <p className="max-w-prose">
+          <span className="block">{t("addStorage.stopped")}</span>
+          {choices.kind === "create" && run.created ? (
+            <span className="block">{t("zfsCreate.backingOut")}</span>
+          ) : null}
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="neutral" onClick={onAgain}>
+            {t("addStorage.startAgain")}
+          </Button>
+          {exists ? (
+            <Link
+              to="/storage/zfs/pools/$pool"
+              params={{ pool }}
+              className={routerLinkClass}
+            >
+              {t("zfsCreate.openPool", { pool })}
+            </Link>
+          ) : null}
+          <Link to="/storage/zfs" className={routerLinkClass}>
+            {t("zfsCreate.toList")}
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
   let decision: ReactNode = null;
   if (phase.kind === "failed") {
     decision = failure(phase.failure);
@@ -413,8 +676,12 @@ export function ZfsRunView({ run }: { run: ZfsRun }) {
         title={t("addStorage.alsoTitle")}
         applyLabel={t("addStorage.applyToo")}
         stopLabel={t("addStorage.stop")}
-        onApply={() => zfsFlowAction("applyToo")}
-        onStop={() => zfsFlowAction("stop")}
+        onApply={() => {
+          zfsFlowAction("applyToo");
+        }}
+        onStop={() => {
+          zfsFlowAction("stop");
+        }}
         busy={busy === "applyToo" ? "apply" : undefined}
       >
         <AlsoPendingNotice>
@@ -427,196 +694,46 @@ export function ZfsRunView({ run }: { run: ZfsRun }) {
     );
   }
 
-  const poolLink = (
-    <Link
-      to="/storage/zfs/pools/$pool"
-      params={{ pool }}
-      className={routerLinkClass}
-    >
-      {t("zfsCreate.openPool", { pool })}
-    </Link>
-  );
-  const fsPath = fsPathOf(choices);
-  const fsLink =
-    fsPath === null || run.fsRow === null || !isFsAddress(fsPath) ? null : (
-      <Link
-        to="/storage/zfs/fs/$"
-        params={{ _splat: fsPath }}
-        className={routerLinkClass}
-      >
-        {t("zfsCreate.openFs")}
-      </Link>
-    );
-
-  let result;
-  let links: ReactNode = null;
-  if (phase.kind === "done" && choices.kind === "create") {
-    const count = choices.targets.length;
-    const layout = words.layoutWord(layoutOfCreate(choices.layout, count));
-    const size = formatBytes(
-      run.root === null ? choices.usable : run.root.used + run.root.available,
-    );
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
-        <>
-          <span className="block font-semibold">
-            {t("zfsCreate.doneTitle")}
-          </span>
-          <span className="block">
-            <Trans
-              i18nKey={
-                choices.layout === "basic"
-                  ? "zfsCreate.doneBodyNone"
-                  : "zfsCreate.doneBody"
-              }
-              values={{
-                layout,
-                size,
-                protection: words.protectionText(
-                  createProtection(choices.layout, count),
-                ),
-              }}
-              components={{ pool: <IdentifierText value={pool} /> }}
-            />
-          </span>
-          {run.fsRow !== null && fsPath !== null ? (
-            <span className="block">
-              <Trans
-                i18nKey="zfsCreate.doneFs"
-                values={{ size: formatBytes(run.fsRow.available) }}
-                components={{ fs: <IdentifierText value={fsPath} /> }}
-              />
-            </span>
-          ) : null}
-        </>
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {poolLink}
-        {fsLink}
-        {choices.fs === null ? (
-          <Link
-            to="/storage/zfs/pools/$pool/add"
-            params={{ pool }}
-            className={routerLinkClass}
-          >
-            {t("zfsCreate.addFs")}
-          </Link>
-        ) : null}
-      </p>
-    );
-  } else if (phase.kind === "done" && choices.kind === "addFs") {
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
-        <Trans
-          i18nKey="zfsFsAdd.done"
-          values={{ free: formatBytes(run.fsRow?.available ?? 0) }}
-          components={{ fs: <IdentifierText value={fsPath ?? ""} /> }}
-        />
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {fsLink}
-        {poolLink}
-      </p>
-    );
-  } else if (phase.kind === "done" && choices.kind === "replace") {
-    const device = targetDevice(choices.target);
-    const old = choices.oldDisk;
-    const working =
-      choices.old.role === "working" || choices.old.role === "workingErrors";
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
-        <>
-          <span className="block font-semibold">
-            {t("zfsReplace.doneTitle", { device })}
-          </span>
-          <span className="block">{t("zfsReplace.doneBody")}</span>
-          {working && old !== null ? (
-            <span className="block">
-              <Trans
-                i18nKey="zfsReplace.doneOld"
-                values={{ model: old.model.trim() }}
-                components={{
-                  old: <IdentifierText value={old.canonicaldevicefile} />,
-                  serial: <IdentifierText value={old.serialnumber.trim()} />,
-                }}
-              />{" "}
-              {t("zfsReplace.doneOldKept")} {t("zfsReplace.wipeAdvice")}
-            </span>
-          ) : null}
-        </>
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {poolLink}
-        {old === null ? null : (
-          <Link
-            to="/storage/disks/$disk"
-            params={{ disk: old.devicename }}
-            className={routerLinkClass}
-          >
-            {t("zfsReplace.openOld", { device: old.canonicaldevicefile })}
-          </Link>
-        )}
-      </p>
-    );
-  } else if (phase.kind === "stopped") {
-    const exists = choices.kind !== "create" || run.created;
-    result = {
-      status: "cancelled" as const,
-      statusLabel: t("addStorage.state.cancelled"),
-      message: (
-        <>
-          <span className="block">{t("addStorage.stopped")}</span>
-          {choices.kind === "create" && run.created ? (
-            <span className="block">{t("zfsCreate.backingOut")}</span>
-          ) : null}
-        </>
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {exists ? poolLink : null}
-        <Link to="/storage/zfs" className={routerLinkClass}>
-          {t("zfsCreate.toList")}
-        </Link>
-      </p>
-    );
-  }
+  const heading =
+    choices.kind === "create"
+      ? t("zfsCreate.run.heading", {
+          name: pool,
+          count: choices.targets.length,
+        })
+      : choices.kind === "addFs"
+        ? t("zfsFsAdd.run.heading", { path: fsPath ?? "" })
+        : t("zfsReplace.run.heading", {
+            old: oldName(run),
+            device: shortName(targetDevice(choices.target)),
+          });
 
   return (
-    <div className="flex flex-col gap-group">
-      <JobStepList
+    <div className="flex flex-col gap-4">
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+        {heading}
+      </h2>
+      <RunSteps
+        aria-label={t("addStorage.steps")}
+        stateWords={stateWords}
         steps={steps}
-        statusLabels={statusLabels}
-        label={t("addStorage.steps")}
+        ring="accent"
       />
+      {shownTask !== undefined && shownTaskId !== undefined ? (
+        <StepTask
+          taskId={shownTaskId}
+          label={stepLabel(shownTask, run)}
+          failed={failedAt === shownTask.id && shownTask.kind !== "save"}
+        />
+      ) : null}
       {decision ? (
         <div ref={decisionRef} tabIndex={-1} className="outline-hidden">
           {decision}
         </div>
-      ) : null}
-      <JobResult
-        result={result}
-        dismissLabel={t("addStorage.dismiss")}
-        onDismiss={() => clearZfsFlow()}
-      />
-      {links}
-      {phase.kind === "done" &&
-      run.omvRow !== null &&
-      choices.kind !== "replace" ? (
-        <SharingHandover fs={run.omvRow} />
-      ) : null}
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t("addStorage.run.canLeave")}
+        </p>
+      )}
     </div>
   );
 }

@@ -32,7 +32,9 @@ import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
+import { useNow } from "../../hooks/useNow.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
+import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { deleteRunOf, isDeleting, zfsActions } from "../../zfs/zfsActions.ts";
 import {
@@ -53,6 +55,7 @@ import {
   CheckedDialog,
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
+import { SnapshotStrip } from "../molecules/SnapshotStrip.tsx";
 import { ZfsDeleteDialog, type DeleteCheck } from "./ZfsDeleteDialog.tsx";
 
 const PAGE = 50;
@@ -63,6 +66,7 @@ const plain = (sentence: string, values: Record<string, string>): string =>
 const SNAPSHOT_JOBS = "/#/storage/zfs/snapshotjobs";
 
 export function ZfsSnapshots({
+  id,
   row,
   rows,
   pool,
@@ -71,6 +75,7 @@ export function ZfsSnapshots({
   shares,
   onChanged,
 }: {
+  id: string;
   row: ZfsObject;
   rows: readonly ZfsObject[];
   pool: string;
@@ -86,13 +91,15 @@ export function ZfsSnapshots({
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
+  const page = useZfsPageWords();
   const zfsApi = useZfsApi();
   const fsApi = useFsApi();
+  const now = useNow(60_000);
   useMemoryStore(zfsActions);
   const fs = row.path;
   const own =
     snapshots.data === undefined ? undefined : snapshotsOf(snapshots.data, fs);
-  const [page, setPage] = useState(0);
+  const [pageAt, setPageAt] = useState(0);
   const [recursive, setRecursive] = useState(false);
   const [taking, setTaking] = useState(false);
   const [taken, setTaken] = useState<string | null>(null);
@@ -283,6 +290,15 @@ export function ZfsSnapshots({
       request: { type: "Snapshot", name: now.path, mp: "", recursive: false },
       details: (
         <div className="flex flex-col gap-2">
+          <div aria-hidden="true">
+            <SnapshotStrip
+              names={snapshotsOf(all, fs).map((s) => s.name)}
+              now={Date.now()}
+              words={page.snapshotWords}
+              mode="delete"
+              target={now.name}
+            />
+          </div>
           <p>
             <Trans
               i18nKey="zfsSnap.del.of"
@@ -304,7 +320,7 @@ export function ZfsSnapshots({
   const shared = sharesOn(row, shares) ?? [];
   const total = (own ?? []).reduce((n, s) => n + s.used, 0);
   const shown =
-    own === undefined ? [] : own.slice(page * PAGE, page * PAGE + PAGE);
+    own === undefined ? [] : own.slice(pageAt * PAGE, pageAt * PAGE + PAGE);
   let body: ReactNode;
   if (own === undefined && !snapshots.isError) {
     body = (
@@ -339,7 +355,7 @@ export function ZfsSnapshots({
       </InlineAlert>
     );
   } else if (own.length === 0) {
-    body = <p className="max-w-prose">{t("zfsSnap.empty")}</p>;
+    body = null;
   } else {
     body = (
       <>
@@ -427,26 +443,26 @@ export function ZfsSnapshots({
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="tabular-nums">
               {t("table.range", {
-                from: page * PAGE + 1,
-                to: Math.min(own.length, page * PAGE + PAGE),
+                from: pageAt * PAGE + 1,
+                to: Math.min(own.length, pageAt * PAGE + PAGE),
                 total: own.length,
               })}
             </span>
             <Button
               variant="neutral"
               size="sm"
-              disabled={page === 0}
+              disabled={pageAt === 0}
               focusableWhenDisabled
-              onClick={() => setPage(Math.max(0, page - 1))}
+              onClick={() => setPageAt(Math.max(0, pageAt - 1))}
             >
               {t("zfsSnap.previous")}
             </Button>
             <Button
               variant="neutral"
               size="sm"
-              disabled={(page + 1) * PAGE >= own.length}
+              disabled={(pageAt + 1) * PAGE >= own.length}
               focusableWhenDisabled
-              onClick={() => setPage(page + 1)}
+              onClick={() => setPageAt(pageAt + 1)}
             >
               {t("zfsSnap.next")}
             </Button>
@@ -463,13 +479,24 @@ export function ZfsSnapshots({
 
   return (
     <PageSection
+      id={id}
       heading={t("zfsSnap.title")}
-      lead={
-        <>
-          {t("zfs.term.snapshot")} {t("zfsSnap.singleFile")}
-        </>
-      }
+      lead={t("zfs.term.snapshot")}
     >
+      {/* The line first (redesign-zfs 5.2): Now and the snapshots placed by their time. */}
+      {own === undefined ? null : (
+        <div aria-hidden="true">
+          <SnapshotStrip
+            names={own.map((s) => s.name)}
+            now={now}
+            words={page.snapshotWords}
+            arriving={taken ?? undefined}
+          />
+        </div>
+      )}
+      {own !== undefined && own.length === 0 ? (
+        <p className="max-w-prose">{t("zfs.pages.fs.snap.noneYet")}</p>
+      ) : null}
       <p role="status" className="sr-only">
         {announce}
       </p>
@@ -494,7 +521,10 @@ export function ZfsSnapshots({
           </span>
         )}
         <Button
-          variant="neutral"
+          // In the accent while there is none (5.2): the first snapshot is the next step.
+          variant={
+            own !== undefined && own.length === 0 ? "primary" : "neutral"
+          }
           loading={taking}
           disabled={blocker !== null}
           focusableWhenDisabled
@@ -534,6 +564,8 @@ export function ZfsSnapshots({
           ) : null}
         </InlineAlert>
       )}
+      {/* Getting one file back, in body text (5.2). */}
+      <p className="max-w-prose">{t("zfsSnap.singleFile")}</p>
       {body}
       <p className="text-sm text-muted-foreground">
         {t("zfsSnap.schedules")}{" "}
@@ -577,6 +609,17 @@ export function ZfsSnapshots({
         openerRef={openerRef}
       >
         <div className="flex flex-col gap-2">
+          {/* What is lost: the part from the newest snapshot to Now, struck (5.4). */}
+          {own === undefined ? null : (
+            <div aria-hidden="true">
+              <SnapshotStrip
+                names={own.map((s) => s.name)}
+                now={now}
+                words={page.snapshotWords}
+                mode="rollback"
+              />
+            </div>
+          )}
           {shared.length > 0 ? (
             <p>
               {t("zfsSnap.rb.shared", {

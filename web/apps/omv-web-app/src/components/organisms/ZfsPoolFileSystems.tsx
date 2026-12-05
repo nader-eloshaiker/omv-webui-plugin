@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A pool's file systems and volumes (phase 5 ZFS design 2.6): the pool's own folder first, each file
-// system with its state (mounted, locked, not mounted, or no folder), what it holds, the snapshot count
-// once its page has counted them this session (the snapshot list is not read here, 0.6), and how many
-// shared folders use it. "Add a file system" under it, unavailable with the reason when refused. A
-// narrow table stacks: the name on top, each other column a line under it after its word.
+// What a pool holds (redesign-zfs 3.3; phase 5 ZFS design 2.6): its space split by file system, then
+// its file systems and volumes as a table, each with its state (mounted, locked, not mounted, or no
+// folder), what it holds, the snapshot count once its page has counted them this session (the snapshot
+// list is not read here, 0.6), and how many shared folders use it; the pool's own folder last. "Add a
+// file system" under it, in the accent while the pool holds none, unavailable with the reason when
+// refused. "What is a file system?" once, as a disclosure. A narrow table stacks: the name on top, each
+// other column a line under it after its word.
 import type {
   SharedFolder,
   ZfsObject,
@@ -14,9 +16,10 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  Icon,
   Identifier,
   PageSection,
-  StatusPill,
+  StatusLabel,
   Table,
   TableBody,
   TableCell,
@@ -28,6 +31,7 @@ import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
+import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
@@ -40,8 +44,10 @@ import {
   sharesOn,
   type PoolBlocker,
 } from "../../zfs/zfsModel.ts";
+import type { PoolSpace } from "../../zfs/zfsPages.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { PoolSpaceBar } from "../molecules/PoolSpaceBar.tsx";
 
 /** A file system's name in the list: its full name, or the pool's own folder said as such. */
 export function FsName({ row }: { row: ZfsObject }) {
@@ -70,6 +76,10 @@ export function FsName({ row }: { row: ZfsObject }) {
   );
 }
 
+/**
+ * A file system's state: a problem as its icon and word in its label ink with why beside it; OK as
+ * the word alone in secondary text, since a healthy row needs no mark (style guide 10).
+ */
 export function FsState({ row }: { row: ZfsObject }) {
   const { t } = useTranslation();
   if (isVolumeRow(row)) {
@@ -82,67 +92,76 @@ export function FsState({ row }: { row: ZfsObject }) {
   if (hasNoFolder(row)) {
     return <span>{t("zfsPool.fs.noFolder")}</span>;
   }
-  if (isLocked(row)) {
+  if (isLocked(row) || row.mounted !== true) {
     return (
-      <span className="flex flex-wrap items-start gap-2">
-        <StatusPill status="critical" className="shrink-0 whitespace-nowrap">
+      <span className="flex flex-col items-start gap-line">
+        <StatusLabel status="critical" className="whitespace-nowrap">
           {t("health.critical")}
-        </StatusPill>
-        <span>{t("zfsPool.fs.locked")}</span>
+        </StatusLabel>
+        <span className="text-sm">
+          {isLocked(row) ? t("zfsPool.fs.locked") : t("zfsPool.fs.notMounted")}
+        </span>
       </span>
     );
   }
-  if (row.mounted !== true) {
-    return (
-      <span className="flex flex-wrap items-start gap-2">
-        <StatusPill status="critical" className="shrink-0 whitespace-nowrap">
-          {t("health.critical")}
-        </StatusPill>
-        <span>{t("zfsPool.fs.notMounted")}</span>
-      </span>
-    );
-  }
-  return (
-    <StatusPill status="ok" className="shrink-0 whitespace-nowrap">
-      {t("health.ok")}
-    </StatusPill>
-  );
+  return <span className="text-muted-foreground">{t("health.ok")}</span>;
 }
 
 export function ZfsPoolFileSystems({
+  id,
   pool,
   rows,
+  space,
   shares,
   addBlocker,
 }: {
+  id: string;
   pool: string;
   rows: readonly ZfsObject[];
+  /** Null when the pool's own folder is not listed. */
+  space: PoolSpace | null;
   shares: readonly SharedFolder[] | undefined;
   addBlocker: PoolBlocker | null;
 }) {
   const { t } = useTranslation();
   const words = useZfsWords();
+  const page = useZfsPageWords();
   const reasonId = useId();
   const memory = useMemoryStore(zfsSession);
   const [whatOpen, setWhatOpen] = useState(false);
-  const list = onPool(rows, pool);
+  const all = onPool(rows, pool);
+  // The pool's own folder last (3.3): what is kept in file systems comes first.
+  const list = [
+    ...all.filter((r) => r.poolroot !== true),
+    ...all.filter((r) => r.poolroot === true),
+  ];
+  // The pool's own folder counts only what it keeps outside its file systems, as the bar above does;
+  // ZFS's own figure for it includes every file system on the pool.
   const usedText = (row: ZfsObject) =>
-    row.size !== null && !isVolumeRow(row)
-      ? t("zfsPool.fs.usedOf", {
-          used: formatBytes(row.used),
-          limit: formatBytes(row.size),
-        })
-      : formatBytes(row.used);
-  const onlyRoot = list.every((r) => r.poolroot === true);
+    row.poolroot === true && space !== null
+      ? formatBytes(space.own)
+      : row.size !== null && !isVolumeRow(row)
+        ? t("zfsPool.fs.usedOf", {
+            used: formatBytes(row.used),
+            limit: formatBytes(row.size),
+          })
+        : formatBytes(row.used);
+  const onlyRoot = all.every((r) => r.poolroot === true);
   return (
-    <PageSection heading={t("zfsPool.fs.title")}>
-      <Disclosure open={whatOpen} onOpenChange={setWhatOpen}>
-        <DisclosureTrigger>{t("zfsPool.fs.what")}</DisclosureTrigger>
-        <DisclosurePanel>
-          <p className="max-w-prose">{t("zfs.term.fileSystem")}</p>
-          <p className="mt-2 max-w-prose">{t("zfs.term.poolFolder")}</p>
-        </DisclosurePanel>
-      </Disclosure>
+    <PageSection id={id} heading={t("zfs.pages.pool.holds.title")}>
+      {space === null ? null : (
+        <PoolSpaceBar
+          total={space.total}
+          parts={space.parts}
+          ownFolder={space.own}
+          format={formatBytes}
+          words={page.spaceWords()}
+          className="max-w-full"
+        />
+      )}
+      {onlyRoot ? (
+        <p className="max-w-prose">{t("zfs.pages.pool.holds.none")}</p>
+      ) : null}
       <Table
         aria-label={t("zfsPool.fs.tableLabel", { pool })}
         frameLabel={t("zfsPool.fs.tableLabel", { pool })}
@@ -168,12 +187,21 @@ export function ZfsPoolFileSystems({
                   narrow="title"
                   className="[overflow-wrap:anywhere] @min-[40rem]:min-w-40"
                 >
-                  <FsName row={row} />
-                  {isVolumeRow(row) ? (
-                    <span className="block text-sm text-muted-foreground">
-                      {t("zfsPool.fs.volume")}
+                  <span className="flex items-start gap-2">
+                    <Icon
+                      name="file-system"
+                      size={16}
+                      className="mt-0.5 flex-none text-muted-foreground"
+                    />
+                    <span className="min-w-0">
+                      <FsName row={row} />
+                      {isVolumeRow(row) ? (
+                        <span className="block text-sm text-muted-foreground">
+                          {t("zfsPool.fs.volume")}
+                        </span>
+                      ) : null}
                     </span>
-                  ) : null}
+                  </span>
                 </TableCell>
                 {/* A line, not an aside: a locked or unmounted file system says why. */}
                 <TableCell
@@ -212,16 +240,16 @@ export function ZfsPoolFileSystems({
           })}
         </TableBody>
       </Table>
-      {onlyRoot ? (
-        <p className="max-w-prose text-sm">{t("zfsPool.fs.onlyRoot")}</p>
-      ) : null}
       <div className="flex flex-wrap items-center gap-3">
         {addBlocker === null ? (
           <Link
             to="/storage/zfs/pools/$pool/add"
             params={{ pool }}
-            className={buttonClass({ variant: "neutral" })}
+            className={buttonClass({
+              variant: onlyRoot ? "primary" : "neutral",
+            })}
           >
+            <Icon name="file-system" mark="create" size={16} />
             {t("zfsPool.fs.add")}
           </Link>
         ) : (
@@ -240,6 +268,13 @@ export function ZfsPoolFileSystems({
           </>
         )}
       </div>
+      <Disclosure open={whatOpen} onOpenChange={setWhatOpen}>
+        <DisclosureTrigger>{t("zfsPool.fs.what")}</DisclosureTrigger>
+        <DisclosurePanel>
+          <p className="max-w-prose">{t("zfs.term.fileSystem")}</p>
+          <p className="mt-2 max-w-prose">{t("zfs.term.poolFolder")}</p>
+        </DisclosurePanel>
+      </Disclosure>
     </PageSection>
   );
 }
