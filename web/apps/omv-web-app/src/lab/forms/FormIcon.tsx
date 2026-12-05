@@ -46,6 +46,8 @@ const FROM_SET = {
   "disk-nvme": { name: "disk-nvme" },
   "disk-usb": { name: "disk-usb" },
   "raid-array": { name: "raid-array" },
+  "zfs-pool": { name: "zfs-pool" },
+  "create-zfs-pool": { name: "zfs-pool", mark: "create" },
   mount: { name: "mount" },
   wipe: { name: "wipe" },
 } as const satisfies Record<string, { name: IconName; mark?: "create" }>;

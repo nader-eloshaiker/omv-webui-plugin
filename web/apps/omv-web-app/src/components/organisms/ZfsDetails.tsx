@@ -14,11 +14,13 @@ import {
   ServerMessage,
   TaskLog,
 } from "@omv-webui/react-ui-components";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { reportLines } from "../../zfs/zfsChoices.ts";
 
 export function ZfsDetails({
+  id = "zfs-details",
+  facts,
   label,
   intro,
   text,
@@ -29,6 +31,10 @@ export function ZfsDetails({
   onOpen,
   note,
 }: {
+  /** The section's id, for the page's jump links. */
+  id?: string;
+  /** The facts above the report (redesign-zfs 3.3): the folder, compression, encryption. */
+  facts?: ReactNode;
   /** The log's accessible name: "ZFS's report on pool tank". */
   label: string;
   intro: string;
@@ -46,11 +52,12 @@ export function ZfsDetails({
   const [open, setOpen] = useState(false);
   return (
     <PageSection
-      // The pool's status card links here (#zfs-details).
-      id="zfs-details"
+      // The jump links and the pool's "What to do now" link here (#zfs-details).
+      id={id}
       heading={t("zfsPool.details.title")}
       lead={intro}
     >
+      {facts}
       {note !== undefined && !open ? (
         <p className="max-w-prose text-sm">{note}</p>
       ) : null}

@@ -3,7 +3,8 @@
 // used"), so the reader learns where a disk went: a disk with the disks slice's blocker sentences, an
 // array with its state's reason and its page, and a device this page cannot place. Behind a
 // disclosure, open by itself when nothing can be used. The RAID forms (RAID design 0.7) list theirs
-// here too: a blocked disk, a disk connected by USB, and a disk too small for the array.
+// here too: a blocked disk, a disk connected by USB, and a disk too small for the array. The ZFS forms
+// (ZFS design 0.8) add a disk without the stable ID ZFS needs.
 import type { MdArray } from "@omv-webui/react-api-omv/generated";
 import {
   Disclosure,
@@ -23,6 +24,7 @@ import { useRaidWords } from "../../hooks/useRaidWords.tsx";
 import type { RaidUnusable } from "../../raid/raidChoices.ts";
 import { arrayAddress, type ArrayState } from "../../raid/raidModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
+import type { ZfsUnusable } from "../../zfs/zfsChoices.ts";
 import { WipeBlockers } from "./WipeBlockers.tsx";
 
 const KIND_ICON: Record<DrivePictureKind | "disk", IconName> = {
@@ -32,8 +34,8 @@ const KIND_ICON: Record<DrivePictureKind | "disk", IconName> = {
   disk: "disk",
 };
 
-/** A device that is not offered: Add storage's, or a RAID form's. */
-export type CannotUse = Unusable | RaidUnusable;
+/** A device that is not offered: Add storage's, a RAID form's or a ZFS form's. */
+export type CannotUse = Unusable | RaidUnusable | ZfsUnusable;
 
 const keyOf = (u: CannotUse): string =>
   u.kind === "array"
@@ -74,11 +76,14 @@ export function CannotUseList({
   unusable,
   kinds,
   defaultOpen,
+  zfs = false,
 }: {
   unusable: readonly CannotUse[];
   /** The disks' kinds as kept or read this session, by device name; a plain disk when not known. */
   kinds: ReadonlyMap<string, DrivePictureKind | null>;
   defaultOpen: boolean;
+  /** A ZFS form's list: a USB disk and a disk too small are told in the ZFS plugin's words. */
+  zfs?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(defaultOpen);
@@ -135,13 +140,23 @@ export function CannotUseList({
                     </span>
                     {u.kind === "usb" ? (
                       <p className="text-sm text-muted-foreground">
-                        {t("raidCreate.cannotUsb")}
+                        {zfs
+                          ? t("zfsCreate.cannot.usb")
+                          : t("raidCreate.cannotUsb")}
+                      </p>
+                    ) : u.kind === "noId" ? (
+                      <p className="text-sm text-muted-foreground">
+                        {t("zfsCreate.cannot.noId")}
                       </p>
                     ) : u.kind === "small" ? (
                       <p className="text-sm text-muted-foreground">
-                        {t("raidAdd.cannotSmall", {
-                          size: formatBytes(u.min),
-                        })}
+                        {zfs
+                          ? t("zfsCreate.cannot.small", {
+                              size: formatBytes(u.min),
+                            })
+                          : t("raidAdd.cannotSmall", {
+                              size: formatBytes(u.min),
+                            })}
                       </p>
                     ) : (
                       <div className="text-sm text-muted-foreground">

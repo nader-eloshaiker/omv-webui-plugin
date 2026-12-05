@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A ZFS file system's settings (phase 5 ZFS design 4.4): its size limit and its compression, a
-// settings form by Phase 3's rules (read, edit, Save, the saved line, the pending mark). Save reads the
+// A ZFS file system's settings (phase 5 ZFS design 4.4; redesign-zfs 5.3): its size limit and its
+// compression, each asked as a question answered by choice cards, the size field under the "Up to" card
+// while it is chosen (a card is a label, so no field sits inside one). A settings form by Phase 3's rules (read, edit, Save, the saved line, the pending mark). Save reads the
 // file system again first (R4), refuses a limit below what it holds, and sends only what changed, each
 // item marked modified (the plugin skips the others). The changes go to the band (0.9). Read-only
 // while the pool is Unknown or cannot be used.
@@ -8,14 +9,14 @@ import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
+  ChoiceCard,
+  ChoiceCards,
   InlineAlert,
   PageSection,
-  RadioGroupField,
-  RadioOption,
   ServerMessage,
   SizeField,
 } from "@omv-webui/react-ui-components";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
@@ -36,16 +37,22 @@ const initialCompression = (row: ZfsObject): Compression => {
 };
 
 export function ZfsFsSettings({
+  id,
+  pool,
   row,
   readOnly,
   onSaved,
 }: {
+  id: string;
+  pool: string;
   row: ZfsObject;
   readOnly: boolean;
   onSaved: () => void;
 }) {
   const { t } = useTranslation();
   const api = useZfsApi();
+  const limitId = useId();
+  const compressionId = useId();
   const start = limitFields(row.size);
   const [limited, setLimited] = useState(row.size !== null);
   const [amount, setAmount] = useState(start.amount);
@@ -146,73 +153,124 @@ export function ZfsFsSettings({
 
   const limitError =
     problem === "invalid"
-      ? t("zfsFsAdd.limitInvalid")
+      ? t("zfs.pages.settings.invalid")
       : problem === "small"
         ? t("zfsFsSettings.limitTooSmall", { used: formatBytes(row.used) })
         : undefined;
 
+  // Read-only: each card that is not the current answer says why it cannot be chosen.
+  const locked = (chosen: boolean) =>
+    readOnly && !chosen ? t("zfsFsSettings.readOnly") : undefined;
   return (
-    <PageSection heading={t("zfsFsSettings.title")}>
+    <PageSection id={id} heading={t("zfsFsSettings.title")}>
       {readOnly ? (
         <p className="max-w-prose">{t("zfsFsSettings.readOnly")}</p>
       ) : null}
-      <RadioGroupField
-        legend={t("zfsFsAdd.limit")}
-        hint={t("zfsFsSettings.limitHint")}
-        value={limited ? "upTo" : "none"}
-        disabled={readOnly}
-        onValueChange={(value) => {
-          setLimited(value === "upTo");
-          setProblem(null);
-          setSaved(false);
-        }}
-      >
-        <RadioOption value="none" label={t("zfsFsAdd.limitNone")} />
-        <RadioOption value="upTo" label={t("zfsFsAdd.limitUpTo")} />
-      </RadioGroupField>
-      {limited ? (
-        <SizeField
-          label={t("zfsFsAdd.limitAmount")}
-          value={amount}
-          onValueChange={(next) => {
-            setAmount(next);
+      <div className="flex max-w-2xl flex-col gap-pair">
+        <h3 id={limitId} className="font-semibold text-foreground">
+          {t("zfs.pages.settings.limit")}
+        </h3>
+        <ChoiceCards
+          aria-labelledby={limitId}
+          value={limited ? "upTo" : "none"}
+          onValueChange={(value) => {
+            if (readOnly) {
+              return;
+            }
+            setLimited(value === "upTo");
             setProblem(null);
             setSaved(false);
           }}
-          unit={unit}
-          units={[
-            { value: "G", label: t("format.gib") },
-            { value: "T", label: t("format.tib") },
-          ]}
-          onUnitChange={(next) => setUnit(next === "T" ? "T" : "G")}
-          unitLabel={t("zfsFsAdd.unit")}
-          error={limitError}
-          disabled={readOnly}
-        />
-      ) : null}
-      <RadioGroupField
-        legend={t("zfsFsSettings.compression")}
-        hint={t("zfsFsSettings.compressionHint")}
-        value={compression}
-        disabled={readOnly}
-        onValueChange={(value) => {
-          setCompression(
-            value === "lz4" ? "lz4" : value === "off" ? "off" : "keep",
-          );
-          setSaved(false);
-        }}
-      >
-        <RadioOption value="lz4" label={t("zfsFsSettings.compressionOn")} />
-        <RadioOption value="off" label={t("zfsFsSettings.compressionOff")} />
-        {otherKind ? (
-          <RadioOption
-            value="keep"
-            label={t("zfsFsSettings.compressionKeep", {
-              value: row.compression ?? "",
-            })}
+        >
+          <ChoiceCard
+            value="none"
+            title={t("zfs.pages.settings.none")}
+            line={t("zfs.pages.settings.noneLine", { pool })}
+            unavailable={locked(!limited)}
           />
+          <ChoiceCard
+            value="upTo"
+            title={t("zfs.pages.settings.upTo")}
+            line={t("zfs.pages.settings.upToLine")}
+            unavailable={locked(limited)}
+          />
+        </ChoiceCards>
+        {limited ? (
+          // Under its card, lined up with the card's title (redesign-zfs 10).
+          <div className="max-w-[22rem] ps-[2.125rem]">
+            <SizeField
+              label={t("zfs.pages.settings.amount")}
+              hint={t("zfs.pages.settings.amountHint", {
+                used: formatBytes(row.used),
+              })}
+              value={amount}
+              onValueChange={(next) => {
+                setAmount(next);
+                setProblem(null);
+                setSaved(false);
+              }}
+              unit={unit}
+              units={[
+                { value: "G", label: t("format.gib") },
+                { value: "T", label: t("format.tib") },
+              ]}
+              onUnitChange={(next) => setUnit(next === "T" ? "T" : "G")}
+              unitLabel={t("zfs.pages.settings.unit")}
+              error={limitError}
+              disabled={readOnly}
+            />
+          </div>
         ) : null}
-      </RadioGroupField>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("zfsFsSettings.limitHint")}
+        </p>
+      </div>
+      <div className="flex max-w-2xl flex-col gap-pair">
+        <h3 id={compressionId} className="font-semibold text-foreground">
+          {t("zfs.pages.settings.compression")}
+        </h3>
+        <ChoiceCards
+          aria-labelledby={compressionId}
+          value={compression}
+          onValueChange={(value) => {
+            if (readOnly) {
+              return;
+            }
+            setCompression(
+              value === "lz4" ? "lz4" : value === "off" ? "off" : "keep",
+            );
+            setSaved(false);
+          }}
+        >
+          <ChoiceCard
+            value="lz4"
+            title={t("zfs.pages.settings.on")}
+            term={t("zfs.pages.settings.onTerm")}
+            recommended={t("zfs.pages.settings.recommended")}
+            line={t("zfs.pages.settings.onLine")}
+            unavailable={locked(compression === "lz4")}
+          />
+          <ChoiceCard
+            value="off"
+            title={t("zfs.pages.settings.off")}
+            line={t("zfs.pages.settings.offLine")}
+            unavailable={locked(compression === "off")}
+          />
+          {otherKind ? (
+            <ChoiceCard
+              value="keep"
+              title={t("zfs.pages.settings.keep", {
+                value: row.compression ?? "",
+              })}
+              line={t("zfs.pages.settings.keepLine")}
+              unavailable={locked(compression === "keep")}
+            />
+          ) : null}
+        </ChoiceCards>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("zfsFsSettings.compressionHint")}
+        </p>
+      </div>
       {problem === "changed" ? (
         <InlineAlert tone="neutral" title={t("zfsFsSettings.changed")} />
       ) : null}

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A pool's page (phase 5 ZFS design 2), for administrators: is this pool healthy, which disks is it
-// made of and what is each doing, how full is it, and what is stored on it? Addressed by the pool's
+// A pool's page (redesign-zfs 3; phase 5 ZFS design 2), for administrators: are my files safe, what
+// does the pool hold, and what do I do now. Composed as RAID's array page: the answer first with the
+// pool drawn beside it, jump links, "What to do now" when there is something to do, then what it holds,
+// its disks, checking it, its technical details, and deleting it apart at the end. Addressed by the pool's
 // name, validated in the route; the row is found in Zfs.listPools and every later call uses its fields
 // (UI-4). ZFS's report gives each disk's role and getPoolDevices its path. While a check or a rebuild
 // runs, the list, the report and the devices are read again every 30 seconds in the background (P13).
@@ -20,9 +22,12 @@ import {
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { formatBytes } from "../../format/format.ts";
 import { useConfiguredFs, useDiskList } from "../../hooks/useDiskReads.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useAllShares } from "../../hooks/useFsReads.ts";
+import { useRaidDriveKinds } from "../../hooks/useRaidDriveKinds.ts";
+import { useZfsPoolPicture } from "../../hooks/useZfsPoolPicture.ts";
 import { useZfsPoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { useSession } from "../../session/sessionContext.ts";
@@ -30,11 +35,11 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { deleteRunOf, zfsActions } from "../../zfs/zfsActions.ts";
 import { addFsBlocker, samePoolDisks } from "../../zfs/zfsModel.ts";
+import { POOL_SECTIONS, poolSpace } from "../../zfs/zfsPages.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ZfsNotInstalled } from "../molecules/ZfsNotInstalled.tsx";
-import { ZfsStateView } from "../molecules/ZfsStateView.tsx";
 import {
   ZfsCheckSection,
   type ZfsCheckHandle,
@@ -51,9 +56,13 @@ import {
   type ZfsDisksHandle,
 } from "../organisms/ZfsPoolDisks.tsx";
 import { ZfsPoolFileSystems } from "../organisms/ZfsPoolFileSystems.tsx";
-import { ZfsPoolSummary } from "../organisms/ZfsPoolSummary.tsx";
+import {
+  ZfsPoolAnswer,
+  ZfsPoolAside,
+  ZfsPoolFacts,
+  ZfsPoolOnThisPage,
+} from "../organisms/ZfsPoolTop.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
-import { ZfsReadAt } from "./ZfsPage.tsx";
 
 export function ZfsPoolRoutePage() {
   const { pool } = useParams({ from: "/_signedIn/storage/zfs/pools/$pool/" });
@@ -126,6 +135,8 @@ function ZfsPool({ address }: { address: string | null }) {
   const fsApi = useFsApi();
   const v = useZfsPoolView(address);
   const omvDisks = useDiskList();
+  const shapeOf = useRaidDriveKinds(omvDisks.data?.data, !v.missing);
+  const pictureOf = useZfsPoolPicture(omvDisks.data?.data, !v.missing);
   const configured = useConfiguredFs();
   const shares = useAllShares(v.view !== null);
   const memory = useMemoryStore(zfsSession);
@@ -293,10 +304,11 @@ function ZfsPool({ address }: { address: string | null }) {
   const pool = view.row.path;
   const changing = memory.changing.includes(pool);
   const pollFailed = v.list.isError || v.poll.isError;
-  const statusWord = words.statusWord(view.state.status);
+  const picture = view.reportRead === "read" ? pictureOf(view, v.disks) : null;
+  const space = poolSpace(v.rows, view.row);
 
   return (
-    <Page>
+    <Page className="max-w-4xl">
       <PageHeader
         before={
           <>
@@ -308,85 +320,101 @@ function ZfsPool({ address }: { address: string | null }) {
         }
         title={
           <PageTitle documentTitle={t("zfsPool.documentTitle", { pool })}>
-            {t("zfsPool.title", { pool })}
+            {/* Seen as "tank", named "ZFS pool tank" (redesign-zfs 3.1). */}
+            <span aria-hidden="true" dir="auto">
+              {pool}
+            </span>
+            <span className="sr-only">
+              {t("zfs.pages.pool.name", { pool })}
+            </span>
           </PageTitle>
         }
-        subtitle={t("zfsPool.subtitle", {
-          layout: words.poolLayout(view.report),
-          space: words.spaceText(view.root),
+        subtitle={t("zfs.pages.pool.subtitle", {
+          layout: words.poolLayout(
+            view.reportRead === "read" ? view.report : null,
+          ),
+          space:
+            space === null ? t("zfs.spaceUnknown") : formatBytes(space.total),
         })}
+        aside={
+          // While its report is read, a plate of the picture's size, so the header keeps its shape.
+          view.reportRead === "loading" ? (
+            <Skeleton className="h-44 w-72 max-w-full rounded-lg" />
+          ) : picture === null ? undefined : (
+            <ZfsPoolAside picture={picture} />
+          )
+        }
       >
-        <div className="flex flex-col gap-pair">
-          {view.reportRead === "loading" ? (
-            <Skeleton className="h-5 w-40" />
-          ) : (
-            <ZfsStateView state={view.state} report={view.report} />
-          )}
-          <p role="status" className="sr-only">
-            {view.reportRead === "loading" ? "" : statusWord}
-          </p>
-          <ZfsReadAt
-            at={v.list.dataUpdatedAt}
-            pollFailed={pollFailed}
-            polling={v.busy}
-            onRetry={() => void refresh()}
-          />
-        </div>
-
-        {cut ? (
-          <InlineAlert
-            tone="neutral"
-            title={t("zfsDelete.pool.unknown", { pool })}
-          />
-        ) : null}
-
-        {/* Keyed by the pool: another pool under this address starts afresh (2.9). */}
-        <Fragment key={pool}>
-          <ZfsNowCard
-            view={view}
-            disks={v.disks}
-            omvDisks={omvDisks.data?.data}
-            changing={changing}
-            disksRef={disksRef}
-            checkRef={checkRef}
-            detailsId="zfs-details"
-            onRescan={async () => {
-              try {
-                await fsApi.rescan();
-              } finally {
-                await refresh();
-              }
-            }}
-            onChanged={() => void refresh()}
-          />
-          <ZfsPoolSummary view={view} />
-        </Fragment>
+        <ZfsPoolAnswer
+          view={view}
+          at={v.list.dataUpdatedAt}
+          pollFailed={pollFailed}
+          polling={v.busy}
+          onRetry={() => void refresh()}
+          onRefresh={() => void refresh()}
+          refreshing={refreshing}
+        />
+        <ZfsPoolOnThisPage />
       </PageHeader>
 
+      {cut ? (
+        <InlineAlert
+          tone="neutral"
+          title={t("zfsDelete.pool.unknown", { pool })}
+        />
+      ) : null}
+
+      {/* Keyed by the pool: another pool under this address starts afresh (2.9). */}
       <Fragment key={pool}>
-        <ZfsPoolDisks
+        <ZfsNowCard
           view={view}
           disks={v.disks}
           omvDisks={omvDisks.data?.data}
+          shapeOf={shapeOf}
+          changing={changing}
+          disksRef={disksRef}
+          checkRef={checkRef}
+          detailsId={POOL_SECTIONS.details}
+          onRescan={async () => {
+            try {
+              await fsApi.rescan();
+            } finally {
+              await refresh();
+            }
+          }}
+          onChanged={() => void refresh()}
+        />
+        <ZfsPoolFileSystems
+          id={POOL_SECTIONS.holds}
+          pool={pool}
+          rows={v.rows}
+          space={space}
+          shares={shares.data?.data}
+          addBlocker={addFsBlocker(view.state, view.row.capacity, changing)}
+        />
+        <ZfsPoolDisks
+          id={POOL_SECTIONS.disks}
+          view={view}
+          disks={v.disks}
+          omvDisks={omvDisks.data?.data}
+          shapeOf={shapeOf}
+          picture={picture}
           changing={changing}
           onChanged={() => void refresh()}
           handle={disksRef}
         />
-        <ZfsPoolFileSystems
-          pool={pool}
-          rows={v.rows}
-          shares={shares.data?.data}
-          addBlocker={addFsBlocker(view.state, view.row.capacity, changing)}
-        />
         <ZfsCheckSection
+          id={POOL_SECTIONS.check}
           view={view}
           changing={changing}
           onChanged={() => void refresh()}
           handle={checkRef}
         />
         <ZfsDetails
+          id={POOL_SECTIONS.details}
+          facts={<ZfsPoolFacts root={view.root} />}
           label={t("zfsPool.details.label", { pool })}
-          intro={t("zfsPool.details.intro")}
+          intro={t("zfs.pages.pool.details.lead")}
           text={view.text}
           failed={view.reportRead === "failed"}
           error={v.report?.error}
@@ -394,6 +422,8 @@ function ZfsPool({ address }: { address: string | null }) {
           onRetry={() => void v.report?.refetch()}
         />
         <ZfsPoolDeleteSection
+          id={POOL_SECTIONS.delete}
+          picture={picture}
           view={view}
           rows={v.rows}
           disks={v.disks}

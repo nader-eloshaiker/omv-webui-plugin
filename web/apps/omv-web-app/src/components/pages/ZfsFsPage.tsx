@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A ZFS file system's page (phase 5 ZFS design 4.3): how much it holds, whether it can be reached,
-// what uses it, which snapshots keep its older files, its size limit and compression, its technical
-// details on request, and deleting it. Addressed by its full name, validated in the route; the row is
+// A ZFS file system's page (redesign-zfs 5; phase 5 ZFS design 4.3): how much it holds, what uses it,
+// and which snapshots keep its older files. The answer first (whether it can be reached, and the pool's
+// state when the pool is not OK), its share of the pool's space drawn with the others muted, jump links,
+// then the shared folders on it, its snapshots on their line, its size limit and compression, its
+// technical details on request, and deleting it. Addressed by its full name, validated in the route; the row is
 // found in Zfs.listPools and every later call uses its fields (UI-4). What uses it is found by its
 // folder: FsTab.getByFsName refuses a ZFS name (HTTP 400, observed), so it is never called here. A
 // volume has no page. A normal user gets the "only administrators" page, and nothing is called first.
@@ -9,8 +11,9 @@ import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
-  CapacityMeter,
+  buttonClass,
   CopyButton,
+  DeletePicture,
   EmptyState,
   ExternalLink,
   FactList,
@@ -24,7 +27,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-  StatusPill,
+  StatusIcon,
   UsedByPanel,
 } from "@omv-webui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
@@ -36,12 +39,14 @@ import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useAllShares } from "../../hooks/useFsReads.ts";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
+import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import { useZfsFsDetails, useZfsSnapshots } from "../../hooks/useZfsReads.ts";
 import { useZfsPoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
+import { handOverFs } from "../../sharedFolders/sharesSession.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { deleteRunOf, isDeleting, zfsActions } from "../../zfs/zfsActions.ts";
@@ -60,11 +65,13 @@ import {
   snapshotsOf,
   type FsUsedBy,
 } from "../../zfs/zfsModel.ts";
+import { nameOnPool, otherFileSystems, poolSpace } from "../../zfs/zfsPages.ts";
 import { ZFS_SETTING_MODULES } from "../../zfs/zfsRun.ts";
 import { zfsSession } from "../../zfs/zfsSession.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { PoolSpaceBar } from "../molecules/PoolSpaceBar.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ZfsNotInstalled } from "../molecules/ZfsNotInstalled.tsx";
 import { ZfsDeleteBlockers } from "../organisms/ZfsDeleteBlockers.tsx";
@@ -74,7 +81,7 @@ import {
 } from "../organisms/ZfsDeleteDialog.tsx";
 import { ZfsDetails } from "../organisms/ZfsDetails.tsx";
 import { ZfsFsSettings } from "../organisms/ZfsFsSettings.tsx";
-import { FsState } from "../organisms/ZfsPoolFileSystems.tsx";
+import { OnThisPage } from "../organisms/ZfsPoolTop.tsx";
 import { ZfsSnapshots } from "../organisms/ZfsSnapshots.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 import { ZfsCrumbs } from "./ZfsPoolPage.tsx";
@@ -134,10 +141,11 @@ function FsUsedByPanel({
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
+  const title = t("zfs.pages.fs.shared.title");
   if (used.kind === "loading") {
     return (
       <UsedByPanel
-        title={t("zfsFs.usedBy.title")}
+        title={title}
         referrers={[]}
         emptyText={t("zfsFs.usedBy.nothing")}
         loading={{ label: t("zfsFs.usedBy.checking") }}
@@ -147,7 +155,7 @@ function FsUsedByPanel({
   if (used.kind === "unchecked") {
     return (
       <UsedByPanel
-        title={t("zfsFs.usedBy.title")}
+        title={title}
         referrers={[]}
         emptyText={t("zfsFs.usedBy.nothing")}
         error={{
@@ -202,7 +210,7 @@ function FsUsedByPanel({
   ];
   return (
     <UsedByPanel
-      title={t("zfsFs.usedBy.title")}
+      title={title}
       referrers={referrers}
       emptyText={t("zfsFs.usedBy.nothing")}
       unknownUse={
@@ -226,9 +234,25 @@ function FsUsedByPanel({
   );
 }
 
+const FS_SECTIONS = {
+  shared: "zfs-shared",
+  snapshots: "zfs-snapshots",
+  settings: "zfs-settings",
+  details: "zfs-details",
+  delete: "zfs-delete",
+} as const;
+
+const INK = {
+  ok: "text-ok-label",
+  warning: "text-warning-label",
+  critical: "text-critical-label",
+  unknown: "text-unknown-label",
+} as const;
+
 function ZfsFs({ address }: { address: string | null }) {
   const { t } = useTranslation();
   const words = useZfsWords();
+  const pageWords = useZfsPageWords();
   const fsApi = useFsApi();
   const zfsApi = useZfsApi();
   const pool = address === null ? null : (address.split("/")[0] ?? null);
@@ -472,17 +496,36 @@ function ZfsFs({ address }: { address: string | null }) {
     state !== null && state.kind === "unrecognised",
     memory.changing.includes(poolName) && !running,
   );
+  // Seen as "tank/media", named "ZFS file system tank/media" (redesign-zfs 5.1).
   const title =
     row.poolroot === true ? (
-      <Trans
-        i18nKey="zfsPool.fs.poolFolder"
-        components={{ pool: <IdentifierText value={row.path} /> }}
-      />
+      <span dir="auto" className="[overflow-wrap:anywhere]">
+        {t("zfs.pages.fs.rootTitle", { pool: row.path })}
+      </span>
     ) : (
-      <Identifier dir="auto" className="[overflow-wrap:anywhere]">
+      <span dir="auto" className="[overflow-wrap:anywhere]">
         {row.path}
-      </Identifier>
+      </span>
     );
+  const poolSpaceNow =
+    poolRow === undefined ? null : poolSpace(v.rows, poolRow);
+  const partName = nameOnPool(row.path, poolName);
+  const isPart =
+    poolSpaceNow !== null &&
+    poolSpaceNow.parts.some((p) => p.name === partName);
+  const others = otherFileSystems(v.rows, row, poolName);
+  const noFolder = row.mountpoint.trim() === "" || row.mountpoint === "none";
+  const fsStatus =
+    isLocked(row) || (!noFolder && row.mounted !== true)
+      ? ("critical" as const)
+      : ("ok" as const);
+  const handover =
+    used.kind === "known" &&
+    used.shares.length === 0 &&
+    !used.sharedUnnamed &&
+    omvRow !== undefined &&
+    row.mounted === true &&
+    !isLocked(row);
 
   const check = async (): Promise<DeleteCheck> => {
     const settle = <T,>(p: Promise<T>) =>
@@ -537,6 +580,37 @@ function ZfsFs({ address }: { address: string | null }) {
       },
       details: (
         <div className="flex flex-col gap-pair">
+          {/* What goes with it (redesign-zfs 5.3): its snapshots struck through with it. */}
+          <div className="flex justify-center rounded-md bg-muted px-3 pt-4 pb-3">
+            <DeletePicture
+              item={<span dir="auto">{now.path}</span>}
+              dependents={[
+                ...mine
+                  .slice(-4)
+                  .reverse()
+                  .map((snap) => ({
+                    id: snap.path,
+                    label: t("zfs.pages.fs.delete.snapshot", {
+                      name: snap.name,
+                    }),
+                  })),
+                ...(mine.length > 4
+                  ? [
+                      {
+                        id: "older",
+                        label: t("zfs.pages.line.older", {
+                          count: mine.length - 4,
+                        }),
+                      },
+                    ]
+                  : []),
+              ]}
+              caption={t("zfs.pages.fs.delete.caption", {
+                fs: now.path,
+                count: mine.length,
+              })}
+            />
+          </div>
           <p>
             <Trans
               i18nKey="zfsDelete.fs.facts"
@@ -567,31 +641,51 @@ function ZfsFs({ address }: { address: string | null }) {
 
   const limitBytes = row.size;
   return (
-    <Page>
+    <Page className="max-w-4xl">
       <PageHeader
         before={<ZfsCrumbs pool={poolName} current={row.path} />}
         title={
           <PageTitle documentTitle={t("zfsFs.documentTitle", { fs: row.path })}>
-            {title}
+            <span aria-hidden="true">{title}</span>
+            <span className="sr-only">
+              {t("zfs.pages.fs.name", { fs: row.path })}
+            </span>
           </PageTitle>
         }
         besideTitle={marked ? <PendingMark /> : undefined}
-        subtitle={t("zfsFs.subtitle", { pool: poolName })}
+        subtitle={t("zfs.pages.fs.subtitle", {
+          pool: poolName,
+          used: formatBytes(row.used),
+        })}
       >
-        <div className="flex flex-col gap-pair">
-          <FsState row={row} />
+        <div className="flex max-w-prose flex-col items-start gap-pair">
+          {/* The answer (5.1): whether its files can be reached; then the pool's state, when not OK. */}
+          <p role="status" className="text-lg text-foreground">
+            <span
+              className={`me-1 inline-flex items-center gap-1.5 align-top font-semibold ${INK[fsStatus]}`}
+            >
+              <StatusIcon status={fsStatus} className="size-5 self-center" />
+              {words.statusWord(fsStatus)}
+              <span className="sr-only">.</span>
+            </span>{" "}
+            {isLocked(row)
+              ? t("zfsPool.fs.locked")
+              : noFolder
+                ? t("zfs.pages.fs.answer.noFolder")
+                : row.mounted !== true
+                  ? t("zfsPool.fs.notMounted")
+                  : t("zfs.pages.fs.answer.ok")}
+          </p>
           {state !== null && state.status !== "ok" ? (
-            <p className="flex flex-wrap items-start gap-2">
-              <StatusPill status={state.status}>
-                {words.statusWord(state.status)}
-              </StatusPill>
+            <p className="flex items-start gap-1.5">
+              <StatusIcon
+                status={state.status}
+                className={`mt-1 size-4 flex-none ${INK[state.status]}`}
+              />
               <span>
                 <Trans
-                  i18nKey="zfsFs.poolState"
-                  values={{
-                    status: words.statusWord(state.status),
-                    reason: "",
-                  }}
+                  i18nKey="zfs.pages.fs.answer.poolState"
+                  values={{ status: words.statusWord(state.status) }}
                   components={{
                     pool: (
                       <Link
@@ -602,9 +696,15 @@ function ZfsFs({ address }: { address: string | null }) {
                         <Identifier>{poolName}</Identifier>
                       </Link>
                     ),
+                    reason: (
+                      <span>
+                        {view === null
+                          ? null
+                          : words.stateReason(state, view.report)}
+                      </span>
+                    ),
                   }}
-                />{" "}
-                {view === null ? null : words.stateReason(state, view.report)}
+                />
               </span>
             </p>
           ) : null}
@@ -613,95 +713,65 @@ function ZfsFs({ address }: { address: string | null }) {
           <p role="status">{t("zfsDelete.fs.unknown", { fs: row.path })}</p>
         ) : null}
 
-        <FactList>
-          <FactListItem>
-            <FactListLabel>{t("zfsFs.fact.space")}</FactListLabel>
-            <FactListValue>
-              {limitBytes !== null && limitBytes > 0 ? (
-                <CapacityMeter
-                  label={t("zfsFs.fact.space")}
-                  variant="compact"
-                  value={Math.min(
-                    100,
-                    Math.round((row.used / limitBytes) * 100),
-                  )}
-                  max={100}
-                  valueText={t("zfsFs.spaceLimit", {
-                    used: formatBytes(row.used),
-                    limit: formatBytes(limitBytes),
-                  })}
-                />
-              ) : (
-                t("zfsFs.spaceShared", {
-                  used: formatBytes(row.used),
-                  available: formatBytes(row.available),
-                  pool: poolName,
-                })
-              )}
-            </FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("zfsFs.fact.limit")}</FactListLabel>
-            <FactListValue>
-              {limitBytes === null
-                ? t("zfsFs.noLimit")
-                : formatBytes(limitBytes)}
-            </FactListValue>
-          </FactListItem>
-          <FactListItem>
-            <FactListLabel>{t("zfsFs.fact.compression")}</FactListLabel>
-            <FactListValue>{words.compressionText(row)}</FactListValue>
-          </FactListItem>
-          {row.mountpoint.trim() === "" || row.mountpoint === "none" ? null : (
-            <FactListItem>
-              <FactListLabel>{t("zfsFs.fact.folder")}</FactListLabel>
-              <FactListValue className="flex flex-wrap items-center gap-2">
-                <Identifier className="[overflow-wrap:anywhere]">
-                  {row.mountpoint}
-                </Identifier>
-                <CopyButton
-                  text={row.mountpoint}
-                  label={t("filesystem.fact.copyFolder")}
-                  copiedLabel={t("common.copied")}
-                  selectedLabel={t("common.copySelected")}
-                />
-              </FactListValue>
-            </FactListItem>
-          )}
-          {isEncrypted(row) ? (
-            <FactListItem>
-              <FactListLabel>{t("zfsFs.fact.encryption")}</FactListLabel>
-              <FactListValue>
-                <span className="block">
-                  {isLocked(row)
-                    ? t("zfsFs.encryptedLocked")
-                    : t("zfsFs.encryptedUnlocked")}
-                </span>
-                <span className="block text-sm text-muted-foreground">
-                  {t("zfsPool.encryptionClassic")}
-                </span>
-              </FactListValue>
-            </FactListItem>
+        {/* Its space (5.1): it lit, the others muted, the pool's free part. */}
+        <div className="flex min-w-0 flex-col gap-pair">
+          {isPart && poolSpaceNow !== null ? (
+            <PoolSpaceBar
+              total={poolSpaceNow.total}
+              parts={poolSpaceNow.parts}
+              ownFolder={poolSpaceNow.own}
+              highlight={partName}
+              format={formatBytes}
+              words={pageWords.spaceWords(true)}
+              className="max-w-full"
+            />
           ) : null}
-          {originOf(row) === null ? null : (
-            <FactListItem>
-              <FactListLabel>{t("zfsFs.fact.origin")}</FactListLabel>
-              <FactListValue>
-                <Trans
-                  i18nKey="zfsFs.origin"
-                  components={{
-                    origin: <IdentifierText value={originOf(row) ?? ""} />,
-                  }}
-                />
-              </FactListValue>
-            </FactListItem>
-          )}
-        </FactList>
+          <p className="max-w-prose text-muted-foreground">
+            {others > 0
+              ? t("zfs.pages.fs.sharesSpace", { pool: poolName, count: others })
+              : t("zfs.pages.fs.alone", { pool: poolName })}
+            {limitBytes === null
+              ? null
+              : ` ${t("zfs.pages.fs.limit", { limit: formatBytes(limitBytes) })}`}
+          </p>
+        </div>
+
+        <OnThisPage
+          items={[
+            [FS_SECTIONS.shared, t("zfs.pages.fs.jump.shared")],
+            [FS_SECTIONS.snapshots, t("zfs.pages.fs.jump.snapshots")],
+            [FS_SECTIONS.settings, t("zfs.pages.fs.jump.settings")],
+            [FS_SECTIONS.details, t("zfs.pages.fs.jump.details")],
+            [FS_SECTIONS.delete, t("zfs.pages.fs.jump.delete")],
+          ]}
+        />
       </PageHeader>
 
-      <FsUsedByPanel used={used} onRetry={() => void refresh()} />
+      <div id={FS_SECTIONS.shared} className="flex flex-col gap-pair">
+        <FsUsedByPanel used={used} onRetry={() => void refresh()} />
+        {handover && omvRow !== undefined ? (
+          <p>
+            <Link
+              to="/storage/shared-folders/add"
+              className={buttonClass({
+                variant:
+                  used.kind === "known" &&
+                  used.inside.length === 0 &&
+                  used.clones.length === 0 &&
+                  !used.other
+                    ? "primary"
+                    : "neutral",
+              })}
+              onClick={() => handOverFs(omvRow.devicefile)}
+            >
+              {t("zfs.pages.fs.shared.button")}
+            </Link>
+          </p>
+        ) : null}
+      </div>
 
       <ZfsSnapshots
+        id={FS_SECTIONS.snapshots}
         row={row}
         rows={v.rows}
         pool={poolName}
@@ -718,6 +788,8 @@ function ZfsFs({ address }: { address: string | null }) {
       />
 
       <ZfsFsSettings
+        id={FS_SECTIONS.settings}
+        pool={poolName}
         row={row}
         readOnly={
           state === null ||
@@ -729,6 +801,8 @@ function ZfsFs({ address }: { address: string | null }) {
       />
 
       <ZfsDetails
+        id={FS_SECTIONS.details}
+        facts={<FsFacts row={row} />}
         label={t("zfsFs.details.label", { fs: row.path })}
         intro={t("zfsFs.details.readsPool")}
         text={typeof details.data === "string" ? details.data : null}
@@ -744,6 +818,7 @@ function ZfsFs({ address }: { address: string | null }) {
       />
 
       <PageSection
+        id={FS_SECTIONS.delete}
         heading={t("zfsDelete.fs.title")}
         lead={row.poolroot === true ? undefined : t("zfsDelete.fs.intro")}
         className="border-t border-border pt-6"
@@ -813,5 +888,69 @@ function ZfsFs({ address }: { address: string | null }) {
         )}
       </PageSection>
     </Page>
+  );
+}
+
+/** Its facts, above ZFS's report (5.3): its folder, limit, compression, encryption and origin. */
+function FsFacts({ row }: { row: ZfsObject }) {
+  const { t } = useTranslation();
+  const words = useZfsWords();
+  return (
+    <FactList>
+      {row.mountpoint.trim() === "" || row.mountpoint === "none" ? null : (
+        <FactListItem>
+          <FactListLabel>{t("zfsFs.fact.folder")}</FactListLabel>
+          <FactListValue className="flex flex-wrap items-center gap-2">
+            <Identifier className="[overflow-wrap:anywhere]">
+              {row.mountpoint}
+            </Identifier>
+            <CopyButton
+              text={row.mountpoint}
+              label={t("filesystem.fact.copyFolder")}
+              copiedLabel={t("common.copied")}
+              selectedLabel={t("common.copySelected")}
+            />
+          </FactListValue>
+        </FactListItem>
+      )}
+      <FactListItem>
+        <FactListLabel>{t("zfsFs.fact.limit")}</FactListLabel>
+        <FactListValue>
+          {row.size === null ? t("zfsFs.noLimit") : formatBytes(row.size)}
+        </FactListValue>
+      </FactListItem>
+      <FactListItem>
+        <FactListLabel>{t("zfsFs.fact.compression")}</FactListLabel>
+        <FactListValue>{words.compressionText(row)}</FactListValue>
+      </FactListItem>
+      {isEncrypted(row) ? (
+        <FactListItem>
+          <FactListLabel>{t("zfsFs.fact.encryption")}</FactListLabel>
+          <FactListValue>
+            <span className="block">
+              {isLocked(row)
+                ? t("zfsFs.encryptedLocked")
+                : t("zfsFs.encryptedUnlocked")}
+            </span>
+            <span className="block text-sm text-muted-foreground">
+              {t("zfsPool.encryptionClassic")}
+            </span>
+          </FactListValue>
+        </FactListItem>
+      ) : null}
+      {originOf(row) === null ? null : (
+        <FactListItem>
+          <FactListLabel>{t("zfsFs.fact.origin")}</FactListLabel>
+          <FactListValue>
+            <Trans
+              i18nKey="zfsFs.origin"
+              components={{
+                origin: <IdentifierText value={originOf(row) ?? ""} />,
+              }}
+            />
+          </FactListValue>
+        </FactListItem>
+      )}
+    </FactList>
   );
 }

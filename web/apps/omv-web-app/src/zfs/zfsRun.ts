@@ -238,7 +238,8 @@ export interface CreateDraft {
   chosen: readonly string[];
   /** null: no layout chosen ("No protection" is never preselected, not after "Change choices"). */
   layout: CreateLayout | null;
-  name: string;
+  /** The person's own name; null while the form offers the first free one (redesign-zfs 9.1). */
+  name: string | null;
   withFs: boolean;
   fsName: string;
 }

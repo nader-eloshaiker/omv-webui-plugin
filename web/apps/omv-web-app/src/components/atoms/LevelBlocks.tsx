@@ -8,6 +8,7 @@ import {
   LEVEL_COLUMN,
   LEVEL_GAP,
   LEVEL_TALL,
+  type LevelBlock,
   levelBlocks,
   levelWidth,
 } from "../../raid/arrayPicture.ts";
@@ -15,16 +16,19 @@ import type { KnownLevel } from "../../raid/raidModel.ts";
 
 export function LevelBlocks({
   level,
+  rows: given,
   disks,
   x = 0,
   y = 0,
 }: {
-  level: KnownLevel;
+  level?: KnownLevel;
+  /** The blocks to draw instead of a level's: a ZFS layout's (zfs/poolPicture.ts). */
+  rows?: (LevelBlock | null)[][] | null;
   disks: number;
   x?: number;
   y?: number;
 }) {
-  const rows = levelBlocks(level, disks);
+  const rows = given ?? (level ? levelBlocks(level, disks) : []);
   return (
     <g transform={`translate(${String(x)} ${String(y)})`}>
       {Array.from({ length: disks }, (_, d) => {

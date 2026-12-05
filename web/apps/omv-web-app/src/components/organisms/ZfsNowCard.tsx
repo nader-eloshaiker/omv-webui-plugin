@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "What to do now" on a pool's page (phase 5 ZFS design 2.4, 8): the start of Flow F. Each case says
+// "What to do now" on a pool's page (phase 5 ZFS design 2.4, 8; redesign-zfs 3.2): the start of Flow F,
+// on its status family's ground (NowNotice), the disk drawn small beside the sentence that names it, and
+// a replacement's steps numbered, each ending in its button. Each case says
 // only what applies: a failed, missing or offline disk and how to replace it (the disk named by model
 // and serial number, so the right one is pulled), a rebuild under way, a pool that cannot be used,
 // damaged files, a disk's error counts (with "Clear the error counts…", 7.8), or a working disk the
@@ -7,14 +9,7 @@
 // disks ZFS names by changeable names says so, and offers no change to its disks (fail closed, item 9).
 import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  ServerMessage,
-} from "@omv-webui/react-ui-components";
+import { Button, ServerMessage } from "@omv-webui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -22,8 +17,10 @@ import { diskState } from "../../dashboard/dashboard.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useDiskCheck } from "../../hooks/useDiskCheck.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
+import { shortDevice } from "../../hooks/useZfsPoolPicture.ts";
 import type { PoolView } from "../../hooks/useZfsView.ts";
 import { diskOf } from "../../raid/raidChoices.ts";
+import type { ShapeOf } from "../../raid/raidPages.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { deviceOf, minSizeFor } from "../../zfs/zfsChoices.ts";
 import {
@@ -42,13 +39,34 @@ import {
   type CheckedPhase,
 } from "../molecules/CheckedDialog.tsx";
 import { DiskReason } from "../molecules/DiskHealthStatus.tsx";
+import { NowNotice, NowStep, NowSteps } from "../molecules/NowNotice.tsx";
+import { PoolDrive, type PoolMember } from "../molecules/PoolPicture.tsx";
 import type { ZfsCheckHandle } from "./ZfsCheckSection.tsx";
 import type { ZfsDisksHandle } from "./ZfsPoolDisks.tsx";
+
+/** A disk named as a person finds it, drawn small beside the words; the words flow round it. */
+function NamedDisk({
+  member,
+  children,
+}: {
+  member: PoolMember;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flow-root max-w-prose">
+      <span className="float-start me-4 mb-1 flex rounded-md bg-surface p-1.5">
+        <PoolDrive member={member} />
+      </span>
+      <p>{children}</p>
+    </div>
+  );
+}
 
 export function ZfsNowCard({
   view,
   disks: poolDisks,
   omvDisks,
+  shapeOf,
   changing,
   disksRef,
   checkRef,
@@ -59,6 +77,8 @@ export function ZfsNowCard({
   view: PoolView;
   disks: PoolDisks;
   omvDisks: readonly DiskDevice[] | undefined;
+  /** Each drive's kind, from OMV's per-user store. */
+  shapeOf: ShapeOf;
   changing: boolean;
   disksRef: RefObject<ZfsDisksHandle | null>;
   checkRef: RefObject<ZfsCheckHandle | null>;
@@ -99,6 +119,7 @@ export function ZfsNowCard({
     return {
       device: <IdentifierText value={deviceOf(d, omvDisks)} />,
       serial: <IdentifierText value={disk?.serialnumber.trim() ?? ""} />,
+      serialText: disk?.serialnumber.trim() ?? "",
       model: disk?.model.trim() ?? "",
     };
   };
@@ -106,10 +127,6 @@ export function ZfsNowCard({
     const min = minSizeFor(d, all, omvDisks);
     return min === null ? "" : formatBytes(min);
   };
-
-  let title: string | null = null;
-  let body: ReactNode = null;
-  let actions: ReactNode = null;
 
   const broken = all.find(
     (d) =>
@@ -140,55 +157,102 @@ export function ZfsNowCard({
       <p className="max-w-prose">{t("zfsPool.todo.notById")}</p>
     ) : null;
 
+  const rescanButton = (
+    <Button
+      variant="neutral"
+      loading={rescanning}
+      onClick={async () => {
+        if (rescanning) {
+          return;
+        }
+        setRescanning(true);
+        try {
+          await onRescan();
+        } finally {
+          setRescanning(false);
+        }
+      }}
+    >
+      {rescanning ? t("zfsPool.todo.rescanning") : t("zfsPool.todo.rescan")}
+    </Button>
+  );
+  const drawn = (d: PoolDisk): PoolMember => ({
+    id: d.role === "missing" ? "" : shortDevice(deviceOf(d, omvDisks)),
+    role: d.role,
+    shape: d.role === "missing" ? "disk" : shapeOf(d.path),
+  });
+  /** Step 1 of a replacement: connect a disk at least this large. */
+  const connectStep = (d: PoolDisk) => {
+    const size = sizeOf(d);
+    return size === ""
+      ? t("zfs.pages.pool.now.stepConnectNoSize")
+      : t("zfs.pages.pool.now.stepConnect", { size });
+  };
+
+  let notice: ReactNode = null;
   if (state.kind === "unusable" || state.kind === "suspended") {
-    title = t("zfsPool.todo.unusableTitle");
-    body = <p className="max-w-prose">{t("zfsPool.todo.unusableBody")}</p>;
+    notice = (
+      <NowNotice tone="critical" heading={t("zfsPool.todo.unusableTitle")}>
+        <p className="max-w-prose">{t("zfsPool.todo.unusableBody")}</p>
+      </NowNotice>
+    );
   } else if (state.kind === "dataErrors") {
-    title = t("zfsPool.todo.damagedTitle");
-    body = <p className="max-w-prose">{t("zfsPool.todo.damagedBody")}</p>;
-    actions = (
-      <a href={`#${detailsId}`} className={routerLinkClass}>
-        {t("zfsPool.details.show")}
-      </a>
+    notice = (
+      <NowNotice tone="critical" heading={t("zfsPool.todo.damagedTitle")}>
+        <p className="max-w-prose">{t("zfsPool.todo.damagedBody")}</p>
+        <p>
+          <a href={`#${detailsId}`} className={routerLinkClass}>
+            {t("zfsPool.details.show")}
+          </a>
+        </p>
+      </NowNotice>
     );
   } else if (state.kind === "degradedRebuilding" || state.kind === "copying") {
-    title = t("zfsPool.todo.rebuildingTitle");
-    body = (
-      <p className="max-w-prose">
-        <Trans
-          i18nKey="zfsPool.todo.rebuildingBody"
-          components={{ disk: <IdentifierText value={state.disk ?? ""} /> }}
-        />
-      </p>
+    notice = (
+      <NowNotice tone="neutral" heading={t("zfsPool.todo.rebuildingTitle")}>
+        <p className="max-w-prose">
+          <Trans
+            i18nKey="zfsPool.todo.rebuildingBody"
+            components={{ disk: <IdentifierText value={state.disk ?? ""} /> }}
+          />
+        </p>
+      </NowNotice>
     );
   } else if (broken !== undefined) {
     const n = named(broken);
-    title = t("zfsPool.todo.failedTitle");
-    body = (
-      <>
-        <p className="max-w-prose">
+    const which =
+      n.model !== "" && n.serialText !== ""
+        ? "full"
+        : n.serialText !== ""
+          ? "serial"
+          : n.model !== ""
+            ? "model"
+            : "none";
+    notice = (
+      <NowNotice tone="critical" heading={t("zfsPool.todo.failedTitle")}>
+        <NamedDisk member={drawn(broken)}>
           <Trans
-            i18nKey="zfsPool.todo.failedBody"
-            values={{ model: n.model, size: sizeOf(broken) }}
+            i18nKey={`zfs.pages.pool.now.failed.${which}`}
+            values={{ model: n.model }}
             components={{ device: n.device, serial: n.serial }}
           />
-        </p>
-        <ol className="flex list-decimal flex-col gap-1 ps-5">
-          <li>{t("zfsPool.todo.wayFree")}</li>
-          <li>{t("zfsPool.todo.waySwap")}</li>
-        </ol>
+        </NamedDisk>
+        <NowSteps>
+          <NowStep number={1}>{connectStep(broken)}</NowStep>
+          <NowStep number={2} action={replaceButton(broken) ?? undefined}>
+            {t("zfs.pages.pool.now.stepReplaceFailed")}
+          </NowStep>
+        </NowSteps>
         {notById}
-      </>
+      </NowNotice>
     );
-    actions = replaceButton(broken);
   } else if (missing !== undefined) {
-    title = t("zfsPool.todo.missingTitle");
     const left = all.filter(
       (d) => d.group === missing.group && d !== missing && isWorking(d.role),
     );
-    body = (
-      <>
-        <p className="max-w-prose">
+    notice = (
+      <NowNotice tone="critical" heading={t("zfsPool.todo.missingTitle")}>
+        <NamedDisk member={drawn(missing)}>
           <Trans
             i18nKey="zfsPool.todo.missingBody"
             values={{
@@ -205,138 +269,139 @@ export function ZfsNowCard({
               path: <IdentifierText value={missing.disk.was ?? missing.path} />,
             }}
           />
-        </p>
-        <p className="max-w-prose">
-          {t("zfsPool.todo.missingConnect", { size: sizeOf(missing) })}
-        </p>
+        </NamedDisk>
+        <NowSteps>
+          <NowStep number={1} action={rescanButton}>
+            {connectStep(missing)}
+          </NowStep>
+          <NowStep number={2} action={replaceButton(missing) ?? undefined}>
+            {t("zfs.pages.pool.now.stepReplaceMissing")}
+          </NowStep>
+        </NowSteps>
         {notById}
-      </>
-    );
-    actions = (
-      <>
-        <Button
-          variant="neutral"
-          loading={rescanning}
-          onClick={async () => {
-            if (rescanning) {
-              return;
-            }
-            setRescanning(true);
-            try {
-              await onRescan();
-            } finally {
-              setRescanning(false);
-            }
-          }}
-        >
-          {rescanning ? t("zfsPool.todo.rescanning") : t("zfsPool.todo.rescan")}
-        </Button>
-        {replaceButton(missing)}
-      </>
+      </NowNotice>
     );
   } else if (offline !== undefined) {
-    title = t("zfsPool.todo.offlineTitle");
-    body = (
-      <>
-        <p className="max-w-prose">
+    const bringBack = onlineDecision(offline, state, poolDisks, changing)
+      .allowed ? (
+      <Button
+        variant="neutral"
+        onClick={(e) =>
+          disksRef.current?.open("online", offline, e.currentTarget)
+        }
+      >
+        {t("zfsPool.todo.bringBack")}
+      </Button>
+    ) : null;
+    const replace = replaceButton(offline);
+    notice = (
+      <NowNotice
+        tone={state.status === "critical" ? "critical" : "warning"}
+        heading={t("zfsPool.todo.offlineTitle")}
+      >
+        <NamedDisk member={drawn(offline)}>
           <Trans
             i18nKey="zfsPool.todo.offlineBody"
             components={{ device: named(offline).device }}
           />
-        </p>
+        </NamedDisk>
+        {replace === null && bringBack === null ? null : (
+          <div className="flex flex-wrap items-center gap-3">
+            {replace}
+            {bringBack}
+          </div>
+        )}
         {notById}
-      </>
-    );
-    actions = (
-      <>
-        {replaceButton(offline)}
-        {onlineDecision(offline, state, poolDisks, changing).allowed ? (
-          <Button
-            variant="neutral"
-            onClick={(e) =>
-              disksRef.current?.open("online", offline, e.currentTarget)
-            }
-          >
-            {t("zfsPool.todo.bringBack")}
-          </Button>
-        ) : null}
-      </>
+      </NowNotice>
     );
   } else if (withErrors !== undefined) {
     const n = named(withErrors);
-    title = t("zfsPool.todo.errorsTitle");
-    body = (
-      <>
-        <p className="max-w-prose">
+    notice = (
+      <NowNotice tone="warning" heading={t("zfsPool.todo.errorsTitle")}>
+        <NamedDisk member={drawn(withErrors)}>
           <Trans
-            i18nKey="zfsPool.todo.errorsBody"
+            i18nKey="zfs.pages.pool.now.errorsBody"
             values={{ model: n.model }}
             components={{ device: n.device, serial: n.serial }}
           />
-        </p>
+        </NamedDisk>
+        <NowSteps>
+          <NowStep
+            number={1}
+            action={
+              <Button
+                variant="neutral"
+                onClick={(e) => checkRef.current?.start(e.currentTarget)}
+              >
+                {t("zfsCheck.start")}
+              </Button>
+            }
+          >
+            {t("zfs.pages.pool.now.stepCheck")}
+          </NowStep>
+          <NowStep
+            number={2}
+            action={
+              <Button
+                variant="neutral"
+                onClick={(e) => {
+                  openerRef.current = e.currentTarget;
+                  setError(null);
+                  setPhase({ kind: "confirm" });
+                  setClearing(true);
+                }}
+              >
+                {t("zfsClear.button")}
+              </Button>
+            }
+          >
+            {t("zfs.pages.pool.now.stepClear")}
+          </NowStep>
+        </NowSteps>
         <p className="max-w-prose text-sm text-muted-foreground">
-          {t("zfsPool.todo.clearHint")}
+          <Trans
+            i18nKey="zfs.pages.pool.now.errorsAfter"
+            components={{ device: n.device }}
+          />
         </p>
-      </>
-    );
-    actions = (
-      <>
-        <Button
-          variant="neutral"
-          onClick={(e) => checkRef.current?.start(e.currentTarget)}
-        >
-          {t("zfsCheck.start")}
-        </Button>
-        <Button
-          variant="neutral"
-          onClick={(e) => {
-            openerRef.current = e.currentTarget;
-            setError(null);
-            setPhase({ kind: "confirm" });
-            setClearing(true);
-          }}
-        >
-          {t("zfsClear.button")}
-        </Button>
-      </>
+      </NowNotice>
     );
   } else if (warned !== undefined) {
     const n = named(warned);
     const disk = diskOf(warned.path, omvDisks);
     const reading =
       disk === undefined ? undefined : check.reading(disk.canonicaldevicefile);
-    title = t("zfsPool.todo.healthTitle");
-    body = (
-      <p className="max-w-prose">
-        <Trans
-          i18nKey="zfsPool.todo.healthBody"
-          values={{ model: n.model }}
-          components={{
-            device: n.device,
-            serial: n.serial,
-            reason:
-              reading === undefined ? (
-                <span />
-              ) : (
-                <DiskReason overallstatus={reading.overallstatus} />
-              ),
-          }}
-        />
-      </p>
-    );
-    actions = (
-      <>
-        {replaceButton(warned)}
-        {disk === undefined ? null : (
-          <Link
-            to="/storage/disks/$disk"
-            params={{ disk: disk.devicename }}
-            className={routerLinkClass}
-          >
-            {t("zfsPool.todo.openDisk", { device: disk.canonicaldevicefile })}
-          </Link>
-        )}
-      </>
+    notice = (
+      <NowNotice tone="warning" heading={t("zfsPool.todo.healthTitle")}>
+        <NamedDisk member={drawn(warned)}>
+          <Trans
+            i18nKey="zfsPool.todo.healthBody"
+            values={{ model: n.model }}
+            components={{
+              device: n.device,
+              serial: n.serial,
+              reason:
+                reading === undefined ? (
+                  <span />
+                ) : (
+                  <DiskReason overallstatus={reading.overallstatus} />
+                ),
+            }}
+          />
+        </NamedDisk>
+        <div className="flex flex-wrap items-center gap-3">
+          {replaceButton(warned)}
+          {disk === undefined ? null : (
+            <Link
+              to="/storage/disks/$disk"
+              params={{ disk: disk.devicename }}
+              className={routerLinkClass}
+            >
+              {t("zfsPool.todo.openDisk", { device: disk.canonicaldevicefile })}
+            </Link>
+          )}
+        </div>
+      </NowNotice>
     );
   }
 
@@ -359,20 +424,12 @@ export function ZfsNowCard({
     }
   };
 
-  if (title === null) {
+  if (notice === null) {
     return null;
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle level={3}>{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {body}
-        {actions === null ? null : (
-          <div className="flex flex-wrap items-center gap-3">{actions}</div>
-        )}
-      </CardContent>
+    <>
+      {notice}
       <CheckedDialog
         open={clearing}
         onClose={() => setClearing(false)}
@@ -401,6 +458,6 @@ export function ZfsNowCard({
         onConfirm={() => void clear()}
         openerRef={openerRef}
       />
-    </Card>
+    </>
   );
 }

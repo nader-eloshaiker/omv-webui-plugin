@@ -10,8 +10,11 @@
 // translated, and a device's name is drawn as text.
 import { DrivePicture } from "@omv-webui/react-ui-components";
 import {
+  arrayGroupBox,
   arrayOrder,
+  GROUP,
   levelBlocks,
+  type LevelBlock,
   type PictureMember,
   type PictureRole,
 } from "../../raid/arrayPicture.ts";
@@ -21,22 +24,26 @@ export interface ArrayPictureWords {
   /** On the bracket: "Mirror", "Parity". */
   level: string;
   /** Under each disk, by role: "Working", "Rebuilding", "Spare", "Failed", "Missing", "New". */
-  roles: Record<PictureRole, string>;
+  roles: Record<Exclude<PictureRole, "errors" | "offline">, string> &
+    Partial<Record<"errors" | "offline", string>>;
+  /** Under a spare, small: "Waits". */
+  spareNote?: string;
 }
 
-type Size = "large" | "small";
+export type PictureSize = "large" | "small";
+type Size = PictureSize;
 
 const GEOMETRY = {
   large: {
-    slot: 68,
-    spareGap: 22,
-    drive: { w: 40, h: 56 },
+    slot: GROUP.slot,
+    spareGap: GROUP.spareGap,
+    drive: { w: 40, h: GROUP.driveH },
     blocksTop: 18,
     blockW: 26,
     blockH: 10,
     blockStep: 13,
-    bracket: 66,
-    driveTop: 78,
+    bracket: GROUP.bracket,
+    driveTop: GROUP.driveTop,
   },
   small: {
     slot: 17,
@@ -54,6 +61,8 @@ const GEOMETRY = {
 const TEXT = "font-sans text-[11px]";
 const ROLE_INK: Record<PictureRole, string> = {
   working: "fill-muted-foreground",
+  errors: "fill-warning-label font-semibold",
+  offline: "fill-muted-foreground",
   rebuilding: "fill-foreground",
   spare: "fill-muted-foreground",
   failed: "fill-critical-label font-semibold",
@@ -61,7 +70,8 @@ const ROLE_INK: Record<PictureRole, string> = {
   joining: "fill-action-label font-semibold",
 };
 
-function Drive({
+/** One member drawn as its kind, with its role's marks. */
+export function Drive({
   member,
   size,
   x,
@@ -101,11 +111,12 @@ function Drive({
     );
   }
   const failed = member.role === "failed";
+  const offline = member.role === "offline";
   return (
     <g>
       <g
         transform={`translate(${String(x)} ${String(y)})`}
-        opacity={failed ? 0.45 : 1}
+        opacity={failed || offline ? 0.45 : 1}
       >
         <DrivePicture
           kind={member.shape}
@@ -130,6 +141,19 @@ function Drive({
           />
         </>
       ) : null}
+      {offline ? (
+        <rect
+          x={x - 2}
+          y={y - 2}
+          width={w + 4}
+          height={h + 4}
+          rx={size === "large" ? 5 : 3}
+          className="fill-none stroke-tertiary-foreground stroke-[1.5] [stroke-dasharray:4_3]"
+        />
+      ) : null}
+      {member.role === "errors" ? (
+        <ErrorsMark x={x + w} y={y} size={size} />
+      ) : null}
       {member.role === "joining" || member.adding ? (
         <rect
           x={x - 3}
@@ -144,8 +168,29 @@ function Drive({
   );
 }
 
+/** The warning shape at a disk's top corner: it has reported errors that ZFS repaired. */
+function ErrorsMark({ x, y, size }: { x: number; y: number; size: Size }) {
+  const r = size === "large" ? 8 : 4;
+  return (
+    <g transform={`translate(${String(x)} ${String(y)})`}>
+      <path
+        d={`M0 ${String(-r)} L${String(r)} ${String(r * 0.75)} H${String(-r)} Z`}
+        className="fill-surface stroke-warning-stroke stroke-[1.5]"
+        strokeLinejoin="round"
+      />
+      {size === "large" ? (
+        <path
+          d="M0 -3 V1.5 M0 3.6 V3.7"
+          className="stroke-warning-label stroke-[1.5]"
+          strokeLinecap="round"
+        />
+      ) : null}
+    </g>
+  );
+}
+
 /** The filled bar of a rebuilding disk: the amount in the usage blue, the rest in usage-empty. */
-function Progress({
+export function Progress({
   x,
   y,
   w,
@@ -188,7 +233,7 @@ function Blocks({
   cx,
 }: {
   member: PictureMember;
-  column: ({ letter: string; parity: boolean } | null)[];
+  column: (LevelBlock | null)[];
   cx: number;
 }) {
   const g = GEOMETRY.large;
@@ -200,7 +245,10 @@ function Blocks({
       : member.role === "joining"
         ? 0
         : column.length;
-  const gone = member.role === "failed" || member.role === "missing";
+  const gone =
+    member.role === "failed" ||
+    member.role === "missing" ||
+    member.role === "offline";
   return (
     <g>
       {column.map((block, r) => {
@@ -316,13 +364,12 @@ export function ArrayPicture({
     );
   }
 
-  const columns = levelBlocks(level, Math.max(1, inside.length));
-  const deviceY = g.driveTop + g.drive.h + 16;
-  const roleY = deviceY + 15;
-  const barY = roleY + 7;
-  const height = ghost || !words ? g.driveTop + g.drive.h + 2 : barY + 6;
-  const top = ghost ? g.bracket - 8 : 0;
-  const shown = height - top;
+  const box = arrayGroupBox(
+    members,
+    Boolean(words?.spareNote),
+    Boolean(words),
+    ghost,
+  );
   return (
     <svg
       aria-hidden="true"
@@ -330,14 +377,56 @@ export function ArrayPicture({
       data-slot="array-picture"
       data-size="large"
       width={width * scale}
-      height={shown * scale}
-      viewBox={`0 ${String(top)} ${String(width)} ${String(shown)}`}
+      height={box.shown * scale}
+      viewBox={`0 ${String(box.top)} ${String(width)} ${String(box.shown)}`}
       className={
         className ?? "block h-auto max-w-full flex-none overflow-visible"
       }
     >
+      <ArrayGroup
+        members={members}
+        rows={levelBlocks(level, Math.max(1, inside.length))}
+        words={words}
+        ghost={ghost}
+      />
+    </svg>
+  );
+}
+
+const LARGE = GEOMETRY.large;
+const DEVICE_Y = LARGE.driveTop + LARGE.drive.h + 16;
+const ROLE_Y = DEVICE_Y + 15;
+const BAR_Y = ROLE_Y + 7;
+const NOTE_Y = BAR_Y + 16;
+
+/**
+ * One group of disks as the large picture draws it, at (x, 0) inside an SVG: the blocks each keeps,
+ * the bracket with its word, the drives with their device and role. A RAID array is one group; a ZFS
+ * pool stands several in its basin. `rows` is null for a layout whose blocks are not drawn.
+ */
+export function ArrayGroup({
+  members,
+  rows,
+  words,
+  ghost = false,
+  x = 0,
+}: {
+  members: readonly PictureMember[];
+  rows: (LevelBlock | null)[][] | null;
+  words?: ArrayPictureWords | undefined;
+  ghost?: boolean;
+  x?: number;
+}) {
+  const g = LARGE;
+  const { inside, spares } = arrayOrder(members);
+  const insideW = inside.length * g.slot;
+  const centre = (i: number) => i * g.slot + g.slot / 2;
+  const spareCentre = (i: number) =>
+    insideW + (inside.length > 0 ? g.spareGap : 0) + i * g.slot + g.slot / 2;
+  return (
+    <g transform={x === 0 ? undefined : `translate(${String(x)} 0)`}>
       {/* The level's name over the disks in the array. */}
-      {words && !ghost && inside.length > 0 ? (
+      {words && !ghost && inside.length > 0 && words.level ? (
         <text
           x={insideW / 2}
           y={10}
@@ -347,14 +436,16 @@ export function ArrayPicture({
           {words.level}
         </text>
       ) : null}
-      {(ghost ? [] : inside).map((m, i) => (
-        <Blocks
-          key={`blocks-${m.id || String(i)}`}
-          member={m}
-          column={columns.map((row) => row[i] ?? null)}
-          cx={centre(i)}
-        />
-      ))}
+      {rows && !ghost
+        ? inside.map((m, i) => (
+            <Blocks
+              key={`blocks-${m.id || String(i)}`}
+              member={m}
+              column={rows.map((row) => row[i] ?? null)}
+              cx={centre(i)}
+            />
+          ))
+        : null}
       {/* The bracket: one line over the array's disks, a short tick down to each. */}
       {inside.length > 0 ? (
         <g
@@ -387,7 +478,7 @@ export function ArrayPicture({
           {m.id && words && !ghost ? (
             <text
               x={cx}
-              y={deviceY}
+              y={DEVICE_Y}
               textAnchor="middle"
               className="fill-foreground font-mono text-[11px]"
             >
@@ -397,25 +488,37 @@ export function ArrayPicture({
           {words && !ghost ? (
             <text
               x={cx}
-              y={m.id ? roleY : deviceY}
+              y={m.id ? ROLE_Y : DEVICE_Y}
               textAnchor="middle"
               className={`${TEXT} ${ROLE_INK[m.role]}`}
             >
-              {words.roles[m.role]}
+              {m.label ?? words.roles[m.role] ?? ""}
             </text>
           ) : null}
           {m.role === "rebuilding" && words && !ghost ? (
             <Progress
               x={cx - 22}
-              y={barY}
+              y={BAR_Y}
               w={44}
               h={4}
               percent={m.progress ?? 0}
             />
           ) : null}
+          {words &&
+          !ghost &&
+          (m.note ?? (m.role === "spare" ? words.spareNote : undefined)) ? (
+            <text
+              x={cx}
+              y={NOTE_Y}
+              textAnchor="middle"
+              className="fill-muted-foreground font-sans text-[10px]"
+            >
+              {m.note ?? words.spareNote}
+            </text>
+          ) : null}
         </g>
       ))}
-    </svg>
+    </g>
   );
 }
 

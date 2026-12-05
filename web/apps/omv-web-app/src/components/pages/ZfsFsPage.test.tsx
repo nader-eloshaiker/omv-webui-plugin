@@ -29,7 +29,15 @@ async function fsPage(
 describe("a file system's page (4.3)", () => {
   it("shows its space, what uses it, and never asks FsTab for a ZFS name", async () => {
     await fsPage("zfsMirror");
-    expect(screen.getByText("ZFS file system on pool tank")).toBeVisible();
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: "ZFS file system tank/media",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/^ZFS file system on tank, .* used$/),
+    ).toBeVisible();
     expect(
       await screen.findByText("Nothing uses this file system yet.", {}, LONG),
     ).toBeVisible();
@@ -169,8 +177,8 @@ describe("snapshots (5)", () => {
 describe("settings (4.4)", () => {
   it("refuses a size limit below what it holds, in words, before calling", async () => {
     const { user } = await fsPage("zfsMirror");
-    await user.click(screen.getByRole("radio", { name: "Up to:" }));
-    const field = screen.getByRole("textbox", { name: "Size limit" });
+    await user.click(screen.getByRole("radio", { name: "Up to a size" }));
+    const field = screen.getByRole("textbox", { name: "Largest size" });
     await user.clear(field);
     await user.type(field, "1");
     await user.click(screen.getByRole("button", { name: "Save" }));

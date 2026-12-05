@@ -3,12 +3,14 @@
 // redesign-raid.md 4.2, 5): one row per disk, each drawn small with what it loses struck through, and
 // every device name typed before the button is available (UI-8, style guide 5.4). Focus starts on
 // Cancel and Enter does nothing; that is the library dialog's behaviour. The words are given
-// translated; every value in them is text (UI-2).
+// translated; every value in them is text (UI-2). Create a ZFS pool puts its "This pool has no
+// protection" notice above the typed field (`notice`, redesign-zfs 4.2).
 import {
   ErasedDisks,
   TypeToConfirmDialog,
   type ErasedDisk,
 } from "@omv-webui/react-ui-components";
+import type { ReactNode } from "react";
 
 export interface EraseDisksWords {
   /** "Erase 3 disks?", "Erase sdd?". */
@@ -30,6 +32,7 @@ export function EraseDisksDialog({
   cancelLabel,
   listLabel,
   onConfirm,
+  notice,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -38,6 +41,8 @@ export function EraseDisksDialog({
   /** Names the list of disks: "The disks that are erased". */
   listLabel: string;
   onConfirm: () => void;
+  /** What else to know before typing, after the disks: a warning shape on the neutral surface. */
+  notice?: ReactNode;
 }) {
   return (
     <TypeToConfirmDialog
@@ -52,6 +57,7 @@ export function EraseDisksDialog({
       onConfirm={onConfirm}
     >
       <ErasedDisks disks={words.disks} listLabel={listLabel} />
+      {notice}
     </TypeToConfirmDialog>
   );
 }

@@ -14,6 +14,7 @@ import type {
 } from "@omv-webui/react-api-omv/generated";
 import {
   Button,
+  DeletePicture,
   Identifier,
   PageSection,
 } from "@omv-webui/react-ui-components";
@@ -23,6 +24,7 @@ import { labelSize } from "../../disks/diskWords.ts";
 import { formatBytes } from "../../format/format.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useZfsApi } from "../../hooks/useZfsApi.ts";
+import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import type { PoolView } from "../../hooks/useZfsView.ts";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
 import { bytesOf, diskOf } from "../../raid/raidChoices.ts";
@@ -40,7 +42,9 @@ import {
   type FsUsedBy,
   type PoolDisks,
 } from "../../zfs/zfsModel.ts";
+import type { PoolPictureData } from "../../zfs/zfsPages.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { PoolPicture } from "../molecules/PoolPicture.tsx";
 import { ZfsDeleteBlockers } from "./ZfsDeleteBlockers.tsx";
 import { ZfsDeleteDialog, type DeleteCheck } from "./ZfsDeleteDialog.tsx";
 
@@ -107,6 +111,8 @@ function usePoolDeleteWords(pool: string) {
 }
 
 export function ZfsPoolDeleteSection({
+  id,
+  picture,
   view,
   rows,
   disks: poolDisks,
@@ -117,6 +123,9 @@ export function ZfsPoolDeleteSection({
   onRetry,
   onDeleted,
 }: {
+  id: string;
+  /** The pool drawn, in the dialog beside its own folder struck through; null when not read. */
+  picture: PoolPictureData | null;
   view: PoolView;
   rows: Parameters<typeof poolDeleteBlockers>[1];
   disks: PoolDisks;
@@ -133,6 +142,7 @@ export function ZfsPoolDeleteSection({
 }) {
   const { t } = useTranslation();
   const words = useZfsWords();
+  const page = useZfsPageWords();
   const fsApi = useFsApi();
   const zfsApi = useZfsApi();
   useMemoryStore(zfsActions);
@@ -287,6 +297,29 @@ export function ZfsPoolDeleteSection({
       },
       details: (
         <div className="flex flex-col gap-2">
+          {/* What is left to lose (redesign-zfs 3.4): its own folder struck through, beside the pool. */}
+          <div className="flex justify-center rounded-md bg-muted px-3 pt-4 pb-3">
+            <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+              <DeletePicture
+                item={t("zfs.pages.pool.delete.item", { pool })}
+                dependents={[]}
+                caption={t("zfs.pages.pool.delete.caption", {
+                  pool,
+                  count: snapshotCount,
+                })}
+              />
+              {picture === null ? null : (
+                <div aria-hidden="true" className="max-w-full overflow-hidden">
+                  <PoolPicture
+                    groups={picture.groups}
+                    spares={picture.spares}
+                    words={page.pictureWords}
+                    scale={0.8}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
           <p>
             {t("zfsDelete.pool.facts", {
               layout: words.poolLayout(report),
@@ -308,6 +341,7 @@ export function ZfsPoolDeleteSection({
 
   return (
     <PageSection
+      id={id}
       heading={t("zfsDelete.pool.title")}
       lead={t("zfsDelete.pool.intro")}
       className="border-t border-border pt-6"

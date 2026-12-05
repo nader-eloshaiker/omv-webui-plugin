@@ -1261,3 +1261,17 @@ The owner saw the RAID prototypes ([design/redesign-raid.md](design/redesign-rai
 array's page, Create a RAID array and Add a disk) and agreed them. One change: the glyphs on the
 choice cards were hard to read, so they are drawn one and a half times larger (`GLYPH_SCALE`). Add
 storage's way glyphs follow, so the two forms stay alike.
+
+## 2026-12-05 — ZFS's prototypes agreed (owner)
+
+The owner saw the ZFS prototypes ([design/redesign-zfs.md](design/redesign-zfs.md): the pictures,
+the list, a pool's page, a file system's page, Create a pool, Replace a disk and Add a file system)
+and agreed them as they are, with the spec's three points (9):
+
+- A new pool's name starts as "pool1" (the first free), and the person can change it.
+- The ZFS list shows the pools that need the person first.
+- The snapshot line places snapshots named by the NAS at their time. A snapshot named otherwise
+  stands between its neighbours, by order only.
+
+Deleting a pool still refuses while the pool holds file systems (phase-5-zfs 9.2); the redesign
+keeps that refusal.
