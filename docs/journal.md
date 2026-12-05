@@ -1275,3 +1275,19 @@ and agreed them as they are, with the spec's three points (9):
 
 Deleting a pool still refuses while the pool holds file systems (phase-5-zfs 9.2); the redesign
 keeps that refusal.
+
+## 2026-12-06 — Shared folders' prototypes agreed (owner)
+
+The owner saw the shared folders prototypes ([design/redesign-shares.md](design/redesign-shares.md):
+the reach picture, a folder's page in its states, the delete dialog) and agreed them as they are,
+with the spec's five points (7):
+
+- A folder's page has one save bar. It replaces the four separate saves.
+- The list reads who can open each folder (`ShareMgmt.getPrivileges`): 25 folders at most, four at
+  a time, cached.
+- Sharing never gives anyone access by itself. A share turned on with nobody given access is
+  refused at save, and the person chooses who.
+- Linux sharing starts with "Computers on my home network". This overrides services P10's "One
+  computer".
+- Stopping a share is a switch with Undo, not a dialog. The files are not touched. Delete keeps both
+  of its dialogs.

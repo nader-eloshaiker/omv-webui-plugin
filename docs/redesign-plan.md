@@ -181,7 +181,7 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 | 2. Visual foundation and three directions | done: `f58cedd`                                                                                        |
 | 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                             |
 | 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                   |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS done; shared folders prototyped |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS done; shared folders agreed, to build |
 | 6. Process change                         | in force from now                                                                                      |
 | 7. Remaining domains                      | waiting on 5                                                                                           |
 
@@ -259,6 +259,6 @@ relying on those three.
   are the prototypes approved on 2026-11-28 (`folders-table`, `add-folder`). The spec's section 7 has
   five points for the owner to agree before the build starts.
 
-Next: the owner's answer on the shared folders prototypes, then their build. After them, in the order
+Next: build shared folders as agreed ([design/redesign-shares.md](design/redesign-shares.md)). After them, in the order
 of step 5: users and groups (with home folders), services, network, logs and processes, and the
 account pages.

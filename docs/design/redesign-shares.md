@@ -1,6 +1,6 @@
 # Shared folders: design spec (redesign step 5)
 
-Status (2026-12-06): **prototyped, waiting for the owner** (plan step 6). The prototypes:
+Status (2026-12-06): **agreed by the owner** (journal, 2026-12-06), with the five points of 7; to build. The prototypes:
 `/ui/lab?screen=shares-pictures`, `screen=shares-folder` (a folder's page in its states and
 dialogs), and the two the owner approved on 2026-11-28, `screen=add-folder` (Add a shared folder)
 and `screen=folders-table` (the list). Section 7 lists what the owner is asked to agree.
