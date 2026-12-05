@@ -16,11 +16,11 @@ catalogs:
     react-dom: ^19.3.0
     # Preferences only (UI-13): the theme choice. Never server data or the session.
     zustand: ^5.0.15
-    "@types/react": ^19.3.0
+    "@types/react": ^19.3.3
     "@types/react-dom": ^19.3.0
 
   tanstack:
-    "@tanstack/react-query": ^5.104.0
+    "@tanstack/react-query": ^5.108.4
     "@tanstack/react-router": ^1.170.41
     "@tanstack/router-plugin": ^1.168.42
 
@@ -30,8 +30,8 @@ catalogs:
     "@base-ui/react": ^1.8.0
     class-variance-authority: ^0.7.1
     clsx: ^2.1.1
-    lucide-react: ^1.49.0
-    tailwind-merge: ^3.7.0
+    lucide-react: ^1.81.0
+    tailwind-merge: ^3.7.1
 
   forms:
     valibot: ^1.5.0
@@ -41,25 +41,25 @@ catalogs:
   # (pnpm test:browser:lab). Pinned to a release that had been public for a week when it was added.
   # react-is is its peer dependency, kept at React's own version.
   charts:
-    recharts: 3.11.0
+    recharts: 3.11.1
     react-is: ^19.3.0
 
   # Every user-facing string comes from a catalogue (docs/02, "i18n").
   i18n:
-    i18next: ^26.4.2
-    react-i18next: ^17.0.15
+    i18next: ^27.2.9
+    react-i18next: ^18.0.3
 
   api:
-    msw: ^3.0.3
-    orval: ^8.26.0
-    "@redocly/cli": ^2.48.0
+    msw: ^3.0.8
+    orval: ^8.49.0
+    "@redocly/cli": ^2.84.0
 
   testing:
     # Above the reference's ^20.14.5: versions up to 21.0.3 carry two high advisories (pnpm audit).
     happy-dom: ^21.0.4
-    jsdom: ^30.1.1
-    vitest: ^5.0.4
-    "@testing-library/jest-dom": ^7.0.1
+    jsdom: ^31.0.1
+    vitest: ^5.1.2
+    "@testing-library/jest-dom": ^8.0.0
     "@testing-library/react": ^16.3.3
     "@testing-library/user-event": ^14.6.7
     # The browser test (pnpm test:browser): the production build under the nginx snippet's headers.
@@ -67,14 +67,14 @@ catalogs:
     "@playwright/test": ^1.63.0
     # Accessibility rules (WCAG 2.2 AA) run inside the Playwright browser over the component stories.
     # No install script. Pinned to a release that had been public for a week when it was added.
-    "@axe-core/playwright": 4.14.0
+    "@axe-core/playwright": 4.14.1
 
   # Development only: the component review surface. Nothing from it reaches the product bundle.
   storybook:
-    storybook: ^10.6.7
-    "@storybook/react-vite": ^10.6.7
-    "@storybook/addon-docs": ^10.6.7
-    "@storybook/addon-themes": ^10.6.7
+    storybook: ^10.6.9
+    "@storybook/react-vite": ^10.6.9
+    "@storybook/addon-docs": ^10.6.9
+    "@storybook/addon-themes": ^10.6.9
 
   style:
     tailwindcss: ^4.3.3
@@ -87,9 +87,9 @@ catalogs:
     "@fontsource-variable/roboto-mono": ^5.3.0
 
   build:
-    typescript: ~6.0.2
-    vite: ^8.3.2
-    "@types/node": ^26.6.4
+    typescript: ~7.0.2
+    vite: ^8.4.0
+    "@types/node": ^26.6.11
     "@vitejs/plugin-react": ^6.1.1
 
   lint:
@@ -100,8 +100,8 @@ catalogs:
     globals: ^17.13.0
     prettier: ^3.9.9
     prettier-plugin-organize-imports: ^4.3.0
-    typescript-eslint: ^8.71.0
-    "@eslint-react/eslint-plugin": ^5.23.3
+    typescript-eslint: ^8.74.0
+    "@eslint-react/eslint-plugin": ^5.30.6
     "@eslint/js": ^10.0.1
 
 # Security fixes for development-only dependencies, scoped to the path that brings them in. Remove
