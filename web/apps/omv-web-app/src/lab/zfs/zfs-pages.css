@@ -1,0 +1,729 @@
+/* The ZFS list, a pool's page and a file system's page, prototyped (docs/design/redesign-zfs.md 2, 3
+   and 5). Development only (UI-11): the lab's files are not a Tailwind source, so the layout the
+   library's props do not give lives here, on the system's tokens, as the RAID prototypes' does. Each
+   width rule follows the table's own width (its frame is a container), as the library's stacking does. */
+
+/* ---- The title and the summary (2) --------------------------------------------------------- */
+
+.lzp-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lzp-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-foreground);
+}
+.lzp-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-pair) 24px;
+}
+.lzp-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 0.4em;
+  max-width: 46rem;
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--theme-muted-foreground);
+}
+.lzp-summary-lead {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lzp-summary-problem {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 600;
+}
+.lzp-summary-problem [data-icon],
+.lzp-summary-problem svg {
+  align-self: center;
+}
+.lzp-summary-problem[data-status="critical"] {
+  color: var(--theme-critical-label);
+}
+.lzp-summary-problem[data-status="warning"] {
+  color: var(--theme-warning-label);
+}
+.lzp-read-at {
+  display: flex;
+  align-items: center;
+  gap: var(--space-pair);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lzp-intro {
+  max-width: 65ch;
+  color: var(--theme-muted-foreground);
+}
+.lzp-muted {
+  color: var(--theme-muted-foreground);
+}
+.lzp-small {
+  font-size: var(--text-sm);
+}
+.lzp-prose {
+  max-width: 65ch;
+}
+
+/* ---- The list's table (2) ------------------------------------------------------------------ */
+
+/* Wide, the reason sits under the status word; stacked, it is a line of its own. */
+@container (min-width: 40rem) {
+  .lzp-stacked-only {
+    display: none;
+  }
+  .lzp-row td {
+    vertical-align: top;
+  }
+  .lzp-status-cell {
+    min-width: 10rem;
+  }
+}
+@container (max-width: 40rem) {
+  .lzp-wide-only {
+    display: none;
+  }
+}
+.lzp-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.lzp-glyph {
+  display: flex;
+  flex: none;
+  height: 30px;
+  align-items: center;
+}
+.lzp-glyph svg {
+  height: 30px;
+  width: auto;
+}
+.lzp-identity-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  min-width: 0;
+}
+.lzp-name {
+  align-self: flex-start;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--theme-foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--theme-border-control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+.lzp-name:hover,
+.lzp-row:hover .lzp-name {
+  color: var(--theme-link);
+  text-decoration-color: currentColor;
+}
+.lzp-layout {
+  min-width: 8rem;
+  max-width: 9.5rem;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzp-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+}
+.lzp-ok-word {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzp-why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  max-width: 14rem;
+  font-size: var(--text-sm);
+}
+.lzp-row-progress {
+  width: 100%;
+  max-width: 12rem;
+}
+/* Wide, the words stand under the small picture; stacked, beside it. */
+.lzp-disks-line {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px 12px;
+}
+.lzp-disks-line > span {
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+@container (max-width: 40rem) {
+  .lzp-disks-line {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+.lzp-space {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.lzp-space-figures {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@container (max-width: 40rem) {
+  .lzp-space-figures {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+  }
+}
+/* Inline, so the commas and "and" between the names keep their spaces and wrap as a sentence. */
+.lzp-holds {
+  display: block;
+  max-width: 13rem;
+  line-height: 1.6;
+}
+.lzp-holds button {
+  text-align: start;
+  white-space: nowrap;
+}
+.lzp-holds-none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+.lzp-holds-none button {
+  text-align: start;
+}
+.lzp-icon {
+  flex: none;
+  color: var(--theme-muted-foreground);
+}
+.lzp-check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.lzp-check .lzp-check-advice {
+  white-space: normal;
+  max-width: 10rem;
+}
+@container (max-width: 40rem) {
+  .lzp-holds {
+    max-width: none;
+  }
+  .lzp-holds-none {
+    flex-direction: row;
+    flex-wrap: wrap;
+    column-gap: 12px;
+  }
+  .lzp-check .lzp-check-advice {
+    max-width: none;
+  }
+}
+
+/* ---- No pool yet (2) ----------------------------------------------------------------------- */
+
+.lzp-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-group) 48px;
+  padding: 8px 0;
+}
+.lzp-empty-picture {
+  flex: none;
+  max-width: 100%;
+  padding: 28px 32px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--theme-muted);
+}
+.lzp-empty-words {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 34rem;
+}
+.lzp-empty-title {
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  line-height: var(--text-section--line-height);
+  color: var(--theme-foreground);
+}
+.lzp-empty-action {
+  margin-top: var(--space-pair);
+  margin-bottom: var(--space-pair);
+}
+
+/* ---- The footer ---------------------------------------------------------------------------- */
+
+.lzp-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  font-size: var(--text-sm);
+}
+.lzp-footer-classic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+
+/* ---- A pool's page and a file system's page: the header (3.1, 5.1) ------------------------- */
+
+.lzp-aside {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  padding: 24px 24px 18px;
+}
+.lzp-answer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 65ch;
+}
+.lzp-answer {
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--theme-foreground);
+}
+.lzp-answer-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: 4px;
+  font-weight: 600;
+  vertical-align: top;
+}
+.lzp-answer-word [data-icon] {
+  align-self: center;
+}
+.lzp-answer-word[data-status="critical"] {
+  color: var(--theme-critical-label);
+}
+.lzp-answer-word[data-status="warning"] {
+  color: var(--theme-warning-label);
+}
+.lzp-answer-word[data-status="ok"] {
+  color: var(--theme-ok-label);
+}
+.lzp-answer-pool {
+  display: block;
+  margin-top: var(--space-line);
+  font-size: var(--text-base);
+}
+.lzp-answer-progress {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: var(--space-line);
+}
+.lzp-read {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lzp-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-pair) 20px;
+  font-size: var(--text-sm);
+}
+
+/* The file system's space under its answer: the bar the width of the text column. */
+.lzp-fs-space {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  width: 100%;
+  max-width: 40rem;
+  margin-top: var(--space-pair);
+}
+.lzp-fs-space [data-slot="pool-space-bar"] > svg {
+  width: 100%;
+}
+
+/* ---- What to do now (3.2) ------------------------------------------------------------------ */
+
+.lzp-named {
+  display: flow-root;
+  max-width: 65ch;
+}
+.lzp-named-drive {
+  position: relative;
+  float: inline-start;
+  display: flex;
+  margin-inline-end: 16px;
+  margin-bottom: 4px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--theme-surface);
+}
+.lzp-named-words {
+  display: block;
+}
+.lzp-named-words strong {
+  font-weight: 700;
+  color: var(--theme-foreground);
+  white-space: nowrap;
+}
+.lzp-notice-aside {
+  max-width: 65ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* ---- Sections ------------------------------------------------------------------------------ */
+
+.lzp-holds-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+}
+.lzp-holds-section [data-slot="pool-space-bar"] > svg {
+  width: 100%;
+}
+.lzp-bar-wrap {
+  max-width: 44rem;
+}
+.lzp-fs-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lzp-disk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lzp-disk-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+}
+.lzp-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+}
+.lzp-path {
+  font-size: var(--text-xs);
+  color: var(--theme-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.lzp-slot {
+  flex: none;
+  width: 16px;
+  height: 20px;
+  border: 1.5px dashed var(--theme-critical-stroke);
+  border-radius: 3px;
+}
+.lzp-model {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.lzp-serial {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzp-role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+}
+.lzp-role-note {
+  max-width: 15rem;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzp-role-progress {
+  width: 8rem;
+}
+.lzp-actions-cell {
+  text-align: end;
+}
+.lzp-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@container (min-width: 40rem) {
+  .lzp-model {
+    min-width: 11rem;
+  }
+  .lzp-actions {
+    flex-wrap: nowrap;
+  }
+}
+@container (max-width: 40rem) {
+  .lzp-actions-cell {
+    text-align: start;
+  }
+  .lzp-actions {
+    justify-content: flex-start;
+  }
+}
+.lzp-table-notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  max-width: 65ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzp-after-table {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-group);
+}
+.lzp-blocked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pair) 16px;
+}
+.lzp-blocked-stack {
+  align-items: flex-start;
+}
+.lzp-blocked-why {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: var(--space-line);
+  max-width: 60ch;
+}
+.lzp-inline-links {
+  display: inline;
+}
+.lzp-details {
+  gap: var(--space-group);
+}
+.lzp-copy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lzp-check-last {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.lzp-check-last strong {
+  font-weight: 600;
+}
+
+/* ---- Snapshots (5.2) ----------------------------------------------------------------------- */
+
+.lzp-snap-picture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  padding: 20px 24px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--theme-muted);
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+}
+/* Right to left, so a strip wider than the screen opens at its right end; its content reads left to
+   right again. */
+.lzp-line-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  direction: rtl;
+  scrollbar-width: thin;
+}
+.lzp-line-inner {
+  direction: ltr;
+  width: max-content;
+}
+.lzp-line-scroll [data-slot="snapshot-line"] {
+  max-width: none;
+}
+@media (max-width: 40rem) {
+  .lzp-snap-picture {
+    padding: 16px 12px 14px;
+  }
+}
+.lzp-snap-take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pair) 16px;
+}
+.lzp-snap-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lzp-snap-name {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+.lzp-head-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+}
+.lzp-head-hint {
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+.lzp-taken {
+  font-size: var(--text-sm);
+  color: var(--theme-ok-label);
+}
+
+/* ---- Shared folders and settings (5.3) ----------------------------------------------------- */
+
+.lzp-shares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+}
+.lzp-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.lzp-share-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-lg);
+}
+.lzp-handover {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 60ch;
+}
+.lzp-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-section, 40px);
+  max-width: 40rem;
+}
+.lzp-setting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+}
+.lzp-setting-question {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lzp-setting-hint {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+/* The size field stands under the "Up to" card, aligned with its title (the card is a label, and a
+   field cannot sit inside one). */
+.lzp-size {
+  padding-inline-start: 34px;
+  max-width: 22rem;
+}
+.lzp-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pair) 16px;
+}
+.lzp-saved {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* ---- Confirmations (3.4, 5.2) -------------------------------------------------------------- */
+
+.lzp-dialog {
+  width: min(38rem, calc(100vw - 2rem));
+}
+/* flex: none, or the dialog's column squeezes it when the dialog is taller than the screen. */
+.lzp-dialog-picture {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  padding: 16px 12px 12px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted);
+  overflow: hidden;
+}
+.lzp-dialog-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 28px;
+}
+.lzp-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.lzp-dialog-list li::marker {
+  color: var(--theme-muted-foreground);
+}
+.lzp-dialog-note {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* Short figures and words that read badly broken: a size, "Not checked". */
+.lzp-nowrap {
+  white-space: nowrap;
+}
+.lzp-freed > span {
+  display: block;
+}
+.lzp-freed::marker {
+  color: var(--theme-muted-foreground);
+}

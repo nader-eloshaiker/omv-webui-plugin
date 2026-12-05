@@ -1,0 +1,216 @@
+/* The ZFS form prototypes' own layout (docs/design/redesign-zfs.md 4, 6, 7). Development only (UI-11):
+   the lab's files are not a Tailwind source, so a class only they use lives here, in the system's
+   semantic tokens, with the lz- prefix. */
+
+.lz-page {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.lz-questions {
+  display: flex;
+  flex-direction: column;
+}
+.lz-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The way past the questions, seen only when it has focus. */
+.lz-skip {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.lz-skip:focus-visible {
+  position: static;
+  width: auto;
+  height: auto;
+  margin-block-end: 16px;
+  align-self: flex-start;
+  padding: 4px 8px;
+  clip-path: none;
+  border-radius: var(--radius-sm);
+  color: var(--theme-link);
+  text-decoration: underline;
+}
+
+/* A refused answer's reason, under its question. */
+.lz-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--theme-critical-label);
+}
+
+/* A line of help under a question, at the reading measure. */
+.lz-help {
+  max-width: 65ch;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--theme-muted-foreground);
+}
+/* What the question says first when the disks call for it ("One disk cannot be protected."): body
+   size, so it is read before the cards. */
+.lz-lead {
+  max-width: 65ch;
+  margin: 0;
+  line-height: 1.5;
+  color: var(--theme-foreground);
+}
+.lz-lead strong,
+.lz-statement strong {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+
+/* A field that belongs to the chosen card ("Up to" and its size, "A file system" and its name):
+   drawn inside the card's ground and lined up with its words, but outside its label, so the card's
+   control and the field each keep their own name. */
+.lz-in-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 10px 16px 40px;
+  border-block-start: 0;
+}
+.lz-in-card[data-chosen] {
+  background: var(--theme-selected);
+}
+[data-density="compact"] .lz-in-card {
+  padding-block-end: 12px;
+}
+.lz-mono {
+  font-family: var(--font-mono);
+}
+
+/* The rail's heading and its run. */
+.lz-rail-heading {
+  margin: 0;
+  font-size: var(--text-section);
+  font-weight: var(--text-section--font-weight);
+  line-height: var(--text-section--line-height);
+  color: var(--theme-foreground);
+  outline: none;
+}
+.lz-done-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lz-done-mark {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--theme-ok-label);
+}
+.lz-rail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.lz-rail-text {
+  max-width: 60ch;
+  margin: 0;
+  line-height: 1.5;
+}
+.lz-rail-text strong {
+  font-weight: 600;
+}
+.lz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* The pool as it will be, at the top of Replace's rail: room above for the layout's word. */
+.lz-pool {
+  padding-block: 4px 8px;
+}
+/* The space bar at the top of Add a file system's rail. */
+.lz-space {
+  padding-block: 4px 4px;
+}
+.lz-space-caption {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lz-space-caption strong {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+
+/* The disk being replaced, stated (Replace, question 1). */
+.lz-statement-role {
+  font-weight: 600;
+}
+.lz-statement-role[data-tone="critical"] {
+  color: var(--theme-critical-label);
+}
+.lz-statement-role[data-tone="warning"] {
+  color: var(--theme-warning-label);
+}
+.lz-old-disk {
+  display: block;
+  padding-block-start: 3px;
+}
+
+/* "Settings this page chooses for you": text, not fields. */
+.lz-chosen-list {
+  display: flex;
+  max-width: 65ch;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0 4px 24px;
+  list-style: disc;
+  line-height: 1.5;
+  color: var(--theme-muted-foreground);
+}
+
+/* Disks that cannot be used. */
+.lz-cannot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 0 4px 24px;
+  list-style: none;
+}
+.lz-cannot > li {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 10px;
+}
+.lz-cannot-icon {
+  display: flex;
+  padding-block-start: 2px;
+  color: var(--theme-muted-foreground);
+}
+.lz-cannot-words {
+  display: flex;
+  min-width: 0;
+  max-width: 60ch;
+  flex-direction: column;
+  gap: 2px;
+}
+.lz-cannot-name {
+  font-weight: 500;
+}
+.lz-cannot-words p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lz-nowrap {
+  white-space: nowrap;
+}

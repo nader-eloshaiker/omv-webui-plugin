@@ -10,7 +10,8 @@
 // screen=guidance the guidance prototype (src/lab/guidance/GuidanceLab.tsx); screen=charts the
 // chart candidates (src/lab/charts-lab/ChartsLab.tsx); screen=welcome the first visit's welcome
 // candidates (src/lab/welcome/WelcomeLab.tsx); screen=raid-pictures, raid-list, raid-array, raid-create
-// and raid-add the RAID prototypes (src/lab/raid/RaidLab.tsx).
+// and raid-add the RAID prototypes (src/lab/raid/RaidLab.tsx); screen=zfs-pictures, zfs-list, zfs-pool,
+// zfs-create, zfs-replace, zfs-fs and zfs-fs-add the ZFS prototypes (src/lab/zfs/ZfsLab.tsx).
 import ChartsLab from "./charts-lab/ChartsLab.tsx";
 import { CHARTS_SCREENS } from "./charts-lab/states.ts";
 import NasMapLab from "./dashboard/NasMapLab.tsx";
@@ -27,6 +28,8 @@ import { TABLE_SCREENS } from "./tables/states.ts";
 import TablesLab from "./tables/TablesLab.tsx";
 import { WELCOME_SCREENS } from "./welcome/states.ts";
 import WelcomeLab from "./welcome/WelcomeLab.tsx";
+import { ZFS_SCREENS } from "./zfs/states.ts";
+import ZfsLab from "./zfs/ZfsLab.tsx";
 
 /**
  * The dashboard, form, table, motion, guidance, chart and welcome prototypes (rethink spec 8), each
@@ -48,6 +51,9 @@ export default function LabRoot() {
   }
   if (WELCOME_SCREENS.some((s) => s === screen)) {
     return <WelcomeLab />;
+  }
+  if (ZFS_SCREENS.some((s) => s === screen)) {
+    return <ZfsLab />;
   }
   if (RAID_SCREENS.some((s) => s === screen)) {
     return <RaidLab />;

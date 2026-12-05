@@ -9,12 +9,17 @@
 // blocks in the band instead of a BTRFS way's (`blocks`), and, for an array left empty, ends at the
 // array itself with no folders after it (`end="array"`).
 //
+// Create a ZFS pool (docs/design/redesign-zfs.md 4.1) draws the pool as its storage node and ends at
+// the file system it makes (`nodes`), drawn solid once enough is chosen, where Add storage ends at the
+// shared folders it only leads to.
+//
 // aria-hidden: the summary beside it says the same in words. JSX from props, never an SVG string
 // (UI-2); the words are given translated, and a device's name is drawn as text.
 import {
   DrivePicture,
   Icon,
   type DrivePictureShape,
+  type IconName,
 } from "@omv-webui/react-ui-components";
 import type { ReactNode } from "react";
 import type { BtrfsProfile } from "../../filesystems/storageChoices.ts";
@@ -124,6 +129,7 @@ export function StoragePicture({
   live,
   words,
   end = "folders",
+  nodes,
 }: Band & {
   several: boolean;
   /** The chosen devices, in the order listed. */
@@ -138,6 +144,11 @@ export function StoragePicture({
    * empty, drawn as itself, with nothing after it.
    */
   end?: "folders" | "array";
+  /**
+   * The nodes' icons when they are not Add storage's or RAID's: the storage node's, and the end
+   * node's with whether the form makes it (solid once `ready`) or only leads to it (faint).
+   */
+  nodes?: { storage: IconName; end: IconName; endMade: boolean };
 }) {
   const lightRef = useTravellingLight(live);
   const [first] = devices;
@@ -281,7 +292,7 @@ export function StoragePicture({
         y={MID}
         w={56}
         h={48}
-        icon={folders ? "file-system" : "raid-array"}
+        icon={nodes?.storage ?? (folders ? "file-system" : "raid-array")}
         state={ready ? "on" : "new"}
       />
       <text
@@ -306,8 +317,8 @@ export function StoragePicture({
             y={MID}
             w={44}
             h={38}
-            icon="shared-folder"
-            state="off"
+            icon={nodes?.end ?? "shared-folder"}
+            state={nodes?.endMade ? (ready ? "on" : "new") : "off"}
           />
           <text x={358} y={MID + 36} textAnchor="middle" className={FACT}>
             {words.ready[0]}

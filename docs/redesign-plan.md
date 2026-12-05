@@ -224,6 +224,11 @@ twenty habits of generated design. Done on `main`:
   first which array needs the person; an array's page is composed as a disk's, with "What to do now"
   as numbered steps that end in their buttons; Create a RAID array is Add storage's form with one
   more question, and Add a disk follows it. Prototyped in the lab and agreed (journal, 2026-12-04).
+- **ZFS** ([design/redesign-zfs.md](design/redesign-zfs.md)), **agreed, being built**
+  (journal, 2026-12-05): a pool drawn as its disks standing in a basin (`PoolPicture`, built from the RAID
+  picture's `ArrayGroup`), its space as one bar split by file system (`PoolSpaceBar`), and a file
+  system's snapshots as points on a line that ends in Now (`SnapshotLine`). The lab shows them at
+  `/ui/lab?screen=zfs-pictures` and the six screens after it.
 
 Open (2026-12-04): `pnpm test:browser` had stopped at sign-in since the dashboard redesign; the
 fixtures now pass it. Ten still fail on what earlier slices changed and the tests did not follow:
