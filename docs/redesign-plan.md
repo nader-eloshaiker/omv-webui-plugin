@@ -228,7 +228,11 @@ twenty habits of generated design. Done on `main`:
   2026-12-05) and built: a pool drawn as its disks standing in a basin (`PoolPicture`, built from the RAID
   picture's `ArrayGroup`), its space as one bar split by file system (`PoolSpaceBar`), and a file
   system's snapshots as points on a line that ends in Now (`SnapshotLine`). The lab shows them at
-  `/ui/lab?screen=zfs-pictures` and the six screens after it.
+  `/ui/lab?screen=zfs-pictures` and the six screens after it. Merged (#46).
+
+Open (2026-12-05): breadcrumbs show only the parent page, so Replace a disk reads "tank" where the
+spec asks for "ZFS › tank". `e2e/vm/zfs.vm.spec.ts` was updated from the code and not yet run on the
+VM.
 
 Open (2026-12-04): `pnpm test:browser` had stopped at sign-in since the dashboard redesign; the
 fixtures now pass it. Eight still fail (ZFS's two were fixed with its redesign) on what earlier slices changed and the tests did not follow:
@@ -248,5 +252,5 @@ system's mount entry, the sign-in with a second factor, and the 401 when signed 
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: ZFS (its create form reuses the RAID form's pieces and erase dialog), shared folders, users and
+Next: the remaining pages in the order of step 5: shared folders, users and
 groups, services, network, logs and processes, and the account pages.
