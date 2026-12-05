@@ -175,15 +175,15 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 
 ## Status
 
-| Step                                      | State                                            |
-| ----------------------------------------- | ------------------------------------------------ |
-| 1. Network slice finished and merged      | done: #20, `1a7181a`                             |
-| 2. Visual foundation and three directions | done: `f58cedd`                                  |
-| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                       |
-| 4. Design system rewrite                  | done: #28, `08eeaa8`                             |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage and RAID done |
-| 6. Process change                         | in force from now                                |
-| 7. Remaining domains                      | waiting on 5                                     |
+| Step                                      | State                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                   |
+| 2. Visual foundation and three directions | done: `f58cedd`                                                                                        |
+| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                             |
+| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                   |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS done; shared folders prototyped |
+| 6. Process change                         | in force from now                                                                                      |
+| 7. Remaining domains                      | waiting on 5                                                                                           |
 
 Step 5 so far (2026-11-28): after the owner rejected the first reskin, the dashboard, the forms and
 the tables were redesigned in [design/redesign-rethink.md](design/redesign-rethink.md) and
@@ -252,5 +252,13 @@ system's mount entry, the sign-in with a second factor, and the 401 when signed 
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: shared folders, users and
-groups, services, network, logs and processes, and the account pages.
+- **Shared folders** ([design/redesign-shares.md](design/redesign-shares.md)), prototyped
+  (2026-12-06) and waiting for the owner: a folder drawn as the path from its storage to the people who
+  open it, cut where it breaks (`ReachPicture`), and a folder's page with one save bar. The lab shows
+  them at `/ui/lab?screen=shares-pictures` and `screen=shares-folder`; the list and Add a shared folder
+  are the prototypes approved on 2026-11-28 (`folders-table`, `add-folder`). The spec's section 7 has
+  five points for the owner to agree before the build starts.
+
+Next: the owner's answer on the shared folders prototypes, then their build. After them, in the order
+of step 5: users and groups (with home folders), services, network, logs and processes, and the
+account pages.

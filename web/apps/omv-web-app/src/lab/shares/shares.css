@@ -1,0 +1,377 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The shared folder prototypes (docs/design/redesign-shares.md). Development only (UI-11). */
+
+/* ─── The reach picture ───────────────────────────────────────────────────────────────────────── */
+.sh-reach-box {
+  container-type: inline-size;
+  width: 100%;
+}
+.sh-reach-row {
+  display: none;
+}
+.sh-reach-column {
+  display: flex;
+  justify-content: center;
+}
+@container (min-width: 25rem) {
+  .sh-reach-row {
+    display: block;
+  }
+  .sh-reach-column {
+    display: none;
+  }
+}
+.lf-picture.sh-reach {
+  max-width: 30rem;
+  margin-inline: auto;
+}
+.lf-picture.sh-reach[data-orient="column"] {
+  max-width: 21rem;
+}
+.sh-reach .lf-pic-label {
+  font-size: 12px;
+}
+.sh-reach .lf-pic-fact {
+  font-size: 11px;
+}
+.sh-reach .sh-pic-folder {
+  font-size: 13px;
+}
+.sh-reach .lf-avatar text {
+  font-size: 10px;
+}
+/* Everything after a cut is the part no computer reaches. */
+.sh-after-cut {
+  opacity: 0.4;
+}
+.sh-cut-gap {
+  fill: var(--ground, var(--theme-page));
+}
+.sh-cut-mark {
+  fill: var(--ground, var(--theme-page));
+  stroke-width: 1.75;
+}
+.sh-cut[data-tone="critical"] .sh-cut-mark,
+.sh-cut[data-tone="critical"] .sh-cut-x {
+  stroke: var(--theme-critical-stroke);
+}
+.sh-cut[data-tone="muted"] .sh-cut-mark,
+.sh-cut[data-tone="muted"] .sh-cut-x {
+  stroke: var(--theme-muted-foreground);
+}
+.sh-cut-x {
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.sh-cut-word {
+  font-size: 11px;
+  font-weight: 600;
+}
+.sh-cut[data-tone="critical"] .sh-cut-word {
+  fill: var(--theme-critical-label);
+}
+.sh-cut[data-tone="muted"] .sh-cut-word {
+  fill: var(--theme-muted-foreground);
+}
+[data-pending] > .lf-line .lf-line-draw,
+.lf-people[data-pending] ~ .lf-line .lf-line-draw {
+  stroke: var(--theme-pending-stroke);
+}
+.sh-reach .lf-pic-fact[data-pending] {
+  fill: var(--theme-pending-label);
+  font-weight: 600;
+}
+.lf-avatar-ghost[data-nobody] {
+  stroke: var(--theme-warning-stroke);
+  stroke-width: 1.5;
+}
+.sh-reach .lf-pic-label[data-nobody] {
+  fill: var(--theme-warning-label);
+}
+
+/* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
+.lzs-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 20px;
+}
+.lzs-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 18px 14px;
+}
+.lzs-figure figcaption {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzs-figure figcaption strong {
+  color: var(--theme-foreground);
+  font-weight: 600;
+}
+
+/* ─── A folder's page ─────────────────────────────────────────────────────────────────────────── */
+.lzs-plate {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  padding: 18px 16px 12px;
+}
+@media (min-width: 64rem) {
+  .lzs-plate {
+    width: 31rem;
+  }
+}
+.lzs-addresses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: var(--space-line);
+}
+.lzs-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.lzs-address-where {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzs-address code {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+  overflow-wrap: anywhere;
+}
+.lzs-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-pending-label);
+  font-weight: 600;
+}
+.lzs-pending::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--theme-pending);
+}
+.lzs-heading-mark {
+  margin-inline-start: 10px;
+  font-size: var(--text-sm);
+}
+.lzs-who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  max-width: 44rem;
+}
+.lzs-who[data-flagged] .lf-rows {
+  border-block-color: var(--theme-critical-stroke);
+}
+.lzs-flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-weight: 500;
+  color: var(--theme-critical-label);
+}
+.lzs-flag svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--theme-critical-stroke);
+}
+.lzs-warn-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.lzs-warn-line svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--theme-warning-stroke);
+}
+.lzs-row-changed {
+  font-size: var(--text-xs);
+  color: var(--theme-muted-foreground);
+}
+.lzs-settings {
+  display: flex;
+  flex-direction: column;
+  max-width: 44rem;
+}
+.lzs-settings .lf-setting {
+  padding-block: 14px;
+}
+.lzs-subsettings {
+  margin-inline-start: 0;
+  padding-inline-start: 16px;
+  border-inline-start: 2px solid var(--theme-border);
+}
+.lzs-nfs-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 14px;
+  padding-block: 12px;
+  border-block-start: 1px solid var(--theme-border);
+}
+@container (max-width: 34rem) {
+  .lzs-nfs-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .lzs-nfs-row > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+.lzs-nfs-glyph {
+  color: var(--theme-muted-foreground);
+}
+.lzs-nfs-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lzs-nfs-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lzs-section-body {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+}
+.lzs-gone-rows {
+  display: flex;
+  flex-direction: column;
+  max-width: 44rem;
+}
+.lzs-gone-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--theme-border);
+}
+.lzs-gone-row:first-child {
+  border-block-start: 0;
+}
+@container (max-width: 34rem) {
+  .lzs-gone-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .lzs-gone-row > :last-child {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+.lzs-gone-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-muted-foreground);
+}
+.lzs-gone-row[data-warn] .lzs-gone-icon {
+  color: var(--theme-warning-stroke);
+}
+.lzs-gone-title {
+  font-weight: 600;
+}
+.lzs-gone-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzs-blocked {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+
+/* ─── The save bar ────────────────────────────────────────────────────────────────────────────── */
+.lzs-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: var(--space-section);
+  padding: 12px 16px;
+  border: 1px solid var(--theme-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--theme-surface);
+  box-shadow: var(--theme-shadow-raised);
+  animation: lzs-rise var(--duration-slow) var(--ease-settle) both;
+}
+@keyframes lzs-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+[data-motion="reduced"] .lzs-savebar {
+  animation: none;
+}
+.lzs-savebar[data-refused] {
+  border-color: var(--theme-critical-stroke);
+}
+.lzs-savebar-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 60ch;
+}
+.lzs-savebar-count {
+  font-weight: 600;
+}
+.lzs-savebar-what {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzs-savebar-buttons {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+/* ─── Dialogs ─────────────────────────────────────────────────────────────────────────────────── */
+.lzs-dialog-facts {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzs-dialog-facts code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+  color: var(--theme-foreground);
+}
+
+.lf-picture.sh-reach.lzs-kept {
+  max-width: 20rem;
+}
+
+.lzs-nfs-more {
+  padding-block: 12px;
+  border-block-start: 1px solid var(--theme-border);
+}
