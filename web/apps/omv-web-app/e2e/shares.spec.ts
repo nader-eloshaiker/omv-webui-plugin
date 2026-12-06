@@ -99,7 +99,7 @@ function askedBefore(
   ).toContain(first);
 }
 
-test("the list answers first which folder cannot be reached, and its quick filters narrow it", async ({
+test("the list answers first which folder cannot be opened, and its quick filters narrow it", async ({
   page,
   rpc,
 }) => {
@@ -107,9 +107,9 @@ test("the list answers first which folder cannot be reached, and its quick filte
   await page.goto("/ui/storage/shared-folders");
   const summary = page
     .getByRole("status")
-    .filter({ hasText: "shared folders cannot be reached." });
+    .filter({ hasText: "shared folders cannot be opened." });
   await expect(summary).toContainText(
-    "1 of 4 shared folders cannot be reached.",
+    "1 of 4 shared folders cannot be opened.",
     LONG,
   );
   await expect(summary).toContainText(
@@ -488,7 +488,7 @@ test("adds a shared folder from its four questions, to its result", async ({
     .getByRole("radio", { name: copy.shareWho.rw, exact: true })
     .click();
 
-  // 4. How will computers reach it? Windows and Mac on, Linux off, guests kept out.
+  // 4. How do computers open it? Windows and Mac on, Linux off, guests kept out.
   const smb = page.getByRole("switch", {
     name: new RegExp(`^${copy.addShare.how.smb}`),
   });

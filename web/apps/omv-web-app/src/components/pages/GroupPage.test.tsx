@@ -38,7 +38,7 @@ const level = async (folder: string, access: string) =>
   within(
     await screen.findByRole(
       "radiogroup",
-      { name: new RegExp(`may do in .?${folder}.?$`) },
+      { name: new RegExp(`can do in .?${folder}.?$`) },
       LONG,
     ),
   ).getByRole("radio", { name: access });
@@ -145,7 +145,7 @@ describe("a group's page (9)", () => {
     expect(
       (
         await screen.findAllByText(
-          /Saved\. The NAS also lists Windows and Mac sharing/,
+          /Saved\. Apply the changes so connected computers see them/,
           {},
           LONG,
         )
@@ -179,13 +179,7 @@ describe("a group's page (9)", () => {
     await user.click(await level("Kids", "No access"));
     await user.click(saveButton());
     expect(
-      (
-        await screen.findAllByText(
-          /would be left with nobody who can open it/,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/nobody could then open/, {}, LONG)).length,
     ).toBeGreaterThan(0);
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
@@ -207,11 +201,7 @@ describe("a group's page (9)", () => {
     await user.click(box("sam"));
     await user.click(saveButton());
     expect(
-      await screen.findByText(
-        /was changed elsewhere since you opened this page/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Someone else changed/, {}, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
     expect(
@@ -283,7 +273,7 @@ describe("deleting a group (11)", () => {
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
-    expect(dialog).toHaveTextContent(/are taken out of it/);
+    expect(dialog).toHaveTextContent(/leave the group and lose its access/);
     expect(dialog).toHaveTextContent(/Photos.? \(Read and write\)/);
     const off = within(dialog).getByRole("checkbox", {
       name: /Also take .?family.? off the access lists of 2 shared folders/,
@@ -294,7 +284,7 @@ describe("deleting a group (11)", () => {
     );
     expect(
       await screen.findByText(
-        /was deleted\. Its members are still on the NAS\./,
+        /is deleted\. Its members stay on the NAS\./,
         {},
         LONG,
       ),
@@ -341,9 +331,7 @@ describe("deleting a group (11)", () => {
       { name: "Put the members back" },
       LONG,
     );
-    expect(dialog).toHaveTextContent(
-      /Everyone was taken out of .?family.?, but it was not deleted\./,
-    );
+    expect(dialog).toHaveTextContent(/family.? is empty, but not deleted\./);
     const emptied = paramsOf("UserMgmt.setGroup")[0];
     expect(emptied?.members).toEqual([]);
     await user.click(putBack);
@@ -355,13 +343,8 @@ describe("deleting a group (11)", () => {
       (paramsOf("UserMgmt.setGroup")[1]?.members as string[]).length,
     ).toBeGreaterThan(0);
     expect(
-      (
-        await screen.findAllByText(
-          /were put back\. It was not deleted\./,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/are back\. It is not deleted\./, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
   });
 });

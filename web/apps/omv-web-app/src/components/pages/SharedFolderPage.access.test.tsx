@@ -113,7 +113,7 @@ describe("saving access (3.3, 3.7)", () => {
     await user.click(saveButton());
     expect(
       await screen.findByText(
-        /Choose who can open .?Photos.? first\. It is shared with Windows and Mac computers/,
+        /^Choose who can open .?Photos.? first\.$/,
         {},
         LONG,
       ),
@@ -140,11 +140,7 @@ describe("saving access (3.3, 3.7)", () => {
 
     await user.click(saveButton());
     expect(
-      await screen.findByText(
-        /was changed elsewhere since you opened this page/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Someone else changed/, {}, LONG),
     ).toBeVisible();
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
     expect(choose("sam", "Read only")).toBeChecked();
@@ -201,7 +197,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     const { user } = await folderPage("sharesStale");
     expect(
       await screen.findByText(
-        /2 entries for accounts that are not on this list will be removed when you save: .old-user., .old-team.\./,
+        /Saving removes 2 entries for deleted accounts: .old-user., .old-team.\./,
         {},
         LONG,
       ),
@@ -232,7 +228,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     await folderPage("sharesNoUsers", PHOTOS);
     expect(
       await screen.findByText(
-        /There is nobody on this NAS yet apart from the built-in admin account/,
+        /This NAS has only the built-in admin account/,
         {},
         LONG,
       ),
@@ -250,11 +246,7 @@ describe("what the rows show (3.3, 0.4)", () => {
       },
     });
     expect(
-      await screen.findByText(
-        "Could not read the people and groups on this NAS.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read the people and groups.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Directory unreachable.")).toBeVisible();
     expect(

@@ -63,13 +63,12 @@ function rememberingSetting(first: {
 /** The answer, in its own paragraph (the picture beside it repeats some words, drawn). */
 const stateLine = () =>
   screen.getByText(
-    /Home folders are off|Each person has|Home folders are on|People cannot reach/,
+    /Home folders are off|Each person has|Home folders are on|People cannot open/,
     { selector: "p" },
   );
 
 /** The answer's pending line (users 0.4). */
-const PENDING_LINE =
-  "Saved. Windows and Mac computers see the change when you apply it.";
+const PENDING_LINE = "Saved. Windows and Mac computers see it after you apply.";
 
 const isInformation = (body: { service?: unknown; method?: unknown }) =>
   body.service === "System" && body.method === "getInformation";
@@ -134,11 +133,7 @@ describe("the home folders page: states (12.7)", () => {
       userMgmtGetSettings: { status: 500, message: "Database locked." },
     });
     expect(
-      await screen.findByText(
-        "Could not read whether home folders are on.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read if home folders are on.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Database locked.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -161,13 +156,13 @@ describe("the home folders page: states (12.7)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("is on in a shared folder that no longer exists: Unknown, and the off button only", async () => {
+  it("is on in a shared folder that does not exist: Unknown, and the off button only", async () => {
     await homePage("sharesSome", {
       userMgmtGetSettings: onIn("00000000-0000-4000-8000-0000000002ff"),
     });
     expect(
       await screen.findByText(
-        "Home folders are on, but their shared folder no longer exists.",
+        "Home folders are on, but their shared folder does not exist.",
         {},
         LONG,
       ),
@@ -186,7 +181,7 @@ describe("the home folders page: states (12.7)", () => {
   it("is on in a folder, with its link, the move line and the classic link", async () => {
     await homePage("sharesSome", { userMgmtGetSettings: onIn(PHOTOS) });
     await screen.findByText(
-      /Each person has a private home folder in/,
+      /Each person has a private folder in/,
       { selector: "p" },
       LONG,
     );
@@ -196,7 +191,7 @@ describe("the home folders page: states (12.7)", () => {
       }),
     ).toHaveAttribute("href", `/ui/storage/shared-folders/${PHOTOS}`);
     expect(
-      screen.getByText(/To stop using home folders, turn them off\./),
+      screen.getByText(/^Turning them off keeps their files in/),
     ).toBeVisible();
     expect(
       screen.getByRole("link", {
@@ -205,17 +200,17 @@ describe("the home folders page: states (12.7)", () => {
     ).toHaveAttribute("href", "/#/usermgmt/settings");
     // SMB is on in this story, and does not share home folders.
     expect(
-      screen.getByText(/Windows and Mac computers can open home folders: no\./),
+      screen.getByText(/Windows and Mac computers cannot open home folders\./),
     ).toBeVisible();
   });
 
-  it("says when the folder that holds them cannot be reached", async () => {
+  it("says when the folder that holds them cannot be opened", async () => {
     await homePage("sharesBroken", {
       userMgmtGetSettings: onIn(folderUuid(3)),
     });
     expect(
       await screen.findByText(
-        /People cannot reach their home folders: /,
+        /People cannot open their home folders/,
         { selector: "p" },
         LONG,
       ),
@@ -254,7 +249,7 @@ describe("which shared folders may hold them (12.4)", () => {
     await homePage("sharesNone");
     expect(
       await screen.findByText(
-        "No shared folder can hold home folders yet.",
+        "No shared folder can hold home folders.",
         {},
         LONG,
       ),
@@ -307,12 +302,12 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        /A private folder named after each person is made in/,
+        /get a private folder in|gets a private folder in/,
       ),
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "If a person already has a home folder elsewhere, its files are moved into the new one.",
+        "Files in an existing home folder move to the new one.",
       ),
     ).toBeVisible();
     // A plain confirmation: focus starts on Cancel.
@@ -344,7 +339,7 @@ describe("turning them on (12.5)", () => {
       ),
     ).toBeVisible();
     await screen.findByText(
-      /Each person has a private home folder in/,
+      /Each person has a private folder in/,
       { selector: "p" },
       LONG,
     );
@@ -371,7 +366,7 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Some home folders may already be set up. Turning them on again finishes the rest.",
+        "Some home folders are possibly set up. Turn them on again to finish.",
       ),
     ).toBeVisible();
   });
@@ -394,7 +389,7 @@ describe("turning them on (12.5)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Turn on" }));
     expect(
       await within(dialog).findByText(
-        "Could not tell whether home folders were turned on.",
+        "Cannot tell if home folders are on.",
         {},
         LONG,
       ),
@@ -426,19 +421,11 @@ describe("turning them on (12.5)", () => {
     elsewhere = true;
     await user.click(within(dialog).getByRole("button", { name: "Turn on" }));
     expect(
-      await screen.findByText(
-        "Home folders were changed elsewhere since you opened this page.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Someone else changed home folders.", {}, LONG),
     ).toBeVisible();
     // The page shows the setting as it is now.
     expect(
-      await screen.findByText(
-        /Each person has a private home folder in/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Each person has a private folder in/, {}, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.setSettings")).toHaveLength(0);
   });
@@ -534,7 +521,7 @@ describe("the pending mark against readings from before the save (12.3)", () => 
       LONG,
     );
     await screen.findByText(
-      /Each person has a private home folder in/,
+      /Each person has a private folder in/,
       { selector: "p" },
       LONG,
     );
@@ -566,11 +553,11 @@ describe("turning them off (12.6)", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByText("Turn off home folders?")).toBeVisible();
     expect(
-      within(dialog).getByText(/The folders and every file in them stay in/),
+      within(dialog).getByText(/The folders and files stay in/),
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Programs that keep files in a person's home folder, such as an add-on, stop finding them.",
+        "Programs that keep files in home folders, such as add-ons, cannot find them.",
       ),
     ).toBeVisible();
     expect(
@@ -587,13 +574,13 @@ describe("turning them off (12.6)", () => {
     });
     expect(
       await screen.findByText(
-        /^Home folders are off\. Their files are still in .?Photos.?\.$/,
+        /^Home folders are off\. Their files stay in .?Photos.?\.$/,
         {},
         LONG,
       ),
     ).toBeVisible();
     await screen.findByText(
-      /Home folders are off\. People have no/,
+      /Home folders are off: people have no/,
       { selector: "p" },
       LONG,
     );

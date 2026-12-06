@@ -102,7 +102,7 @@ describe("ShareAccessChoice on a new folder", () => {
     );
 
     await user.click(card(/^Everyone can read; some can change/u));
-    expect(screen.getByText("Who may change files?")).toBeVisible();
+    expect(screen.getByText("Who can change files?")).toBeVisible();
     expect(choice("sam", "Read only")).toBeChecked();
     expect(choice("family", "No access")).toBeChecked();
     // Nothing is changed against what the card set.
@@ -185,7 +185,7 @@ describe("ShareAccessChoice on stored entries", () => {
     const onGoToGuest = vi.fn();
     const user = await renderChoice({ model, start: {}, onGoToGuest });
     expect(
-      screen.getByText(/^Guest access is on, so anyone on your network/u),
+      screen.getByText(/^Guest access is on: anyone on your network/u),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Change it under Windows and Mac" }),

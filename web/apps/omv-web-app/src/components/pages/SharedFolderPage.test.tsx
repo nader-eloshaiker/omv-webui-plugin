@@ -40,7 +40,7 @@ describe("a shared folder's page (2)", () => {
     // The answer of 3.1, with its status word.
     expect(
       screen.getByText(
-        /Windows and Mac computers can open it\. 2 people may: 1 can change files, 1 can read\./,
+        /Windows and Mac computers can open it\. Of 2 people, 1 can change files and 1 can read them\./,
       ),
     ).toBeVisible();
     // Its SMB share's options, as settings rows.
@@ -55,7 +55,7 @@ describe("a shared folder's page (2)", () => {
     ).toBeChecked();
     expect(
       within(smb).getByRole("switch", {
-        name: "Let in anyone on your network, without a password",
+        name: "Let in anyone on your network without a password",
       }),
     ).not.toBeChecked();
     // The jump links.
@@ -71,11 +71,7 @@ describe("a shared folder's page (2)", () => {
       path: "/storage/shared-folders/not-a-uuid",
     });
     expect(
-      await screen.findByText(
-        "This shared folder does not exist. It may have been deleted.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("This shared folder does not exist.", {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("ShareMgmt.getList");
     expect(callNames()).not.toContain("UserMgmt.getUserList");
@@ -91,11 +87,7 @@ describe("a shared folder's page (2)", () => {
       path: `/storage/shared-folders/${folderUuid(0x99)}`,
     });
     expect(
-      await screen.findByText(
-        "This shared folder does not exist. It may have been deleted.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("This shared folder does not exist.", {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("ShareMgmt.setPrivileges");
   });
@@ -110,7 +102,7 @@ describe("a shared folder's page (2)", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read this shared folder.", {}, LONG),
+      await screen.findByText("Cannot read this shared folder.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Database is locked.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -147,7 +139,7 @@ describe("what to do now (3.2)", () => {
     await folderPage("sharesBroken", folderUuid(2));
     const heading = screen.getByRole("heading", {
       level: 2,
-      name: "Its file system is not mounted",
+      name: "File system not mounted",
     });
     const todo = heading.closest("section") ?? heading.parentElement;
     expect(
@@ -165,7 +157,7 @@ describe("what to do now (3.2)", () => {
       /is gone/,
       /is missing/,
       /points at a file/,
-      /Nobody can open it yet/,
+      /Nobody can open it/,
     ]) {
       expect(
         screen.queryByRole("heading", { name: title }),
@@ -176,7 +168,7 @@ describe("what to do now (3.2)", () => {
   it("warns when it is shared and nobody can open it yet, and moves to Who can open it", async () => {
     const { user } = await folderPage("sharesNobody");
     expect(
-      screen.getByText("It is shared, but nobody can open it yet."),
+      screen.getByText("It is shared, but nobody has access."),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Choose who can open it" }),
@@ -193,13 +185,13 @@ describe("what to do now (3.2)", () => {
     const { user } = await folderPage("sharesSmbOff");
     expect(
       screen.getByText(
-        "It is set up for Windows and Mac computers, but sharing is off for the whole NAS.",
+        "Windows and Mac computers cannot open it: sharing is off for the NAS.",
       ),
     ).toBeVisible();
     // No address to copy: no computer can open it this way now.
     expect(screen.queryByText("smb://nas/Photos")).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Turn it on for the whole NAS" }),
+      screen.getByRole("button", { name: "Turn it on for the NAS" }),
     );
     expect(
       screen.getByText(/Windows and Mac sharing turned on for the whole NAS/),
@@ -214,7 +206,7 @@ describe("what to do now (3.2)", () => {
     await folderPage("sharesSmbDown");
     expect(
       await screen.findByText(
-        "Windows and Mac computers cannot open it: Windows and Mac sharing is not running.",
+        "Windows and Mac computers cannot open it: sharing is stopped.",
         {},
         LONG,
       ),

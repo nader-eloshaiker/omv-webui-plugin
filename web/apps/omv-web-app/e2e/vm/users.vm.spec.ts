@@ -203,7 +203,7 @@ test.describe("users and groups on the VM", () => {
     await expect(
       page
         .getByText(copy.homeFolders.state.off)
-        .or(page.getByText(/^Each person has a private home folder in /)),
+        .or(page.getByText(/^Each person has a private folder in /)),
     ).toBeVisible({ timeout: 30_000 });
     expect(seen.calls).toContain("UserMgmt.getSettings");
     for (const call of WRITES) {

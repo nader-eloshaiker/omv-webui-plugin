@@ -190,7 +190,7 @@ describe("Linux and Unix sharing", () => {
     expect(rows[1]).toHaveTextContent("Computers on 192.0.2.0/24");
     expect(rows[1]).toHaveTextContent("Read only");
     expect(rows[1]).not.toHaveTextContent("nas:/export");
-    expect(rows[2]).toHaveTextContent("Any computer that can reach the NAS");
+    expect(rows[2]).toHaveTextContent("Any computer");
     expect(rows[2]).toHaveTextContent(
       "Its administrator acts as the NAS's administrator",
     );
@@ -424,7 +424,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     expect(
       await screen.findByText(
-        /Media.* is set to be shared with .*192\.0\.2\.20.*\. Apply the changes to share it\./u,
+        /Media.* saved for .*192\.0\.2\.20.*\. Apply the changes to share it\./u,
         {},
         LONG,
       ),
@@ -489,7 +489,7 @@ describe("sharing a folder from this page (1.4)", () => {
     await waitFor(
       () =>
         expect(dialog).toHaveTextContent(
-          /192\.0\.2\.0\/24 may already use .*Media.*\. Change that entry instead\./u,
+          /192\.0\.2\.0\/24 can already open .*Media.*\. Change that entry instead\./u,
         ),
       LONG,
     );
@@ -504,7 +504,7 @@ describe("sharing a folder from this page (1.4)", () => {
     const dialog = await screen.findByRole("dialog");
     expect(
       within(dialog).getByText(
-        "Linux and Unix sharing is off for the whole NAS. Saving this turns it on.",
+        "Saving turns on Linux and Unix sharing for the NAS.",
       ),
     ).toBeVisible();
     await user.type(
@@ -513,7 +513,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     expect(
       within(dialog).getByText(
-        "The NAS looks this name up when it starts NFS. If the name changes address later, the new address is not let in until NFS restarts.",
+        "A changed address for this name works only after NFS restarts.",
       ),
     ).toBeVisible();
     await user.click(
