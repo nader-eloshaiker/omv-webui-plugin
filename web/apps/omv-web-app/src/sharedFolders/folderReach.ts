@@ -386,5 +386,8 @@ export function reachProps(
       pending: m.accessPending,
     },
     folderBreak: m.broken === null ? undefined : words.breaks[m.broken],
+    // `who` is null until the people and groups have answered: avatars arriving with it are data,
+    // and only a person given access afterwards pops in (even the first, on a folder that had nobody).
+    peopleRead: m.who !== null,
   };
 }

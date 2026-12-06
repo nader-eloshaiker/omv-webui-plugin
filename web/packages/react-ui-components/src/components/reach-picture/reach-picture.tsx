@@ -108,6 +108,13 @@ interface ReachPictureProps extends Omit<
    */
   size?: "large" | "small";
   /**
+   * The people who may open it have been read. Give it when they come from reads that can answer
+   * after the picture first draws: while it is false, avatars arriving are data and are simply there;
+   * from the render it turns true, each avatar added pops in, the first person given access to a
+   * folder that had nobody too. Left out, the first non-empty list of avatars is taken as read.
+   */
+  peopleRead?: boolean;
+  /**
    * Turn it true after a save that applies, or when the add form's run has made the folder: one
    * light runs once from the storage to the people. Turn it false before the next. Not under reduced
    * motion.
@@ -148,7 +155,29 @@ interface Layout {
   /** The way's label as a label with its line under it (`large`), or as a fact alone (`small`). */
   wayLine: boolean;
   peopleGap: (guest: boolean) => number;
+  /** How many characters of a name are drawn at most, before the measure below cuts it further. */
   fit: { storage: number; folder: number };
+  /**
+   * How wide, in the drawing's units, the storage's and the folder's words may be, so they never meet
+   * each other or a way's words: measured once drawn, and cut short with "…" past it.
+   */
+  room: {
+    storage: number;
+    folder: number;
+    storageLine: number;
+    folderLine: number;
+  };
+  /**
+   * The folder's line ("No computer can open it") on two lines, split at the space nearest its
+   * middle, when it is longer than this many characters; so the storage and the folder stand close
+   * enough for the ways' lines to keep their length.
+   */
+  wrapFolderLine: number;
+  /**
+   * In the row, the Linux way's break words go under its label, on the outer side of the fan: beside
+   * its cut they would sit on the folder's words.
+   */
+  nfsBreakUnder: boolean;
   svgClass: string;
 }
 
@@ -159,14 +188,17 @@ const LARGE_TYPE = {
   avatar: "text-[10px]",
 } as const;
 
+// The storage and the folder stand far enough apart that their words, on the same baselines, keep a
+// clear gutter at their longest ("Free space unknown" beside "No computer" over "can open it"); the
+// ways stand far enough from the folder and the people that their lines pass clear of a way's label.
 const ROW: Layout = {
-  w: 470,
+  w: 480,
   h: 222,
   storage: { x: 44, y: 110, w: 64, h: 52 },
-  folder: { x: 150, y: 110, w: 68, h: 56 },
-  smb: { x: 284, y: 58, w: 52, h: 40 },
-  nfs: { x: 284, y: 158, w: 52, h: 40 },
-  people: { x: 410, y: 110 },
+  folder: { x: 158, y: 110, w: 68, h: 56 },
+  smb: { x: 290, y: 58, w: 52, h: 40 },
+  nfs: { x: 290, y: 158, w: 52, h: 40 },
+  people: { x: 420, y: 110 },
   orient: "row",
   avatar: 13,
   spread: 23,
@@ -179,20 +211,28 @@ const ROW: Layout = {
   wayLine: true,
   peopleGap: (guest) => (guest ? 60 : 34),
   fit: { storage: 16, folder: 16 },
+  room: { storage: 96, folder: 100, storageLine: 112, folderLine: 84 },
+  wrapFolderLine: 16,
+  nfsBreakUnder: true,
   svgClass: "max-w-[30rem]",
 };
 
+// The words stand to the right of the storage and the folder, so the axis sits left of the middle
+// and the longest words still end inside the drawing.
 const COLUMN: Layout = {
   ...ROW,
-  w: 300,
+  w: 320,
   h: 440,
-  storage: { x: 150, y: 36, w: 64, h: 52 },
-  folder: { x: 150, y: 140, w: 68, h: 56 },
-  smb: { x: 74, y: 250, w: 52, h: 40 },
-  nfs: { x: 226, y: 250, w: 52, h: 40 },
-  people: { x: 150, y: 352 },
+  storage: { x: 140, y: 36, w: 64, h: 52 },
+  folder: { x: 140, y: 140, w: 68, h: 56 },
+  smb: { x: 64, y: 250, w: 52, h: 40 },
+  nfs: { x: 216, y: 250, w: 52, h: 40 },
+  people: { x: 140, y: 352 },
   orient: "column",
-  svgClass: "max-w-[21rem]",
+  room: { storage: 128, folder: 128, storageLine: 132, folderLine: 132 },
+  wrapFolderLine: Infinity,
+  nfsBreakUnder: false,
+  svgClass: "max-w-[22.5rem]",
 };
 
 /** The add form's rail: the approved add-folder prototype's geometry. */
@@ -201,8 +241,11 @@ const SMALL: Layout = {
   h: 150,
   storage: { x: 34, y: 75, w: 52, h: 44 },
   folder: { x: 122, y: 75, w: 52, h: 44 },
-  smb: { x: 214, y: 42, w: 44, h: 34 },
-  nfs: { x: 214, y: 108, w: 44, h: 34 },
+  // The ways midway between the folder and the people (205, the approved drawing had 214), and their
+  // words at the height where the four lines either side are furthest apart (wayGap 19), so no line
+  // touches "Windows and Mac".
+  smb: { x: 205, y: 42, w: 44, h: 34 },
+  nfs: { x: 205, y: 108, w: 44, h: 34 },
   people: { x: 300, y: 75 },
   orient: "row",
   avatar: 13,
@@ -217,10 +260,18 @@ const SMALL: Layout = {
   },
   nameGap: 15,
   step: 14,
-  wayGap: 13,
+  wayGap: 19,
   wayLine: false,
   peopleGap: () => 37,
   fit: { storage: 12, folder: 14 },
+  room: {
+    storage: 80,
+    folder: 88,
+    storageLine: Infinity,
+    folderLine: Infinity,
+  },
+  wrapFolderLine: Infinity,
+  nfsBreakUnder: false,
   svgClass: "max-w-[26.25rem]",
 };
 
@@ -326,7 +377,31 @@ function paths(l: Layout) {
 
 /** Text cut to fit a node's label: the picture is a sketch, the page's words say it in full. */
 function fit(text: string, max: number): string {
-  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+  const chars = Array.from(text);
+  return chars.length > max
+    ? `${chars
+        .slice(0, max - 1)
+        .join("")
+        .trimEnd()}…`
+    : text;
+}
+
+/** `text` as one line, or as two split at the space nearest its middle when longer than `max`. */
+function wrap(text: string, max: number): string[] {
+  const chars = Array.from(text);
+  if (chars.length <= max) {
+    return [text];
+  }
+  const middle = chars.length / 2;
+  let at = -1;
+  chars.forEach((c, i) => {
+    if (c === " " && (at < 0 || Math.abs(i - middle) < Math.abs(at - middle))) {
+      at = i;
+    }
+  });
+  return at < 0
+    ? [text]
+    : [chars.slice(0, at).join(""), chars.slice(at + 1).join("")];
 }
 
 /** The lines of a fan start one stagger step apart (`--motion-stagger`, 45ms). */
@@ -417,9 +492,11 @@ function Node({
   );
 }
 
-type Tone = "plain" | "muted" | "pending" | "warning" | "placeholder";
+type Tone =
+  "plain" | "muted" | "pending" | "warning" | "critical" | "placeholder";
 
 const TONE: Record<Tone, string> = {
+  critical: "fill-critical-label",
   plain: "fill-foreground",
   muted: "fill-muted-foreground",
   pending: "fill-pending-label font-semibold",
@@ -427,28 +504,114 @@ const TONE: Record<Tone, string> = {
   placeholder: "fill-tertiary-foreground font-medium",
 };
 
-/** One line of words in the drawing. */
+/**
+ * Cuts `text` short until it is no wider than `room` once drawn: a name with wide letters can run
+ * past its neighbour's words at any character count. Measured in the drawing's own units, so the
+ * answer holds at every width the drawing is shown at; measured again when the drawing is shown
+ * (the row and the column swap at 25rem) and when the bundled fonts have loaded. Where nothing can be
+ * measured (a hidden drawing, a test DOM), `chars` alone cuts it.
+ */
+function useFitted(
+  text: string,
+  chars: number,
+  room: number,
+): [React.RefObject<SVGTextElement | null>, string] {
+  const ref = React.useRef<SVGTextElement>(null);
+  const start = Math.min(chars, Array.from(text).length);
+  const [cut, setCut] = React.useState<{ text: string; max: number } | null>(
+    null,
+  );
+  const max = cut !== null && cut.text === text ? cut.max : start;
+  const [measure, setMeasure] = React.useState(0);
+
+  React.useLayoutEffect(() => {
+    const node = ref.current;
+    if (
+      !node ||
+      room === Infinity ||
+      typeof node.getComputedTextLength !== "function"
+    ) {
+      return;
+    }
+    const width = node.getComputedTextLength();
+    if (width <= room || max <= 2) {
+      return;
+    }
+    const next = Math.max(
+      2,
+      Math.min(max - 1, Math.floor((max * room) / width)),
+    );
+    setCut({ text, max: next });
+  }, [text, max, room, measure]);
+
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!node || room === Infinity) {
+      return undefined;
+    }
+    // Measure afresh (from the whole text) when the drawing is shown or the fonts arrive.
+    const again = () => {
+      setCut(null);
+      setMeasure((n) => n + 1);
+    };
+    let cancelled = false;
+    void document.fonts?.ready.then(() => {
+      if (!cancelled) {
+        again();
+      }
+    });
+    const svg = node.ownerSVGElement;
+    let shown = svg !== null && svg.getBoundingClientRect().width > 0;
+    const observer =
+      svg !== null && typeof ResizeObserver === "function"
+        ? new ResizeObserver(() => {
+            const now = svg.getBoundingClientRect().width > 0;
+            if (now && !shown) {
+              again();
+            }
+            shown = now;
+          })
+        : null;
+    if (svg !== null) {
+      observer?.observe(svg);
+    }
+    return () => {
+      cancelled = true;
+      observer?.disconnect();
+    };
+  }, [room]);
+
+  return [ref, fit(text, max)];
+}
+
+/** One line of words in the drawing. A name or a fact with `room` is cut short to fit it. */
 function Words({
   at: point,
   anchor = "middle",
   className,
   tone,
+  room = Infinity,
+  chars = Infinity,
   children,
 }: {
   at: Point;
   anchor?: "start" | "middle" | "end";
   className: string;
   tone: Tone;
-  children: React.ReactNode;
+  room?: number;
+  chars?: number;
+  children: string;
 }) {
+  const [ref, shown] = useFitted(children, chars, room);
   return (
     <text
+      ref={ref}
       x={point.x}
       y={point.y}
       textAnchor={anchor}
       className={cn(className, TONE[tone])}
     >
-      {children}
+      {shown}
     </text>
   );
 }
@@ -476,7 +639,7 @@ function Cut({
     place === "right" ? "start" : place === "left" ? "end" : "middle";
   const first =
     place === "above"
-      ? point.y - r - 22 - (words.length - 1) * 12
+      ? point.y - r - 26 - (words.length - 1) * 12
       : point.y - 14;
   const stroke =
     tone === "critical" ? "stroke-critical-stroke" : "stroke-muted-foreground";
@@ -559,9 +722,37 @@ function useLight(go: boolean) {
   return ref;
 }
 
+/**
+ * Whether an avatar pops in: a person given access is a change the person made; people read while the
+ * page opens are data arriving. So the people the picture holds once they are read (`peopleRead`, or
+ * without it the first non-empty list) are simply there, and only one added after them pops in.
+ */
+function usePopsIn(
+  avatars: readonly ReachPictureAvatar[],
+  peopleRead: boolean | undefined,
+) {
+  const ids = avatars.map((a) => a.id);
+  const read = peopleRead ?? ids.length > 0;
+  const [first, setFirst] = React.useState<ReadonlySet<string> | null>(() =>
+    read ? new Set(ids) : null,
+  );
+  if (first === null && read) {
+    // Settled during this render, before anything is drawn with the pop.
+    setFirst(new Set(ids));
+  }
+  return (id: string) => first !== null && !first.has(id);
+}
+
 type DrawingModel = Pick<
   ReachPictureProps,
-  "storage" | "folder" | "smb" | "nfs" | "people" | "folderBreak" | "live"
+  | "storage"
+  | "folder"
+  | "smb"
+  | "nfs"
+  | "people"
+  | "folderBreak"
+  | "peopleRead"
+  | "live"
 >;
 
 const reaches = (way: ReachPictureWay) =>
@@ -575,6 +766,7 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
     nfs,
     people,
     folderBreak,
+    peopleRead,
     live = false,
   } = model;
   const p = paths(l);
@@ -588,65 +780,87 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
   const { storage: sb, folder: fb, smb: smbBox, nfs: nfsBox, people: pp } = l;
   const lightWay = reaches(smb) ? "smb" : reaches(nfs) ? "nfs" : null;
   const light = useLight(live);
-  // Avatars there when the picture opens are simply there; one added by an answer pops in.
-  const [opened] = React.useState(
-    () => new Set(people.avatars.map((a) => a.id)),
-  );
+  const popsIn = usePopsIn(people.avatars, peopleRead);
 
-  // Storage and folder: their words under the node in a row, beside it in the column.
+  // Storage and folder: their words under the node in a row, on the same two baselines, beside it in
+  // the column.
+  const under = Math.max(sb.y + sb.h / 2, fb.y + fb.h / 2) + l.nameGap;
   const nameAt = (b: Box) =>
     row
-      ? { x: b.x, y: b.y + b.h / 2 + l.nameGap, anchor: "middle" as const }
+      ? { x: b.x, y: under, anchor: "middle" as const }
       : { x: b.x + b.w / 2 + 12, y: b.y - 2, anchor: "start" as const };
   const sName = nameAt(sb);
   const fName = nameAt(fb);
   const after = cut ? "opacity-40" : undefined;
+
+  const isCut = (w: ReachPictureWay) =>
+    !cut && (w.state === "offForNas" || w.state === "notRunning");
+  // The Linux way's break words under its label in the row (`nfsBreakUnder`), in the cut's ink.
+  const breakUnder = (w: ReachPictureWay, key: "smb" | "nfs") =>
+    key === "nfs" && l.nfsBreakUnder && isCut(w) ? (w.breakWords ?? []) : [];
 
   const way = (
     w: ReachPictureWay,
     box: Box,
     icon: IconName,
     key: "smb" | "nfs",
-  ) => (
-    <g key={key} data-part={`way-${key}`}>
-      <Node box={box} icon={icon} state={reaches(w) ? "on" : "off"} />
-      {l.wayLine ? (
-        <>
+  ) => {
+    const breakLines = breakUnder(w, key);
+    const first = box.y + box.h / 2 + l.wayGap;
+    return (
+      <g key={key} data-part={`way-${key}`}>
+        <Node box={box} icon={icon} state={reaches(w) ? "on" : "off"} />
+        {l.wayLine ? (
+          <>
+            <Words
+              at={{ x: box.x, y: first }}
+              className={cn(l.type.label, "font-semibold")}
+              tone="plain"
+            >
+              {w.label}
+            </Words>
+            {breakLines.length > 0 ? (
+              <Words
+                at={{ x: box.x, y: first + l.step }}
+                className={cn(l.type.fact, "font-semibold")}
+                tone={w.state === "notRunning" ? "critical" : "muted"}
+              >
+                {breakLines.join(" ")}
+              </Words>
+            ) : w.line ? (
+              <Words
+                at={{ x: box.x, y: first + l.step }}
+                className={l.type.fact}
+                tone={w.state === "pending" ? "pending" : "muted"}
+              >
+                {w.line}
+              </Words>
+            ) : null}
+          </>
+        ) : (
           <Words
             at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap }}
-            className={cn(l.type.label, "font-semibold")}
-            tone="plain"
+            className={l.type.fact}
+            tone="muted"
           >
             {w.label}
           </Words>
-          {w.line ? (
-            <Words
-              at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap + l.step }}
-              className={l.type.fact}
-              tone={w.state === "pending" ? "pending" : "muted"}
-            >
-              {w.line}
-            </Words>
-          ) : null}
-        </>
-      ) : (
-        <Words
-          at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap }}
-          className={l.type.fact}
-          tone="muted"
-        >
-          {w.label}
-        </Words>
-      )}
-    </g>
-  );
+        )}
+      </g>
+    );
+  };
 
-  const wayCut = (w: ReachPictureWay, path: Path, side: "left" | "right") =>
-    !cut && (w.state === "offForNas" || w.state === "notRunning") ? (
+  const wayCut = (
+    w: ReachPictureWay,
+    path: Path,
+    key: "smb" | "nfs",
+    side: "left" | "right",
+  ) =>
+    isCut(w) ? (
       <Cut
         at={row ? path.near : path.mid}
         tone={w.state === "notRunning" ? "critical" : "muted"}
-        words={w.breakWords ?? []}
+        words={breakUnder(w, key).length > 0 ? [] : (w.breakWords ?? [])}
         place={row ? "left" : side}
       />
     ) : null;
@@ -725,8 +939,10 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
         anchor={sName.anchor}
         className={cn(l.type.label, "font-semibold")}
         tone={storageState === "new" ? "placeholder" : "plain"}
+        chars={l.fit.storage}
+        room={l.room.storage}
       >
-        {fit(storage.name, l.fit.storage)}
+        {storage.name}
       </Words>
       {storage.line ? (
         <Words
@@ -734,6 +950,7 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
           anchor={sName.anchor}
           className={l.type.fact}
           tone="muted"
+          room={l.room.storageLine}
         >
           {storage.line}
         </Words>
@@ -750,19 +967,25 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
           anchor={fName.anchor}
           className={cn(l.type.folder, "font-semibold")}
           tone={folder.state === "new" ? "placeholder" : "plain"}
+          chars={l.fit.folder}
+          room={l.room.folder}
         >
-          {fit(folder.name, l.fit.folder)}
+          {folder.name}
         </Words>
-        {folder.line ? (
-          <Words
-            at={{ x: fName.x, y: fName.y + l.step }}
-            anchor={fName.anchor}
-            className={l.type.fact}
-            tone="muted"
-          >
-            {folder.line}
-          </Words>
-        ) : null}
+        {folder.line
+          ? wrap(folder.line, l.wrapFolderLine).map((line, i) => (
+              <Words
+                key={`${String(i)}-${line}`}
+                at={{ x: fName.x, y: fName.y + l.step * (i + 1) }}
+                anchor={fName.anchor}
+                className={l.type.fact}
+                tone="muted"
+                room={l.room.folderLine}
+              >
+                {line}
+              </Words>
+            ))
+          : null}
 
         {way(smb, smbBox, "service-smb", "smb")}
         {way(nfs, nfsBox, "service-nfs", "nfs")}
@@ -802,9 +1025,9 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
               <g
                 data-part="avatar"
                 className={
-                  opened.has(avatar.id)
-                    ? undefined
-                    : "origin-center animate-pop-in grow-box [animation-delay:calc(var(--i,0)*var(--motion-stagger))]"
+                  popsIn(avatar.id)
+                    ? "origin-center animate-pop-in grow-box [animation-delay:calc(var(--i,0)*var(--motion-stagger))]"
+                    : undefined
                 }
                 // The avatar's place in the stagger, through the CSSOM (UI-1).
                 style={{ "--i": i } as React.CSSProperties}
@@ -850,8 +1073,8 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
           place={row ? "above" : "right"}
         />
       ) : null}
-      {wayCut(smb, p.smb, "left")}
-      {wayCut(nfs, p.nfs, "right")}
+      {wayCut(smb, p.smb, "smb", "left")}
+      {wayCut(nfs, p.nfs, "nfs", "right")}
     </svg>
   );
 }
@@ -875,6 +1098,7 @@ function ReachPicture({
   people,
   folderBreak,
   size = "large",
+  peopleRead,
   live = false,
   className,
   ...props
@@ -886,6 +1110,7 @@ function ReachPicture({
     nfs,
     people,
     folderBreak,
+    peopleRead,
     live,
   };
   return (

@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Slotted } from "../components/atoms/Slotted.tsx";
 import { formatBytes, parseByteCount } from "../format/format.ts";
 import { inertBidi } from "../format/isolate.ts";
-import { choicesOf, peopleRows } from "../sharedFolders/accessChoice.ts";
+import { peopleRows } from "../sharedFolders/accessChoice.ts";
 import {
   effectiveAccess,
   type AccessModel,
@@ -93,7 +93,7 @@ export function useAddShareWords() {
 
   /** The people who can open it, with their effective access (0.4), in row order. */
   const openers = (form: AddShareForm, model: AccessModel) => {
-    const choices = choicesOf(model, form.who, form.picked);
+    const choices = form.access;
     const rw: string[] = [];
     const ro: string[] = [];
     for (const row of peopleRows(model)) {
@@ -229,13 +229,13 @@ export function useAddShareWords() {
     }
     if (form.nfs) {
       const nfsIcon = <Icon name="service-nfs" size={16} motion="none" />;
-      if (form.nfsReach === "any") {
+      if (form.linux.reach === "any") {
         out.push({
           id: "nfs",
           tone: "warning",
           words: t("addShare.sum.nfsAny"),
         });
-      } else if (form.nfsReach === "home" && facts.home !== null) {
+      } else if (form.linux.reach === "home" && facts.home !== null) {
         out.push({
           id: "nfs",
           icon: nfsIcon,
@@ -243,12 +243,12 @@ export function useAddShareWords() {
             range: bold(facts.home),
           }),
         });
-      } else if (form.nfsComputer.trim() !== "") {
+      } else if (form.linux.text.trim() !== "") {
         out.push({
           id: "nfs",
           icon: nfsIcon,
           ...sentence((v) => t("addShare.sum.nfsOne", v), {
-            client: bold(inertBidi(form.nfsComputer.trim())),
+            client: bold(inertBidi(form.linux.text.trim())),
           }),
         });
       } else {
@@ -258,7 +258,7 @@ export function useAddShareWords() {
           words: t("addShare.sum.nfsOneEmpty"),
         });
       }
-      if (form.nfsAccess === "ro") {
+      if (form.linux.access === "ro") {
         out.push({
           id: "nfsRo",
           icon: <Info aria-hidden="true" className={ICON_16} />,
@@ -353,6 +353,9 @@ export function useAddShareWords() {
         guest,
         nobody: form.smb && count === 0 && !guest,
       },
+      // The form is drawn once the people and groups are read: every avatar is the person's choice,
+      // and pops in, the first one too.
+      peopleRead: true,
       live,
     };
   };
@@ -374,7 +377,7 @@ export function useAddShareWords() {
       case "nfsSpace":
         return t("addShare.nfs.space");
       case "nfsComputer":
-        return t("addShare.nfs.computer");
+        return t("folderNfs.err.address");
       case "nfsVersions":
         return t("addShare.how.nfsVersions");
     }

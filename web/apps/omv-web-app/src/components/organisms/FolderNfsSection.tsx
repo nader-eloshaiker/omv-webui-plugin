@@ -4,9 +4,8 @@
 // while on, one row per entry with the NFS reach glyph, its words, "Read and change" or "Read only" and
 // "Remove"; under them "Let in more computers…" and the address for every computer let in.
 //
-// Turning the switch on with no entry opens the question in place: "Which computers?" as three cards,
-// "Computers on my home network (192.0.2.0/24)" chosen (7.4: the NAS's own interface's network, said
-// in the card), "One computer" with its field, "Any computer" with 0.5's warning; then the access.
+// Turning the switch on with no entry opens the question in place: the add form's "Which computers?"
+// (NfsReachChoice), starting on the NAS's own network when it is known (7.4).
 // Every change is the page's draft (folderDraft.NfsDraft); the save bar saves it (3.7). A value or
 // options set in the classic interface are shown as stored and never offered (no_root_squash warned).
 import type {
@@ -15,19 +14,12 @@ import type {
 } from "@omv-webui/react-api-omv/generated";
 import {
   Button,
-  ChoiceCard,
-  ChoiceCards,
-  Field,
-  FieldControl,
-  FieldError,
-  FieldLabel,
   Identifier,
   InlineAlert,
   PageSection,
   SegmentedChoice,
   Skeleton,
 } from "@omv-webui/react-ui-components";
-import { TriangleAlert } from "lucide-react";
 import type { ReactElement, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
@@ -46,7 +38,6 @@ import {
   type DraftProblem,
   type NfsDraft,
   type NfsNewEntry,
-  type NfsReach,
 } from "../../sharedFolders/folderDraft.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
@@ -59,6 +50,7 @@ import {
 } from "../molecules/NfsReachGlyph.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { SettingSwitch } from "../molecules/SettingSwitch.tsx";
+import { NfsReachChoice } from "./NfsReachChoice.tsx";
 
 const glyphOf = (client: string): NfsGlyphReach => {
   const kind = classifyStored(client).kind;
@@ -116,8 +108,8 @@ export function FolderNfsSection({
   const words = useNfsWords();
   const folderSlot = { folder: <FolderNameText value={folder.name} /> };
   const accessOptions = [
-    { value: "rw" as const, label: t("sharedFolder.page.nfs.rw") },
-    { value: "ro" as const, label: t("sharedFolder.page.nfs.ro") },
+    { value: "rw" as const, label: t("nfsReach.rw") },
+    { value: "ro" as const, label: t("nfsReach.ro") },
   ];
   let nextKey = 1;
   while (draft.added.some((e) => e.key === `new-${String(nextKey)}`)) {
@@ -249,7 +241,6 @@ export function FolderNfsSection({
             entry={entry}
             folderSlot={folderSlot}
             homeNetwork={homeNetwork}
-            accessOptions={accessOptions}
             problem={problems.find(
               (p) =>
                 (p.kind === "nfsAddress" ||
@@ -290,7 +281,7 @@ export function FolderNfsSection({
         {on ? (
           <div className="mt-3 flex max-w-prose flex-col gap-1 text-sm text-muted-foreground">
             <p>{t("folderNfs.noPassword")}</p>
-            <p>{t("sharedFolder.page.nfs.accessNotUsed")}</p>
+            <p>{t("folderNfs.accessNotUsed")}</p>
           </div>
         ) : null}
       </div>
@@ -406,7 +397,6 @@ function NewEntry({
   entry,
   folderSlot,
   homeNetwork,
-  accessOptions,
   problem,
   onChange,
   onDrop,
@@ -414,13 +404,12 @@ function NewEntry({
   entry: NfsNewEntry;
   folderSlot: { folder: ReactElement };
   homeNetwork: string | null;
-  accessOptions: readonly { value: AccessChoice; label: string }[];
   problem: DraftProblem | undefined;
   onChange: (patch: Partial<NfsNewEntry>) => void;
   onDrop: () => void;
 }) {
   const { t } = useTranslation();
-  const fieldError =
+  const error =
     problem?.kind === "nfsAddress" ? (
       t("folderNfs.err.address")
     ) : problem?.kind === "nfsDuplicate" ? (
@@ -432,104 +421,21 @@ function NewEntry({
         }}
       />
     ) : problem?.kind === "nfsHome" ? (
-      t("sharedFolder.page.nfs.homeUnknown")
+      t("nfsReach.homeUnknown")
     ) : undefined;
   return (
     <div
       id={`nfs-${entry.key}`}
       className="flex flex-col gap-group border-t border-border py-4"
     >
-      <p className="font-semibold text-foreground">
-        {t("sharedFolder.page.nfs.question")}
-      </p>
-      <ChoiceCards<NfsReach>
-        aria-label={t("sharedFolder.page.nfs.cards")}
-        value={entry.reach}
-        invalid={problem !== undefined && entry.reach !== "one"}
-        onValueChange={(reach) => onChange({ reach })}
-      >
-        <ChoiceCard
-          value="home"
-          title={
-            homeNetwork === null
-              ? t("sharedFolder.page.nfs.homeNoNetwork")
-              : t("sharedFolder.page.nfs.home", { network: homeNetwork })
-          }
-          line={
-            homeNetwork === null
-              ? undefined
-              : t("sharedFolder.page.nfs.homeLine", { network: homeNetwork })
-          }
-          unavailable={
-            homeNetwork === null
-              ? t("sharedFolder.page.nfs.homeUnknown")
-              : undefined
-          }
-          glyph={<NfsReachGlyph reach="home" />}
-        />
-        <ChoiceCard
-          value="one"
-          title={t("sharedFolder.page.nfs.one")}
-          line={t("sharedFolder.page.nfs.oneLine")}
-          glyph={<NfsReachGlyph reach="one" />}
-        />
-        <ChoiceCard
-          value="any"
-          title={t("sharedFolder.page.nfs.any")}
-          line={t("sharedFolder.page.nfs.anyLine")}
-          warning={
-            entry.reach === "any" ? (
-              <Trans i18nKey="folderNfs.form.anyWarn" components={folderSlot} />
-            ) : undefined
-          }
-          glyph={<NfsReachGlyph reach="any" />}
-        />
-      </ChoiceCards>
-      {entry.reach === "one" ? (
-        <Field
-          invalid={fieldError === undefined ? undefined : true}
-          className="max-w-sm"
-        >
-          <FieldLabel>{t("folderNfs.form.oneField")}</FieldLabel>
-          <FieldControl
-            data-field={`nfs-${entry.key}`}
-            value={entry.text}
-            onValueChange={(text) => onChange({ text })}
-            placeholder="192.0.2.10"
-            dir="ltr"
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            className="font-mono"
-          />
-          {fieldError === undefined ? null : (
-            <FieldError match>{fieldError}</FieldError>
-          )}
-        </Field>
-      ) : fieldError === undefined ? null : (
-        <p className="flex items-start gap-2 text-sm text-critical-label">
-          <TriangleAlert
-            aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-critical-stroke"
-          />
-          <span>{fieldError}</span>
-        </p>
-      )}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-foreground">
-          {t("sharedFolder.page.nfs.access")}
-        </span>
-        <SegmentedChoice<AccessChoice>
-          size="sm"
-          aria-label={t("sharedFolder.page.nfs.access")}
-          options={accessOptions}
-          value={entry.access}
-          onValueChange={(access) => onChange({ access })}
-        />
-        <span className="text-sm text-muted-foreground">
-          {t("folderNfs.form.accessHint")}
-        </span>
-      </div>
+      <NfsReachChoice
+        value={entry}
+        onChange={onChange}
+        homeNetwork={homeNetwork}
+        folder={folderSlot.folder}
+        error={error}
+        fieldName={`nfs-${entry.key}`}
+      />
       <div>
         <Button variant="neutral" size="sm" onClick={onDrop}>
           {t("sharedFolder.page.nfs.notAdd")}

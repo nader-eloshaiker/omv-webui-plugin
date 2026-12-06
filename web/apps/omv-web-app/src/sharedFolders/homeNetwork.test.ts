@@ -2,7 +2,7 @@
 // sharedFolders/homeNetwork.ts: the network "Computers on my home network" names (redesign-shares 7.4).
 import { describe, expect, it } from "vitest";
 import type { Connection } from "../network/connection.ts";
-import { failed, ok } from "../network/dto.ts";
+import { failed, loading, ok } from "../network/dto.ts";
 import { device } from "../network/fixtures.testing.ts";
 import { networkOf } from "../network/ip.ts";
 import { homeNetwork } from "./homeNetwork.ts";
@@ -71,6 +71,13 @@ describe("the home network (7.4)", () => {
     expect(homeNetwork(nameOnly, ok([lan, second]))).toBeNull();
     expect(homeNetwork(nameOnly, failed)).toBeNull();
     expect(homeNetwork(nameOnly, ok([lo, linkLocal]))).toBeNull();
+  });
+
+  it("takes the one interface's network while the connection is still worked out", () => {
+    const working: Connection = { kind: "loading" };
+    expect(homeNetwork(working, ok([lan, lo]))).toBe("192.0.2.0/24");
+    expect(homeNetwork(working, ok([lan, second]))).toBeNull();
+    expect(homeNetwork(working, loading)).toBeNull();
   });
 
   it("never names a network wider than /8", () => {

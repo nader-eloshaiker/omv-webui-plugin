@@ -16,7 +16,6 @@ import {
   draftProblems,
   EMPTY_DRAFT,
   folderChanges,
-  newEntryClient,
   newNfsEntry,
   owedAfter,
   planSteps,
@@ -30,6 +29,7 @@ import {
   type SaveStep,
   type StepStatus,
 } from "./folderDraft.ts";
+import { reachClient } from "./nfsReach.ts";
 
 const clone = <T>(value: unknown): T => JSON.parse(JSON.stringify(value)) as T;
 const USERS = clone<UserAccount[]>(
@@ -305,10 +305,10 @@ describe("checked across the page before anything is read (0.9, 7.3)", () => {
   it("starts a new entry on the NAS's own network when it is known (7.4)", () => {
     expect(newNfsEntry("new-1", "192.0.2.0/24").reach).toBe("home");
     expect(newNfsEntry("new-1", null).reach).toBe("one");
-    expect(newEntryClient({ reach: "home", text: "" }, "192.0.2.0/24")).toBe(
+    expect(reachClient({ reach: "home", text: "" }, "192.0.2.0/24")).toBe(
       "192.0.2.0/24",
     );
-    expect(newEntryClient({ reach: "any", text: "" }, null)).toBe("*");
+    expect(reachClient({ reach: "any", text: "" }, null)).toBe("*");
   });
 });
 

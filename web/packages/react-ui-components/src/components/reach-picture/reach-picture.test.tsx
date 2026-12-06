@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What a story cannot pin: where the path is cut and how, which lines are drawn, the words as text,
-// the avatars that pop in only when added, and the one light running only when `live` turns true.
+// the avatars that pop in only when added (not when first read), the Linux break words under its
+// label in the row, the shared baselines, and the one light running only when `live` turns true.
 import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ReachPicture, type ReachPictureProps } from "./reach-picture";
@@ -150,6 +151,119 @@ describe("ReachPicture", () => {
     const popped = root.querySelectorAll(".animate-pop-in");
     expect(popped).toHaveLength(1);
     expect(popped[0]).toHaveTextContent("ro");
+  });
+
+  it("draws the people read after it opened without the pop, and pops in only a later addition", () => {
+    const empty = { avatars: [], label: "Nobody yet", nobody: true };
+    const { root, rerender } = picture({ people: empty });
+    const draw = (avatars: ReachPictureProps["people"]["avatars"]) => {
+      rerender(
+        <ReachPicture
+          {...BASE}
+          size="small"
+          people={{ ...BASE.people, avatars }}
+        />,
+      );
+    };
+    // The page's first read of the people: data arriving, not a change.
+    draw(BASE.people.avatars);
+    expect(root.querySelectorAll("[data-part=avatar]")).toHaveLength(2);
+    expect(root.querySelector(".animate-pop-in")).toBeNull();
+    // A person given access afterwards pops in, alone.
+    draw([...BASE.people.avatars, { id: "robin", initials: "ro" }]);
+    const popped = root.querySelectorAll(".animate-pop-in");
+    expect(popped).toHaveLength(1);
+    expect(popped[0]).toHaveTextContent("ro");
+  });
+
+  it("with peopleRead, pops in the first person given access to a folder that had nobody", () => {
+    const empty = { avatars: [], label: "Nobody yet", nobody: true };
+    const { root, rerender } = picture({ people: empty, peopleRead: true });
+    rerender(
+      <ReachPicture
+        {...BASE}
+        size="small"
+        peopleRead
+        people={{ ...BASE.people, avatars: [BASE.people.avatars[0]!] }}
+      />,
+    );
+    const popped = root.querySelectorAll(".animate-pop-in");
+    expect(popped).toHaveLength(1);
+    expect(popped[0]).toHaveTextContent("al");
+  });
+
+  it("with peopleRead false, draws the people arriving with the read without the pop", () => {
+    const empty = { avatars: [], label: "Nobody yet", nobody: true };
+    const { root, rerender } = picture({ people: empty, peopleRead: false });
+    // The read answers: the avatars and peopleRead arrive together.
+    rerender(<ReachPicture {...BASE} size="small" peopleRead />);
+    expect(root.querySelectorAll("[data-part=avatar]")).toHaveLength(2);
+    expect(root.querySelector(".animate-pop-in")).toBeNull();
+    // Avatars shown before the read said so are data too.
+    const early = picture({ peopleRead: false });
+    early.rerender(<ReachPicture {...BASE} size="small" peopleRead />);
+    expect(early.root.querySelector(".animate-pop-in")).toBeNull();
+  });
+
+  it("does not pop anyone in when the people are read again unchanged", () => {
+    const { root, rerender } = picture();
+    rerender(
+      <ReachPicture
+        {...BASE}
+        size="small"
+        people={{ ...BASE.people, avatars: [...BASE.people.avatars] }}
+      />,
+    );
+    expect(root.querySelector(".animate-pop-in")).toBeNull();
+  });
+
+  it("writes the Linux way's break words under its label in the row, beside the cut in the column", () => {
+    const { container } = render(
+      <ReachPicture
+        {...BASE}
+        nfs={{
+          label: "Linux, players",
+          state: "offForNas",
+          breakWords: ["Off for the", "whole NAS"],
+        }}
+      />,
+    );
+    const [rowSvg, columnSvg] = Array.from(
+      container.querySelectorAll("svg[data-orient]"),
+    );
+    expect(rowSvg?.querySelector("[data-part=cut]")).toHaveTextContent(/^$/);
+    expect(rowSvg?.querySelector("[data-part=way-nfs]")).toHaveTextContent(
+      "Linux, playersOff for the whole NAS",
+    );
+    expect(columnSvg?.querySelector("[data-part=cut]")).toHaveTextContent(
+      "Off for thewhole NAS",
+    );
+    expect(columnSvg?.querySelector("[data-part=way-nfs]")).toHaveTextContent(
+      /^Linux, players$/,
+    );
+  });
+
+  it("sets the storage's and the folder's words on the same baselines in the row, a long folder line on two", () => {
+    const { container } = render(
+      <ReachPicture
+        {...BASE}
+        storage={{ name: "Family archive", line: "Free space unknown" }}
+        folder={{ name: "Films", line: "No computer can open it" }}
+        folderBreak={["Not", "mounted"]}
+      />,
+    );
+    const row = container.querySelector("svg[data-orient=row]");
+    const y = (text: string) =>
+      Array.from(row?.querySelectorAll("text") ?? [])
+        .find((t) => t.textContent === text)
+        ?.getAttribute("y");
+    expect(y("Family archive")).toBe(y("Films"));
+    // A long folder line takes two lines in the row, the first beside the storage's line.
+    expect(y("Free space unknown")).toBe(y("No computer"));
+    expect(Number(y("can open it"))).toBeGreaterThan(Number(y("No computer")));
+    // The column has the room for it on one line.
+    const column = container.querySelector("svg[data-orient=column]");
+    expect(column).toHaveTextContent("No computer can open it");
   });
 
   it("runs the light once when live turns true, and not under reduced motion", () => {

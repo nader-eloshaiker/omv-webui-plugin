@@ -1,30 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Add a shared folder" as one form (redesign-shares 4; phase 5 shares design 0.5, 0.6, 0.9, 6.2): the
-// answers to the four questions, the defaults (rethink 3.4), the storage cards in their order, the NAS's
-// own network for "Computers on my home network", the problems a press of the primary finds, in the
-// order of the form, and the choices a run is started with. Pure, so every rule is tested.
+// answers to the four questions, the defaults (rethink 3.4), the storage cards in their order, the
+// problems a press of the primary finds, in the order of the form, and the choices a run is started
+// with. "Who can open it?" is accessChoice's, "Which computers?" nfsReach's, and the NAS's own network
+// homeNetwork's: the same as on a folder's page. Pure, so every rule is tested.
 import type {
   ConfiguredFilesystem,
   SharedFolder,
   SharedFolderPrivilegeEntry,
 } from "@omv-webui/react-api-omv/generated";
 import { parseByteCount } from "../format/format.ts";
-import {
-  isLoopback,
-  rowNetwork,
-  type Connection,
-} from "../network/connection.ts";
-import type { DeviceRow } from "../network/dto.ts";
-import { formatNetwork, type IpNetwork } from "../network/ip.ts";
-import { checkComputer, checkNetwork } from "../services/clientRules.ts";
-import type { AccessChoice } from "../services/nfsModel.ts";
-import {
-  anyAccess,
-  choicesOf,
-  defaultWho,
-  opensAsTable,
-  type WhoPreset,
-} from "./accessChoice.ts";
+import { checkComputer } from "../services/clientRules.ts";
+import { anyAccess, initialChoices } from "./accessChoice.ts";
 import {
   privilegesToSave,
   type Access,
@@ -40,10 +27,8 @@ import {
   type NameProblem,
   type PathProblem,
 } from "./nameRules.ts";
+import { firstNfsReach, type NfsReachAnswer } from "./nfsReach.ts";
 import type { CannotHold, FsChoices, FsOffered } from "./shareActions.ts";
-
-/** Which computers may reach it over NFS (3.5's "Which computers?"; services 0.4). */
-export type NfsReach = "home" | "one" | "any";
 
 /** The form's answers. Held by the page, and in memory while a run lasts (addFlow's draft). */
 export interface AddShareForm {
@@ -55,16 +40,12 @@ export interface AddShareForm {
   path: string;
   /** Share the whole file system. */
   whole: boolean;
-  who: WhoPreset;
-  /** The reader's own row choices, by the access model's row id. */
-  picked: Readonly<Record<string, Access>>;
-  /** "Show as a table". */
-  table: boolean;
+  /** "Who can open it?": the rows, by the access model's row id (nothing is stored yet). */
+  access: Readonly<Record<string, Access>>;
   smb: boolean;
   nfs: boolean;
-  nfsReach: NfsReach;
-  nfsComputer: string;
-  nfsAccess: AccessChoice;
+  /** "Which computers?" for Linux sharing. */
+  linux: NfsReachAnswer;
   browseable: boolean;
   readonly: boolean;
   guest: boolean;
@@ -134,53 +115,6 @@ export function storageCards(choices: FsChoices): StorageCard[] {
   return [...offered, ...cannot];
 }
 
-// ---- The NAS's own network (3.5, 7.4) -------------------------------------------------------------
-
-const ipv4Network = (
-  row: Pick<DeviceRow, "address" | "address6" | "prefix" | "prefix6">,
-): IpNetwork | null => rowNetwork(row, 4);
-
-/**
- * "Computers on my home network ({{range}})": the IPv4 network of the interface this page reaches the
- * NAS through; else of the one interface with an IPv4 address. Null when it cannot be worked out, or
- * when it is not a network NFS may be given (services 0.4: /8 to /32): the card is then unavailable.
- */
-export function homeNetwork(
-  connection: Connection,
-  devices: readonly DeviceRow[] | undefined,
-): string | null {
-  let network: IpNetwork | null = null;
-  if (
-    (connection.kind === "known" || connection.kind === "unmanaged") &&
-    connection.network !== null &&
-    connection.network.family === 4
-  ) {
-    network = connection.network;
-  } else if (devices !== undefined) {
-    const row =
-      connection.kind === "probable"
-        ? devices.find((d) => d.devicename === connection.iface)
-        : undefined;
-    if (row !== undefined) {
-      network = ipv4Network(row);
-    } else {
-      const found = new Map<string, IpNetwork>();
-      for (const d of devices) {
-        const n = isLoopback(d) || d.type === "virtual" ? null : ipv4Network(d);
-        if (n !== null) {
-          found.set(formatNetwork(n), n);
-        }
-      }
-      network = found.size === 1 ? ([...found.values()][0] ?? null) : null;
-    }
-  }
-  if (network === null) {
-    return null;
-  }
-  const text = formatNetwork(network);
-  return checkNetwork(text).ok ? text : null;
-}
-
 // ---- The form ------------------------------------------------------------------------------------
 
 /** The form as it opens (rethink 3.4): the storage of defaultStorage, Windows and Mac on, guests off. */
@@ -189,8 +123,8 @@ export function initialAddForm(input: {
   model: AccessModel;
   /** Windows and Mac sharing cannot be turned on (the NAS's name is too long): it starts off. */
   smbBlocked: boolean;
-  /** The NAS's own network is known: Linux starts there (7.4), else at One computer. */
-  home: boolean;
+  /** The NAS's own network (homeNetwork): Linux starts there (7.4), else at One computer. */
+  home: string | null;
 }): AddShareForm {
   return {
     fs: input.fs,
@@ -198,14 +132,10 @@ export function initialAddForm(input: {
     comment: "",
     path: "",
     whole: false,
-    who: defaultWho(input.model),
-    picked: {},
-    table: opensAsTable(input.model),
+    access: initialChoices(input.model),
     smb: !input.smbBlocked,
     nfs: false,
-    nfsReach: input.home ? "home" : "one",
-    nfsComputer: "",
-    nfsAccess: "ro",
+    linux: firstNfsReach(input.home),
     browseable: true,
     readonly: false,
     guest: false,
@@ -284,14 +214,14 @@ export function addShareProblems(
   if (descriptionProblem(form.comment) !== null) {
     out.push({ field: "comment" });
   }
-  if (form.smb && !form.guest && !anyAccess(ctx.model, form.who, form.picked)) {
+  if (form.smb && !form.guest && !anyAccess(ctx.model, form.access)) {
     out.push({ field: "who" });
   }
   if (form.nfs) {
     if (SPACE.test(form.name) || SPACE.test(relDirPath(form))) {
       out.push({ field: "nfsSpace" });
     }
-    if (form.nfsReach === "one" && !checkComputer(form.nfsComputer).ok) {
+    if (form.linux.reach === "one" && !checkComputer(form.linux.text).ok) {
       out.push({ field: "nfsComputer" });
     }
     if (ctx.nfsNoVersions) {
@@ -301,26 +231,8 @@ export function addShareProblems(
   return out;
 }
 
-/** Who may connect over NFS, as sent (services 0.4): one address or name, the network, or "*". */
-export function nfsClient(
-  form: Pick<AddShareForm, "nfsReach" | "nfsComputer">,
-  home: string | null,
-): string | null {
-  switch (form.nfsReach) {
-    case "home":
-      return home;
-    case "any":
-      return "*";
-    case "one": {
-      const check = checkComputer(form.nfsComputer);
-      return check.ok ? check.client : null;
-    }
-  }
-}
-
 /** The whole access list a new folder is given (0.4): no entry for No access. */
 export const privilegesOf = (
-  form: Pick<AddShareForm, "who" | "picked">,
+  form: Pick<AddShareForm, "access">,
   model: AccessModel,
-): SharedFolderPrivilegeEntry[] =>
-  privilegesToSave(model, choicesOf(model, form.who, form.picked));
+): SharedFolderPrivilegeEntry[] => privilegesToSave(model, form.access);

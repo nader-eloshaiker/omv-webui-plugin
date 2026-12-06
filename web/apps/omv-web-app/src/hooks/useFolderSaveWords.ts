@@ -103,7 +103,7 @@ export function useFolderSaveWords(folder: string) {
       ...changes.nfs.access.map((c) =>
         t("sharedFolder.page.save.nfsAccess", {
           who: who(c.entry.client),
-          access: t(`sharedFolder.page.nfs.${c.access}`).toLowerCase(),
+          access: t(`nfsReach.${c.access}`).toLowerCase(),
         }),
       ),
     ];

@@ -210,6 +210,15 @@ describe("the picture's props", () => {
     expect(initials("ש")).toBe("ש");
   });
 
+  it("says the people are read only once they have answered, so only later additions pop in", () => {
+    expect(reachProps(m({ who: null }), words).peopleRead).toBe(false);
+    expect(reachProps(m(), words).peopleRead).toBe(true);
+    expect(
+      reachProps(m({ who: { names: [], change: 0, read: 0 } }), words)
+        .peopleRead,
+    ).toBe(true);
+  });
+
   it("marks nobody with the warning ring only where Windows and Mac could open it", () => {
     const empty = { names: [], change: 0, read: 0 };
     expect(reachProps(m({ who: empty }), words).people).toMatchObject({

@@ -4,10 +4,10 @@
 // 2. Where are its files kept? One storage as a statement; several as cards with their space, most
 //    free first, those that cannot hold one with 0.6's reason, the system drive last; "Folder on the
 //    drive" under More options.
-// 3. Who can open it? ShareAccessChoice: the three cards and the rows they set.
-// 4. How will computers reach it? Two toggle cards. Linux asks "Which computers?" (3.5; 7.4: the NAS's
-//    own network first), then Read and change or Read only; the network list, read only and guest
-//    access under More options.
+// 3. Who can open it? ShareAccessChoice, as on a folder's page: the three cards and the rows they set.
+// 4. How will computers reach it? Two toggle cards. Linux asks NfsReachChoice's "Which computers?", as
+//    on a folder's page (3.5; 7.4: the NAS's own network first), then Read and change or Read only;
+//    the network list, read only and guest access under More options.
 // Questions only: the answers, the summary and the run are AddShareDecisions'.
 import {
   CheckboxField,
@@ -21,9 +21,7 @@ import {
   FieldLabel,
   FormSection,
   Icon,
-  InlineAlert,
   MoreOptions,
-  SegmentedChoice,
   StatementRow,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -33,7 +31,6 @@ import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
-import type { AccessChoice } from "../../services/nfsModel.ts";
 import type { AccessModel } from "../../sharedFolders/accessModel.ts";
 import {
   changedOptions,
@@ -41,7 +38,6 @@ import {
   usedOf,
   type AddShareForm,
   type AddShareProblem,
-  type NfsReach,
 } from "../../sharedFolders/addForm.ts";
 import { nameProblem } from "../../sharedFolders/nameRules.ts";
 import type { FsChoices, FsOffered } from "../../sharedFolders/shareActions.ts";
@@ -52,6 +48,7 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { GuestAccessField } from "../molecules/GuestAccessField.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { ShareWayToggles } from "../molecules/ShareWayToggles.tsx";
+import { NfsReachChoice } from "./NfsReachChoice.tsx";
 import { ShareAccessChoice } from "./ShareAccessChoice.tsx";
 
 const STRONG = "font-semibold text-foreground";
@@ -267,7 +264,6 @@ export function AddShareQuestions({
       );
     }
     const computerError = has("nfsComputer");
-    const reach: NfsReach = form.nfsReach;
     return (
       <div
         ref={refs.nfs}
@@ -282,109 +278,23 @@ export function AddShareQuestions({
         {!nfs.enabled && nfs.versionsOk ? (
           <p className="max-w-prose text-sm">{t("addShare.how.nfsOff")}</p>
         ) : null}
-        <div className="flex flex-col gap-2">
-          <p id={`${baseId}-which`} className="font-semibold text-foreground">
-            {t("addShare.nfs.which")}
-          </p>
-          <ChoiceCards<NfsReach>
-            aria-labelledby={`${baseId}-which`}
-            value={reach}
-            onValueChange={(nfsReach) => {
-              onChange({ nfsReach });
-            }}
-          >
-            <ChoiceCard
-              value="home"
-              title={
-                home === null
-                  ? t("addShare.nfs.homeTitle")
-                  : t("addShare.nfs.home", { range: home })
-              }
-              line={
-                home === null
-                  ? undefined
-                  : t("addShare.nfs.homeLine", { range: home })
-              }
-              unavailable={
-                home === null ? t("addShare.nfs.homeUnknown") : undefined
-              }
-              recommended={
-                home === null ? undefined : t("addShare.who.recommended")
-              }
-            />
-            <ChoiceCard
-              value="one"
-              title={t("addShare.nfs.one")}
-              line={t("addShare.nfs.oneLine")}
-            />
-            <ChoiceCard
-              value="any"
-              title={t("addShare.nfs.any")}
-              line={t("addShare.nfs.anyLine")}
-            />
-          </ChoiceCards>
-          {reach === "one" ? (
-            <Field invalid={computerError ? true : undefined} className="ps-1">
-              <FieldLabel>{t("addShare.nfs.oneField")}</FieldLabel>
-              <FieldControl
-                ref={refs.computer}
-                width="wide"
-                className="font-mono"
-                autoComplete="off"
-                spellCheck={false}
-                autoCapitalize="off"
-                dir="ltr"
-                placeholder={t("addShare.nfs.onePlaceholder")}
-                value={form.nfsComputer}
-                onChange={(event) => {
-                  onChange({ nfsComputer: event.target.value });
-                }}
-              />
-              {computerError ? (
-                <FieldError key={attempt} match>
-                  {t("addShare.nfs.computer")}
-                </FieldError>
-              ) : (
-                <FieldHint>{t("folderNfs.form.nameHint")}</FieldHint>
-              )}
-            </Field>
-          ) : null}
-          {reach === "any" ? (
-            <InlineAlert tone="neutral" icon="warning">
-              <Trans
-                i18nKey="folderNfs.form.anyWarn"
-                components={{
-                  folder:
-                    name === "" ? (
-                      <span>{t("addShare.pic.folderNew")}</span>
-                    ) : (
-                      <FolderNameText value={form.name} />
-                    ),
-                }}
-              />
-            </InlineAlert>
-          ) : null}
-        </div>
-        <div className="flex flex-col gap-2">
-          <p
-            id={`${baseId}-nfs-access`}
-            className="font-semibold text-foreground"
-          >
-            {t("addShare.nfs.access")}
-          </p>
-          <SegmentedChoice<AccessChoice>
-            aria-label={t("addShare.nfs.access")}
-            options={[
-              { value: "rw", label: t("addShare.nfs.rw") },
-              { value: "ro", label: t("addShare.nfs.ro") },
-            ]}
-            value={form.nfsAccess}
-            onValueChange={(nfsAccess) => {
-              onChange({ nfsAccess });
-            }}
-            className="max-w-sm"
-          />
-        </div>
+        <NfsReachChoice
+          value={form.linux}
+          onChange={(patch) => {
+            onChange({ linux: { ...form.linux, ...patch } });
+          }}
+          homeNetwork={home}
+          folder={
+            name === "" ? (
+              <span>{t("addShare.pic.folderNew")}</span>
+            ) : (
+              <FolderNameText value={form.name} />
+            )
+          }
+          error={computerError ? t("folderNfs.err.address") : undefined}
+          errorKey={attempt}
+          computerRef={refs.computer}
+        />
         <p className="max-w-prose text-sm text-muted-foreground">
           {t("folderNfs.noPassword")} {t("folderNfs.accessNotUsed")}
         </p>
@@ -539,10 +449,11 @@ export function AddShareQuestions({
       <FormSection question={<span id={whoId}>{t("addShare.q.who")}</span>}>
         <ShareAccessChoice
           model={model}
-          value={{ who: form.who, picked: form.picked, table: form.table }}
-          onChange={(value) => {
-            onChange(value);
+          choices={form.access}
+          onChoicesChange={(access) => {
+            onChange({ access });
           }}
+          newFolder
           labelledBy={whoId}
           invalid={has("who") !== undefined}
           error={has("who") ? t("addShare.who.nobody") : undefined}

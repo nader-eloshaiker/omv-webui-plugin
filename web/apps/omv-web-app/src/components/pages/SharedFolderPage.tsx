@@ -53,7 +53,6 @@ import {
   draftEmpty,
   EMPTY_DRAFT,
   folderChanges,
-  newEntryClient,
   smbChoiceOf,
   type FolderBase,
   type FolderDraft,
@@ -72,6 +71,7 @@ import {
   whoCanOpen,
   type ReachModel,
 } from "../../sharedFolders/folderReach.ts";
+import { reachClient } from "../../sharedFolders/nfsReach.ts";
 import {
   sectionPending,
   sharesSession,
@@ -713,7 +713,7 @@ function Sections({
         folder={row.name}
         changes={changes}
         smb={draft.smb}
-        clientOf={(entry) => newEntryClient(entry, v.homeNetwork)}
+        clientOf={(entry) => reachClient(entry, v.homeNetwork)}
         flow={flow.flow}
         targets={{
           who: whoRef.current?.id ?? FOLDER_SECTIONS.who,

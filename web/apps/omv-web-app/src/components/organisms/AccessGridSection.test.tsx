@@ -79,10 +79,10 @@ describe("AccessGridSection", () => {
   it("says what a group adds and what a block takes away", async () => {
     await renderGrid();
     expect(
-      screen.getByText(/Also gets Read and write as a member of .family.\./),
+      screen.getByText(/^Also gets Read and change through .family.$/),
     ).toBeVisible();
     expect(
-      screen.getByText(/Blocked: cannot open it, even through .family.\./),
+      screen.getByText(/^Blocked: cannot open it, even through .family.$/),
     ).toBeVisible();
     expect(screen.getByText("Sam's laptop")).toBeVisible();
     expect(

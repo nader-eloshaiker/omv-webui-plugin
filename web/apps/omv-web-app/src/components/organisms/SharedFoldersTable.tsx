@@ -908,7 +908,7 @@ function StorageCell({ item }: { item: FolderItem }) {
         aria-label={t("sharedFolders.storage.label", {
           name: label.kind === "label" ? label.text : label.device,
         })}
-        size="cell"
+        size="narrow"
         value={fs.percentage}
         mark={mark}
         markLabel={mark === null ? undefined : format.percent(mark)}

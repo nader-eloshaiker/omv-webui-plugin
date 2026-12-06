@@ -103,6 +103,27 @@ export const NotMounted: Story = {
   },
 };
 
+/**
+ * The longest words either side of a cut: a long storage name with "Free space unknown" under it,
+ * beside a folder no computer can open. The two columns share their baselines and keep a gutter.
+ */
+export const NotMountedLongStorageName: Story = {
+  args: {
+    storage: { name: "BTRFS on /dev/sdb1", line: "Free space unknown" },
+    folder: { name: "Holiday films 2026", line: "No computer can open it" },
+    smb: SMB_OFF,
+    nfs: NFS_OFF,
+    people: { avatars: [], label: "Nobody" },
+    folderBreak: ["Not", "mounted"],
+  },
+};
+
+/** The same at a phone's width, where the words stand beside the nodes. */
+export const NotMountedLongStorageNameAtPhoneWidth: Story = {
+  args: NotMountedLongStorageName.args,
+  parameters: { phone: true },
+};
+
 /** The drive is gone: its node dashed and faint as well. */
 export const DriveGone: Story = {
   args: {
@@ -123,6 +144,21 @@ export const OffForTheWholeNas: Story = {
       breakWords: ["Off for the", "whole NAS"],
     },
     nfs: NFS_OFF,
+  },
+};
+
+/**
+ * Linux sharing set up and off for the whole NAS. In the row its words stand under its label, on the
+ * outer side of the fan, so they keep clear of the folder's name; in the column beside the cut.
+ */
+export const LinuxOffForTheWholeNas: Story = {
+  args: {
+    folder: { name: "Holiday films 2026" },
+    nfs: {
+      label: "Linux, players",
+      state: "offForNas",
+      breakWords: ["Off for the", "whole NAS"],
+    },
   },
 };
 

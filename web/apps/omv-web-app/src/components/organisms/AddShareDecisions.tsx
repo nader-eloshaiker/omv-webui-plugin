@@ -42,10 +42,7 @@ import {
 } from "../../hooks/useAddShareWords.tsx";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
-import {
-  useConnection,
-  useNetworkDevices,
-} from "../../hooks/useNetworkReads.ts";
+import { useConnection } from "../../hooks/useNetworkReads.ts";
 import { useNfsApi } from "../../hooks/useNfsApi.ts";
 import { useNfsSettings } from "../../hooks/useNfsReads.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
@@ -73,14 +70,14 @@ import {
 import {
   addShareProblems,
   defaultStorage,
-  homeNetwork,
   initialAddForm,
-  nfsClient,
   privilegesOf,
   relDirPath,
   type AddShareForm,
   type AddShareProblem,
 } from "../../sharedFolders/addForm.ts";
+import { homeNetwork } from "../../sharedFolders/homeNetwork.ts";
+import { reachClient } from "../../sharedFolders/nfsReach.ts";
 import { fsChoices } from "../../sharedFolders/shareActions.ts";
 import { sharesSession } from "../../sharedFolders/sharesSession.ts";
 import { shownFsName } from "../../sharedFolders/shownNames.ts";
@@ -204,7 +201,6 @@ function AddShareForm_({
   const { handover } = useMemoryStore(sharesSession);
   const nfsSettings = useNfsSettings();
   const connection = useConnection();
-  const devices = useNetworkDevices();
 
   const choices = useMemo(
     () => fsChoices(candidates, fileSystems, folders, pending),
@@ -214,7 +210,7 @@ function AddShareForm_({
     () => accessModel(users, groups, undefined),
     [users, groups],
   );
-  const home = homeNetwork(connection.connection, devices.data?.data);
+  const home = homeNetwork(connection.connection, connection.devices);
   const host = hostRule(hostname);
   const smbBlocked = !smbEnabled && !host.ok;
 
@@ -223,7 +219,7 @@ function AddShareForm_({
       fs: defaultStorage(choices.offered, handover)?.fs.devicefile ?? null,
       model,
       smbBlocked,
-      home: home !== null,
+      home,
     });
   const [form, setForm] = useState<AddShareForm>(() => {
     const saved = addFlowStore.getState().draft;
@@ -322,7 +318,7 @@ function AddShareForm_({
       return;
     }
     const refused = found(form);
-    const client = form.nfs ? nfsClient(form, home) : null;
+    const client = form.nfs ? reachClient(form.linux, home) : null;
     if (
       refused.length > 0 ||
       chosen === undefined ||
@@ -353,7 +349,9 @@ function AddShareForm_({
         : null,
       turnOn: form.smb && !smbEnabled,
       nfs:
-        form.nfs && client !== null ? { client, access: form.nfsAccess } : null,
+        form.nfs && client !== null
+          ? { client, access: form.linux.access }
+          : null,
       nfsTurnOn: form.nfs && nfsKnown?.enable === false,
       nfsVersions: nfsKnown?.versions ?? [],
       hostname,

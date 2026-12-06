@@ -4,9 +4,14 @@
 // already reads (Network.enumerateDevicesList and its connection rule, phase 5 network 0.4): the
 // network of the interface this page reaches the NAS through when that is known; else the one
 // interface with an IPv4 address; else nothing, and the card is unavailable. Never a loopback or a
-// link-local network. Pure.
-import type { Connection } from "../network/connection.ts";
-import { rowNetwork } from "../network/connection.ts";
+// link-local network, nor a network NFS may not be given (services 0.4: /8 to /32). The one source for
+// the add form and a folder's page. Pure.
+import {
+  isLoopback,
+  isVirtual,
+  rowNetwork,
+  type Connection,
+} from "../network/connection.ts";
 import type { DeviceRow, Read } from "../network/dto.ts";
 import { addressScope, formatNetwork, type IpNetwork } from "../network/ip.ts";
 
@@ -18,6 +23,7 @@ const usable = (network: IpNetwork | null): network is IpNetwork =>
     addressScope({ family: 4, value: Number(network.start) }),
   );
 
+/** "192.0.2.0/24", or null when this page cannot tell: the card is then unavailable. */
 export function homeNetwork(
   connection: Connection,
   devices: Read<readonly DeviceRow[]>,
@@ -34,7 +40,7 @@ export function homeNetwork(
   }
   const networks = new Map<string, string>();
   for (const row of devices.data) {
-    if (row.devicename === "lo" || row.type === "virtual") {
+    if (isLoopback(row) || isVirtual(row)) {
       continue;
     }
     const network = rowNetwork(row, 4);

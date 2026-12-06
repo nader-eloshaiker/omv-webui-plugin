@@ -1,23 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The add form's own logic (redesign-shares 4; 0.5, 0.6, 0.9; services 0.4, 0.10; 7.4): the storage it
-// opens with and the order of the storage cards, the NAS's own network for Linux sharing, the form as
-// it opens, the folder sent, the problems in the order of the form, the NFS client sent and the
-// access list a new folder is given.
+// opens with and the order of the storage cards, the form as it opens, the folder sent, the problems in
+// the order of the form and the access list a new folder is given.
 import type {
   ConfiguredFilesystem,
   UserAccount,
 } from "@omv-webui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
-import type { Connection } from "../network/connection.ts";
-import type { DeviceRow } from "../network/dto.ts";
 import { accessModel } from "./accessModel.ts";
 import {
   addShareProblems,
   changedOptions,
   defaultStorage,
-  homeNetwork,
   initialAddForm,
-  nfsClient,
   privilegesOf,
   relDirPath,
   storageCards,
@@ -53,7 +48,7 @@ const form = (over: Partial<AddShareForm> = {}): AddShareForm => ({
     fs: "/dev/sdb1",
     model: MODEL,
     smbBlocked: false,
-    home: true,
+    home: "192.0.2.0/24",
   }),
   name: "Photos",
   ...over,
@@ -100,64 +95,29 @@ describe("the storage (4; 0.6)", () => {
   });
 });
 
-describe("homeNetwork (7.4)", () => {
-  const device = (over: Partial<DeviceRow>): DeviceRow =>
-    ({
-      devicename: "eth0",
-      type: "ethernet",
-      address: "192.0.2.10",
-      prefix: 24,
-      address6: "",
-      prefix6: -1,
-      ...over,
-    }) as DeviceRow;
-  const loading: Connection = { kind: "loading" };
-
-  it("takes the network of the one interface with an IPv4 address", () => {
-    expect(
-      homeNetwork(loading, [
-        device({}),
-        device({
-          devicename: "lo",
-          type: "loopback",
-          address: "127.0.0.1",
-          prefix: 8,
-        }),
-      ]),
-    ).toBe("192.0.2.0/24");
-  });
-
-  it("knows none when several networks are found, or none at all", () => {
-    expect(
-      homeNetwork(loading, [
-        device({}),
-        device({ devicename: "eth1", address: "198.51.100.5" }),
-      ]),
-    ).toBeNull();
-    expect(homeNetwork(loading, undefined)).toBeNull();
-  });
-});
-
 describe("the form as it opens", () => {
   it("has Windows and Mac on, Linux off and read only, guests off", () => {
     const f = initialAddForm({
       fs: null,
       model: MODEL,
       smbBlocked: false,
-      home: false,
+      home: null,
     });
     expect(f).toMatchObject({
-      who: "everyone",
+      access: { "user:alex": "rw", "user:sam": "rw" },
       smb: true,
       nfs: false,
-      nfsReach: "one",
-      nfsAccess: "ro",
+      linux: { reach: "one", access: "ro" },
       guest: false,
-      table: false,
     });
     expect(
-      initialAddForm({ fs: null, model: MODEL, smbBlocked: true, home: true }),
-    ).toMatchObject({ smb: false, nfsReach: "home" });
+      initialAddForm({
+        fs: null,
+        model: MODEL,
+        smbBlocked: true,
+        home: "192.0.2.0/24",
+      }),
+    ).toMatchObject({ smb: false, linux: { reach: "home" } });
   });
 
   it("sends the name as the folder unless another or the whole is chosen", () => {
@@ -186,10 +146,9 @@ describe("addShareProblems (0.5, 0.9; services 0.10)", () => {
       form({
         name: "",
         fs: null,
-        who: "chosen",
+        access: {},
         nfs: true,
-        nfsReach: "one",
-        nfsComputer: "not an address",
+        linux: { reach: "one", text: "not an address", access: "ro" },
       }),
       { ...CTX, mntentref: "", nfsNoVersions: true },
     );
@@ -203,12 +162,10 @@ describe("addShareProblems (0.5, 0.9; services 0.10)", () => {
   });
 
   it("lets a folder with guests and nobody else through, and one not shared", () => {
-    expect(addShareProblems(form({ who: "chosen", guest: true }), CTX)).toEqual(
+    expect(addShareProblems(form({ access: {}, guest: true }), CTX)).toEqual(
       [],
     );
-    expect(addShareProblems(form({ who: "chosen", smb: false }), CTX)).toEqual(
-      [],
-    );
+    expect(addShareProblems(form({ access: {}, smb: false }), CTX)).toEqual([]);
   });
 
   it("refuses a space in the name or the folder only for Linux sharing", () => {
@@ -222,28 +179,15 @@ describe("addShareProblems (0.5, 0.9; services 0.10)", () => {
   });
 });
 
-describe("nfsClient (services 0.4)", () => {
-  it("sends the NAS's network, one computer, or every computer", () => {
-    expect(nfsClient(form({ nfsReach: "home" }), "192.0.2.0/24")).toBe(
-      "192.0.2.0/24",
-    );
-    expect(nfsClient(form({ nfsReach: "home" }), null)).toBeNull();
-    expect(
-      nfsClient(form({ nfsReach: "one", nfsComputer: " 192.0.2.10 " }), null),
-    ).toBe("192.0.2.10");
-    expect(nfsClient(form({ nfsReach: "any" }), null)).toBe("*");
-  });
-});
-
 describe("privilegesOf (0.4)", () => {
-  it("gives what the card and the rows set, with no entry for No access", () => {
+  it("gives what the rows set, with no entry for No access", () => {
     expect(privilegesOf(form(), MODEL)).toEqual([
       { type: "user", name: "alex", perms: 7 },
       { type: "user", name: "sam", perms: 7 },
     ]);
     expect(
       privilegesOf(
-        form({ who: "chosen", picked: { "user:sam": "ro" } }),
+        form({ access: { "user:sam": "ro", "user:alex": "none" } }),
         MODEL,
       ),
     ).toEqual([{ type: "user", name: "sam", perms: 5 }]);

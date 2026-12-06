@@ -27,11 +27,7 @@ import type {
   SmbSettings,
   SmbShareRow,
 } from "@omv-webui/react-api-omv/generated";
-import {
-  checkComputer,
-  sameClient,
-  type ClientValue,
-} from "../services/clientRules.ts";
+import { sameClient, type ClientValue } from "../services/clientRules.ts";
 import {
   entryAccess,
   entryRefusal,
@@ -52,6 +48,7 @@ import {
 } from "./accessModel.ts";
 import { NO_ACCESS_DRAFT, type AccessDraft } from "./folderPage.ts";
 import { descriptionProblem } from "./nameRules.ts";
+import { firstNfsReach, reachClient, type NfsReachAnswer } from "./nfsReach.ts";
 import { folderChanged } from "./shareActions.ts";
 import {
   guestMode,
@@ -82,17 +79,10 @@ export interface SmbChoice {
   forget: boolean;
 }
 
-/** How a new Linux entry lets computers in (3.5, 7.4). */
-export type NfsReach = "home" | "one" | "any";
-
-/** A Linux entry the reader is adding. */
-export interface NfsNewEntry {
+/** A Linux entry the reader is adding: "Which computers?" answered (nfsReach). */
+export interface NfsNewEntry extends NfsReachAnswer {
   /** Stable while it is drafted: "new-1". Never sent. */
   key: string;
-  reach: NfsReach;
-  /** "One computer": its address or name, as typed. */
-  text: string;
-  access: AccessChoice;
 }
 
 /** The Linux rows as the reader changed them, against the stored entries. */
@@ -105,17 +95,10 @@ export interface NfsDraft {
 }
 
 /** A new entry's first shape: the NAS's own network when it is known (7.4), else one computer. */
-export function newNfsEntry(
+export const newNfsEntry = (
   key: string,
   homeNetwork: string | null,
-): NfsNewEntry {
-  return {
-    key,
-    reach: homeNetwork === null ? "one" : "home",
-    text: "",
-    access: "ro",
-  };
-}
+): NfsNewEntry => ({ key, ...firstNfsReach(homeNetwork) });
 
 export const NO_NFS_DRAFT: NfsDraft = { removed: [], access: {}, added: [] };
 
@@ -285,23 +268,6 @@ export function folderChanges(
 
 // ---- Checked across the page (0.9, 7.3) -----------------------------------------------------------
 
-/** The client a new entry sends, or null while it is not valid. */
-export function newEntryClient(
-  entry: Pick<NfsNewEntry, "reach" | "text">,
-  homeNetwork: string | null,
-): string | null {
-  switch (entry.reach) {
-    case "home":
-      return homeNetwork;
-    case "any":
-      return "*";
-    case "one": {
-      const check = checkComputer(entry.text);
-      return check.ok ? check.client : null;
-    }
-  }
-}
-
 /** The ClientValue the NFS checks take, for a new entry (services 0.4). */
 export function newEntryValue(
   entry: Pick<NfsNewEntry, "reach" | "text">,
@@ -420,7 +386,7 @@ export function draftProblems(input: {
     .map((e) => e.client);
   const seen: string[] = [...kept];
   for (const entry of added) {
-    const client = newEntryClient(entry, input.homeNetwork);
+    const client = reachClient(entry, input.homeNetwork);
     if (client === null) {
       problems.push(
         entry.reach === "home"
@@ -515,7 +481,7 @@ export function planSteps(input: {
   }
   let adding = false;
   for (const entry of changes.nfs.added) {
-    const client = newEntryClient(entry, input.homeNetwork);
+    const client = reachClient(entry, input.homeNetwork);
     if (client !== null) {
       adding = true;
       steps.push({

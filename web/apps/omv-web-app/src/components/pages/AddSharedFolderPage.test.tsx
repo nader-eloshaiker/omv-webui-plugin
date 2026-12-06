@@ -7,21 +7,12 @@
 // network first, the long NAS name, a full run to "Photos is ready", each failure of 6.6 in the rail,
 // and the storage Flow A handed over, in memory.
 import { screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
 const LONG = { timeout: 15_000 };
-
-// The reach picture's light runs once at the end; happy-dom reports its cancelled animation as an
-// unhandled rejection, which a browser does not. The picture is tested still.
-beforeEach(() => {
-  document.body.dataset.motion = "reduced";
-});
-afterEach(() => {
-  delete document.body.dataset.motion;
-});
 
 async function flow(scenario: ScenarioName = "sharesNone") {
   const app = await renderApp({

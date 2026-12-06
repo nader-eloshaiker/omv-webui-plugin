@@ -1291,3 +1291,27 @@ with the spec's five points (7):
   computer".
 - Stopping a share is a switch with Undo, not a dialog. The files are not touched. Delete keeps both
   of its dialogs.
+
+## 2026-12-06 — Shared folders built: what the build settled
+
+The build of [design/redesign-shares.md](design/redesign-shares.md) settled these points the spec left open. They are open to
+the owner's correction.
+
+- **Who can open each folder (7.2).** `ShareMgmt.getList` already returns each folder's stored access
+  entries. The list counts from them, with the user and group lists, by the same rules as a folder's
+  page; a test checks that the two agree. So the list makes no read per folder. This keeps 7.2's
+  intent with fewer reads.
+- **Sharing off for the whole NAS.** When a share is set up but Windows and Mac (or Linux) sharing is
+  off for the NAS and nothing else changes, saving would do nothing. The section says so and offers
+  "Turn it on for the whole NAS", which counts as one change in the save bar. "Saving turns it on."
+  stays for a share or entry that is new.
+- **The refusal of 7.3** applies when the save changes access or Windows and Mac sharing. A change to
+  the description or to Linux sharing still saves for a folder nobody can open.
+- **The save bar's order** (3.7): turning a service on for the NAS runs right after the share that
+  needs it, and "Try again" retries from that step.
+- **The answer and the picture** show what is stored, not what is changed and not yet saved.
+- **The add rail** draws the reach picture at its compact size, as the approved prototype did.
+- **Linux sharing** starts at Read only. When the NAS's own network cannot be worked out, "Computers
+  on my home network" is unavailable and "One computer" is chosen.
+- **The access cards** set people's own rows only. Groups start at No access, and the admin account
+  shows only in the table.
