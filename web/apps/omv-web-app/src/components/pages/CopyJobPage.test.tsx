@@ -40,7 +40,7 @@ describe("a job's page (4)", () => {
   it("says the direction, then the summary, for a job on this NAS", async () => {
     await jobPage("servicesSome", SERVICES_JOBS.local, "Media to Backup");
     expect(document.body).toHaveTextContent(
-      "Copies the files of Media into Backup, both on this NAS.",
+      "Copies Media into Backup on this NAS.",
     );
     expect(screen.getByText("Copy job")).toBeVisible();
     expect(screen.getByText("No.")).toBeVisible();
@@ -52,7 +52,7 @@ describe("a job's page (4)", () => {
       screen.getByRole("heading", { level: 2, name: "Change the job" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Delete this copy job…" }),
+      screen.getByRole("button", { name: "Delete copy job…" }),
     ).toBeVisible();
     expect(screen.queryByText("Signs in with")).toBeNull();
     expect(callNames()).not.toContain("Rsync.set");
@@ -65,7 +65,7 @@ describe("a job's page (4)", () => {
       "Photos to /srv/copies/photos on backup.example.org",
     );
     expect(document.body).toHaveTextContent(
-      "Copies the files of Photos from this NAS to /srv/copies/photos on backup.example.org.",
+      "Copies Photos to /srv/copies/photos on backup.example.org.",
     );
     expect(await screen.findByText("example-key", {}, LONG)).toBeVisible();
     await user.click(
@@ -103,7 +103,7 @@ describe("a job's page (4)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { level: 1, name: "This copy job no longer exists." },
+        { level: 1, name: "This copy job does not exist." },
         LONG,
       ),
     ).toBeVisible();
@@ -115,7 +115,7 @@ describe("a job's page (4)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { level: 1, name: "This copy job no longer exists." },
+        { level: 1, name: "This copy job does not exist." },
         LONG,
       ),
     ).toBeVisible();
@@ -125,7 +125,7 @@ describe("a job's page (4)", () => {
   it("says a deleting job's deletion, and one through extra options and one that removes source files", async () => {
     await jobPage("jobsDeleting", jobUuid(0x5021), "Media to Backup, deleting");
     expect(document.body).toHaveTextContent(
-      "Yes: files in Backup that are not in Media are deleted on each run.",
+      "Yes: each run deletes files in Backup that are not in Media.",
     );
   });
 });
@@ -145,7 +145,7 @@ describe("changing a job (6)", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
-        `The changes to ${iso("Media to Backup")} are saved. Apply them to use them.`,
+        "Saved. Apply the changes to use them.",
         {},
         LONG,
       ),
@@ -177,19 +177,19 @@ describe("changing a job (6)", () => {
     );
     expect(
       await screen.findByText(
-        "Type the password again to save. The NAS does not give it back to this page.",
+        "Type the password again. The NAS does not show it.",
       ),
     ).toBeVisible();
     // Every sentence names the other computer's side in 0.2's words, never blank.
     const form = screen.getByRole("form", { name: "Change the job" });
     expect(form).toHaveTextContent(
-      "Files in Backup with the same name as a file in photos on backup.example.org are replaced by the version in photos on backup.example.org, even when the one in Backup is newer.",
+      "A file in photos on backup.example.org replaces the file of the same name in Backup, even a newer one.",
     );
     expect(form).toHaveTextContent(
       "Makes Backup an exact copy of photos on backup.example.org.",
     );
     expect(form).toHaveTextContent(
-      "Without one, it is called photos on backup.example.org to Backup.",
+      "Without one, the name is photos on backup.example.org to Backup.",
     );
     const field = screen.getByLabelText("Password");
     expect(field).toHaveValue("");
@@ -218,7 +218,7 @@ describe("changing a job (6)", () => {
     );
     expect(
       await screen.findByText(
-        "Changing which folders it copies, or the way it copies, needs a new trial run before the job runs again.",
+        "A change to the folders or the direction needs a new trial run.",
       ),
     ).toBeVisible();
     await user.click(
@@ -227,7 +227,7 @@ describe("changing a job (6)", () => {
     expect(
       await screen.findByRole("heading", {
         level: 2,
-        name: "Ready to save the copy job",
+        name: "Ready to save",
       }),
     ).toBeVisible();
     expect(
@@ -266,7 +266,7 @@ describe("running a job now (7)", () => {
       "aria-disabled",
       "true",
     );
-    expect(screen.getByText("It is running now.")).toBeVisible();
+    expect(screen.getByText("It is running.")).toBeVisible();
     await user.click(
       await screen.findByRole("button", { name: "Stop the copy…" }, LONG),
     );
@@ -274,7 +274,7 @@ describe("running a job now (7)", () => {
       name: `Stop ${iso("Media to Backup (large)")}?`,
     });
     expect(stop).toHaveTextContent(
-      "Files copied so far stay. Files it deleted so far stay deleted. The next run carries on.",
+      "Copied files stay, and deleted files stay deleted. The next run continues.",
     );
     await user.click(
       within(stop).getByRole("button", { name: "Stop the copy" }),
@@ -310,7 +310,7 @@ describe("running a job now (7)", () => {
     );
     expect(
       await screen.findByText(
-        `${iso("Documents to Backup")} ended at once without saying why. It may already be running on its schedule. Wait for it to end and try again.`,
+        `${iso("Documents to Backup")} stopped at once without a message. Wait for a scheduled run to end, then try again.`,
         {},
         LONG,
       ),
@@ -321,7 +321,7 @@ describe("running a job now (7)", () => {
     await jobPage("jobsPending", SERVICES_JOBS.local);
     expect(
       await screen.findByText(
-        "Apply the pending changes first. The NAS runs each job as it was when changes were last applied.",
+        "Apply the changes first. The NAS runs each job as it was last applied.",
         {},
         LONG,
       ),
@@ -350,7 +350,7 @@ describe("another computer in the words of 0.2, and a failed run's output (7.2, 
       name: `Copy ${iso("Photos")} to ${iso("/srv/copies/photos on backup.example.org")} now?`,
     });
     expect(dialog).toHaveTextContent(
-      "Files in /srv/copies/photos on backup.example.org with the same name are replaced by the versions in Photos.",
+      "Files in Photos replace the files of the same name in /srv/copies/photos on backup.example.org.",
     );
     expect(dialog.textContent).not.toContain("backup@");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -399,15 +399,13 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
       "Photos into Media, trial only",
     );
     expect(
-      screen.getByText("This job only does trial runs, so it copies nothing."),
+      screen.getByText("It does trial runs only and copies nothing."),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Turn the job on…" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getByText(
-        "Run a trial of this job first: you see what it would delete before it deletes anything.",
-      ),
+      screen.getByText("Run a trial first to see what the job deletes."),
     ).toBeVisible();
   });
 
@@ -417,9 +415,7 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
       SERVICES_JOBS.local,
       "Media to Backup",
     );
-    await user.click(
-      screen.getByRole("button", { name: "Delete this copy job…" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Delete copy job…" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: `Delete the copy job ${iso("Media to Backup")}?`,
     });
@@ -428,7 +424,7 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
     );
     expect(
       await screen.findByText(
-        `${iso("Media to Backup")} will be deleted when you apply the changes.`,
+        `Saved. Apply the changes to delete ${iso("Media to Backup")}.`,
         {},
         LONG,
       ),

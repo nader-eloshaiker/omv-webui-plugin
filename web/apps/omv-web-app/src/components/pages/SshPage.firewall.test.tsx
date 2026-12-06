@@ -48,9 +48,7 @@ describe("the SSH page's firewall line (13.4)", () => {
         LONG,
       ),
     ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("link", { name: "Open the firewall rules" }),
-    );
+    await user.click(screen.getByRole("link", { name: "Open the firewall" }));
     expect(
       await screen.findByRole("heading", { name: "Firewall rules" }, LONG),
     ).toBeInTheDocument();

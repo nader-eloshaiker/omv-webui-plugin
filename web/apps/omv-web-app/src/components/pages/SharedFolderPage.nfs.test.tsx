@@ -55,7 +55,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.click(shareSwitch());
     expect(
       within(cards()).getByRole("radio", {
-        name: /^Computers on my home network \(192\.0\.2\.0\/24\)/u,
+        name: /^My home network \(192\.0\.2\.0\/24\)/u,
       }),
     ).toBeChecked();
     expect(section()).toHaveTextContent(
@@ -123,7 +123,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.clear(field);
     await user.type(field, "192.0.2.10");
     const access = within(section()).getByRole("radiogroup", {
-      name: "What they may do",
+      name: "What they can do",
     });
     await user.click(
       within(access).getByRole("radio", { name: "Read and change" }),
@@ -192,7 +192,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.click(saveButton());
     expect(
       await screen.findByText(
-        "No NFS version is chosen, so it cannot be turned on. Choose them in the classic interface.",
+        "Choose an NFS version in the classic interface to turn it on.",
         {},
         LONG,
       ),

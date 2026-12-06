@@ -1121,44 +1121,44 @@
   },
   "ssh": {
     "title": "SSH",
-    "intro": "SSH lets you sign in to the NAS from another computer and type commands. It is for advanced tasks; most people never need it.",
-    "pendingOnArrival": "Saved SSH settings are waiting to be applied. The form shows the saved settings, which are not in effect yet.",
+    "intro": "Type commands on the NAS from another computer. Most people do not need it.",
+    "pendingOnArrival": "The form shows saved settings that are not applied.",
     "enable": "Turn on SSH",
-    "enableHint": "Each person also needs SSH access on their own account, which is set under <users>Users</users>.",
-    "offNote": "The settings below are used when SSH is on.",
+    "enableHint": "Allow SSH for each person in <users>Users</users>.",
+    "offNote": "SSH uses these settings when it is on.",
     "port": "Port",
-    "portHint": "The number SSH programs connect to. The usual one is 22; if you change it, tell your SSH program the new number.",
-    "portRequired": "Enter a port number. The usual one is 22.",
-    "portRange": "Enter a whole number from 1 to 65535.",
-    "portInUse": "Port {{port}} is already used by this web interface. Choose another, such as 22.",
-    "signIn": "Signing in",
-    "password": "Allow signing in with a password",
-    "key": "Allow signing in with a key",
-    "keyHint": "A key is a file on your computer that proves who you are, with no password to guess. Keys are added to each account under <users>Users</users>.",
-    "root": "Allow the root account to sign in",
-    "rootHint": "root is the built-in account with full control of the NAS. It is safer to leave this off and sign in with your own account.",
+    "portHint": "SSH programs connect to this port. The usual port is 22.",
+    "portRequired": "Enter a port number, such as 22.",
+    "portRange": "Enter a number from 1 to 65535.",
+    "portInUse": "This web interface uses port {{port}}. Choose another, such as 22.",
+    "signIn": "Sign-in",
+    "password": "Allow password sign-in",
+    "key": "Allow key sign-in",
+    "keyHint": "A key file on your computer proves who you are. Add keys in <users>Users</users>.",
+    "root": "Allow root sign-in",
+    "rootHint": "root has full control of the NAS. Use your own account.",
     "connection": "Connection",
     "forwarding": "Allow port forwarding",
-    "forwardingHint": "Lets someone signed in pass other network traffic through the NAS. Leave it off unless you use it.",
+    "forwardingHint": "Lets a signed-in person send other network traffic through the NAS.",
     "compression": "Compress data",
-    "compressionHint": "Can speed up slow connections, at the cost of some processor time.",
+    "compressionHint": "Makes slow connections faster, but uses processor time.",
     "advanced": "Advanced",
     "advancedSet_one": "Advanced ({{count}} line set)",
     "advancedSet_other": "Advanced ({{count}} lines set)",
     "extra": "Extra configuration lines",
-    "extraHint": "These lines are added as they are to the SSH server's configuration file. A mistake can stop SSH from starting, so leave this empty unless you know you need it.",
-    "warnNoMethod": "With both ways of signing in turned off, nobody can sign in over SSH. To stop SSH, turn it off at the top instead.",
-    "warnTurningOff": "After you apply this, new SSH connections are refused. Anything that connects over SSH, such as a backup from another computer, stops working.",
-    "warnRootPassword": "The root account can sign in with only a password. Anyone who guesses it controls the NAS. Turn off root sign-in, or allow keys only.",
-    "warnKeysOnly": "Only people with a key on their account can sign in now. Check that yours is added before you apply.",
-    "saved": "Saved. The changes take effect when you apply them in the band at the top of the page.",
+    "extraHint": "SSH adds these lines to its configuration as they are. A mistake can stop SSH.",
+    "warnNoMethod": "Nobody can sign in over SSH. To stop SSH, turn it off at the top.",
+    "warnTurningOff": "SSH refuses new connections. Backups and other jobs that use SSH stop.",
+    "warnRootPassword": "Anyone who guesses the root password controls the NAS. Allow keys only, or turn off root sign-in.",
+    "warnKeysOnly": "Only people with a key can sign in. Add your key before you apply.",
+    "saved": "Saved. Apply the changes to use them.",
     "saveFailed": "The SSH settings were not saved.",
-    "loadFailed": "Could not read the SSH settings.",
-    "loading": "Loading the SSH settings…",
-    "people": "People who may sign in over SSH: {{list}}.",
-    "nobody": "Nobody may sign in over SSH yet: allow it on a person's page.",
+    "loadFailed": "Cannot read the SSH settings.",
+    "loading": "Loading SSH settings…",
+    "people": "People with SSH sign-in: {{list}}.",
+    "nobody": "Nobody has SSH sign-in. Allow it on a person's page.",
     "firewallBlocked": "The firewall blocks SSH for every computer.",
-    "firewallLink": "Open the firewall rules"
+    "firewallLink": "Open the firewall"
   },
   "sharedFolders": {
     "title": "Shared folders",
@@ -1872,14 +1872,14 @@
   "smb": {
     "title": "Windows and Mac sharing",
     "subtitle": "SMB/CIFS",
-    "intro": "Turn it on here, then share folders from their own pages.",
+    "intro": "Share each folder from its own page.",
     "state": {
-      "off": "Off. No folder can be reached from Windows or Mac computers.",
+      "off": "Off. Windows and Mac computers cannot open shared folders.",
       "on": "On.",
-      "down": "On, but not running. Shared folders cannot be reached. The SMB service details may say why.",
+      "down": "On, but not running. Computers cannot open shared folders.",
       "downLink": "Open the SMB service details",
-      "pendingOn": "Turned on. It starts when you apply the pending changes.",
-      "unread": "Could not read whether Windows and Mac sharing is on."
+      "pendingOn": "Turned on. Apply the changes to start it.",
+      "unread": "Cannot read whether it is on."
     },
     "switch": {
       "off": "Windows and Mac sharing is off.",
@@ -1888,15 +1888,15 @@
     "turnOn": "Turn on",
     "turnOff": "Turn off…",
     "saving": "Saving…",
-    "turnedOn": "Windows and Mac sharing will turn on when you apply the changes.",
-    "turnedOff": "Windows and Mac sharing will turn off when you apply the changes.",
+    "turnedOn": "Saved. Apply the changes to turn it on.",
+    "turnedOff": "Saved. Apply the changes to turn it off.",
     "off": {
       "title": "Turn off Windows and Mac sharing?",
-      "body_one": "After the changes are applied, no shared folder can be reached from Windows or Mac computers: {{count}} folder is shared now ({{list}}). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again.",
-      "body_other": "After the changes are applied, no shared folder can be reached from Windows or Mac computers: {{count}} folders are shared now ({{list}}). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again.",
+      "body_one": "Windows and Mac computers cannot open {{list}}. The files and settings stay.",
+      "body_other": "Windows and Mac computers cannot open these folders: {{list}}. The files and settings stay.",
       "more": "and {{count}} more",
-      "bodyNone": "After the changes are applied, no shared folder can be reached from Windows or Mac computers. The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again.",
-      "close": "If you are using a shared folder from this computer, close its files first.",
+      "bodyNone": "Windows and Mac computers cannot open shared folders. The files stay.",
+      "close": "Close the shared files you have open first.",
       "cancel": "Cancel",
       "confirm": "Turn off"
     },
@@ -1905,68 +1905,68 @@
       "col": {
         "folder": "Folder",
         "address": "Address",
-        "guest": "Guest access",
+        "guest": "Guests",
         "readonly": "Read only",
-        "browseable": "Shown in the network list"
+        "browseable": "Listed on the network"
       },
       "guest": {
         "no": "Off",
         "allow": "On",
         "only": "Guests only"
       },
-      "disabled": "Turned off for this folder",
-      "gone": "A shared folder that no longer exists",
-      "empty": "No folder is shared with Windows and Mac computers yet. Open a shared folder to share it.",
+      "disabled": "Off for this folder",
+      "gone": "Deleted shared folder",
+      "empty": "No folder is shared. Open a shared folder to share it.",
       "emptyLink": "Open Shared folders",
-      "loadFailed": "Could not read the folders shared with Windows and Mac computers."
+      "loadFailed": "Cannot read the shared folders."
     },
-    "connected": "Who is connected now",
-    "saveFailed": "Could not save the change.",
-    "footerLine": "Home folders, protocol versions and other options are in the classic interface.",
+    "connected": "Connected now",
+    "saveFailed": "The change was not saved.",
+    "footerLine": "Home folders and other options are in the classic interface.",
     "classicLink": "SMB/CIFS settings in the classic interface",
     "loading": "Loading Windows and Mac sharing…",
     "workgroup": {
       "title": "Workgroup",
       "field": "Workgroup",
-      "hint": "Use the same workgroup as your Windows computers. Changing it does not stop shared folders working; some computers may take a while to list the NAS under the new one.",
+      "hint": "Use the workgroup of your Windows computers.",
       "err": "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~.",
       "save": "Save",
       "saving": "Saving…",
-      "saved": "The workgroup is saved. Apply the changes to use it.",
+      "saved": "Saved. Apply the changes to use them.",
       "failed": "The workgroup was not saved."
     }
   },
   "nfs": {
-    "title": "Linux and Unix sharing",
+    "title": "Linux sharing",
     "subtitle": "NFS",
-    "intro": "Turn it on here, then choose on each folder's page which computers may use it.",
+    "intro": "Choose on each folder's page which computers can open it.",
     "state": {
-      "off": "Off. No folder can be reached over NFS.",
+      "off": "Off. Linux computers cannot open shared folders.",
       "on": "On.",
-      "down": "On, but not running. Folders shared over NFS cannot be reached. The NFS service details may say why.",
+      "down": "On, but not running. Computers cannot open shared folders.",
       "downLink": "Open the NFS service details",
-      "pendingOn": "Turned on. It starts when you apply the pending changes.",
-      "unread": "Could not read whether Linux and Unix sharing is on."
+      "pendingOn": "Turned on. Apply the changes to start it.",
+      "unread": "Cannot read whether it is on."
     },
     "switch": {
-      "off": "Linux and Unix sharing is off.",
-      "on": "Linux and Unix sharing is on."
+      "off": "Linux sharing is off.",
+      "on": "Linux sharing is on."
     },
     "turnOn": "Turn on",
     "turnOff": "Turn off…",
     "saving": "Saving…",
-    "saveFailed": "Could not save the change.",
+    "saveFailed": "The change was not saved.",
     "versions": "NFS versions offered: {{versions}}.",
-    "noVersions": "No NFS version is chosen, so it cannot be turned on. Choose them in the classic interface.",
-    "turnedOn": "Linux and Unix sharing will turn on when you apply the changes.",
-    "turnedOff": "Linux and Unix sharing will turn off when you apply the changes.",
+    "noVersions": "Choose an NFS version in the classic interface to turn it on.",
+    "turnedOn": "Saved. Apply the changes to turn it on.",
+    "turnedOff": "Saved. Apply the changes to turn it off.",
     "off": {
-      "title": "Turn off Linux and Unix sharing?",
-      "body_one": "After the changes are applied, no computer can reach a shared folder over NFS: {{count}} folder is shared now ({{list}}). The files stay on the NAS, and it keeps who may connect for when you turn it on again.",
-      "body_other": "After the changes are applied, no computer can reach a shared folder over NFS: {{count}} folders are shared now ({{list}}). The files stay on the NAS, and each folder keeps who may connect for when you turn it on again.",
-      "none": "No folder is shared over NFS now. Turning it off stops the NFS service.",
+      "title": "Turn off Linux sharing?",
+      "body_one": "Computers cannot open {{list}} over NFS. The files and settings stay.",
+      "body_other": "Computers cannot open these folders over NFS: {{list}}. The files and settings stay.",
+      "none": "No folder is shared over NFS. The NFS service stops.",
       "more": "and {{count}} more",
-      "close": "Computers that use these folders may stop responding until they are told the folders are gone. Close their files first.",
+      "close": "Close files on these computers first, or they can stop responding.",
       "cancel": "Cancel",
       "confirm": "Turn off"
     },
@@ -1975,29 +1975,29 @@
       "add": "Share a folder…",
       "col": {
         "folder": "Folder",
-        "client": "Who may connect",
-        "access": "Access",
+        "client": "Who can open it",
+        "access": "What they can do",
         "address": "Address",
         "note": "Note"
       },
-      "rootNote": "Its administrator acts as the NAS's administrator",
-      "otherOptions": "Other NFS options set in the classic interface",
+      "rootNote": "Its administrator acts as the NAS administrator",
+      "otherOptions": "Other options, set in the classic interface",
       "classicValue": "{{value}} (set in the classic interface)",
-      "unreadFolder": "A shared folder this page could not read",
-      "empty": "No folder is shared with Linux and Unix computers yet. Share one here, or from its own page.",
-      "loadFailed": "Could not read the folders shared with Linux and Unix computers.",
-      "foldersFailed": "Could not read the shared folders."
+      "unreadFolder": "Cannot read this shared folder",
+      "empty": "No folder is shared. Share one here or on its own page.",
+      "loadFailed": "Cannot read what is shared over NFS.",
+      "foldersFailed": "Cannot read the shared folders."
     },
-    "whatIsShared": "What is shared now",
-    "footerLine": "NFS versions and other NFS options are in the classic interface.",
+    "whatIsShared": "What is shared",
+    "footerLine": "NFS versions and other options are in the classic interface.",
     "classicLink": "NFS settings in the classic interface",
-    "loading": "Loading Linux and Unix sharing…",
+    "loading": "Loading Linux sharing…",
     "dialog": {
-      "title": "Share a folder with Linux and Unix computers",
+      "title": "Share a folder",
       "folder": "Folder",
-      "folderSpace": "Its folder on the disk has a space in its name.",
-      "folderNameSpace": "Its name has a space in it.",
-      "folderNotOk": "It cannot be reached now."
+      "folderSpace": "Its folder name on the disk has a space.",
+      "folderNameSpace": "Its name has a space.",
+      "folderNotOk": "It cannot be opened."
     }
   },
   "folderNfs": {
@@ -2096,16 +2096,16 @@
   "nfsReach": {
     "question": "Which computers?",
     "cards": "Which computers can open it",
-    "home": "Computers on my home network ({{network}})",
-    "homeNoNetwork": "Computers on my home network",
-    "homeLine": "Every computer on {{network}}, the NAS's own network.",
-    "homeUnknown": "This page could not tell which network the NAS is on. Choose One computer, or Any computer.",
+    "home": "My home network ({{network}})",
+    "homeNoNetwork": "My home network",
+    "homeLine": "Every computer on the NAS's network.",
+    "homeUnknown": "Cannot find the NAS's network. Choose One computer or Any computer.",
     "recommended": "Recommended",
     "one": "One computer",
-    "oneLine": "Only the computer at the address you type.",
+    "oneLine": "Only the address you type.",
     "any": "Any computer",
-    "anyLine": "Any computer that can reach the NAS.",
-    "access": "What they may do",
+    "anyLine": "Every computer that can connect to the NAS.",
+    "access": "What they can do",
     "rw": "Read and change",
     "ro": "Read only"
   },
@@ -6802,16 +6802,16 @@
     }
   },
   "rsyncd": {
-    "noEncryption": "The rsync server does not encrypt. Files and passwords cross the network as they are. Use it only on a network you trust.",
-    "sshInstead": "Another computer can also copy files over SSH, which encrypts, with a person's SSH sign-in.",
-    "sshLink": "SSH",
+    "noEncryption": "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
+    "sshInstead": "For encryption, copy over SSH instead.",
+    "sshLink": "Open SSH",
     "state": {
-      "off": "Off. No folder is offered to other computers over rsync.",
+      "off": "Off. Other computers cannot copy to or from the NAS.",
       "on": "On.",
-      "down": "On, but not running. Other computers cannot copy to or from this NAS. The system logs may say why.",
+      "down": "On, but not running. Other computers cannot copy to or from the NAS.",
       "downLink": "Open System logs",
-      "pendingOn": "Turned on. It starts when you apply the pending changes.",
-      "unread": "Could not read whether the rsync server is on."
+      "pendingOn": "Turned on. Apply the changes to start it.",
+      "unread": "Cannot read whether it is on."
     },
     "switch": {
       "off": "The rsync server is off.",
@@ -6820,15 +6820,15 @@
     "turnOn": "Turn on",
     "turnOff": "Turn off…",
     "saving": "Saving…",
-    "saveFailed": "Could not save the change.",
+    "saveFailed": "The change was not saved.",
     "port": "It listens on port {{port}}.",
-    "turnedOn": "The rsync server will turn on when you apply the changes.",
-    "turnedOff": "The rsync server will turn off when you apply the changes.",
+    "turnedOn": "Saved. Apply the changes to turn it on.",
+    "turnedOff": "Saved. Apply the changes to turn it off.",
     "off": {
       "title": "Turn off the rsync server?",
-      "body_one": "After the changes are applied, other computers cannot copy to or from this NAS over rsync: {{count}} folder is offered now ({{list}}). Copy jobs on other computers that use it fail until it is on again. The files stay, and the folder stays offered for when you turn it on again.",
-      "body_other": "After the changes are applied, other computers cannot copy to or from this NAS over rsync: {{count}} folders are offered now ({{list}}). Copy jobs on other computers that use them fail until it is on again. The files stay, and each folder stays offered for when you turn it on again.",
-      "bodyNone": "After the changes are applied, other computers cannot copy to or from this NAS over rsync. Copy jobs on other computers fail until it is on again. The files stay.",
+      "body_one": "Other computers cannot copy to or from {{list}}. The files and settings stay.",
+      "body_other": "Other computers cannot copy to or from these folders: {{list}}. The files and settings stay.",
+      "bodyNone": "Other computers cannot copy to or from the NAS over rsync. The files stay.",
       "more": "and {{count}} more",
       "cancel": "Cancel",
       "confirm": "Turn off"
@@ -6836,20 +6836,20 @@
     "modules": {
       "title": "Folders offered",
       "add": "Offer a folder…",
-      "empty": "No folder is offered to the rsync server yet.",
-      "loadFailed": "Could not read the folders offered to the rsync server."
+      "empty": "No folder is offered.",
+      "loadFailed": "Cannot read the folders offered."
     },
     "col": {
       "folder": "Folder",
       "as": "Offered as",
-      "may": "Other computers may",
+      "may": "Other computers can",
       "signIn": "Sign-in",
-      "who": "Who may connect",
+      "who": "Who can connect",
       "actions": "Actions"
     },
     "actionsFor": "Actions for {{folder}}",
     "copyAddress": "Copy the address of {{name}}",
-    "folderGone": "A shared folder that no longer exists",
+    "folderGone": "Deleted shared folder",
     "may": {
       "ro": "Copy from it (read only)",
       "rw": "Copy to and from it",
@@ -6860,7 +6860,7 @@
       "many_one": "{{count}} sign-in (set in the classic interface)",
       "many_other": "{{count}} sign-ins (set in the classic interface)",
       "none": "None",
-      "noneWarn": "Anyone who may connect can use it without a password."
+      "noneWarn": "It needs no password."
     },
     "who": {
       "anyWithPassword": "Any computer with the name and password",
@@ -6869,8 +6869,8 @@
       "network": "Computers on <client></client>",
       "classic": "<client></client> (set in the classic interface)"
     },
-    "moduleOff": "Turned off for this folder",
-    "footerLine": "The port and other rsync server options are in the classic interface.",
+    "moduleOff": "Off for this folder",
+    "footerLine": "The port and other options are in the classic interface.",
     "classicLink": "Rsync server settings in the classic interface",
     "loading": "Loading the rsync server…"
   },
@@ -6995,14 +6995,14 @@
   },
   "services": {
     "term": {
-      "nfs": "Linux and Unix computers, and some media players, reach shared folders over NFS. NFS does not ask for a password: it lets in computers by their network address.",
-      "rsyncd": "The rsync server lets other computers copy files to and from this NAS with rsync, for example another NAS that keeps its copies here.",
-      "workgroup": "The name Windows computers use to group computers on a network. Most networks use WORKGROUP.",
-      "job": "A copy job copies the files of one folder into another, on this NAS or with another computer, by itself on a schedule. It keeps one copy, not earlier versions: a file changed or deleted by mistake is copied as it is."
+      "nfs": "Linux computers and some media players open shared folders over NFS. NFS asks for no password; it checks the computer's address.",
+      "rsyncd": "Lets other computers, such as another NAS, copy files to and from this NAS with rsync.",
+      "workgroup": "The name that groups Windows computers on a network. Most networks use WORKGROUP.",
+      "job": "A copy job copies one folder into another on a schedule, on this NAS or another computer. It keeps no earlier versions: it copies mistakes too."
     }
   },
   "jobs": {
-    "pendingBlocksRun": "Copy jobs cannot be started here until the pending changes are applied.",
+    "pendingBlocksRun": "Apply the changes to start copy jobs.",
     "add": "Add a copy job",
     "col": {
       "job": "Job",
@@ -7030,15 +7030,14 @@
       "extra": "Yes (extra options)",
       "no": "No"
     },
-    "lastRunUnknown": "This page cannot tell whether a job's last run worked. Each run's output is in the Rsync jobs log.",
+    "lastRunUnknown": "Results of earlier runs are in the Rsync jobs log.",
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",
     "classicLink": "Rsync tasks in the classic interface",
     "loading": "Loading copy jobs…",
-    "loadFailed": "Could not read the copy jobs.",
-    "empty": "No copy jobs yet. A copy job keeps a second copy of a shared folder, on another disk of this NAS or on another computer.",
+    "loadFailed": "Cannot read the copy jobs.",
+    "empty": "No copy jobs.",
     "tableLabel": "Copy jobs",
-    "folderUnread": "A shared folder this page could not read",
     "when": {
       "manual": "Only when started here",
       "daily": "Every day at {{time}}",
@@ -7047,7 +7046,7 @@
       "hourly": "Every hour at {{minute}} minutes past",
       "everyNHours": "Every {{n}} hours, at {{minute}} minutes past",
       "everyNMinutes": "Every {{n}} minutes",
-      "everyNMinutesNote": "A copy job this often may still be running when the next one is due; the next one then does not run.",
+      "everyNMinutesNote": "A run that is still going makes the NAS skip the next one.",
       "custom": "In {{months}}, on {{days}}, on {{weekdays}}, at {{hours}}, at {{minutes}} minutes past",
       "customEveryMinute": "In {{months}}, on {{days}}, on {{weekdays}}, at {{hours}}, every minute",
       "everyMonth": "every month",
@@ -7063,26 +7062,23 @@
   "job": {
     "subtitle": "Copy job",
     "sentence": {
-      "local": "Copies the files of <src></src> into <dest></dest>, both on this NAS.",
-      "push": "Copies the files of <src></src> from this NAS to <path></path> on <host></host>.",
-      "pull": "Copies the files of <path></path> on <host></host> into <dest></dest> on this NAS.",
+      "local": "Copies <src></src> into <dest></dest> on this NAS.",
+      "push": "Copies <src></src> to <path></path> on <host></host>.",
+      "pull": "Copies <path></path> on <host></host> into <dest></dest>.",
       "folderItself": "Copies the folder <name></name> itself into <dest></dest>.",
-      "unknown": "This job copies in a way this page cannot say. Look at it in the classic interface."
+      "unknown": "This page cannot show how this job copies. See the classic interface."
     },
     "fromLabel": "From",
     "toLabel": "To",
     "now": {
       "title": "What to do now",
-      "trialOnly": "This job only does trial runs, so it copies nothing.",
+      "trialOnly": "It does trial runs only and copies nothing.",
       "turnOn": "Turn the job on…",
-      "notApplied": "Apply the pending changes before the job can run.",
-      "unreachable": "<folder></folder> cannot be reached, so the job fails until it can."
+      "notApplied": "Apply the changes to run the job.",
+      "unreachable": "<folder></folder> cannot be opened, so the job fails."
     },
     "state": {
-      "onSchedule": "On a schedule: {{when}}.",
-      "manual": "Not on a schedule. It runs only when you start it here.",
-      "trialOnly": "Trial runs only: it changes nothing.",
-      "notApplied": "Not applied yet."
+      "trialOnly": "Trial runs only: it changes nothing."
     },
     "fact": {
       "from": "Copy from",
@@ -7096,28 +7092,28 @@
     },
     "deletes": {
       "no": "No.",
-      "yes": "Yes: files in <dest></dest> that are not in <src></src> are deleted on each run.",
-      "extra": "Also deletes files in <dest></dest>: set in the classic interface's extra options."
+      "yes": "Yes: each run deletes files in <dest></dest> that are not in <src></src>.",
+      "extra": "Yes, by extra options set in the classic interface."
     },
-    "removesSource": "Deletes each file from <src></src> after copying it: set in the classic interface's extra options.",
+    "removesSource": "Deletes each file from <src></src> after copying it, by an extra option.",
     "signIn": {
       "key": "The SSH key <key></key>",
       "showKey": "Show its public key",
       "passwordSet": "A password: Set",
-      "passwordMaybe": "A password may be set.",
+      "passwordMaybe": "Cannot read whether a password is set.",
       "none": "No password",
       "keyUnread": "The SSH key set in the classic interface",
       "copyKey": "Copy the public key of {{key}}"
     },
     "email": {
-      "on": "The output is emailed after each run.",
+      "on": "Each run emails its output.",
       "off": "Not emailed.",
-      "notSetUp": "Email notifications are not set up, so nothing is sent."
+      "notSetUp": "Email notifications are not set up."
     },
     "note": {
       "none": "None"
     },
-    "other": "Some rsync options were set in the classic interface. They are kept.",
+    "other": "Set in the classic interface. They stay.",
     "run": {
       "title": "Run it now"
     },
@@ -7125,22 +7121,20 @@
       "title": "Change the job"
     },
     "delete": {
-      "button": "Delete this copy job…"
+      "button": "Delete copy job…"
     },
-    "gone": "This copy job no longer exists.",
+    "gone": "This copy job does not exist.",
     "goneLink": "Open Copy jobs",
-    "loadFailed": "Could not read this copy job.",
-    "folderGone": "A shared folder that no longer exists",
+    "loadFailed": "Cannot read this copy job.",
+    "folderGone": "Deleted shared folder",
     "loading": "Loading the copy job…",
     "turnOn": {
-      "needsTrial": "Run a trial of this job first: you see what it would delete before it deletes anything."
+      "needsTrial": "Run a trial first to see what the job deletes."
     }
   },
   "addJob": {
     "title": "Add a copy job",
-    "loading": "Loading…",
-    "preflight": "Other changes are waiting to be applied: {{modules}}. Adding a copy job applies its own changes, so deal with those first.",
-    "preflightBody": "Adding a copy job applies its own changes, so deal with those first.",
+    "preflightBody": "Apply or undo them before you add a copy job.",
     "from": "Copy from",
     "to": "Copy to",
     "side": {
@@ -7149,14 +7143,14 @@
       "oneRemote": "One side must be a shared folder on this NAS."
     },
     "sentence": {
-      "incomplete": "Choose both sides to see what this job does."
+      "incomplete": "Choose both sides to see what the job does."
     },
-    "replace": "Files in <dest></dest> with the same name as a file in <src></src> are replaced by the version in <src></src>, even when the one in <dest></dest> is newer.",
+    "replace": "A file in <src></src> replaces the file of the same name in <dest></dest>, even a newer one.",
     "delete": "Also delete files in <dest></dest> that are not in <src></src>",
-    "deleteHint": "Makes <dest></dest> an exact copy of <src></src>. Use this only for a folder that holds nothing but this copy.",
-    "deleteWarn1": "Each run deletes every file in <dest></dest> that is not in <src></src>. On the first run, that is everything <dest></dest> holds now that did not come from <src></src>.",
-    "deleteWarn2": "If <dest></dest> is the wrong folder, or the job runs the wrong way round, those files are lost. A copy job keeps no earlier versions to get them back from.",
-    "deleteWarn3": "So the job is saved for trial runs only. You see what it would delete before it deletes anything.",
+    "deleteHint": "Makes <dest></dest> an exact copy of <src></src>. Use a folder that holds only this copy.",
+    "deleteWarn1": "Each run, from the first, deletes every file in <dest></dest> that is not in <src></src>.",
+    "deleteWarn2": "With the wrong folder or direction, those files are lost. A copy job keeps no earlier versions.",
+    "deleteWarn3": "So the job is saved for trial runs only. You see what it deletes first.",
     "placeholder": {
       "src": "the source",
       "dest": "the destination"
@@ -7192,8 +7186,8 @@
         "month": "Every month",
         "weekday": "Every weekday"
       },
-      "either": "With both a day of the month and a weekday, it runs on days that are either.",
-      "stored": "Now: {{when}}, set in the classic interface. It is kept unless you change one of these."
+      "either": "With a day of the month and a weekday, it runs on days that match either.",
+      "stored": "Now: {{when}}, set in the classic interface. It stays until you change it."
     },
     "nasClock": "Times are the NAS's clock{{zone}}.",
     "nasClockZone": ", {{zone}}",
@@ -7201,59 +7195,58 @@
     "emailNotSetUp": "Set up email notifications first.",
     "emailLink": "Notifications in the classic interface",
     "note": "Note",
-    "noteHint": "Names the job in lists. Without one, it is called {{auto}}.",
+    "noteHint": "Names the job in lists. Without one, the name is {{auto}}.",
     "folder": "Shared folder",
     "folderOption": "{{name}} ({{fs}})",
     "folderUnavailable": "{{name}}: {{reason}}",
     "folderNone": "Choose a shared folder",
     "folderReason": {
-      "notOk": "It cannot be reached now.",
+      "notOk": "It cannot be opened.",
       "notMounted": "Its file system is not mounted."
     },
     "err": {
       "same": "Choose two different folders.",
       "inside": "Use letters, digits and . _ - + @ /, with no spaces.",
       "missing": "Choose a shared folder.",
-      "gone": "This shared folder no longer exists.",
-      "host": "Write one address, such as 192.0.2.20, or one computer name.",
+      "gone": "This shared folder does not exist.",
+      "host": "Enter one address, such as 192.0.2.20, or one computer name.",
       "port": "Use a port from 1 to 65535.",
       "user": "Use 1 to 32 small letters, digits, \".\", \"_\" or \"-\", starting with a letter.",
       "path": "Use letters, digits and . _ - + @ /, with no spaces, starting with \"/\".",
       "module": "Use letters, digits and . _ - only.",
       "key": "Choose a key.",
       "note": "Use at most 200 characters, on one line.",
-      "classicAddress": "This address was set in the classic interface in a form this page cannot save. Write it again.",
-      "keyList": "Could not read the NAS's SSH keys.",
-      "reads": "Could not read the shared folders, so the job cannot be checked."
+      "classicAddress": "This page cannot save this address from the classic interface. Enter it again.",
+      "reads": "Cannot read the shared folders to check the job."
     },
-    "destShared": "People and computers that use <dest></dest> see these copies. Files they add there are kept, unless the job also deletes.",
-    "how": "How the NAS reaches it",
-    "howSsh": "Over SSH, with one of the NAS's keys",
-    "howSshUnavailable": "Needs the list of SSH keys, which this interface cannot read yet.",
+    "destShared": "People and computers that open <dest></dest> see these copies.",
+    "how": "How the NAS connects",
+    "howSsh": "Over SSH, with a NAS key",
+    "howSshUnavailable": "This interface cannot read the list of SSH keys.",
     "howRsyncd": "Through its rsync server",
     "host": "Computer",
     "sshPort": "SSH port",
     "port": "Port",
     "user": "Sign in as",
     "path": "Folder",
-    "module": "Folder offered by its rsync server",
+    "module": "Folder its rsync server offers",
     "inside": "Folder inside it",
-    "pathHint": "No spaces: a copy job cannot use a folder whose name has a space.",
+    "pathHint": "A copy job cannot use a folder name with a space.",
     "key": "Key",
     "keyNone": "Choose a key",
-    "keyNoKeys": "The NAS has no SSH keys yet. Make one in the classic interface first.",
+    "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
     "showKey": "Show the public key",
-    "keyHelp": "Add this public key to the account <user></user> on <host></host> before the job first runs. If the trial run then fails with \"Host key verification failed\", the NAS has not connected to <host></host> before; copying the key from the classic interface's SSH keys page (System > Certificates > SSH) connects it.",
+    "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. If the trial fails with \"Host key verification failed\", copy the key from the classic interface (System > Certificates > SSH).",
     "keyLink": "SSH keys in the classic interface",
     "copyKey": "Copy the public key",
     "password": "Password",
-    "passwordAgain": "Type the password again to save. The NAS does not give it back to this page.",
-    "noEncryption": "An rsync server does not encrypt. The files and the password cross the network as they are. Use it only on a network you trust.",
+    "passwordAgain": "Type the password again. The NAS does not show it.",
+    "noEncryption": "An rsync server sends files and the password without encryption. Use it only on a trusted network.",
     "review": "Review the job…",
     "back": "Back",
     "cancel": "Cancel",
     "summary": {
-      "title": "Ready to save the copy job",
+      "title": "Ready to save",
       "when": "When: {{when}}.",
       "manual": "Only when you start it.",
       "deletes": "Also deletes files in <dest></dest> that are not in <src></src>.",
@@ -7261,16 +7254,16 @@
       "rsyncd": "Signs in to the rsync server on <host></host>{{asUser}}{{withPassword}}.",
       "asUser": " as {{user}}",
       "withPassword": ", with a password",
-      "email": "The output is emailed after each run.",
-      "nextTry": "Then: the job is saved for trial runs only, the changes are applied, the trial runs, and you read what it would copy and delete. Nothing is changed until you turn the job on.",
-      "nextOn": "Or, with Save and turn on: the job is saved as chosen and the changes are applied."
+      "email": "Each run emails its output.",
+      "nextTry": "Save and try it: a trial run shows what the job copies and deletes. Nothing changes until you turn it on.",
+      "nextOn": "Save and turn on: the job is saved and the changes are applied."
     },
     "saveTry": "Save and try it",
     "saveOn": "Save and turn on",
     "steps": "Steps",
     "step": {
       "check": "Check",
-      "saveTrial": "Save the job for trial runs",
+      "saveTrial": "Save for trial runs",
       "save": "Save the job",
       "apply": "Apply",
       "trial": "Trial run",
@@ -7281,31 +7274,31 @@
     "task": {
       "apply": "Applying the changes for {{job}}"
     },
-    "alsoBody": "Other changes are pending too: <list></list>. Applying applies them as well.",
+    "alsoBody": "Also pending: <list></list>. These are applied too.",
     "result": {
       "on": "The job is saved and on.",
-      "left": "The job is saved for trial runs only. Its page says what to do now."
+      "left": "The job is saved for trial runs only. Its page shows the next step."
     },
     "trial": {
-      "ok": "The trial run finished. Nothing was changed.",
-      "copies_one": "It would copy {{count}} file.",
-      "copies_other": "It would copy {{count}} files.",
-      "copiesAbout_one": "It would copy about {{count}} file.",
-      "copiesAbout_other": "It would copy about {{count}} files.",
-      "deletes_one": "It would delete {{count}} file from <dest></dest>.",
-      "deletes_other": "It would delete {{count}} files from <dest></dest>.",
-      "deletesNone": "It would delete nothing from <dest></dest> now.",
-      "deleteList": "What it would delete",
-      "deleteListMore_one": "and {{count}} more line in the whole output.",
-      "deleteListMore_other": "and {{count}} more lines in the whole output.",
-      "showAll": "Show the whole trial output",
+      "ok": "The trial run finished. It changed nothing.",
+      "copies_one": "The job copies {{count}} file.",
+      "copies_other": "The job copies {{count}} files.",
+      "copiesAbout_one": "The job copies about {{count}} file.",
+      "copiesAbout_other": "The job copies about {{count}} files.",
+      "deletes_one": "The job deletes {{count}} file from <dest></dest>.",
+      "deletes_other": "The job deletes {{count}} files from <dest></dest>.",
+      "deletesNone": "The job deletes nothing from <dest></dest>.",
+      "deleteList": "What the job deletes",
+      "deleteListMore_one": "and {{count}} more line in the full output.",
+      "deleteListMore_other": "and {{count}} more lines in the full output.",
+      "showAll": "Show the full output",
       "failed": "The trial run failed.",
-      "failedSilent": "The trial ended at once without saying why. The job may already be running on its schedule. Wait for it to end and try again.",
+      "failedSilent": "The trial stopped at once without a message. Wait for a scheduled run to end, then try again.",
       "lastLines": "Its last lines",
-      "hostKey": "The NAS has not connected to <host></host> before. See the line about the key above.",
-      "denied": "<host></host> refused the sign-in. Check the account and that the key or password is right.",
+      "hostKey": "The NAS does not know <host></host>. See the key help above.",
+      "denied": "<host></host> refused the sign-in. Check the account, key or password.",
       "notMounted": "<folder></folder>'s file system is not mounted.",
-      "partial": "Some files, or their times and permissions, could not be written on <host></host>. The account the job signs in as must own the folder there.",
+      "partial": "Some files, times or permissions were not written on <host></host>. The job's account must own the folder there.",
       "again": "Run the trial again",
       "change": "Change the job",
       "leave": "Leave it for trial runs",
@@ -7313,14 +7306,14 @@
     },
     "turnOn": {
       "button": "Turn the job on…",
-      "title": "Turn on the copy job {{job}}?",
+      "title": "Turn on {{job}}?",
       "confirm": "Turn on the job",
-      "changed": "The job was changed since its trial run. Run the trial again."
+      "changed": "The job changed after its trial run. Run the trial again."
     },
     "turnOnDelete": {
       "title": "Turn on {{job}}, which deletes files in {{dest}}?",
-      "body_one": "From now on, each run deletes the files in <dest></dest> that are not in <src></src>. The trial run listed {{count}} such file now. It cannot be got back afterwards.",
-      "body_other": "From now on, each run deletes the files in <dest></dest> that are not in <src></src>. The trial run listed {{count}} such files now. They cannot be got back afterwards.",
+      "body_one": "Each run deletes files in <dest></dest> that are not in <src></src>: {{count}} file now. Deleted files cannot come back.",
+      "body_other": "Each run deletes files in <dest></dest> that are not in <src></src>: {{count}} files now. Deleted files cannot come back.",
       "type": "Type {{name}} to confirm",
       "confirm": "Turn on and delete"
     },
@@ -7331,85 +7324,81 @@
     "dismiss": "Dismiss",
     "fail": {
       "pending": "Other changes became pending: <list></list>.",
-      "pendingBody": "Nothing was saved. Apply or undo them in the band at the top, then try again.",
+      "pendingBody": "Nothing was saved. Apply or undo them, then try again.",
       "refused": "The job cannot be saved as chosen.",
-      "keyGone": "The chosen SSH key is no longer one of the NAS's keys.",
-      "checkRead": "Could not check the choices again.",
+      "keyGone": "The chosen SSH key is not on the NAS.",
+      "checkRead": "Cannot check the choices again.",
       "nothingDone": "Nothing was saved.",
       "notSaved": "The job was not saved.",
       "tryStep": "Try this step again",
-      "passwordStep": "Type the password again to try this step again.",
+      "passwordStep": "Type the password again.",
       "apply": "Applying the changes failed.",
-      "applyBody": "The job stays saved for trial runs only, so nothing is deleted. The band at the top keeps the failure.",
+      "applyBody": "The job stays saved for trial runs only, so nothing is deleted.",
       "tryApply": "Try applying again",
-      "trialStart": "The trial run could not start.",
-      "unknown": "Whether the job was saved is not known: the connection was cut.",
-      "unknownBody": "Look at the copy jobs list before trying again.",
-      "gone": "This copy job no longer exists.",
+      "trialStart": "The trial run did not start.",
+      "unknown": "The connection stopped. Cannot tell if the job was saved.",
+      "unknownBody": "Check the copy jobs list before you try again.",
+      "gone": "This copy job does not exist.",
       "change": "Change the job"
     }
   },
   "changeJob": {
     "title": "Change the job",
     "save": "Save",
-    "saved": "The changes to {{job}} are saved. Apply them to use them.",
-    "retrial": "Changing which folders it copies, or the way it copies, needs a new trial run before the job runs again.",
-    "deletedStay": "Files the job deleted before stay deleted.",
-    "extraStillDeletes": "Its extra options, set in the classic interface, still delete files. Change them there.",
+    "saved": "Saved. Apply the changes to use them.",
+    "retrial": "A change to the folders or the direction needs a new trial run.",
+    "deletedStay": "Files the job deleted stay deleted.",
+    "extraStillDeletes": "Its extra options still delete files. Change them in the classic interface.",
     "classicValue": "{{value}} (set in the classic interface)",
-    "writeAgain": "Write it again",
+    "writeAgain": "Enter it again",
     "review": "Review the change…",
-    "cancel": "Cancel",
-    "failed": "The changes were not saved.",
-    "unchanged": "Nothing was changed."
+    "failed": "The changes were not saved."
   },
   "runJob": {
-    "pending": "Apply the pending changes first. The NAS runs each job as it was when changes were last applied.",
-    "running": "It is running now.",
-    "show": "Show it",
-    "unreachable": "<folder></folder> cannot be reached.",
+    "pending": "Apply the changes first. The NAS runs each job as it was last applied.",
+    "running": "It is running.",
+    "unreachable": "<folder></folder> cannot be opened.",
     "trial": {
       "title": "Run a trial of {{job}}?",
-      "body": "It lists what the job would copy and delete, and changes nothing.",
+      "body": "It shows what the job copies and deletes, and changes nothing.",
       "confirm": "Run the trial"
     },
     "copy": {
       "title": "Copy {{src}} to {{dest}} now?",
-      "body": "Files in <dest></dest> with the same name are replaced by the versions in <src></src>.",
+      "body": "Files in <src></src> replace the files of the same name in <dest></dest>.",
       "confirm": "Start copying"
     },
     "delete": {
       "title": "Copy {{src}} to {{dest}} and delete there now?",
-      "body": "Files in <dest></dest> that are not in <src></src> are deleted, and cannot be got back.",
+      "body": "Files in <dest></dest> that are not in <src></src> are deleted and cannot come back.",
       "confirm": "Copy and delete"
     },
     "cancel": "Cancel",
     "task": {
       "title": "Copy job: {{job}}",
-      "cap": "Showing the newest 10,000 lines. The download has every line received.",
+      "cap": "Shows the newest 10,000 lines. The download has every line.",
       "outputLabel": "Output of {{job}}",
       "file": "copy-job.log"
     },
     "stop": "Stop the copy…",
     "stopTitle": "Stop {{job}}?",
-    "stopBody": "Files copied so far stay. Files it deleted so far stay deleted. The next run carries on.",
+    "stopBody": "Copied files stay, and deleted files stay deleted. The next run continues.",
     "stopConfirm": "Stop the copy",
     "done": "{{job}} finished.",
-    "kept": "The output is kept until you dismiss it.",
+    "kept": "The output stays until you dismiss it.",
     "failed": "{{job}} failed.",
-    "failedSilent": "{{job}} ended at once without saying why. It may already be running on its schedule. Wait for it to end and try again.",
+    "failedSilent": "{{job}} stopped at once without a message. Wait for a scheduled run to end, then try again.",
     "stopped": "{{job}} was stopped.",
     "again": "Run again…",
-    "dismiss": "Dismiss",
-    "startFailed": "The job could not be started."
+    "dismiss": "Dismiss"
   },
   "deleteJob": {
     "title": "Delete the copy job {{job}}?",
-    "body": "It no longer runs once you apply the changes. The files it copied stay in <dest></dest>, and <src></src> is not touched.",
+    "body": "It stops running when you apply the changes. The files in <src></src> and <dest></dest> stay.",
     "cancel": "Cancel",
     "confirm": "Delete copy job",
     "running": "Wait for it to finish, or stop it.",
-    "done": "{{job}} will be deleted when you apply the changes.",
+    "done": "Saved. Apply the changes to delete {{job}}.",
     "failed": "The copy job was not deleted."
   },
   "folderPage": {

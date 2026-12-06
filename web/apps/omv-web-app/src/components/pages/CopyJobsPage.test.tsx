@@ -67,9 +67,7 @@ describe("the copy jobs list (3)", () => {
     expect(table()).toHaveTextContent(`Every Sunday at ${timeText(1, 0)}`);
     expect(table()).toHaveTextContent("Only when started here");
     expect(
-      screen.getByText(
-        /A copy job copies the files of one folder into another/u,
-      ),
+      screen.getByText(/A copy job copies one folder into another/u),
     ).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a copy job" })).toBeVisible();
     expect(
@@ -86,19 +84,13 @@ describe("the copy jobs list (3)", () => {
 
   it("says when there are no jobs yet, with the way to add one", async () => {
     await jobsTab("servicesNone");
-    expect(
-      await screen.findByText(
-        "No copy jobs yet. A copy job keeps a second copy of a shared folder, on another disk of this NAS or on another computer.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("No copy jobs.", {}, LONG)).toBeVisible();
   });
 
   it("says the list could not be read, with the server's message and nothing else", async () => {
     await jobsTab("jobsBroken");
     expect(
-      await screen.findByText("Could not read the copy jobs.", {}, LONG),
+      await screen.findByText("Cannot read the copy jobs.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(document.body.textContent).not.toContain("mock trace");
@@ -119,7 +111,7 @@ describe("the copy jobs list (3)", () => {
     const { user } = await jobsTab("jobsPending");
     expect(
       await screen.findByText(
-        "Copy jobs cannot be started here until the pending changes are applied.",
+        "Apply the changes to start copy jobs.",
         {},
         LONG,
       ),
@@ -128,7 +120,7 @@ describe("the copy jobs list (3)", () => {
     const run = await screen.findByRole("menuitem", { name: /^Run now/u });
     expect(run).toHaveAttribute("aria-disabled", "true");
     expect(run).toHaveTextContent(
-      "Apply the pending changes first. The NAS runs each job as it was when changes were last applied.",
+      "Apply the changes first. The NAS runs each job as it was last applied.",
     );
   });
 });
@@ -147,11 +139,9 @@ describe("Run now's three confirmations (7.2)", () => {
     const dialog = await screen.findByRole("alertdialog", {
       name: `Copy ${iso("Media")} to ${iso("Backup")} now?`,
     });
+    expect(dialog).toHaveTextContent("Copies Media into Backup on this NAS.");
     expect(dialog).toHaveTextContent(
-      "Copies the files of Media into Backup, both on this NAS.",
-    );
-    expect(dialog).toHaveTextContent(
-      "Files in Backup with the same name are replaced by the versions in Media.",
+      "Files in Media replace the files of the same name in Backup.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -186,7 +176,7 @@ describe("Run now's three confirmations (7.2)", () => {
       name: `Copy ${iso("Media")} to ${iso("Backup")} and delete there now?`,
     });
     expect(destructive).toHaveTextContent(
-      "Files in Backup that are not in Media are deleted, and cannot be got back.",
+      "Files in Backup that are not in Media are deleted and cannot come back.",
     );
     expect(
       within(destructive).getByRole("button", { name: "Copy and delete" }),
@@ -203,7 +193,7 @@ describe("Run now's three confirmations (7.2)", () => {
       name: `Run a trial of ${iso("Photos into Media, trial only")}?`,
     });
     expect(trial).toHaveTextContent(
-      "It lists what the job would copy and delete, and changes nothing.",
+      "It shows what the job copies and deletes, and changes nothing.",
     );
     expect(
       within(trial).getByRole("button", { name: "Run the trial" }),
@@ -225,7 +215,7 @@ describe("deleting a job (8)", () => {
       name: `Delete the copy job ${iso("Media to Backup")}?`,
     });
     expect(dialog).toHaveTextContent(
-      "It no longer runs once you apply the changes. The files it copied stay in Backup, and Media is not touched.",
+      "It stops running when you apply the changes. The files in Media and Backup stay.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -235,7 +225,7 @@ describe("deleting a job (8)", () => {
     );
     expect(
       await screen.findByText(
-        `${iso("Media to Backup")} will be deleted when you apply the changes.`,
+        `Saved. Apply the changes to delete ${iso("Media to Backup")}.`,
         {},
         LONG,
       ),

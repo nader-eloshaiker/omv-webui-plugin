@@ -72,7 +72,7 @@ describe("adding a copy job (5)", () => {
     );
     expect(
       screen.getByText(
-        "So the job is saved for trial runs only. You see what it would delete before it deletes anything.",
+        "So the job is saved for trial runs only. You see what it deletes first.",
       ),
     ).toBeVisible();
     // Field 3, the direction (a polite live region), follows 500 ms after the last change.
@@ -80,23 +80,21 @@ describe("adding a copy job (5)", () => {
     await waitFor(() => {
       const direction = within(form)
         .getAllByRole("status")
-        .find((r) => r.textContent?.includes("Copies the files of Photos"));
+        .find((r) => r.textContent?.includes("Copies Photos"));
       expect(direction).toHaveTextContent(
-        "Copies the files of Photos into Backup, both on this NAS.",
+        "Copies Photos into Backup on this NAS.",
       );
       // The line above the sentence says the direction in words too.
       expect(direction).toHaveTextContent(/^From\s*Photos\s*To\s*Backup/u);
     });
     expect(
-      within(form).queryByText("Choose both sides to see what this job does."),
+      within(form).queryByText("Choose both sides to see what the job does."),
     ).toBeNull();
     await user.click(screen.getByRole("button", { name: "Review the job…" }));
     const summary = await screen.findByRole("region", {
-      name: "Ready to save the copy job",
+      name: "Ready to save",
     });
-    expect(summary).toHaveTextContent(
-      "Copies the files of Photos into Backup, both on this NAS.",
-    );
+    expect(summary).toHaveTextContent("Copies Photos into Backup on this NAS.");
     expect(summary).toHaveTextContent(
       "Also deletes files in Backup that are not in Photos.",
     );
@@ -110,14 +108,14 @@ describe("adding a copy job (5)", () => {
 
     expect(
       await screen.findByText(
-        "The trial run finished. Nothing was changed.",
+        "The trial run finished. It changed nothing.",
         {},
         LONG,
       ),
     ).toBeVisible();
-    expect(document.body).toHaveTextContent("It would copy 20 files.");
+    expect(document.body).toHaveTextContent("The job copies 20 files.");
     expect(document.body).toHaveTextContent(
-      "It would delete 12 files from Backup.",
+      "The job deletes 12 files from Backup.",
     );
     expect(document.body).toHaveTextContent("old-copies/file-12.txt");
     const saved = params("Rsync.set")[0];
@@ -136,7 +134,7 @@ describe("adding a copy job (5)", () => {
     const dialog = await screen.findByRole("alertdialog", {
       name: `Turn on ${iso("Photos to Backup")}, which deletes files in ${iso("Backup")}?`,
     });
-    expect(dialog).toHaveTextContent("The trial run listed 12 such files now.");
+    expect(dialog).toHaveTextContent("Photos: 12 files now.");
     const confirm = within(dialog).getByRole("button", {
       name: "Turn on and delete",
     });
@@ -162,7 +160,7 @@ describe("adding a copy job (5)", () => {
     await chooseFolder(user, 1, "Media");
     await user.click(screen.getByRole("button", { name: "Review the job…" }));
     const summary = await screen.findByRole("region", {
-      name: "Ready to save the copy job",
+      name: "Ready to save",
     });
     await user.click(
       within(summary).getByRole("button", { name: "Save and turn on" }),
@@ -185,7 +183,7 @@ describe("adding a copy job (5)", () => {
     await user.click(
       within(
         await screen.findByRole("region", {
-          name: "Ready to save the copy job",
+          name: "Ready to save",
         }),
       ).getByRole("button", { name: "Save and try it" }),
     );
@@ -202,7 +200,7 @@ describe("adding a copy job (5)", () => {
     await addPage("jobsPending");
     expect(
       await screen.findByText(
-        "Adding a copy job applies its own changes, so deal with those first.",
+        "Apply or undo them before you add a copy job.",
         {},
         LONG,
       ),

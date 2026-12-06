@@ -82,13 +82,13 @@ describe("the rsync server tab (9)", () => {
     ).toHaveAttribute("href", "/ui/services/rsync");
     expect(
       screen.getByText(
-        "The rsync server does not encrypt. Files and passwords cross the network as they are. Use it only on a network you trust.",
+        "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
       ),
     ).toBeVisible();
     const ssh = screen
-      .getByText(/^Another computer can also copy files over SSH/u)
+      .getByText(/^For encryption, copy over SSH instead\./u)
       .closest("p") as HTMLElement;
-    expect(within(ssh).getByRole("link", { name: "SSH" })).toHaveAttribute(
+    expect(within(ssh).getByRole("link", { name: "Open SSH" })).toHaveAttribute(
       "href",
       "/ui/services/ssh",
     );
@@ -129,23 +129,19 @@ describe("the rsync server tab (9)", () => {
   it("says it is off with no folder offered, and turns it on as a save to the band", async () => {
     const { user } = await tab("servicesNone");
     const line = await screen.findByText(
-      "Off. No folder is offered to other computers over rsync.",
+      "Off. Other computers cannot copy to or from the NAS.",
       {},
       LONG,
     );
     expect(line.parentElement).toHaveTextContent("Disabled");
     expect(screen.getByText("It listens on port 873.")).toBeVisible();
     expect(
-      await screen.findByText(
-        "No folder is offered to the rsync server yet.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("No folder is offered.", {}, LONG),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Turn on" }));
     expect(
       await screen.findByText(
-        "The rsync server will turn on when you apply the changes.",
+        "Saved. Apply the changes to turn it on.",
         {},
         LONG,
       ),
@@ -155,7 +151,7 @@ describe("the rsync server tab (9)", () => {
     ]);
     expect(
       await screen.findByText(
-        "Turned on. It starts when you apply the pending changes.",
+        "Turned on. Apply the changes to start it.",
         {},
         LONG,
       ),
@@ -179,9 +175,7 @@ describe("the rsync server tab (9)", () => {
     expect(media).toBeDefined();
     expect(photos).toBeDefined();
     expect(media).toHaveTextContent("Copy to and from it");
-    expect(media).toHaveTextContent(
-      "NoneAnyone who may connect can use it without a password.",
-    );
+    expect(media).toHaveTextContent("NoneIt needs no password.");
     expect(media).toHaveTextContent("The computer at 192.0.2.10");
     expect(photos).toHaveTextContent("Copy from it (read only)");
     expect(photos).toHaveTextContent("Name and password: copier");
@@ -208,7 +202,7 @@ describe("the rsync server tab (9)", () => {
       name: "Turn off the rsync server?",
     });
     expect(dialog).toHaveTextContent(
-      "2 folders are offered now (Media, Photos).",
+      "cannot copy to or from these folders: Media, Photos.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -217,7 +211,7 @@ describe("the rsync server tab (9)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Turn off" }));
     expect(
       await screen.findByText(
-        "The rsync server will turn off when you apply the changes.",
+        "Saved. Apply the changes to turn it off.",
         {},
         LONG,
       ),
@@ -230,7 +224,7 @@ describe("the rsync server tab (9)", () => {
   it("says when it is on but not running, with the system logs", async () => {
     await tab("servicesDown");
     const line = await screen.findByText(
-      "On, but not running. Other computers cannot copy to or from this NAS. The system logs may say why.",
+      "On, but not running. Other computers cannot copy to or from the NAS.",
       {},
       LONG,
     );
@@ -245,11 +239,7 @@ describe("the rsync server tab (9)", () => {
       rsyncdGetSettings: { status: 500, message: "Settings unreadable." },
     });
     expect(
-      await screen.findByText(
-        "Could not read whether the rsync server is on.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read whether it is on.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Settings unreadable.")).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
@@ -260,11 +250,7 @@ describe("the rsync server tab (9)", () => {
       rsyncdGetModuleList: { status: 500, message: "Modules unreadable." },
     });
     expect(
-      await screen.findByText(
-        "Could not read the folders offered to the rsync server.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read the folders offered.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Modules unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Turn off…" })).toBeVisible();
