@@ -30,7 +30,7 @@ export const USERS_STATES: Record<
 > = {
   "users-pictures": [{ id: "all", name: "Every picture in its cases" }],
   "users-list": [
-    { id: "populated", name: "Six people" },
+    { id: "populated", name: "Seven people" },
     { id: "power", name: "Someone in a system group with control" },
     { id: "filtered", name: "Filter: cannot open anything" },
     { id: "empty", name: "Nobody yet" },

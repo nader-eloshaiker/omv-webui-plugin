@@ -444,3 +444,24 @@ page:
    the warning label.
 5. **Groups are switches, not checkboxes** (3.4, 6.2), each saying what it opens, so the effect of
    joining a group is seen in the access rows and the picture before saving.
+
+---
+
+## 10. What the prototypes settled
+
+The lab builds what this spec says, with these points the prototypes settled. They are open to the
+owner's correction.
+
+- **The list counts the signed-in administrator** (2): it is a listed account, so the summary and the
+  filters count it, with "You" after its name.
+- **No minimum password length** (4): users 0.7 holds; the old prototype's eight-character minimum is
+  gone. The strength line is advice only (9, point 2).
+- **A one-step "What to do now"** (3.2) is one sentence and its button, with no number before it
+  (style guide 10).
+- **The home folder choice is grouped by drive** (8): each drive's free space and bar once, then its
+  shared folders, so the same bar is not repeated per folder.
+- **Folder names in a person's access rows** are text in the lab, because the library's
+  `PeoplePicker` takes a row's name as text. The build links each to its folder's page (3.3), which
+  needs the picker to take a link.
+- **The group rows with a switch** are lab parts; the build moves them into the library beside
+  `PeoplePicker`, as one switch-row picker for groups on a person's page and people on a group's page.
