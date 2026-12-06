@@ -1316,3 +1316,20 @@ the owner's correction.
   shows only in the table.
 - **The name field's focus** (4): a page reached by a link focuses its title, as every page does, so
   the name field is focused only when Add a shared folder is opened directly. The app-wide rule wins.
+
+## 2026-12-06 — Users and groups' prototypes agreed (owner)
+
+The owner saw the users and groups prototypes ([design/redesign-users.md](design/redesign-users.md):
+the pictures, the Users list, a person's page in its states and dialogs, Add a person, the Groups
+list, a group's page, Add a group and home folders) and agreed them as they are, with the spec's five
+points (9) and the prototypes' notes (10):
+
+- A person's page and a group's page have one save bar each. It replaces the separate saves. A change
+  of administrator or SSH is still confirmed in its dialog before anything is written.
+- Add a person shows a password strength line, as advice only: it never refuses a password OMV
+  accepts. This overrides users 0.7's "no strength meter".
+- The Users and Groups lists count what each person or group can open from the stored access entries
+  and the group lists, with no read per person or group.
+- The "Who can control this NAS" card goes: the summary line and the Administrators group in the
+  table say it.
+- Groups are switches, each saying what it opens, on a person's page and in Add a person.

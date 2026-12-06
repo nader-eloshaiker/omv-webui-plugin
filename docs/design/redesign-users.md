@@ -1,6 +1,7 @@
 # Users and groups: design spec (redesign step 5)
 
-Status (2026-12-06): **for the owner to agree** (section 9). The prototypes, in the dev-only lab:
+Status (2026-12-06): **agreed by the owner** (journal, 2026-12-06), with the five points of 9 and
+the prototypes' notes of 10. The prototypes, in the dev-only lab:
 `/ui/lab?screen=users-pictures`, `screen=users-list`, `screen=users-person` (a person's page in its
 states and dialogs), `screen=users-groups`, `screen=users-group`, `screen=users-home`,
 `screen=add-person` and `screen=add-group`.
