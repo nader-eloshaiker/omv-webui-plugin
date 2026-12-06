@@ -61,8 +61,12 @@ const sentencesOf = (text) =>
 
 const words = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
+// The fixed status words (style guide 5.5) are names, not prose.
+const STATUS_WORDS = new Set(["OK", "Warning", "Critical", "Unknown", "Disabled", "Stopped"]);
+
 const check = (key, text) => {
   const found = [];
+  if (STATUS_WORDS.has(text)) return found;
   const sentences = sentencesOf(text);
   const leaf = key.split(".").pop();
   for (const s of sentences) {

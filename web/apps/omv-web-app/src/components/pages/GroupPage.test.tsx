@@ -306,11 +306,7 @@ describe("deleting a group (11)", () => {
     );
     const dialog = await screen.findByRole("alertdialog", {}, LONG);
     expect(
-      await within(dialog).findByRole(
-        "button",
-        { name: "Apply them" },
-        LONG,
-      ),
+      await within(dialog).findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(
       within(dialog).queryByRole("button", { name: "Delete group" }),

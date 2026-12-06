@@ -158,11 +158,7 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
     await user.click(keepButton());
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      await within(dialog).findByRole(
-        "button",
-        { name: "Apply them" },
-        LONG,
-      ),
+      await within(dialog).findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(
       within(dialog).getByRole("button", { name: "Undo them" }),
