@@ -197,7 +197,11 @@ describe("settings (4.4)", () => {
     await user.click(screen.getByRole("radio", { name: "Off" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
-      await screen.findByText(/Saved\. The changes take effect/, {}, LONG),
+      await screen.findByText(
+        /Saved\. Apply the changes to use them/,
+        {},
+        LONG,
+      ),
     ).toBeVisible();
     expect(params("Zfs.setProperties")[0]).toEqual({
       type: "Filesystem",
@@ -259,7 +263,7 @@ describe("deleting a file system, then the pool (9)", () => {
     // A saved setting leaves changes pending.
     await user.click(screen.getByRole("radio", { name: "Off" }));
     await user.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText(/Saved\. The changes take effect/, {}, LONG);
+    await screen.findByText(/Saved\. Apply the changes to use them/, {}, LONG);
     await user.click(
       screen.getByRole("button", { name: "Delete file system…" }),
     );

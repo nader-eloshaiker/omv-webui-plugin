@@ -49,7 +49,7 @@ describe("the answer", () => {
       expect(answer()).toHaveAccessibleName("No problems found so far."),
     );
     expect(
-      screen.getByText(/Disks report their health only when asked/),
+      screen.getByText(/Disks report their health only when you ask/),
     ).toBeInTheDocument();
     expect(needs()).not.toBeInTheDocument();
     // Disk health is read only when the person asks.
@@ -62,7 +62,7 @@ describe("the answer", () => {
     );
     expect(
       screen.getByText(
-        /The disks reported no problem at .*All 4 drives have space\./,
+        /The disks reported no problem at .*All 4 file systems have space\./,
       ),
     ).toBeInTheDocument();
   });
@@ -144,17 +144,11 @@ describe("the answer", () => {
       },
     });
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName(
-        "Part of the NAS could not be read.",
-      ),
+      expect(answer()).toHaveAccessibleName("Cannot read part of the NAS."),
     );
-    expect(
-      screen.getByText(
-        /The ways in could not be read, so this page cannot say everything is working\./,
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^Cannot read the ways in\.$/)).toBeInTheDocument();
     const map = region("Your NAS");
-    expect(map).toHaveTextContent("Could not read the ways in");
+    expect(map).toHaveTextContent("Cannot read the ways in");
     // The server's message is text, never markup (UI-2).
     expect(
       within(map)
@@ -165,7 +159,7 @@ describe("the answer", () => {
     const before = seenCalls.length;
     await user.click(within(map).getByRole("button", { name: "Try again" }));
     await waitFor(() =>
-      expect(answer()).not.toHaveAccessibleName(/could not be read/),
+      expect(answer()).not.toHaveAccessibleName(/Cannot read/),
     );
     const retry = seenCalls
       .slice(before)
@@ -192,10 +186,10 @@ describe("the answer", () => {
       }),
     );
     expect(
-      await within(region("Right now")).findByText(/^Could not read since /),
+      await within(region("Right now")).findByText(/^Not read since /),
     ).toHaveAttribute("role", "status");
     expect(fact(region("This NAS"), "Name")).toHaveTextContent("nas");
-    expect(answer()).not.toHaveAccessibleName(/could not be read/);
+    expect(answer()).not.toHaveAccessibleName(/Cannot read/);
   });
 
   it("sends no state-changing call on load but the disk kinds it learned, and never reads the RAID arrays (UI-4; journal 2026-11-27, 2026-12-04)", async () => {
@@ -301,7 +295,7 @@ describe("the first steps", () => {
     });
     await waitFor(() =>
       expect(steps()).toHaveTextContent(
-        "Could not read the web interface settings.",
+        "Cannot read the web interface settings.",
       ),
     );
     expect(
@@ -389,7 +383,7 @@ describe("the welcome", () => {
     // The NAS drawn beside the greeting, and the answer under it a level down.
     expect(
       screen.getByRole("figure", {
-        name: "The disks in nas and the drives they make",
+        name: "The disks in nas and their file systems",
       }),
     ).toBeInTheDocument();
     expect(

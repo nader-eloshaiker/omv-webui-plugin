@@ -87,7 +87,7 @@ describe("adding a rule (11.4)", () => {
         ),
       LONG,
     );
-    expect(screen.getByText("Not applied yet")).toBeInTheDocument();
+    expect(screen.getByText("Not applied")).toBeInTheDocument();
   }, 30_000);
 
   it("refuses a rule that blocks this page for every computer, with the reason", async () => {

@@ -340,7 +340,7 @@ describe("Storage > File systems", () => {
       name: "Open file system EXT4 on /dev/sdd1",
     });
     const row = link.closest("tr") as HTMLElement;
-    expect(row).toHaveTextContent("Not applied yet");
+    expect(row).toHaveTextContent("Not applied");
     expect(row).toHaveTextContent(
       "Set up. It is mounted when the changes are applied.",
     );
@@ -450,11 +450,9 @@ describe("Storage > File systems", () => {
     // A CD's ID is a time stamp, not a UUID, so its row has no page and its name is text.
     const moved = await rowOf("cidata");
     await waitFor(() =>
-      expect(moved.closest("tr")).toHaveTextContent("Not applied yet"),
+      expect(moved.closest("tr")).toHaveTextContent("Not applied"),
     );
-    expect(
-      await screen.findByText(/4 changes waiting to be applied/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/4 changes to apply/)).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Mount cidata" })).toBeNull(),
     );

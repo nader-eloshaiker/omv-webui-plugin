@@ -33,13 +33,9 @@ describe("System logs", () => {
   it("reads nothing until a log is chosen", async () => {
     await logs();
     expect(
-      screen.getByText(
-        "What the NAS has recorded. Choose a log to read it. Times are shown in this computer's time zone.",
-      ),
+      screen.getByText("Times are in this computer's time zone."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Choose a log above to read it."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Choose a log.")).toBeInTheDocument();
     // No empty table frame or column headers above the sentence.
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
@@ -91,7 +87,7 @@ describe("System logs", () => {
     );
     expect(
       screen.getByText(
-        "Showing the newest 5,000 of 12,000 entries. Download the log in the classic interface for all of it.",
+        "Showing the newest 5,000 of 12,000 entries. Download the full log in the classic interface.",
       ),
     ).toBeInTheDocument();
     expect(reads()).toHaveLength(1);
@@ -164,7 +160,7 @@ describe("System logs", () => {
     expect(screen.getByText("1–5 of 5")).toBeInTheDocument();
     expect(
       screen.getByText(
-        "Showing the newest 5 of 28,028 entries. Download the log in the classic interface for all of it.",
+        "Showing the newest 5 of 28,028 entries. Download the full log in the classic interface.",
       ),
     ).toBeInTheDocument();
     await choose(user, "Software updates");
@@ -260,9 +256,7 @@ describe("System logs", () => {
     await screen.findByText(/^2 entries/);
     await choose(user, "Rsync jobs");
     expect(
-      await screen.findByText(
-        "Nothing is recorded here until an rsync job has run.",
-      ),
+      await screen.findByText("Empty until an rsync job runs."),
     ).toBeInTheDocument();
   });
 
@@ -270,7 +264,7 @@ describe("System logs", () => {
     const { user } = await logs({ scenario: "logsFail" });
     await choose(user, "Signing in and permissions (auth)");
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not read this log.");
+    expect(alert).toHaveTextContent("Cannot read this log.");
     expect(alert).toHaveTextContent("journalctl");
     expect(alert).not.toHaveTextContent("mock trace");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -284,12 +278,12 @@ describe("System logs", () => {
     const { user } = await logs({ scenario: "logsTooLong" });
     await choose(user, "All system messages (syslog)");
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("This log is too long for the NAS to send");
+    expect(alert).toHaveTextContent("This log is too long");
     expect(alert).toHaveTextContent(
-      "The NAS could not read this log, probably because it has grown very long. The classic interface has the same limit.",
+      "The NAS cannot send it. The classic interface has the same limit.",
     );
     // Neither the ordinary failure's words nor the transport's own message.
-    expect(alert).not.toHaveTextContent("Could not read this log.");
+    expect(alert).not.toHaveTextContent("Cannot read this log.");
     expect(alert).not.toHaveTextContent("could not be read");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
@@ -297,9 +291,7 @@ describe("System logs", () => {
 
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(reads()).toHaveLength(2));
-    expect(
-      await screen.findByText("This log is too long for the NAS to send"),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("This log is too long")).toBeInTheDocument();
 
     await choose(user, "Software updates");
     expect(await screen.findByText(/^3 entries, read at /)).toBeInTheDocument();

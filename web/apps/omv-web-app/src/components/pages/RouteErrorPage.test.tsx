@@ -43,7 +43,7 @@ describe("RouteErrorPage", () => {
     );
     expect(
       await screen.findByRole("heading", {
-        name: "This page could not be shown",
+        name: "Cannot show this page",
       }),
     ).toBeInTheDocument();
     expect(
@@ -60,7 +60,7 @@ describe("RouteErrorPage", () => {
   it("shows nothing of an error that is not the backend's", async () => {
     renderFailing(new TypeError("internal detail at line 42"));
     await screen.findByRole("heading", {
-      name: "This page could not be shown",
+      name: "Cannot show this page",
     });
     expect(document.body.textContent).not.toContain("internal detail");
   });

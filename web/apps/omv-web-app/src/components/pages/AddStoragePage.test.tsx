@@ -659,7 +659,7 @@ describe("Add storage: one disk", () => {
     expect(output).toHaveTextContent(
       "The operation has completed successfully.",
     );
-    expect(output).not.toHaveTextContent("This task wrote no output.");
+    expect(output).not.toHaveTextContent("No output.");
     expect(calls("FileSystemMgmt.create")).toHaveLength(1);
     expect(
       screen.getByRole("button", { name: "Try this step again" }),

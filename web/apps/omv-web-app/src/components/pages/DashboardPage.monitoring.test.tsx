@@ -179,7 +179,7 @@ describe("the map", () => {
     await waitFor(() =>
       expect(rows()).toContainEqual(
         expect.stringMatching(
-          /^tank: 28 percent used.*Which disks it is on could not be read\.$/,
+          /^tank: 28 percent used.*Cannot read its disks\.$/,
         ),
       ),
     );
@@ -218,18 +218,16 @@ describe("the map", () => {
     });
     expect(
       await within(region("Your NAS")).findByText(
-        "Could not read the disks",
+        "Cannot read the disks",
         {},
         LONG,
       ),
     ).toBeInTheDocument();
     expect(
-      within(region("Disk temperatures")).getByText(
-        "Could not read the disks.",
-      ),
+      within(region("Disk temperatures")).getByText("Cannot read the disks."),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-      "Part of the NAS could not be read.",
+      "Cannot read part of the NAS.",
     );
   });
 });
@@ -246,14 +244,14 @@ describe("the disk temperatures", () => {
       ),
     ).toBeInTheDocument();
     expect(temps).toHaveTextContent(
-      /sdi and sdu are asleep, so their temperatures were not read/,
+      /sdi and sdu are asleep, so they were not read/,
     );
     await user.click(
       within(temps).getByRole("button", { name: /^Show the other \d+.disks$/ }),
     );
     // A disk asleep, or one whose kind Smart.getInformation does not say, has no known kind.
     expect(
-      await within(temps).findByText("Disks whose kind is not known"),
+      await within(temps).findByText("Disks of unknown kind"),
     ).toBeVisible();
   });
 });

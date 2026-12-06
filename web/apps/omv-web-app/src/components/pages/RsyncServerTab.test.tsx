@@ -46,7 +46,7 @@ async function openOffer(user: Awaited<ReturnType<typeof tab>>["user"]) {
     await screen.findByRole("button", { name: "Offer a folder…" }, LONG),
   );
   return screen.findByRole("dialog", {
-    name: "Offer a folder to the rsync server",
+    name: "Offer a folder over rsync",
   });
 }
 
@@ -328,7 +328,7 @@ describe("offering a folder (10)", () => {
       }),
     ).toBeNull();
     expect(dialog).toHaveTextContent(
-      "Who can use it, on the folder's page, does not apply to the rsync server",
+      "The folder's access settings do not apply to rsync.",
     );
     await user.click(within(dialog).getByRole("combobox", { name: "Folder" }));
     // Offered folders are not offered again.
@@ -368,7 +368,7 @@ describe("offering a folder (10)", () => {
     );
     expect(
       await screen.findByText(
-        /^.?Backup.? will be offered as .?Backup.? when you apply the changes\.$/u,
+        /^Saved\. Apply the changes to offer .?Backup.? as .?Backup.?\.$/u,
         {},
         LONG,
       ),
@@ -402,7 +402,7 @@ describe("offering a folder (10)", () => {
       within(region)
         .getAllByRole("row")
         .find((r) => r.textContent?.includes("rsync://nas/Backup/")),
-    ).toHaveTextContent("Not applied yet");
+    ).toHaveTextContent("Not applied");
     // The typed password is nowhere once the request is over.
     expect(markupOf()).not.toContain("pw-Q7xz");
     expect(
@@ -622,7 +622,7 @@ describe("changing and stopping (10.2, 10.4)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
-        /^The changes to how .?Photos.? is offered are saved\. Apply them to use them\.$/u,
+        /^Saved\. Apply the changes to use them\.$/u,
         {},
         LONG,
       ),
@@ -667,14 +667,12 @@ describe("changing and stopping (10.2, 10.4)", () => {
     await table();
     await rowActions(user, "Photos", "Stop offering…");
     const dialog = await screen.findByRole("alertdialog", {
-      name: /^Stop offering .*Photos.* to the rsync server\?$/u,
+      name: /^Stop offering .*Photos.* over rsync\?$/u,
     });
     expect(dialog).toHaveTextContent(
-      "After the changes are applied, other computers cannot reach rsync://nas/photos/.",
+      "Other computers cannot open rsync://nas/photos/, and their copy jobs to it fail.",
     );
-    expect(dialog).toHaveTextContent(
-      "Its name and password are removed with it.",
-    );
+    expect(dialog).toHaveTextContent("Its name and password are removed.");
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
@@ -683,7 +681,7 @@ describe("changing and stopping (10.2, 10.4)", () => {
     );
     expect(
       await screen.findByText(
-        /^.?Photos.? will stop being offered when you apply the changes\.$/u,
+        /^Saved\. Apply the changes to stop offering .?Photos.?\.$/u,
         {},
         LONG,
       ),

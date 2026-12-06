@@ -93,7 +93,7 @@ describe("the workgroup (11.2)", () => {
     expect(body?.enable).toBe(true);
     expect(body).toHaveProperty("serverstring");
     expect(body).toHaveProperty("homesenable");
-    await waitFor(() => expect(card).toHaveTextContent("Not applied yet"));
+    await waitFor(() => expect(card).toHaveTextContent("Not applied"));
     expect(field).toHaveValue("HOME NET");
   }, 30_000);
 

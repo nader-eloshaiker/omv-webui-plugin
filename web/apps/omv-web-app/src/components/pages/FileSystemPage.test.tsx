@@ -407,7 +407,7 @@ describe("what uses it, and unmounting it (5)", () => {
     expect(within(end).queryByRole("button")).toBeNull();
     expect(
       screen.getByRole("heading", { level: 1 }).parentElement,
-    ).toHaveTextContent("Not applied yet");
+    ).toHaveTextContent("Not applied");
   });
 
   it("removes a missing file system after a plain confirmation (P8)", async () => {
@@ -452,9 +452,7 @@ describe("the warning level and tags (2.6)", () => {
     const before = calls("FsTab.getByFsName").length;
     await user.click(within(form).getByRole("button", { name: "Save" }));
     expect(
-      await within(form).findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await within(form).findByText("Saved. Apply the changes to use them."),
     ).toBeInTheDocument();
     expect(calls("FsTab.getByFsName").length).toBe(before + 1);
     expect(calls("FsTab.set")[0]?.params).toEqual({
@@ -474,7 +472,7 @@ describe("the warning level and tags (2.6)", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("heading", { level: 1 }).parentElement,
-      ).toHaveTextContent("Not applied yet"),
+      ).toHaveTextContent("Not applied"),
     );
   });
 

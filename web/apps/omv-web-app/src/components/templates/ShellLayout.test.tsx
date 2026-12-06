@@ -155,9 +155,7 @@ describe("a page only the classic interface has", () => {
   it("tells a normal user who reaches an administrator's page by its address that it is not for them", async () => {
     await shell({ scenario: "user", path: "/services/nfs" });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /classic interface/ }),
@@ -269,7 +267,7 @@ describe("the pending-changes band", () => {
     await shell({ scenario: "pendingChanges" });
     const band = await screen.findByRole("region", { name: "Pending changes" });
     expect(band).toHaveTextContent(
-      "2 changes waiting to be applied: Network discovery (Zeroconf), SSH",
+      "2 changes to apply: Network discovery (Zeroconf), SSH",
     );
     expect(
       screen.getByRole("button", { name: "2 pending changes" }),
@@ -309,9 +307,7 @@ describe("the pending-changes band", () => {
     expect(
       within(dialog).getByRole("textbox", { name: "Type apply to confirm" }),
     ).toBeVisible();
-    expect(dialog).not.toHaveTextContent(
-      "this page may lose its connection while they restart",
-    );
+    expect(dialog).not.toHaveTextContent("This page can lose its connection");
   });
 
   it("applies as a task after confirming, then clears, and the result stays in the tasks menu", async () => {
@@ -335,11 +331,9 @@ describe("the pending-changes band", () => {
 
     // It says so, with the line full, for a moment, then closes (foundation 7.2).
     expect(
-      await within(band).findByText(
-        "Applied. The services now use the new settings.",
-        undefined,
-        { timeout: 3000 },
-      ),
+      await within(band).findByText("Changes applied.", undefined, {
+        timeout: 3000,
+      }),
     ).toBeInTheDocument();
     await waitFor(
       () =>
@@ -380,7 +374,7 @@ describe("the pending-changes band", () => {
       name: "Undo 2 changes?",
     });
     expect(dialog).toHaveTextContent(
-      "The saved changes to Network discovery (Zeroconf), SSH are discarded.",
+      "The saved changes to Network discovery (Zeroconf), SSH are lost.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -420,12 +414,12 @@ describe("the pending-changes band", () => {
     );
     await waitFor(() =>
       expect(band).toHaveTextContent(
-        "Applying the changes failed. They are still saved and waiting.",
+        "The changes were not applied. They stay saved.",
       ),
     );
     // The offer to try again is the default: the last control, outlined like the others, with focus.
     const retry = within(band).getByRole("button", {
-      name: "Try applying again",
+      name: "Apply again",
     });
     expect(retry).toBeEnabled();
     expect(retry).toHaveFocus();

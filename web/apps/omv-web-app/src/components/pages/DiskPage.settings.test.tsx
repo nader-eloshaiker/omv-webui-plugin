@@ -67,7 +67,7 @@ describe("a disk's monitoring", () => {
     await user.click(save);
     expect(
       await within(monitoring()).findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
+        "Saved. Apply the changes to use them.",
       ),
     ).toBeInTheDocument();
     expect(params("Smart.setDeviceSettings")).toEqual([
@@ -83,7 +83,7 @@ describe("a disk's monitoring", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("heading", { level: 1 }).parentElement,
-      ).toHaveTextContent("Not applied yet"),
+      ).toHaveTextContent("Not applied"),
     );
   });
 
@@ -302,9 +302,7 @@ describe("a disk's power settings", () => {
 
     await user.click(within(power()).getByRole("button", { name: "Save" }));
     expect(
-      await within(power()).findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await within(power()).findByText("Saved. Apply the changes to use them."),
     ).toBeInTheDocument();
     expect(params("DiskMgmt.setHdParm")).toEqual([
       {

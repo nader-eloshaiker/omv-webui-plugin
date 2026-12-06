@@ -55,7 +55,7 @@ describe("the SSH page", () => {
     expect(save()).toHaveAccessibleDescription("No changes to save");
     expect(discard()).toHaveAttribute("aria-disabled", "true");
     // Nothing pending: no mark.
-    expect(screen.queryByText("Not applied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not applied")).not.toBeInTheDocument();
   });
 
   it("keeps the extra lines under a closed Advanced section while they are empty", async () => {
@@ -120,9 +120,9 @@ describe("the SSH page", () => {
     });
     const band = await screen.findByRole("region", { name: "Pending changes" });
     expect(band).toHaveTextContent(
-      "2 changes waiting to be applied: Network discovery (Zeroconf), SSH",
+      "2 changes to apply: Network discovery (Zeroconf), SSH",
     );
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
     // Focus stays on Save, now disabled but focusable.
     expect(save()).toHaveFocus();
     expect(save()).toHaveAttribute("aria-disabled", "true");
@@ -141,7 +141,7 @@ describe("the SSH page", () => {
       ).not.toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(screen.queryByText("Not applied yet")).not.toBeInTheDocument(),
+      expect(screen.queryByText("Not applied")).not.toBeInTheDocument(),
     );
     expect(screen.queryByText(/^Saved\./)).not.toBeInTheDocument();
   });
@@ -260,7 +260,7 @@ describe("the SSH page", () => {
 
   it("says when saved settings already wait to be applied on arrival", async () => {
     await sshPage({ scenario: "pendingChanges" });
-    expect(screen.getByText("Not applied yet")).toBeInTheDocument();
+    expect(screen.getByText("Not applied")).toBeInTheDocument();
     expect(
       screen.getByText(/Saved SSH settings are waiting to be applied/),
     ).toBeInTheDocument();
@@ -306,9 +306,7 @@ describe("the SSH page", () => {
       path: "/services/ssh",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(callNames()).not.toContain("SSH.get");
   });

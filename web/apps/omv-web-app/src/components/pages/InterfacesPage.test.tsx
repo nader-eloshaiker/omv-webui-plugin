@@ -118,7 +118,7 @@ describe("3.2: the populated page", () => {
   it("marks settings not applied yet, and leads with them in the attention lines", async () => {
     await page("networkPending");
     await table();
-    expect(row("enp3s0")).toHaveTextContent("Not applied yet");
+    expect(row("enp3s0")).toHaveTextContent("Not applied");
     const line = screen.getByText(/has settings that are not applied yet/u);
     expect(line).toHaveTextContent(
       "enp3s0 has settings that are not applied yet.",
@@ -314,9 +314,7 @@ describe("14.1: a normal user", () => {
       path: "/network/interfaces",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeVisible();
     await waitFor(() => expect(callNames()).toContain("System.getInformation"));
     for (const call of callNames()) {

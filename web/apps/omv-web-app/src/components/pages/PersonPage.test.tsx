@@ -226,7 +226,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
       screen.queryByRole("region", { name: "Changes not saved" }),
     ).not.toBeInTheDocument();
     await waitFor(
-      () => expect(screen.getByText("Not applied yet")).toBeVisible(),
+      () => expect(screen.getByText("Not applied")).toBeVisible(),
       LONG,
     );
   });
@@ -529,7 +529,7 @@ describe("a new password (5, UI-6)", () => {
     for (const from of ["field", "toggle"] as const) {
       await user.click(open);
       const dialog = await screen.findByRole("dialog", {
-        name: /Set a new password for/,
+        name: /^New password for/,
       });
       const first = within(dialog).getByLabelText("New password");
       await user.type(first, "Typed here");
@@ -542,7 +542,7 @@ describe("a new password (5, UI-6)", () => {
       await user.keyboard(from === "toggle" ? "{Escape}{Escape}" : "{Escape}");
       await waitFor(() =>
         expect(
-          screen.queryByRole("dialog", { name: /Set a new password for/ }),
+          screen.queryByRole("dialog", { name: /^New password for/ }),
         ).not.toBeInTheDocument(),
       );
       expect(open).toHaveFocus();
@@ -557,7 +557,7 @@ describe("a new password (5, UI-6)", () => {
     const open = screen.getByRole("button", { name: "Set a new password…" });
     await user.click(open);
     const dialog = await screen.findByRole("dialog", {
-      name: /Set a new password for/,
+      name: /^New password for/,
     });
     const first = within(dialog).getByLabelText("New password");
     const second = within(dialog).getByLabelText("Type it again");
@@ -588,7 +588,7 @@ describe("a new password (5, UI-6)", () => {
     });
     await waitFor(() =>
       expect(
-        screen.queryByRole("dialog", { name: /Set a new password for/ }),
+        screen.queryByRole("dialog", { name: /^New password for/ }),
       ).not.toBeInTheDocument(),
     );
     expect(
@@ -614,7 +614,7 @@ describe("a new password (5, UI-6)", () => {
       screen.getByRole("button", { name: "Set a new password…" }),
     );
     const dialog = await screen.findByRole("dialog", {
-      name: /Set a new password for/,
+      name: /^New password for/,
     });
     await user.type(within(dialog).getByLabelText("New password"), "abc");
     await user.type(within(dialog).getByLabelText("Type it again"), "abc");

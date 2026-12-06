@@ -68,7 +68,9 @@ describe("a disk's scheduled self-tests", () => {
       }),
     );
     expect(
-      await within(section).findByText(/^Saved\. The changes take effect/),
+      await within(section).findByText(
+        /^Saved\. Apply the changes to use them/,
+      ),
     ).toBeInTheDocument();
   });
 

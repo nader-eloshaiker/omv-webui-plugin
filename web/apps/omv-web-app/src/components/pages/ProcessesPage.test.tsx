@@ -40,7 +40,7 @@ describe("Processes", () => {
       "382.6 MiB of 3.8 GiB in use (10%)",
     );
     expect(fact("Memory")).toHaveTextContent(
-      "Another 833.6 MiB holds recently used files and is freed when programs need it.",
+      "Another 833.6 MiB is file cache. Programs get it back when they need it.",
     );
     expect(fact("Swap")).toHaveTextContent("No swap space is set up.");
     expect(fact("Average load")).toHaveTextContent(
@@ -76,9 +76,7 @@ describe("Processes", () => {
       "systemdProcessor0%Memory14.9 MiBStateSleepingUserrootProcessor time1:06.40ID1",
     );
     expect(
-      screen.getByText(
-        "Sleeping means waiting for something to do, which is normal for most programs.",
-      ),
+      screen.getByText("Sleeping is normal: the program waits for work."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/^Updated every 5 seconds\. Last update /),
@@ -89,7 +87,7 @@ describe("Processes", () => {
     await processes({ scenario: "processesBusy" });
     await within(table()).findByText("defunct-child");
     expect(fact("Processes")).toHaveTextContent(
-      "176: 2 running, 171 sleeping, 1 stopped, 2 finished but not cleared away (zombie)",
+      "176: 2 running, 171 sleeping, 1 stopped, 2 ended but not removed (zombie)",
     );
     expect(within(summary()).getAllByRole("meter")[1]).toHaveAttribute(
       "aria-valuetext",
@@ -101,7 +99,7 @@ describe("Processes", () => {
     expect(busiest).toHaveTextContent("<b>end</b>");
     expect(busiest.querySelector("b")).toBeNull();
     expect(
-      within(table()).getAllByText("Finished, not cleared away (zombie)"),
+      within(table()).getAllByText("Ended, not removed (zombie)"),
     ).toHaveLength(2);
     // 0.3% shows as under one percent.
     expect(within(table()).getByText("<1%")).toBeInTheDocument();
@@ -172,7 +170,7 @@ describe("Processes", () => {
       },
     });
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not read the processes.");
+    expect(alert).toHaveTextContent("Cannot read the processes.");
     expect(alert).toHaveTextContent("top failed.");
     fail = false;
     await user.click(within(alert).getByRole("button", { name: "Try again" }));

@@ -253,7 +253,7 @@ describe("safety", () => {
     });
     expect(
       await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
+        "Only administrators can open this page.",
         {},
         LONG,
       ),

@@ -94,7 +94,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       name: /^Linux and media players/u,
     });
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
+      () => expect(heading.parentElement).toHaveTextContent("Not applied"),
       LONG,
     );
   }, 30_000);

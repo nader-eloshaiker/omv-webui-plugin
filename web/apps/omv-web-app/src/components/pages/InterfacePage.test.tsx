@@ -88,7 +88,7 @@ describe("4.2: this page's port", () => {
     expect(settings).toHaveTextContent("IPv6Off");
     expect(settings).toHaveTextContent("Packet sizeStandard");
     expect(settings).toHaveTextContent("Wake-on-LANOff");
-    expect(within(settings).queryByText("Not applied yet")).toBeNull();
+    expect(within(settings).queryByText("Not applied")).toBeNull();
     expect(
       within(settings).getByRole("button", { name: "Change settings" }),
     ).toBeVisible();
@@ -316,9 +316,9 @@ describe("4.2: settings that differ from what is in use", () => {
       await within(settings).findByText(/^In use now:/u),
     ).toHaveTextContent("In use now: 203.0.113.10/24");
     expect(settings).toHaveTextContent("IPv4Fixed address203.0.113.11/24");
-    expect(
-      within(settings).getAllByText("Not applied yet").length,
-    ).toBeGreaterThan(0);
+    expect(within(settings).getAllByText("Not applied").length).toBeGreaterThan(
+      0,
+    );
   });
 });
 
@@ -392,9 +392,7 @@ describe("14.1: a normal user", () => {
       path: "/network/interfaces/enp2s0",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeVisible();
     for (const call of callNames()) {
       expect(call.startsWith("Network.")).toBe(false);

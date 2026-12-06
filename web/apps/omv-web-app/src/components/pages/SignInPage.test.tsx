@@ -124,15 +124,15 @@ describe("signing in with a password", () => {
     expect(screen.getByLabelText("Password")).toHaveFocus();
     // The account-lock explanation (M9) waits for a second failure.
     expect(
-      screen.queryByText("Check the password before trying again"),
+      screen.queryByText("Check the password first"),
     ).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Password"), "another try");
     await user.click(screen.getByRole("button", { name: "Sign in" }));
     expect(
-      await screen.findByText("Check the password before trying again"),
+      await screen.findByText("Check the password first"),
     ).toBeInTheDocument();
-    expect(screen.getByText(/Ask another administrator/)).toBeInTheDocument();
+    expect(screen.getByText(/another administrator/)).toBeInTheDocument();
     expect(callNames().filter((c) => c === "Session.login")).toHaveLength(2);
   });
 
@@ -173,7 +173,7 @@ describe("the one-time code (totp)", () => {
     expect(code).toHaveFocus();
     expect(code).toHaveAttribute("autocomplete", "one-time-code");
     expect(code).toHaveAttribute("inputmode", "numeric");
-    expect(screen.getByText(/set up for example-2fa/)).toBeInTheDocument();
+    expect(screen.getByText(/app for example-2fa/)).toBeInTheDocument();
     // Time passes on the code screen; still nothing is sent.
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(callNames()).toEqual([...BOOT, "Session.login"]);
@@ -245,7 +245,7 @@ describe("the one-time code (totp)", () => {
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent(
-      "The code step took too long or was interrupted",
+      "The sign-in stopped at the code step.",
     );
   });
 
@@ -268,12 +268,12 @@ describe("a second factor of another kind", () => {
     await signIn(user, "example-2fa");
     expect(
       await screen.findByRole("heading", {
-        name: "Finish signing in with the classic interface",
+        name: "Use the classic sign-in",
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", {
-        name: "Finish signing in with the classic interface",
+        name: "Use the classic sign-in",
       }),
     ).toHaveFocus();
     const link = screen.getByRole("link", {
@@ -296,9 +296,7 @@ describe("the session ending", () => {
     expect(
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Your session ended, so you were signed out.",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Your session ended.");
     expect(mock.signedIn).toBe(false);
     await signIn(user);
     expect(await findDashboard()).toBeInTheDocument();

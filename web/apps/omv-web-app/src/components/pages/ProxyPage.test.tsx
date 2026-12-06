@@ -138,7 +138,7 @@ describe("stored passwords (12.3, P9)", () => {
         name: "Keep it: type it again",
       }),
     ).not.toBeChecked();
-    expect(screen.getByText("Not applied yet")).toBeInTheDocument();
+    expect(screen.getByText("Not applied")).toBeInTheDocument();
   }, 30_000);
 
   it("refuses the save when the settings changed since the page read them, and forgets what was typed", async () => {
@@ -291,7 +291,7 @@ describe("states (12.4) and safety", () => {
     });
     expect(
       await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
+        "Only administrators can open this page.",
         {},
         LONG,
       ),

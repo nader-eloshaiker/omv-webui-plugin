@@ -183,7 +183,7 @@ describe("Set up disk monitoring", () => {
       .closest<HTMLElement>('[data-slot="preflight-notice"]');
     expect(notice).not.toBeNull();
     expect(notice).toHaveTextContent(
-      /2 changes waiting to be applied: (Network discovery \(Zeroconf\), SSH|SSH, Network discovery \(Zeroconf\))/,
+      /2 changes to apply: (Network discovery \(Zeroconf\), SSH|SSH, Network discovery \(Zeroconf\))/,
     );
     expect(
       screen.queryByRole("button", { name: "Check disk health" }),

@@ -74,9 +74,7 @@ describe("Disk health settings", () => {
     expect(screen.getByText(/and emails you at 60\s°C\./)).toBeInTheDocument();
     await user.click(save());
     expect(
-      await screen.findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toHaveAttribute("role", "status");
     expect(
       seenCalls.find((c) => c.call === "Smart.setSettings")?.params,
@@ -89,7 +87,7 @@ describe("Disk health settings", () => {
     });
     const band = await screen.findByRole("region", { name: "Pending changes" });
     expect(band).toBeInTheDocument();
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
   });
 
   it("refuses a number out of range in words and sends nothing", async () => {

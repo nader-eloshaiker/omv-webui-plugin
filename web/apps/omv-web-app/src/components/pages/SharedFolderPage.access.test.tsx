@@ -72,8 +72,7 @@ describe("saving access (3.3, 3.7)", () => {
       LONG,
     );
     await waitFor(
-      () =>
-        expect(whoHeading().parentElement).toHaveTextContent("Not applied yet"),
+      () => expect(whoHeading().parentElement).toHaveTextContent("Not applied"),
       LONG,
     );
     expect(choose("robin", "Read only")).toBeChecked();

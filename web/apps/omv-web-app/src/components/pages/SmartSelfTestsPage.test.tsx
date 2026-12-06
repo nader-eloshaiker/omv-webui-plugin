@@ -248,9 +248,7 @@ describe("Scheduled self-tests", () => {
     );
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(
-      await screen.findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeInTheDocument();
     expect(params("Smart.setScheduledTest")).toEqual({
       uuid: NEW_OBJECT_UUID,
@@ -268,7 +266,7 @@ describe("Scheduled self-tests", () => {
     expect(
       await screen.findByRole("region", { name: "Pending changes" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
   });
 
   it("opens a stored test on its preset, warns about a long test every day and refuses one every hour", async () => {
@@ -358,7 +356,7 @@ describe("Scheduled self-tests", () => {
       within(dialog).getByRole("button", { name: "Delete self-test" }),
     );
     expect(
-      await screen.findByText(/^Saved\. The changes take effect/),
+      await screen.findByText(/^Saved\. Apply the changes to use them/),
     ).toBeInTheDocument();
     expect(params("Smart.deleteScheduledTest")).toEqual({
       uuid: "00000000-0000-4000-8000-000000000701",

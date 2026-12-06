@@ -411,9 +411,7 @@ describe("the shared folders list", () => {
       path: "/storage/shared-folders",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     for (const call of [
       "ShareMgmt.getList",
@@ -441,7 +439,7 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
     );
     expect(line).toHaveTextContent(/^a4share is made/);
     const row = await rowOf("a4share");
-    expect(within(row).getByText("Not applied yet")).toBeInTheDocument();
+    expect(within(row).getByText("Not applied")).toBeInTheDocument();
   });
 
   it("offers to share a folder whose flow chose SMB and that has no share", async () => {
@@ -462,7 +460,7 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
       answers: { systemGetInformation: pendingInfo(["sharedfolders"]) },
     });
     const row = await rowOf("a4share");
-    expect(await within(row).findByText("Not applied yet")).toBeInTheDocument();
+    expect(await within(row).findByText("Not applied")).toBeInTheDocument();
   });
 
   it("shows no line and no mark for folders this session did not touch", async () => {
@@ -470,7 +468,7 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
       answers: { systemGetInformation: pendingInfo(["sharedfolders"]) },
     });
     const row = await rowOf("a4share");
-    expect(within(row).queryByText("Not applied yet")).toBeNull();
+    expect(within(row).queryByText("Not applied")).toBeNull();
     expect(screen.queryByText(/has not saved it yet/)).not.toBeInTheDocument();
   });
 });

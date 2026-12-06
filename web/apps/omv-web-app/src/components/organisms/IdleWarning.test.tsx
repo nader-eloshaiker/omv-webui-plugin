@@ -52,9 +52,9 @@ describe("the idle warning", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Are you still there?",
     });
-    expect(dialog).toHaveTextContent("will sign you out in 1:00");
+    expect(dialog).toHaveTextContent("signs you out in 1:00");
     await advance(15_000);
-    expect(dialog).toHaveTextContent("will sign you out in 0:45");
+    expect(dialog).toHaveTextContent("signs you out in 0:45");
     expect(
       within(dialog).getByRole("button", { name: "Stay signed in" }),
     ).toHaveFocus();
@@ -108,9 +108,7 @@ describe("the idle warning", () => {
     expect(
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Your session ended, so you were signed out.",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Your session ended.");
     const check = timeoutReads()[settled];
     expect(check?.background).toBe(true);
   });

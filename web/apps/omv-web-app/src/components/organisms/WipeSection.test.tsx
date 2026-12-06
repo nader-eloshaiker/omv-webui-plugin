@@ -718,10 +718,8 @@ describe("a running wipe", () => {
     const output = within(section).getByRole("region", {
       name: "Output of the wipe of /dev/sdc",
     });
-    expect(output).toHaveTextContent(
-      "The output of this task could not be read.",
-    );
-    expect(output).not.toHaveTextContent("This task wrote no output.");
+    expect(output).toHaveTextContent("Cannot read the output.");
+    expect(output).not.toHaveTextContent("No output.");
     expect(wipeCalls()).toHaveLength(1);
     const reads = seenCalls.filter(
       (c) => c.call === "MdMgmt.enumerateDevices",

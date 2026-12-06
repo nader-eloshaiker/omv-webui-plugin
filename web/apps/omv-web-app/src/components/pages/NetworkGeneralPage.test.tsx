@@ -161,7 +161,7 @@ describe("2.4: saving", () => {
       beforeWrite.filter((c) => c === "Network.getGeneralSettings").length,
     ).toBeGreaterThan(readsBefore);
     const card = screen.getByRole("region", { name: /^Name of this NAS/u });
-    expect(await within(card).findByText("Not applied yet")).toBeVisible();
+    expect(await within(card).findByText("Not applied")).toBeVisible();
     await waitFor(() => expect(name).toHaveValue("nas-two"));
   });
 
@@ -284,9 +284,7 @@ describe("14.1: a normal user", () => {
       path: "/network/general",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeVisible();
     for (const call of callNames()) {
       expect(call.startsWith("Network.")).toBe(false);

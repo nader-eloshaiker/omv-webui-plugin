@@ -70,9 +70,7 @@ describe("the shares routes", () => {
       path: "/services/smb",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(callNames().some((c) => c.startsWith("SMB."))).toBe(false);
   });

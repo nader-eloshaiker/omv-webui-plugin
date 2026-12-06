@@ -80,7 +80,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
       name: /^Windows and Mac/,
     });
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
+      () => expect(heading.parentElement).toHaveTextContent("Not applied"),
       LONG,
     );
   });

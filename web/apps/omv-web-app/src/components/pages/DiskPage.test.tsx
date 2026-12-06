@@ -197,9 +197,7 @@ describe("a disk's page", () => {
   it("keeps a normal user off the page without asking the server (UI-4)", async () => {
     await diskPage("sda", { scenario: "user" });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(
       callNames().filter(
@@ -228,7 +226,7 @@ describe("what the page says about the disk", () => {
       within(healthAnswer()).getByRole("link", { name: "Check disk health" }),
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     // Its kind is not known: nothing has read it this visit, and the page does not read it.
-    expect(fact("Kind")).toHaveTextContent(/^Kind not known$/);
+    expect(fact("Kind")).toHaveTextContent(/^Unknown kind$/);
     expect(fact("Temperature")).toHaveTextContent("Not read");
     expect(fact("Power")).toHaveTextContent("Awake");
     // "ATA" is the bus, not a maker: the model alone.
