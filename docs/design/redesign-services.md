@@ -154,7 +154,7 @@ Windows and Mac sharing, Linux sharing, the rsync server and SSH share one compo
  ✓ Running  Windows and Mac computers can open 3 shared    │                              │
             folders: Photos, Music and Films.              └──────────────────────────────┘
  Share folders with Windows and Mac computers        [●━]
- Off: no folder can be opened from Windows or Mac.
+ When it is off, no folder can be opened from Windows or Mac.
  Read at 08:57 PM  Refresh
  Shared folders  Settings  Connected now
 ```
@@ -169,8 +169,9 @@ Windows and Mac sharing, Linux sharing, the rsync server and SSH share one compo
 - **The door switch**, directly under the answer: one settings row on the page ground at the section
   title's size, after the answer's gap (no card round it, style guide 10), the switch's label the door ("Share folders with Windows and Mac computers", "Share folders with Linux computers
   and media players", "Let other computers copy with rsync", "Let people sign in over SSH"), its line
-  the consequence of the other position ("Off: no folder can be opened from Windows or Mac
-  computers." / "On: the 3 folders below can be opened again."). It is a change counted by the save bar
+  the consequence of the other position ("When it is off, no folder can be opened from Windows
+  or Mac computers." / "When it is on, the 3 folders below can be opened again."), never a bare
+  "Off:" beside a switch that is on. It is a change counted by the save bar
   (2.4), not a button that writes at once.
 - **The picture** to the right at 1024px and wider, under the switch below that, on its plate.
 - **"Read at" and Refresh** under the switch; **jump links** to the sections.
@@ -373,7 +374,8 @@ The question: who may sign in to the NAS itself, and how.
   its Users link) and "With a password". Turning the password off with keys on shows the keys-only
   warning ("Check that yours is added before you apply.") in the card.
 - **The root account**: a settings row with a switch, "Let the root account sign in", the hint, and the
-  root warning in the warning shape beside it when on with passwords allowed.
+  root warning in the warning shape beside it when turning it on is a change not yet saved
+  (the stored case is said once, by the card at the top).
 - **Connection**: Port (a number field four digits wide, its hint and errors), "Allow port forwarding"
   and "Compress data" as settings rows. "Advanced" stays a disclosure with the extra lines and their
   warning; its label counts the lines set.
@@ -523,7 +525,7 @@ steps (5.6), the trial result and turning on (5.7), the failures (5.8).
 | 1   | **What should be copied?**                | Two cards: "A shared folder on this NAS" (chosen), "A folder on another computer". Then the shared folders as choice rows with their storage and a space bar; or 5.3's computer fields                              |                                      |
 | 2   | **Where should the copy go?**             | The same two cards; "A folder on another computer" unavailable while question 1 is remote, with 5.3's reason. Choice rows put drives other than the source's first: a copy on the same drive dies with it            |                                      |
 | 3   | **What about files that are only there?** | Two cards: "Keep them" (chosen: "Files already in Backup stay. Files with the same name are replaced by the version from Media.") and "Delete them, so Backup is an exact copy" (the warning shape, 5.4's three lines) |                                      |
-| 4   | **When should it run?**                   | The schedule field, "Every day at 03:00" chosen (services D4), its "How often" as a segmented choice, `DayChoice` for weekdays and days of the month                                                                 | Email the output, Note               |
+| 4   | **When should it run?**                   | The schedule field as built (services 5.2 field 6), "Every day at 03:00" chosen (services D4), `DayChoice` for weekdays and days of the month                                                                        | Email the output, Note               |
 
 - **The remote side** (5.3): "How the NAS reaches it" as two cards, "Over SSH, with one of the NAS's
   keys" (chosen) and "Through its rsync server" (its no-encryption line in the warning shape); then
