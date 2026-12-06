@@ -1333,3 +1333,29 @@ points (9) and the prototypes' notes (10):
 - The "Who can control this NAS" card goes: the summary line and the Administrators group in the
   table say it.
 - Groups are switches, each saying what it opens, on a person's page and in Add a person.
+
+## 2026-12-06 — Users and groups built: what the build settled
+
+The pages were built to [design/redesign-users.md](design/redesign-users.md). These are the points
+the build settled where the spec did not, or departed from it:
+
+- **The access rule** is the shared folders slice's 0.4: a 0 on any route refuses; otherwise the most
+  any route gives applies. The spec first said a person's own entry wins; sections 0, 1.1, 3.3 and
+  6.3 are corrected. The lab's fixtures still draw the first wording.
+- **The row menu's** "Set a new password" and "Delete" open the person's page at that section and
+  focus its button. They open no dialog: an address only selects a view (UI-4).
+- **One save on a person's page** is one session action. Try again starts from the write that
+  failed and does not ask the powers question a second time.
+- **The password fields**: "Type it again" always shows; a suggested password has no copy button;
+  the strength line reads like "Weak: N characters" and never refuses.
+- **Add a person and Add a group**: after the run the form stays on the page, read only, with each
+  row saying "As it was sent", and the result in the rail. The password fields are empty. The done
+  screen gives no Windows address. Add a group has no Continue step: Add runs it, as Add a shared
+  folder does.
+- **A group's page**: the description is sent in the same group write as the members. The answer
+  counts people past six instead of naming them all. The last-access flag is a critical line with an
+  icon, not a coloured edge (style guide 10).
+- **Home folders**: the drive's bar is drawn in spans inside the card group's heading, because
+  `SegmentBar` is a block and the heading is a paragraph.
+- **The old access section** (`AccountAccessSection`) is deleted with the owner's agreement; a
+  person's and a group's page each have their own.
