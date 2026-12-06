@@ -277,7 +277,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     ]);
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(document.body).toHaveTextContent(
-      /They can open .?Backups.?, .?Documents.? and .?Photos.? from a Windows computer or a Mac/,
+      /They can open .?Backups.?, .?Documents.?,? and .?Photos.? from a Windows computer or a Mac/,
     );
     expect(screen.getByRole("link", { name: "Open casey" })).toHaveAttribute(
       "href",
