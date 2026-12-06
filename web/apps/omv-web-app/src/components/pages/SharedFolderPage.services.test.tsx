@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A shared folder's page and this slice's settings, on the remembering services mock (phase 5
-// services design 2.7, 11.1, 12.1; P14, P19): Used by names the rsync server folder and the copy jobs
-// with their links, the delete refuses for an NFS entry, an rsync server folder and each copy job
-// with what to do, a failed read fails both closed; the share's recycle bin is shown, set and turned
-// off with its warning; emptying it is unavailable with each reason, typed to confirm, and a task
-// whose result reads its output.
+// services design 2.7, 11.1, 12.1; redesign-shares 3.4, 3.7; P14, P19): Used by names the rsync server
+// folder and the copy jobs with their links, the delete refuses for an NFS entry, an rsync server
+// folder and each copy job with what to do, a failed read fails both closed; the share's recycle bin is
+// a settings row, set through the save bar and turned off with its warning; emptying it is unavailable
+// with each reason, typed to confirm, and a task whose result reads its output.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
 import type { Answers } from "@omv-webui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -35,20 +35,26 @@ async function page(
   });
   await screen.findByRole(
     "heading",
-    { level: 2, name: "Who can use it" },
+    { level: 2, name: "Who can open it" },
     LONG,
   );
   return app;
 }
 
 const usedBy = () =>
-  screen.findByRole("heading", { level: 2, name: "Used by" }, LONG);
+  screen.findByRole("heading", { level: 3, name: "Used by" }, LONG);
 const usedByPanel = async () =>
   (await usedBy()).closest("section") as HTMLElement;
 const deleteSection = () =>
-  screen.getByRole("region", { name: "Delete this shared folder" });
-const smb = () =>
-  screen.getByRole("region", { name: "Windows and Mac computers" });
+  screen.getByRole("region", { name: "Remove or delete" });
+const smb = () => screen.getByRole("region", { name: "Windows and Mac" });
+const RECYCLE = "Keep deleted files in a recycle bin";
+const recycleSwitch = () =>
+  within(smb()).getByRole("switch", { name: RECYCLE });
+const daysField = () =>
+  within(smb()).getByRole("textbox", { name: /^Delete files from it after/u });
+const saveButton = () =>
+  screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/u });
 const sent = (call: string) =>
   seenCalls
     .filter((c) => c.call === call)
@@ -80,7 +86,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
       LONG,
     );
     expect(
-      within(section).getByRole("button", { name: "Remove, keep the files…" }),
+      within(section).getByRole("button", { name: "Remove…" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
       within(section).getByRole("link", { name: "Open the rsync server" }),
@@ -132,9 +138,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     ).toBeVisible();
     expect(within(panel).getByText("Jobs unreadable.")).toBeVisible();
     expect(
-      within(deleteSection()).getByRole("button", {
-        name: "Remove, keep the files…",
-      }),
+      within(deleteSection()).getByRole("button", { name: "Remove…" }),
     ).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -171,84 +175,68 @@ describe("Used by and the delete's blockers (2.7)", () => {
 });
 
 describe("a share's recycle bin (11.3)", () => {
-  it("shows each share's recycle bin among its facts", async () => {
+  it("shows each share's recycle bin as a settings row, with its days", async () => {
     await page("recycleBin", F.photos);
-    expect(
-      await within(smb()).findByText("On: files are kept 30 days", {}, LONG),
-    ).toBeVisible();
+    await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
+    expect(daysField()).toHaveValue("30");
   });
 
-  it("says a bin kept until emptied, and a bin that is off", async () => {
+  it("says a bin kept until emptied with 0 days", async () => {
     await page("recycleBin", F.media);
-    expect(
-      await within(smb()).findByText(
-        "On: files are kept until it is emptied",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
+    await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
+    expect(daysField()).toHaveValue("0");
+    expect(smb()).toHaveTextContent(
+      "0 keeps them until you empty the recycle bin.",
+    );
   });
 
   it("turns a bin on with 30 days, refuses days out of range, and writes the share read with getShare", async () => {
     const { user } = await page("recycleBin", F.backup);
-    await within(smb()).findByText("Recycle bin", {}, LONG);
+    await waitFor(() => expect(recycleSwitch()).not.toBeChecked(), LONG);
     expect(
       within(smb()).queryByRole("button", { name: "Empty the recycle bin…" }),
     ).toBeNull();
-    await user.click(
-      within(smb()).getByRole("button", { name: "Change options…" }),
-    );
-    const box = within(smb()).getByRole("checkbox", {
-      name: "Keep deleted files in a recycle bin",
-    });
-    expect(box).not.toBeChecked();
-    await user.click(box);
-    const days = within(smb()).getByRole("textbox", {
-      name: /^Delete files from it after/u,
-    });
-    expect(days).toHaveValue("30");
-    await user.clear(days);
-    await user.type(days, "4000");
+    await user.click(recycleSwitch());
+    expect(daysField()).toHaveValue("30");
+    await user.clear(daysField());
+    await user.type(daysField(), "4000");
     await user.tab();
     expect(
       within(smb()).getByText("Use a number of days from 0 to 3650."),
     ).toBeVisible();
-    await user.click(within(smb()).getByRole("button", { name: "Save" }));
+    await user.click(saveButton());
+    expect(
+      (
+        await screen.findAllByText(
+          "Use a number of days from 0 to 3650.",
+          {},
+          LONG,
+        )
+      ).length,
+    ).toBeGreaterThan(1);
     expect(callNames()).not.toContain("SMB.setShare");
-    await user.clear(days);
-    await user.type(days, "14");
-    await user.click(within(smb()).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(sent("SMB.setShare")).toHaveLength(1));
-    expect(sent("SMB.getShare")).toEqual([{ uuid: SERVICES_SHARES.backup }]);
+    await user.clear(daysField());
+    await user.type(daysField(), "14");
+    await user.click(saveButton());
+    await waitFor(() => expect(sent("SMB.setShare")).toHaveLength(1), LONG);
+    expect(sent("SMB.getShare")).toContainEqual({
+      uuid: SERVICES_SHARES.backup,
+    });
     expect(sent("SMB.setShare")[0]).toMatchObject({
       uuid: SERVICES_SHARES.backup,
       recyclebin: true,
       recyclemaxage: 14,
     });
     expect(sent("SMB.setShare")[0]).not.toHaveProperty("sharedfoldername");
-    expect(
-      await within(smb()).findByText("On: files are kept 14 days", {}, LONG),
-    ).toBeVisible();
+    await waitFor(() => expect(daysField()).toHaveValue("14"), LONG);
   }, 30_000);
 
   it("warns that files stay when a bin that is on is turned off", async () => {
     const { user } = await page("recycleBin", F.photos);
-    await user.click(
-      await within(smb()).findByRole(
-        "button",
-        { name: "Change options…" },
-        LONG,
-      ),
-    );
-    await user.click(
-      within(smb()).getByRole("checkbox", {
-        name: "Keep deleted files in a recycle bin",
-      }),
-    );
-    await waitFor(() =>
-      expect(smb()).toHaveTextContent(
-        /Files already in the recycle bin stay in the hidden folder \.recycle inside .?Photos.?, using space\./u,
-      ),
+    await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
+    await user.click(recycleSwitch());
+    expect(recycleSwitch()).toHaveAccessibleDescription(
+      /Files already in the recycle bin stay in the hidden folder \.recycle inside .?Photos.?, using space\./u,
     );
   });
 });
@@ -393,19 +381,10 @@ describe("emptying a recycle bin (11.4)", () => {
 
   it("is unavailable while this page's bin change is not applied", async () => {
     const { user } = await page("recycleBin", F.photos);
-    await user.click(
-      await within(smb()).findByRole(
-        "button",
-        { name: "Change options…" },
-        LONG,
-      ),
-    );
-    const days = within(smb()).getByRole("textbox", {
-      name: /^Delete files from it after/u,
-    });
-    await user.clear(days);
-    await user.type(days, "7");
-    await user.click(within(smb()).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
+    await user.clear(daysField());
+    await user.type(daysField(), "7");
+    await user.click(saveButton());
     expect(
       await within(smb()).findByText(
         "The recycle bin is not applied yet.",

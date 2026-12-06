@@ -11,7 +11,8 @@
 // chart candidates (src/lab/charts-lab/ChartsLab.tsx); screen=welcome the first visit's welcome
 // candidates (src/lab/welcome/WelcomeLab.tsx); screen=raid-pictures, raid-list, raid-array, raid-create
 // and raid-add the RAID prototypes (src/lab/raid/RaidLab.tsx); screen=zfs-pictures, zfs-list, zfs-pool,
-// zfs-create, zfs-replace, zfs-fs and zfs-fs-add the ZFS prototypes (src/lab/zfs/ZfsLab.tsx).
+// zfs-create, zfs-replace, zfs-fs and zfs-fs-add the ZFS prototypes (src/lab/zfs/ZfsLab.tsx); screen=shares-pictures and
+// shares-folder the shared folder prototypes (src/lab/shares/SharesLab.tsx).
 import ChartsLab from "./charts-lab/ChartsLab.tsx";
 import { CHARTS_SCREENS } from "./charts-lab/states.ts";
 import NasMapLab from "./dashboard/NasMapLab.tsx";
@@ -24,6 +25,8 @@ import RaidLab from "./raid/RaidLab.tsx";
 import { RAID_SCREENS } from "./raid/states.ts";
 import MotionLab from "./reel/MotionLab.tsx";
 import { REEL_SCREENS } from "./reel/states.ts";
+import SharesLab from "./shares/SharesLab.tsx";
+import { SHARES_SCREENS } from "./shares/states.ts";
 import { TABLE_SCREENS } from "./tables/states.ts";
 import TablesLab from "./tables/TablesLab.tsx";
 import { WELCOME_SCREENS } from "./welcome/states.ts";
@@ -51,6 +54,9 @@ export default function LabRoot() {
   }
   if (WELCOME_SCREENS.some((s) => s === screen)) {
     return <WelcomeLab />;
+  }
+  if (SHARES_SCREENS.some((s) => s === screen)) {
+    return <SharesLab />;
   }
   if (ZFS_SCREENS.some((s) => s === screen)) {
     return <ZfsLab />;

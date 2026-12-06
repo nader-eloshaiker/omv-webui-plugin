@@ -14,6 +14,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
 import { useJobWords } from "../../hooks/useJobWords.ts";
+import { isFolderAddress } from "../../sharedFolders/folderAddress.ts";
 import { fsPage } from "../../sharedFolders/folderPage.ts";
 import { displayPath } from "../../sharedFolders/nameRules.ts";
 import type { DeleteBlocker } from "../../sharedFolders/shareActions.ts";
@@ -29,6 +30,7 @@ export function ShareDeleteBlockers({
   folder,
   onRetry,
   onStopSharing,
+  fromList = false,
 }: {
   blockers: readonly DeleteBlocker[];
   folder: SharedFolder;
@@ -36,6 +38,11 @@ export function ShareDeleteBlockers({
   onRetry?: () => void;
   /** "Stop sharing…", in place (4.5). */
   onStopSharing?: () => void;
+  /**
+   * Shown from the Shared folders list (redesign-shares 2): the SMB refusal says where sharing is
+   * turned off, and links to the folder's sharing, in place of "above".
+   */
+  fromList?: boolean;
 }) {
   const { t } = useTranslation();
   const { rowName } = useJobWords();
@@ -51,10 +58,28 @@ export function ShareDeleteBlockers({
             return (
               <li key={b.kind} className="flex flex-col items-start gap-1">
                 <span>{t("shareDelete.blocked.smb")}</span>
-                <span>{t("shareDelete.blocked.smbDo")}</span>
+                <span>
+                  {t(
+                    fromList
+                      ? "shareDelete.blocked.smbDoList"
+                      : "shareDelete.blocked.smbDo",
+                  )}
+                </span>
+                {fromList && isFolderAddress(folder.uuid) ? (
+                  <Link
+                    to="/storage/shared-folders/$folder"
+                    params={{ folder: folder.uuid }}
+                    hash="sharing"
+                    className={routerLinkClass}
+                  >
+                    {t("shareDelete.blocked.smbOpen", {
+                      folder: inertBidi(folder.name),
+                    })}
+                  </Link>
+                ) : null}
                 {onStopSharing === undefined ? null : (
                   <Button variant="neutral" size="sm" onClick={onStopSharing}>
-                    {t("folderSmb.stop.open")}
+                    {t("sharedFolder.page.gone.turnOff")}
                   </Button>
                 )}
               </li>

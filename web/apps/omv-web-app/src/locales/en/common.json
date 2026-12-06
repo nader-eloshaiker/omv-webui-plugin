@@ -1163,22 +1163,19 @@
   },
   "sharedFolders": {
     "title": "Shared folders",
-    "intro": "Folders on your file systems that other computers can reach over the network. Open a folder to choose who may use it and how computers reach it.",
     "add": "Add a shared folder",
     "tableLabel": "Shared folders",
     "col": {
-      "name": "Name",
       "status": "Status",
-      "device": "File system",
-      "path": "Path",
+      "path": "Folder on the drive",
       "fullPath": "Full path",
-      "description": "Description",
-      "used": "In use",
-      "sharing": "Sharing"
+      "folder": "Folder",
+      "why": "Why",
+      "reachedBy": "Reached by",
+      "who": "Who can open it",
+      "storage": "Storage",
+      "actions": "Actions"
     },
-    "usedNote": "In use: a network share, backup job or other setting refers to this folder. Which one is not reported.",
-    "yes": "Yes",
-    "no": "No",
     "showAll": "Show all",
     "showLess": "Show less",
     "copyPath": "Copy full path of {{name}}",
@@ -1193,33 +1190,25 @@
       "ENOENT_DB_MNTENT": "Its file system is no longer set up on this NAS.",
       "other": "Status not recognised: <code></code>"
     },
-    "rollUp_one": "{{count}} of {{total}} shared folders cannot be reached.",
-    "rollUp_other": "{{count}} of {{total}} shared folders cannot be reached.",
-    "showFirst": "Show these first",
     "search": "Search shared folders",
-    "searchPlaceholder": "Name, path, file system…",
-    "searchHint": "Search looks at every detail of a folder, including some not shown in the table, so a short word such as \"ok\" or \"1\" can match more folders than you expect.",
+    "searchPlaceholder": "Name, description or storage",
     "clearSearch": "Clear the search",
     "pages": "Pages of shared folders",
     "lastRefreshed": "Last refreshed {{time}}",
     "refresh": "Refresh",
     "loading": "Loading shared folders…",
     "loadFailed": "Could not read the shared folders.",
-    "empty": "There are no shared folders yet. A shared folder is a folder on one of your file systems that other computers can reach over the network.",
-    "filteredEmpty": "No shared folders match \"{{search}}\".",
     "open": "Open shared folder {{folder}}",
     "sharing": {
       "smb": "Windows and Mac",
       "smbOff": "Windows and Mac (off)",
-      "nfs": "Linux and Unix (NFS)",
-      "nfsUnknown": "Linux and Unix (NFS): not known",
       "guests": "Guests too",
       "unknown": "Not known",
       "loadFailed": "Could not read which folders are shared with Windows and Mac computers."
     },
     "smbOff": "Windows and Mac sharing is off, so no folder can be reached from Windows or Mac computers.",
     "smbOffLink": "Open Windows and Mac sharing",
-    "footerLine": "NFS shares, file permissions on the disk and the advanced SMB options are in the classic interface.",
+    "footerLine": "File permissions on the disk and the advanced Windows and Mac options are in the classic interface.",
     "classicLink": "Shared folders in the classic interface",
     "unfinished": {
       "notSaved": "<folder></folder> is made, but the NAS has not saved it yet. Apply the pending changes so it can be used.",
@@ -1227,6 +1216,126 @@
       "shareIt": "Share it",
       "noDir": "<folder></folder> was set up, but its folder could not be made on the disk.",
       "open": "Open {{folder}}"
+    },
+    "readAt": "Read at {{time}}",
+    "refreshing": "Refreshing…",
+    "what": "What is a shared folder?",
+    "toolbar": "Find shared folders",
+    "technical": "Technical columns",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "unreachable": "Cannot be reached",
+      "shared": "Shared",
+      "notShared": "Not shared"
+    },
+    "noMatch": {
+      "search": "No shared folder matches \"{{search}}\".",
+      "filter": "No shared folder is in \"{{filter}}\".",
+      "both": "No shared folder in \"{{filter}}\" matches \"{{search}}\".",
+      "showAll": "Show all shared folders"
+    },
+    "onDrive": "on <fs></fs>",
+    "listReason": {
+      "fsNotMounted": "Its drive is not mounted",
+      "fsMissing": "Its drive is missing: its disk may be disconnected",
+      "fsGone": "Its drive is no longer set up on this NAS",
+      "noFolder": "Its folder is not on its drive",
+      "notDir": "Its path leads to a file, not a folder",
+      "unknown": "State not known: <code></code>"
+    },
+    "reach": {
+      "smb": "Windows and Mac",
+      "linux": "Linux",
+      "guests": "Guests too",
+      "none": "Not shared",
+      "noneMore": "no computer can open it",
+      "nasOff": "Off for the whole NAS",
+      "folderOff": "Turned off for this folder",
+      "unknown": "Not known",
+      "linuxUnknown": "Linux: not known"
+    },
+    "who": {
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "everyone": "Everyone",
+      "nobody": "Nobody yet",
+      "network": "Anyone on your network",
+      "unknown": "Not known"
+    },
+    "storage": {
+      "free": "{{free}} free",
+      "label": "Space on {{name}}",
+      "value": "{{percent}} used, {{free}} free of {{size}}.",
+      "notMounted": "Not mounted",
+      "unknown": "Not known",
+      "gone": "No longer set up"
+    },
+    "group": {
+      "count_one": "{{count}} folder",
+      "count_other": "{{count}} folders",
+      "notMounted": "Not mounted",
+      "missing": "Missing"
+    },
+    "menu": {
+      "label": "Actions for {{folder}}",
+      "open": "Open",
+      "copyWindows": "Copy the Windows address",
+      "copyMac": "Copy the Mac address",
+      "remove": "Remove, keep the files…",
+      "delete": "Delete with its files…"
+    },
+    "copied": {
+      "windows": "Copied the Windows address of {{folder}}.",
+      "mac": "Copied the Mac address of {{folder}}."
+    },
+    "copyDialog": {
+      "windows": "The Windows address of {{folder}}",
+      "mac": "The Mac address of {{folder}}",
+      "body": "This browser cannot copy from here. Select the address and copy it.",
+      "close": "Close"
+    },
+    "deleted": {
+      "keep": "<folder></folder> was removed. Its files are still on <fs></fs>.",
+      "files": "<folder></folder> and its files were deleted."
+    },
+    "summary": {
+      "reading": "Reading the shared folders…",
+      "count_one": "{{count}} shared folder.",
+      "count_other": "{{count}} shared folders.",
+      "cannot_one": "{{count}} of {{total}} shared folders cannot be reached.",
+      "cannot_other": "{{count}} of {{total}} shared folders cannot be reached.",
+      "cannotOnly": "The shared folder cannot be reached.",
+      "cannotAll": "None of the {{count}} shared folders can be reached.",
+      "why": {
+        "fsNotMounted": "{{folder}}: its drive {{fs}} is not mounted.",
+        "fsMissing": "{{folder}}: its drive {{fs}} is missing.",
+        "fsGone": "{{folder}}: its drive is no longer set up on this NAS.",
+        "noFolder": "{{folder}}: its folder is not on its drive.",
+        "notDir": "{{folder}}: its path leads to a file, not a folder.",
+        "unknown": "{{folder}}: its state is not known."
+      },
+      "smb_one": "{{count}} is shared with Windows and Mac computers",
+      "smb_other": "{{count}} are shared with Windows and Mac computers",
+      "linux_one": "{{count}} with Linux computers",
+      "linux_other": "{{count}} with Linux computers",
+      "linuxFirst_one": "{{count}} is shared with Linux computers",
+      "linuxFirst_other": "{{count}} are shared with Linux computers",
+      "notShared_one": "{{count}} is not shared",
+      "notShared_other": "{{count}} are not shared",
+      "noneShared": "None is shared with a computer yet.",
+      "one": {
+        "smb": "It is shared with Windows and Mac computers.",
+        "linux": "It is shared with Linux computers.",
+        "both": "It is shared with Windows and Mac computers and with Linux computers.",
+        "none": "It is not shared with a computer yet."
+      }
+    },
+    "empty": {
+      "title": "This NAS has no shared folders yet.",
+      "body": "A shared folder is a folder your computers can open over the network.",
+      "noStorage": "No drive can hold a shared folder yet. Add storage first: a disk with a file system, mounted.",
+      "addStorage": "Add storage first"
     }
   },
   "sharedFolder": {
@@ -1247,7 +1356,7 @@
       "state": "State",
       "fs": "File system",
       "fsValue": "{{type}}, {{free}} free",
-      "path": "Folder on the file system",
+      "path": "Folder on the drive",
       "wholeFs": "The whole file system",
       "fullPath": "Full path on the NAS",
       "address": "Network address",
@@ -1318,7 +1427,235 @@
       "refresh": "Refresh and lose them",
       "leave": "Leave and lose them"
     },
-    "descriptionFailed": "The description was not saved."
+    "descriptionFailed": "The description was not saved.",
+    "page": {
+      "subtitle": "On <fs></fs> ({{type}}), {{free}} free.",
+      "subtitleNoFree": "On <fs></fs> ({{type}}).",
+      "subtitleNoFs": "On <fs></fs>.",
+      "status": {
+        "ok": "OK",
+        "warning": "Warning",
+        "critical": "Critical",
+        "unknown": "Unknown",
+        "off": "Off"
+      },
+      "answer": {
+        "shared": "Windows and Mac computers can open it.",
+        "allChange_one": "{{count}} person can read and change files.",
+        "allChange_other": "{{count}} people can read and change files.",
+        "allRead_one": "{{count}} person can read files.",
+        "allRead_other": "{{count}} people can read files.",
+        "mixed": "{{count}} people may: {{change}} can change files, {{read}} can read.",
+        "linuxToo": {
+          "network": "Linux computers on <client></client> can too.",
+          "one": "The Linux computer at <client></client> can too.",
+          "any": "Any Linux computer that can reach the NAS can too.",
+          "several": "Some Linux computers can too."
+        },
+        "linuxOnly": {
+          "network": "Linux computers on <client></client> can open it.",
+          "one": "The Linux computer at <client></client> can open it.",
+          "any": "Any Linux computer that can reach the NAS can open it.",
+          "several": "Some Linux computers can open it."
+        },
+        "notShared": "Its files are kept on <fs></fs>, but no computer can open it yet.",
+        "guests": "Anyone on your network can open it, without a password.",
+        "nobody": "It is shared, but nobody can open it yet.",
+        "smbDown": "Windows and Mac computers cannot open it: Windows and Mac sharing is not running.",
+        "smbOff": "It is set up for Windows and Mac computers, but sharing is off for the whole NAS.",
+        "broken": {
+          "notMounted": "No computer can open it: its drive <fs></fs> is not mounted.",
+          "fsGone": "No computer can open it: its drive is no longer set up on this NAS.",
+          "fsMissing": "No computer can open it: its drive <fs></fs> is missing. Its disk may be disconnected.",
+          "missing": "No computer can open it: its folder is not on <fs></fs> any more.",
+          "notDir": "No computer can open it: it points at a file, not a folder."
+        },
+        "unknown": "Its state is <code></code>, which this page does not know.",
+        "pending": "Your changes reach computers when you apply them."
+      },
+      "addressHelp": "If a computer cannot find the NAS",
+      "jump": {
+        "who": "Who can open it",
+        "smb": "Windows and Mac",
+        "nfs": "Linux",
+        "details": "Details",
+        "gone": "Remove or delete"
+      },
+      "reach": {
+        "free": "{{free}} free",
+        "freeUnknown": "Free space unknown",
+        "noComputer": "No computer can open it",
+        "smb": "Windows and Mac",
+        "nfs": "Linux, players",
+        "notShared": "Not shared",
+        "notApplied": "Not applied yet",
+        "offForNas1": "Off for the",
+        "offForNas2": "whole NAS",
+        "notRunning1": "Not",
+        "notRunning2": "running",
+        "notMounted1": "Not",
+        "notMounted2": "mounted",
+        "gone1": "Drive",
+        "gone2": "gone",
+        "missing1": "Folder",
+        "missing2": "missing",
+        "file1": "A file, not",
+        "file2": "a folder",
+        "people_one": "{{count}} person",
+        "people_other": "{{count}} people",
+        "change": "{{count}} change",
+        "read_one": "{{count}} reads",
+        "read_other": "{{count}} read",
+        "anyone": "Anyone",
+        "nobodyYet": "Nobody yet",
+        "nobody": "Nobody",
+        "onYourNetwork": "on your network",
+        "andAnyone": "and anyone on your network"
+      },
+      "now": {
+        "notMounted": {
+          "why": "<folder></folder> is kept on <fs></fs>, and <fs></fs> is not mounted, so no computer can open the folder. Its files are not lost.",
+          "step1": "Check that the disk that holds <fs></fs> is connected and turned on.",
+          "step2": "Mount it on its page. <folder></folder> can be opened again as soon as it is."
+        },
+        "fsGone": {
+          "why": "<folder></folder> is kept on a drive that is no longer set up on this NAS, so no computer can open it.",
+          "step1": "If the disk is still connected, set its file system up again under File systems.",
+          "step2": "Otherwise point this shared folder at another file system, or delete it below."
+        },
+        "missing": {
+          "why": "The folder <path></path> is not on <fs></fs> any more. It may have been renamed or deleted on the disk.",
+          "step1": "Point this shared folder at the right folder, or delete it below."
+        },
+        "notDir": {
+          "why": "<path></path> on <fs></fs> is a file, not a folder.",
+          "step1": "Point this shared folder at a folder."
+        },
+        "nobody": {
+          "why": "It is shared with Windows and Mac computers, but no person or group has access, so nobody can open it.",
+          "step1": "Choose who can open it, below, then save.",
+          "go": "Choose who can open it"
+        }
+      },
+      "who": {
+        "title": "Who can open it",
+        "flag": "Choose who can open <folder></folder>.",
+        "why": "Why can someone still not open it?"
+      },
+      "smb": {
+        "title": "Windows and Mac",
+        "share": "Share with Windows and Mac computers",
+        "shareHint": "It opens in File Explorer and Finder.",
+        "shareHintOff": "Windows and Mac sharing is off for the whole NAS. Saving turns it on.",
+        "disabled": "Turned off for this folder in the classic interface.",
+        "stopWarn": "Stops sharing <folder></folder> with Windows and Mac computers when you save and apply. The files stay.",
+        "notRunning": "Windows and Mac sharing is not running, so computers cannot open it now.",
+        "readonlyHint": "Nobody can change files through this share, even people with Read and change.",
+        "guest": "Let in anyone on your network, without a password",
+        "guestHint": "Use this only for files you would show to any visitor.",
+        "nasOff": "Windows and Mac sharing is off for the whole NAS, so no computer can open it this way.",
+        "turnOnNas": "Turn it on for the whole NAS"
+      },
+      "nfs": {
+        "title": "Linux and media players",
+        "share": "Share with Linux computers and media players",
+        "shareHint": "Kodi and similar boxes use it too. It is called NFS.",
+        "shareHintOff": "Linux sharing is off for the whole NAS. Saving turns it on.",
+        "notShared": "Not shared.",
+        "accessFor": "What {{who}} may do",
+        "classicAccess": "Its access is set in the classic interface. Choose one to replace it.",
+        "remove": "Remove",
+        "keep": "Keep",
+        "removed": "Removed when you save.",
+        "more": "Let in more computers…",
+        "notAdd": "Do not add",
+        "newEntry": "New: {{who}}",
+        "nasOff": "Linux sharing is off for the whole NAS, so no computer can open it this way.",
+        "turnOnNas": "Turn it on for the whole NAS"
+      },
+      "details": {
+        "copies": "Copies",
+        "copiesLine": "Copies it to another drive or NAS on a schedule.",
+        "title": "Details",
+        "keptOn": "Kept on",
+        "folder": "Folder on the drive",
+        "descriptionEdit": "Edit",
+        "descriptionDone": "Done",
+        "descriptionChanged": "Changed. Saved with the other changes."
+      },
+      "gone": {
+        "title": "Remove or delete",
+        "keepTitle": "Remove, keep the files",
+        "keepLine": "The files stay on <fs></fs>. Only this NAS's setting goes.",
+        "keepButton": "Remove…",
+        "filesTitle": "Delete with its files",
+        "filesLine": "Every file in <folder></folder> is deleted from <fs></fs>. This cannot be undone.",
+        "filesButton": "Delete…",
+        "turnOff": "Turn off sharing",
+        "keptCaption": "Its files stay on {{fs}}. Computers no longer reach them through {{folder}}.",
+        "keptFiles": "Its files",
+        "keptStay": "stay here",
+        "keptComputers": "Computers",
+        "keptCut1": "Not reached",
+        "keptCut2": "through it",
+        "filesCaption": "{{folder}} and every file in it are deleted from {{fs}}. {{fs}} stays."
+      },
+      "save": {
+        "region": "Changes not saved",
+        "count_one": "{{count}} change not saved",
+        "count_other": "{{count}} changes not saved",
+        "description": "the description",
+        "access": "access for {{names}}",
+        "smb": "Windows and Mac sharing {{list}}",
+        "smbOn": "turned on",
+        "smbStop": "Stops sharing {{folder}} with Windows and Mac computers. The files stay.",
+        "browseableOn": "shown in the network list",
+        "browseableOff": "not shown in the network list",
+        "readonlyOn": "read only",
+        "readonlyOff": "not read only",
+        "guestOn": "guests let in",
+        "guestOff": "guests kept out",
+        "recycle": "recycle bin changed",
+        "nfs": "Linux computers: {{list}}",
+        "nfsAdd": "let in {{who}}",
+        "nfsRemove": "stop {{who}}",
+        "nfsAccess": "{{who}} {{access}}",
+        "smbOnOwed": "Windows and Mac sharing turned on for the whole NAS",
+        "nfsOnOwed": "Linux sharing turned on for the whole NAS",
+        "discard": "Discard",
+        "save_one": "Save the change",
+        "save_other": "Save {{count}} changes",
+        "saving": "Saving…",
+        "tryAgain": "Try again",
+        "steps": "Saving the changes",
+        "state": {
+          "waiting": "Waiting",
+          "running": "Saving",
+          "done": "Saved",
+          "failed": "Not saved"
+        },
+        "step": {
+          "description": "Save the description",
+          "access": "Save who can open it",
+          "smbNew": "Share with Windows and Mac computers",
+          "smbChange": "Save the Windows and Mac options",
+          "smbStop": "Stop sharing with Windows and Mac computers",
+          "smbOn": "Turn on Windows and Mac sharing for the NAS",
+          "nfsRemove": "Stop letting in {{who}}",
+          "nfsAccess": "Change what {{who}} may do",
+          "nfsAdd": "Let in {{who}}",
+          "nfsOn": "Turn on Linux sharing for the NAS"
+        },
+        "failed": "Saving stopped at “{{step}}”. What says Saved is saved; the rest is still changed.",
+        "refused": "Fix this before saving:",
+        "nobody": "Choose who can open {{folder}} first. It is shared with Windows and Mac computers, so at least one person or group needs access.",
+        "nfsHome": "This page could not tell which network the NAS is on. Choose One computer, or Any computer.",
+        "nfsFolderNotOk": "Its folder cannot be reached now, so it cannot be shared with Linux computers.",
+        "saved": "{{folder}} saved. Apply the changes to reach your computers.",
+        "savedNow": "{{folder}} saved.",
+        "nfsSomeone": "a computer"
+      }
+    }
   },
   "shares": {
     "term": {
@@ -1337,7 +1674,8 @@
       "description": "saving its description",
       "repoint": "pointing it somewhere else",
       "remove": "removing it",
-      "delete": "deleting it"
+      "delete": "deleting it",
+      "save": "saving its changes"
     }
   },
   "access": {
@@ -1396,6 +1734,35 @@
     "clearSearch": "Clear the search",
     "blockedByGroup": "Blocked through {{group}}: cannot open it, whatever this row says.",
     "saveFailed": "Access was not saved."
+  },
+  "shareWho": {
+    "cards": "Who can open it",
+    "everyone": "Everyone here can read and change files",
+    "everyoneLine_one": "That is the only person who uses this NAS.",
+    "everyoneLine_other": "That is all {{count}} people who use this NAS.",
+    "readSome": "Everyone can read; some can change",
+    "readSomeLine": "You choose who may change or delete files.",
+    "chosen": "Only the people I choose",
+    "chosenLine": "Nobody else can open it.",
+    "recommended": "Recommended",
+    "headChange": "Who may change files?",
+    "headChosen": "People and groups",
+    "list": "People and groups",
+    "count_one": "{{count}} of {{total}} people can open it",
+    "count_other": "{{count}} of {{total}} people can open it",
+    "rw": "Read and change",
+    "ro": "Read only",
+    "none": "No access",
+    "blocked": "Blocked",
+    "groupLine": "{{group}}: {{members}}",
+    "groupEmpty": "{{group}}: nobody in it yet",
+    "through": "Also gets {{access}} through {{group}}",
+    "blockedVia": "Blocked: cannot open it, even through {{group}}",
+    "blockedByGroup": "Blocked through {{group}}, whatever this row says",
+    "asTable": "Show as a table",
+    "asRows": "Show as rows",
+    "guestLine": "Guest access is on, so anyone on your network can open it. No access does not keep anyone out.",
+    "guestLink": "Change it under Windows and Mac"
   },
   "folderSmb": {
     "title": "Windows and Mac computers",
@@ -1641,7 +2008,7 @@
     "letAnother": "Let another computer in…",
     "cannot": "NFS cannot share a folder whose name or folder on the disk has a space in it. Make a shared folder without spaces for the same files to share them over NFS.",
     "noPassword": "NFS asks for no password. A computer that is let in says which person is using it, by number, and the NAS believes it. Let in only computers you trust.",
-    "accessNotUsed": "Who can use it, above, does not apply to NFS. Over NFS, the file permissions on the disk decide.",
+    "accessNotUsed": "Who can open it, above, does not apply to NFS. Over NFS, the file permissions on the disk decide.",
     "entry": {
       "one": "The computer at <client></client>",
       "network": "Computers on <client></client>",
@@ -1727,16 +2094,25 @@
     "stopFailed": "Could not stop letting them in.",
     "loadFailed": "Could not read how this folder is shared with Linux and Unix computers."
   },
+  "nfsReach": {
+    "question": "Which computers?",
+    "cards": "Which computers can open it",
+    "home": "Computers on my home network ({{network}})",
+    "homeNoNetwork": "Computers on my home network",
+    "homeLine": "Every computer on {{network}}, the NAS's own network.",
+    "homeUnknown": "This page could not tell which network the NAS is on. Choose One computer, or Any computer.",
+    "recommended": "Recommended",
+    "one": "One computer",
+    "oneLine": "Only the computer at the address you type.",
+    "any": "Any computer",
+    "anyLine": "Any computer that can reach the NAS.",
+    "access": "What they may do",
+    "rw": "Read and change",
+    "ro": "Read only"
+  },
   "addShare": {
     "title": "Add a shared folder",
-    "breadcrumb": "Add a shared folder",
     "fs": {
-      "legend": "File system",
-      "handedOver": "(the storage you just added)",
-      "free": "{{free}} free",
-      "full": "Almost full: {{free}} free.",
-      "cannot_one": "File system that cannot hold a shared folder ({{count}})",
-      "cannot_other": "File systems that cannot hold a shared folder ({{count}})",
       "reason": {
         "notMounted": "Not mounted.",
         "missing": "Missing.",
@@ -1744,71 +2120,74 @@
         "notCandidate": "The NAS does not offer this file system for shared folders.",
         "readOnly": "Mounted read only, so nothing can be written to it."
       },
-      "choose": "Choose the file system to put it on.",
       "loadFailed": "Could not check which file systems can hold a shared folder.",
       "none": "No file system can hold a shared folder yet. Add storage first: a disk with a file system, mounted.",
-      "addStorage": "Add storage"
+      "addStorage": "Add storage",
+      "legend": "File system"
     },
     "name": {
       "label": "Name",
-      "hint": "Other computers see the folder by this name. It cannot be changed later.",
+      "hint": "Computers show the folder by this name. It cannot be changed later.",
       "placeholder": "For example: Photos",
       "length": "Use 1 to 80 characters. Letters outside the Latin alphabet count as two or more.",
       "chars": "A name cannot contain any of these: \" \\ / [ ] : | < > + = ; , * ?, and cannot start or end with a space.",
       "dots": "A name cannot start with a full stop or contain two in a row.",
       "reserved": "{{name}} is a name Windows and Mac sharing keeps for itself. Choose another name.",
-      "taken": "There is already a shared folder called {{other}}."
+      "taken": "There is already a shared folder called {{other}}.",
+      "empty": "Give the folder a name."
     },
     "path": {
-      "default": "It uses a folder called <path></path> at the top of <fs></fs>.",
-      "other": "Use another folder",
-      "useDefault": "Use the default folder",
-      "label": "Folder on the file system",
-      "hint": "The folder is made if it does not exist. If it already exists, it is used as it is, with its files and its own file permissions.",
+      "label": "Folder on the drive",
       "whole": "Share the whole file system",
       "wholeHint": "Every folder on it can then be reached through this shared folder.",
       "invalid": "Use folder names separated by /, without . or .. and without names that start with a full stop.",
       "tooDeep": "Use at most 8 folders in the path.",
-      "taken": "{{other}} already uses this folder."
-    },
-    "access": {
-      "intro": "Choose who may open this folder from other computers. You can change this later on the folder's page."
-    },
-    "smb": {
-      "label": "Share it with Windows and Mac computers"
-    },
-    "modeNote": "Only the people you give access to can open it.",
-    "continue": "Continue",
-    "check": {
-      "needAccess": "Give at least one person or group access, or untick Share it with Windows and Mac computers.",
-      "count_one": "{{count}} thing to fix",
-      "count_other": "{{count}} things to fix"
+      "taken": "{{other}} already uses this folder.",
+      "placeholder": "{{name}}/",
+      "placeholderEmpty": "The same as the name",
+      "hint": "The folder is made if it does not exist. If it already exists, it is used as it is, with its files and its own file permissions.",
+      "addHint": "Leave it empty to use the name. The folder is made if it does not exist. If it is there already, it is used as it is, with its files and its own file permissions."
     },
     "sum": {
-      "title": "Ready to add the shared folder",
-      "make": "Make the shared folder <name></name> on <fs></fs>, in the folder <path></path>. Only the people you give access to can open it.",
-      "makeWhole": "Make the shared folder <name></name> using the whole file system <fs></fs>. Every folder on it can be reached through this shared folder.",
-      "existing": "If a folder called <path></path> already exists there, it is used as it is, with its files and its own file permissions.",
-      "rw": "Read and write: {{list}}.",
-      "ro": "Read only: {{list}}.",
-      "nobody": "Nobody has access yet.",
-      "group": "{{name}} (group)",
-      "share": "Share it with Windows and Mac computers as <address></address>.",
-      "smbOn": "Windows and Mac sharing is off now and will be turned on.",
-      "noShare": "It is not shared with other computers yet. You can share it later from its page.",
-      "guest": "Anyone on your network can open it without a password.",
-      "apply": "Then apply the changes. No other change is pending."
+      "rw": "{{who}} can read and change files. Nobody else can open it.",
+      "ro": "{{who}} can read files but not change them. Nobody else can open it.",
+      "smbOn": "Turns on Windows and Mac sharing for the whole NAS.",
+      "guest": "Anyone on your network can open it, without a password.",
+      "made": "Makes {{name}} on {{fs}} ({{free}} free).",
+      "madeNoFree": "Makes {{name}} on {{fs}}.",
+      "madeNoName": "Makes the shared folder on {{fs}} ({{free}} free).",
+      "madeNoNameNoFree": "Makes the shared folder on {{fs}}.",
+      "madeNoFs": "Makes {{name}} on the storage you choose.",
+      "madeNothing": "Makes the shared folder on the storage you choose.",
+      "inFolder": "Its files go in the folder {{path}}. If it is there already, it is used as it is.",
+      "whole": "It uses the whole of {{fs}}: every folder on it can be reached through it.",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "rwRo": "{{rw}} can read and change files, and {{ro}} can only read them. Nobody else can open it.",
+      "nobody": "Nobody can open it yet.",
+      "smb": "Windows computers open it at {{windows}}, Macs at {{mac}}.",
+      "copyWindows": "Copy the Windows address of {{folder}}",
+      "nfsHome": "Computers on your home network ({{range}}) can open it over NFS, without a password.",
+      "nfsOne": "The computer at {{client}} can open it over NFS, without a password.",
+      "nfsOneEmpty": "The computer you name can open it over NFS, without a password.",
+      "nfsAny": "Any computer that can reach the NAS can open it over NFS, without a password.",
+      "nfsReadOnly": "Over NFS it is read only.",
+      "nfsOn": "Turns on Linux sharing for the whole NAS.",
+      "notShared": "No computer can open it yet. You can share it later from its page.",
+      "when": "Takes effect when you press {{button}}.",
+      "smbNoName": "Windows and Mac computers open it by its name."
     },
-    "confirm": "Add shared folder",
     "changeChoices": "Change choices",
     "step": {
       "check": "Check the choices",
-      "make": "Make the shared folder",
+      "make": "Make {{name}} on {{fs}}",
       "access": "Give access",
       "smbOn": "Turn on Windows and Mac sharing",
-      "share": "Share the folder",
-      "apply": "Save and share",
-      "verify": "Check that it is ready"
+      "share": "Share {{name}} with Windows and Mac computers",
+      "apply": "Apply the changes",
+      "verify": "Check that it is ready",
+      "nfs": "Share {{name}} with Linux computers",
+      "nfsOn": "Turn on Linux sharing"
     },
     "task": {
       "apply": "Apply the changes for {{name}}"
@@ -1825,7 +2204,9 @@
         "smbOn": "turning on Windows and Mac sharing",
         "share": "sharing it with Windows and Mac computers",
         "folder": "the folder cannot be reached",
-        "smb": "Windows and Mac sharing is not running"
+        "smb": "Windows and Mac sharing is not running",
+        "nfs": "sharing it with Linux computers",
+        "nfsOn": "turning on Linux sharing"
       },
       "stopHere": "Stop here",
       "stopBody": "The folder <path></path> is made on <fs></fs>. The changes saved so far are pending in the band. If you undo them there, the folder's record goes, but the empty folder stays on the disk.",
@@ -1838,7 +2219,8 @@
       "pendingBody": "Apply or undo them first, so that only this folder's changes are applied at the end. Nothing was changed.",
       "hostTooLong": "Windows and Mac sharing cannot be turned on with this NAS name.",
       "nothingDone": "Nothing was changed.",
-      "removeFailed": "The shared folder's record could not be removed."
+      "removeFailed": "The shared folder's record could not be removed.",
+      "nfsVersions": "Linux sharing cannot be turned on: no NFS version is chosen for it."
     },
     "preflightBody": "Apply or undo them before you add a shared folder, so that only its changes are applied at the end.",
     "alsoBody": "Also pending from elsewhere: <list></list>. Applying applies them too.",
@@ -1850,12 +2232,88 @@
     "tryApply": "Try applying again",
     "checkAgain": "Check again",
     "done": {
-      "title": "{{name}} is ready.",
-      "shared": "Open it from a Windows computer at <windows></windows>, or from a Mac at <mac></mac>, and sign in with the name and password of someone who has access.",
-      "notShared": "It is not shared with other computers yet.",
+      "title": "{{name}} is ready",
+      "notShared": "It is on the NAS. Share it from its page when you want computers to reach it.",
       "guest": "Anyone on your network can open it without a password.",
-      "open": "Open the shared folder",
-      "another": "Add another shared folder"
+      "another": "Add another shared folder",
+      "reach": "Open it from any computer at home:",
+      "signIn": "Sign in with the name and password of someone who has access.",
+      "windows": "Windows",
+      "mac": "Mac",
+      "linux": "Linux",
+      "linuxV4": "Linux, NFSv4",
+      "copy": "Copy the {{way}} address of {{folder}}",
+      "open": "Open {{name}}"
+    },
+    "line": "A shared folder is a folder on the NAS that your computers can open.",
+    "cancel": "Cancel",
+    "skipToSummary": "Skip to the summary",
+    "whatThisDoes": "What this does",
+    "summaryLabel": "What pressing the button does",
+    "review": "Review",
+    "problems_one": "There is {{count}} thing to fix.",
+    "problems_other": "There are {{count}} things to fix.",
+    "create": "Create {{name}}",
+    "createNoName": "Create shared folder",
+    "moreChanged_one": ", {{count}} changed",
+    "moreChanged_other": ", {{count}} changed",
+    "q": {
+      "name": "What is it called?",
+      "where": "Where are its files kept?",
+      "who": "Who can open it?",
+      "how": "How will computers reach it?"
+    },
+    "more": {
+      "name": "More options: description",
+      "where": "More options: folder on the drive",
+      "how": "More options: network list, read only, guests"
+    },
+    "where": {
+      "label": "Where its files are kept",
+      "one": "Its files are kept on <fs></fs> <term>{{type}}</term>, which has {{free}} free of {{size}}.",
+      "oneNoSize": "Its files are kept on <fs></fs> <term>{{type}}</term>.",
+      "free": "{{free}} free of {{size}}",
+      "handedOver": "The storage you just added",
+      "full": "Almost full: {{free}} free.",
+      "choose": "Choose where its files are kept."
+    },
+    "who": {
+      "nobody": "Choose at least one person or group who can open it."
+    },
+    "how": {
+      "label": "How computers reach it",
+      "smb": "Windows and Mac",
+      "smbLine": "It opens in File Explorer and Finder.",
+      "nfs": "Linux and media players",
+      "nfsLine": "Linux computers, Kodi and similar boxes use it.",
+      "on": "On",
+      "off": "Off",
+      "smbOff": "Windows and Mac sharing is off for the whole NAS. Creating the folder turns it on.",
+      "nfsOff": "Linux sharing is off for the whole NAS. Creating the folder turns it on.",
+      "nfsUnread": "Could not read the settings of Linux sharing.",
+      "nfsVersions": "Linux sharing is off, and no NFS version is chosen for it, so it cannot be turned on from here.",
+      "nfsVersionsLink": "Open Linux and Unix sharing"
+    },
+    "nfs": {
+      "space": "Linux sharing cannot use a name or a folder with a space in it. Choose one without spaces, or turn Linux and media players off."
+    },
+    "pic": {
+      "storageNew": "A drive",
+      "folderNew": "Its name",
+      "free": "{{free}} free",
+      "smb": "Windows, Mac",
+      "nfs": "Linux, players",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people",
+      "nobody": "Nobody",
+      "anyone": "Anyone",
+      "guests": "and guests"
+    },
+    "run": {
+      "heading": "Creating {{name}}",
+      "canLeave": "You can leave this page; the work carries on.",
+      "endedTitle": "{{name}} was not finished",
+      "startAgain": "Start again"
     }
   },
   "repoint": {
@@ -1893,7 +2351,7 @@
     },
     "blocked": {
       "smb": "It is shared with Windows and Mac computers.",
-      "smbDo": "Stop sharing it first, above, and apply that change.",
+      "smbDo": "Turn off sharing with Windows and Mac above, save and apply.",
       "smbClassic": "Remove its SMB share in the classic interface first.",
       "unread": "Could not check what uses this shared folder, so it cannot be removed now.",
       "running": "Wait for {{action}} to finish.",
@@ -1905,7 +2363,9 @@
       "insideDo": "Delete or move {{other}} first.",
       "system": "It is on the system drive.",
       "homeFolders": "It holds every person's home folder. Turn home folders off first.",
-      "homeFoldersLink": "Open the home folders setting"
+      "homeFoldersLink": "Open the home folders setting",
+      "smbDoList": "Turn off sharing with Windows and Mac computers on its page first, then apply that change.",
+      "smbOpen": "Open {{folder}}"
     },
     "checking": "Checking what uses this shared folder…",
     "gone": "This shared folder no longer exists.",

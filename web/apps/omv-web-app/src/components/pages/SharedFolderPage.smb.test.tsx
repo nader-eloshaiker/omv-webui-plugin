@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Windows and Mac computers" on a shared folder's page, on the remembering shares mock (phase 5
-// shares design 4; 0.3, 0.9, 0.10; P9 to P11; section 19): sharing a folder (refused while nobody has
-// access, the guest warnings, turning SMB on in the same save, the 15-character name rule), changing
-// the options with the row read back whole, stopping with a plain confirmation and focus on the
-// heading, turning on a share turned off elsewhere, and the share list failing outright.
+// "Windows and Mac" on a shared folder's page, on the remembering shares mock (redesign-shares 3.4,
+// 3.7, 7.3, 7.5; phase 5 shares design 4; 0.3, 0.9, 0.10; P9 to P11; section 19): sharing a folder as
+// a switch counted in the save bar (refused while nobody has access and guest access is off, the guest
+// warnings, turning SMB on in the same save, the 15-character name rule), changing the options with
+// the row read back whole, stopping as the switch going off with the bar's own sentence and no dialog,
+// turning on a share turned off elsewhere, and the share list failing outright.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -16,96 +17,45 @@ import {
 } from "../../test/sharedFolderPage.ts";
 
 const NEW_OBJECT = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
-const section = () =>
-  screen.getByRole("region", { name: "Windows and Mac computers" });
+const section = () => screen.getByRole("region", { name: "Windows and Mac" });
+const toggle = (name: string) =>
+  within(section()).getByRole("switch", { name });
+const SHARE = "Share with Windows and Mac computers";
+const GUEST = "Let in anyone on your network, without a password";
+const saveButton = () =>
+  screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/ });
 
-describe("sharing a folder (4.1, 4.3)", () => {
-  it("moves focus to the form's heading when it opens, and back when it is cancelled", async () => {
+describe("sharing a folder (3.4, 7.3)", () => {
+  it("refuses while nobody has access and guest access is off, and never grants access", async () => {
     const { user } = await folderPage("sharesSome", BACKUPS);
-    const open = await within(section()).findByRole(
-      "button",
-      { name: "Share with Windows and Mac computers…" },
-      LONG,
-    );
-    await user.click(open);
-    expect(
-      within(section()).getByRole("heading", {
-        level: 3,
-        name: "Share with Windows and Mac computers",
-      }),
-    ).toHaveFocus();
-    await user.tab();
-    expect(
-      within(section()).getByRole("checkbox", {
-        name: "Show it in the network list",
-      }),
-    ).toHaveFocus();
-    await user.click(within(section()).getByRole("button", { name: "Cancel" }));
-    expect(
-      within(section()).getByRole("button", {
-        name: "Share with Windows and Mac computers…",
-      }),
-    ).toHaveFocus();
-  });
+    expect(toggle(SHARE)).not.toBeChecked();
+    await user.click(toggle(SHARE));
+    expect(toggle(SHARE)).toBeChecked();
+    // Its options open under it.
+    expect(toggle("Show it in the network list")).toBeChecked();
+    expect(toggle(GUEST)).not.toBeChecked();
+    expect(screen.getByText("1 change not saved")).toBeVisible();
 
-  it("moves focus to the form's heading on Change options", async () => {
-    const { user } = await folderPage("sharesSome", PHOTOS);
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Change options…" },
+    await user.click(saveButton());
+    expect(
+      await screen.findByText(
+        /Choose who can open .?Backups.? first\./,
+        {},
         LONG,
       ),
-    );
-    expect(
-      within(section()).getByRole("heading", {
-        level: 3,
-        name: "Change how it is shared",
-      }),
-    ).toHaveFocus();
+    ).toBeVisible();
+    expect(calls("SMB.setShare")).toHaveLength(0);
+    expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
   });
 
-  it("refuses while nobody has access, then shares it with guests once ticked", async () => {
+  it("shares it with guests once guest access is on, with its warnings", async () => {
     const { user } = await folderPage("sharesSome", BACKUPS);
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Share with Windows and Mac computers…" },
-        LONG,
-      ),
+    await user.click(toggle(SHARE));
+    await user.click(toggle(GUEST));
+    expect(toggle(GUEST)).toHaveAccessibleDescription(
+      /Use this only for files you would show to any visitor\..*Anyone on your network can open .+ without a password\. The No access choices above.*Folders made in this interface/su,
     );
-    const share = within(section()).getByRole("button", { name: "Share" });
-    expect(share).toHaveAttribute("aria-disabled", "true");
-    expect(
-      within(section()).getByText(
-        "Give at least one person or group access first, above.",
-      ),
-    ).toBeVisible();
-    expect(
-      within(section()).getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
-      }),
-    ).not.toBeChecked();
-
-    await user.click(
-      within(section()).getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
-      }),
-    );
-    expect(
-      within(section()).getByText(
-        /without a password\. The No access choices above/,
-      ),
-    ).toBeVisible();
-    expect(
-      within(section()).getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
-      }),
-    ).toHaveAccessibleDescription(
-      /Anyone who can reach your network.*Anyone on your network can open .+ without a password\. The No access choices above.*Folders made in this interface/su,
-    );
-    expect(share).not.toHaveAttribute("aria-disabled", "true");
-    await user.click(share);
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
     expect(paramsOf("SMB.setShare")[0]).toMatchObject({
       uuid: NEW_OBJECT,
@@ -114,61 +64,46 @@ describe("sharing a folder (4.1, 4.3)", () => {
       browseable: true,
       readonly: false,
     });
+    expect(paramsOf("SMB.setShare")[0]).not.toHaveProperty("sharedfoldername");
     expect(calls("SMB.setSettings")).toHaveLength(0);
+    expect(
+      (
+        await screen.findAllByText(
+          /Backups.? saved\. Apply the changes/,
+          {},
+          LONG,
+        )
+      ).length,
+    ).toBeGreaterThan(0);
+    const heading = screen.getByRole("heading", {
+      level: 2,
+      name: /^Windows and Mac/,
+    });
     await waitFor(
-      () =>
-        expect(
-          screen.getByRole("heading", {
-            level: 2,
-            name: "Windows and Mac computers",
-          }),
-        ).toHaveFocus(),
+      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
       LONG,
     );
-    expect(
-      (await screen.findAllByText(/is set to be shared\./, {}, LONG)).length,
-    ).toBeGreaterThan(0);
-    expect(
-      await within(section()).findByText("Not applied yet", {}, LONG),
-    ).toBeVisible();
   });
 
-  it("turns Windows and Mac sharing on in the same save", async () => {
+  it("turns Windows and Mac sharing on in the same save, right after the share", async () => {
     const { user } = await folderPage("sharesSome", BACKUPS, {
       answers: { smbGetSettings: "off" },
     });
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Share with Windows and Mac computers…" },
-        LONG,
-      ),
-    );
+    await user.click(toggle(SHARE));
     expect(
       within(section()).getByText(
-        "Windows and Mac sharing is off for the whole NAS. Sharing this folder turns it on.",
+        "Windows and Mac sharing is off for the whole NAS. Saving turns it on.",
       ),
     ).toBeVisible();
-    await user.click(
-      within(section()).getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
-      }),
-    );
-    await user.click(within(section()).getByRole("button", { name: "Share" }));
+    await user.click(toggle(GUEST));
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setSettings")).toHaveLength(1), LONG);
     expect(paramsOf("SMB.setSettings")[0]).toMatchObject({ enable: true });
     expect(calls("SMB.setShare")).toHaveLength(1);
   });
 
   it("refuses to turn sharing on for a NAS name longer than 15 characters", async () => {
-    const { user } = await folderPage("sharesLongHost");
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Share with Windows and Mac computers…" },
-        LONG,
-      ),
-    );
+    await folderPage("sharesLongHost");
     expect(
       await within(section()).findByText(/\(16 characters\)/, {}, LONG),
     ).toBeVisible();
@@ -178,87 +113,59 @@ describe("sharing a folder (4.1, 4.3)", () => {
         name: /Network settings in the classic interface/,
       }),
     ).toBeVisible();
-    const share = within(section()).getByRole("button", { name: "Share" });
-    expect(share).toHaveAttribute("aria-disabled", "true");
-    await user.click(share);
+    expect(toggle(SHARE)).toHaveAttribute("aria-disabled", "true");
+    expect(toggle(SHARE)).toHaveAccessibleDescription(/\(16 characters\)/);
     expect(calls("SMB.setShare")).toHaveLength(0);
     expect(calls("SMB.setSettings")).toHaveLength(0);
   });
 });
 
-describe("a folder that is shared (4.2)", () => {
+describe("a folder that is shared (3.4, 7.5)", () => {
   it("changes its options with the row as read, without its computed name", async () => {
     const { user } = await folderPage("sharesSome");
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Change options…" },
-        LONG,
-      ),
-    );
+    await user.click(toggle("Show it in the network list"));
     expect(
-      within(section()).getByRole("heading", {
-        name: "Change how it is shared",
-      }),
+      screen.getByText(/Windows and Mac sharing not shown in the network list/),
     ).toBeVisible();
-    await user.click(
-      within(section()).getByRole("checkbox", {
-        name: "Show it in the network list",
-      }),
-    );
-    await user.click(within(section()).getByRole("button", { name: "Save" }));
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
+    // The share was read just before the write (0.10).
+    expect(calls("SMB.getShare").length).toBeGreaterThan(0);
     const sent = paramsOf("SMB.setShare")[0];
     expect(sent).toMatchObject({ sharedfolderref: PHOTOS, browseable: false });
     expect(sent?.uuid).not.toBe(NEW_OBJECT);
     expect(sent).not.toHaveProperty("sharedfoldername");
-    // Shown in the network list and read only for everyone both read "No" now.
     await waitFor(
-      () => expect(within(section()).getAllByText("No")).toHaveLength(2),
+      () => expect(toggle("Show it in the network list")).not.toBeChecked(),
       LONG,
     );
   });
 
-  it("stops sharing after a plain confirmation, then focuses the heading", async () => {
+  it("stops sharing as the switch going off, said in the bar, with no dialog", async () => {
     const { user } = await folderPage("sharesSome");
-    await user.click(
-      await within(section()).findByRole(
-        "button",
-        { name: "Stop sharing…" },
-        LONG,
-      ),
+    await user.click(toggle(SHARE));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(section()).toHaveTextContent(
+      /Stops sharing .?Photos.? with Windows and Mac computers when you save and apply\. The files stay\./,
     );
-    const dialog = await screen.findByRole("alertdialog");
     expect(
-      within(dialog).getByText(
-        /Stop sharing .Photos. with Windows and Mac computers\?/,
+      screen.getByText(
+        /^Stops sharing .?Photos.? with Windows and Mac computers\. The files stay\.$/,
       ),
     ).toBeVisible();
-    expect(within(dialog).getByText("\\\\nas\\Photos")).toBeVisible();
-    expect(
-      within(dialog).getByRole("button", { name: "Cancel" }),
-    ).toHaveFocus();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Stop sharing" }),
-    );
+    // Its options are not changes of their own while it stops.
+    expect(screen.getByText("1 change not saved")).toBeVisible();
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.deleteShare")).toHaveLength(1), LONG);
+    expect(calls("SMB.setShare")).toHaveLength(0);
+    await waitFor(() => expect(toggle(SHARE)).not.toBeChecked(), LONG);
     await waitFor(
       () =>
         expect(
-          screen.getByRole("heading", {
-            level: 2,
-            name: "Windows and Mac computers",
-          }),
-        ).toHaveFocus(),
+          screen.queryByRole("button", { name: /^Save/ }),
+        ).not.toBeInTheDocument(),
       LONG,
     );
-    expect(
-      await within(section()).findByText(
-        "Not shared with Windows and Mac computers.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
   });
 
   it("shows options set in the classic interface and keeps Guests only", async () => {
@@ -270,23 +177,14 @@ describe("a folder that is shared (4.2)", () => {
         LONG,
       ),
     ).toBeVisible();
-    expect(
-      within(section()).getByText(/^Guests only: everyone who opens it/),
-    ).toBeVisible();
-    await user.click(
-      within(section()).getByRole("button", { name: "Change options…" }),
-    );
-    expect(
-      within(section()).getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
-      }),
-    ).toBeChecked();
+    expect(toggle(GUEST)).toBeChecked();
     expect(
       within(section()).getByText(
         "Guests only is set in the classic interface. Saving here changes it to also let in people who sign in.",
       ),
     ).toBeVisible();
-    await user.click(within(section()).getByRole("button", { name: "Save" }));
+    await user.click(toggle("Read only for everyone"));
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
     // Left as it was, Guests only is kept.
     expect(paramsOf("SMB.setShare")[0]).toMatchObject({ guest: "only" });
@@ -304,14 +202,14 @@ describe("a folder that is shared (4.2)", () => {
     await user.click(screen.getByRole("button", { name: "Refresh" }));
     expect(
       await within(section()).findByText(
-        "Set up for Windows and Mac computers, but turned off for this folder.",
+        "Turned off for this folder in the classic interface.",
         {},
         LONG,
       ),
     ).toBeVisible();
-    await user.click(
-      within(section()).getByRole("button", { name: "Turn it on" }),
-    );
+    expect(toggle(SHARE)).not.toBeChecked();
+    await user.click(toggle(SHARE));
+    await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
     expect(paramsOf("SMB.setShare")[0]).toMatchObject({ enable: true });
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
@@ -319,7 +217,7 @@ describe("a folder that is shared (4.2)", () => {
 });
 
 describe("when the share list cannot be read (4.6, section 19 item 13)", () => {
-  it("says so with the server's words, offers no sharing action, and the delete waits", async () => {
+  it("says so with the server's words, offers no sharing switch, and the delete waits", async () => {
     await folderPage("sharesSome", PHOTOS, {
       answers: {
         smbGetShareList: {
@@ -338,14 +236,11 @@ describe("when the share list cannot be read (4.6, section 19 item 13)", () => {
     expect(
       within(section()).getByText("Failed to execute XPath query."),
     ).toBeVisible();
-    expect(
-      within(section()).queryByRole("button", {
-        name: /Share with|Stop sharing|Change options/,
-      }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Remove, keep the files…" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    expect(within(section()).queryByRole("switch")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Remove…" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     expect(
       screen.getAllByText(
         "Could not check what uses this shared folder, so it cannot be removed now.",

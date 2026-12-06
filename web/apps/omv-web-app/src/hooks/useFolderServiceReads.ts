@@ -4,7 +4,7 @@
 // NFS page, the rsync server tab and the copy jobs list use. Used by and the delete section rest on
 // them; any of them failing makes Used by show its retry form and the delete wait (fail closed). The
 // re-check before the delete dialog (`recheck`) reads all three again.
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { ListRead, ServiceReads } from "../services/folderUses.ts";
 import { jobsRereads, useRsyncJobs } from "./useJobsReads.ts";
@@ -30,6 +30,21 @@ const settle = <T>(read: Promise<T[]>): Promise<ListRead<T>> =>
     (error: unknown) => ({ data: undefined, failed: true, error }),
   );
 
+/**
+ * The three lists read again, for the check before a delete dialog: from a folder's page and from the
+ * Shared folders list, which does not keep them on screen.
+ */
+export async function recheckFolderServices(
+  queryClient: QueryClient,
+): Promise<ServiceReads> {
+  const [n, m, j] = await Promise.all([
+    settle(nfsRereads(queryClient).shares()),
+    settle(rsyncdRereads(queryClient).modules()),
+    settle(jobsRereads(queryClient).jobs()),
+  ]);
+  return { nfs: n, modules: m, jobs: j };
+}
+
 export function useFolderServiceReads(options: SharesReadOptions = {}) {
   const queryClient = useQueryClient();
   const nfs = useNfsShares(options);
@@ -41,14 +56,7 @@ export function useFolderServiceReads(options: SharesReadOptions = {}) {
     jobs: listRead(jobs),
   };
   const recheck = useMemo(
-    () => async (): Promise<ServiceReads> => {
-      const [n, m, j] = await Promise.all([
-        settle(nfsRereads(queryClient).shares()),
-        settle(rsyncdRereads(queryClient).modules()),
-        settle(jobsRereads(queryClient).jobs()),
-      ]);
-      return { nfs: n, modules: m, jobs: j };
-    },
+    () => () => recheckFolderServices(queryClient),
     [queryClient],
   );
   return {

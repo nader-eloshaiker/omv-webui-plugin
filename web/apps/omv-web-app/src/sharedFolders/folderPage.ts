@@ -114,3 +114,12 @@ export const holdsUnsaved = (
   shareRow: SmbShareRow | undefined,
 ): boolean =>
   Object.keys(access.choices).length > 0 || shareDraftChanged(share, shareRow);
+
+/** The ids of the page's sections, for the jump links. */
+export const FOLDER_SECTIONS = {
+  who: "sf-who",
+  smb: "sf-smb",
+  nfs: "sf-nfs",
+  details: "sf-details",
+  gone: "sf-gone",
+} as const;

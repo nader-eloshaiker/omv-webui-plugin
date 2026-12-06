@@ -27,7 +27,7 @@ describe("SegmentBar", () => {
   it("draws twenty segments at every size", () => {
     const { container } = render(
       <>
-        {(["row", "cell", "page"] as const).map((size) => (
+        {(["row", "cell", "narrow", "page"] as const).map((size) => (
           <SegmentBar key={size} {...segmentBarArgs(FILE_SYSTEMS.data, size)} />
         ))}
       </>,
@@ -104,7 +104,7 @@ describe("SegmentBar", () => {
   it("fills every segment and outlines none", () => {
     const { container } = render(
       <>
-        {(["row", "cell", "page"] as const).map((size) => (
+        {(["row", "cell", "narrow", "page"] as const).map((size) => (
           <SegmentBar
             key={size}
             {...segmentBarArgs(FILE_SYSTEMS.media, size)}
@@ -112,7 +112,7 @@ describe("SegmentBar", () => {
         ))}
       </>,
     );
-    expect(container.querySelectorAll("[data-part=empty]")).toHaveLength(60);
+    expect(container.querySelectorAll("[data-part=empty]")).toHaveLength(80);
     const parts = container.querySelectorAll(
       "[data-part=empty], [data-part=used]",
     );
@@ -145,6 +145,26 @@ describe("SegmentBar", () => {
       ),
     ].map((el) => el.style.width);
     expect(widths).toEqual(["198px", "198px", "198px"]);
+  });
+
+  it("draws the narrow size 59px wide, the figures beside it, the rule without its value", () => {
+    const { container } = render(
+      <SegmentBar {...segmentBarArgs(FILE_SYSTEMS.media, "narrow")} />,
+    );
+    const root = container.querySelector("[data-slot=segment-bar]");
+    expect(root).toHaveAttribute("data-size", "narrow");
+    expect(root?.className).toContain("flex-row");
+    expect(
+      container.querySelector<HTMLElement>("[data-slot=segment-bar-segments]")
+        ?.style.width,
+    ).toBe("59px");
+    expect(container.querySelector("[data-part=mark]")).not.toBeNull();
+    expect(container.querySelector("[data-slot=segment-bar-mark]")).toBeNull();
+    // No room for the status word: the row beside it says it.
+    expect(
+      container.querySelector("[data-slot=segment-bar-threshold]"),
+    ).toBeNull();
+    expect(root).toHaveTextContent("83.0 GiB free");
   });
 
   it("fades the word in only when a new reading brings it", () => {

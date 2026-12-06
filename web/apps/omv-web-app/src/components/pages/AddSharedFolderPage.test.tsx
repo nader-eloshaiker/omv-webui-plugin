@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a shared folder" through the whole app on the remembering mock (phase 5 shares design 6; owner,
-// P4, P5, P8, P9, P14): the pre-flight, failing closed, no file system, the checks in order with focus
-// and the count, access at No access and sharing on by default, guest access never preselected with
-// its warnings, the long NAS name, the summary, a full run to the result, each failure of 6.6 and the
-// handover from Flow A in memory.
+// "Add a shared folder" through the whole app on the remembering mock (docs/design/redesign-shares.md
+// 4; phase 5 shares design 6; owner, P4, P5, P8, P9, P14): one form with the run in its rail. The
+// pre-flight, failing closed, no storage, one storage as a statement, the defaults (most free storage,
+// everyone for ten people or fewer, Windows and Mac on, guest access off), 0.5's name rules as typed,
+// the error summary in the order of the form, the live summary, Linux sharing with the NAS's own
+// network first, the long NAS name, a full run to "Photos is ready", each failure of 6.6 in the rail,
+// and the storage Flow A handed over, in memory.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
@@ -20,100 +22,68 @@ async function flow(scenario: ScenarioName = "sharesNone") {
   });
   await screen.findByRole(
     "heading",
-    { level: 2, name: "Add a shared folder" },
+    { level: 1, name: "Add a shared folder" },
     LONG,
   );
   return app;
 }
 
+const nameField = () => screen.getByRole("textbox", { name: /^Name/ });
 const ready = () => screen.findByRole("textbox", { name: /^Name/ }, LONG);
 const params = (call: string) =>
   seenCalls
     .filter((c) => c.call === call)
     .map((c) => c.params as Record<string, unknown>);
-const fsOption = (device: string) =>
+const fsCard = (device: string) =>
   screen.getByRole("radio", { name: new RegExp(`on ${device}`) });
-
-/** The innermost element whose whole text matches: a sentence with a name set in its own element. */
-const sentence = (re: RegExp) => (_: string, el: Element | null) =>
-  el !== null &&
-  re.test(el.textContent ?? "") &&
-  [...el.children].every((c) => !re.test(c.textContent ?? ""));
+const whoCard = (title: RegExp) => screen.getByRole("radio", { name: title });
+const way = (title: RegExp) => screen.getByRole("switch", { name: title });
+const summary = () =>
+  screen.getByRole("list", { name: "What pressing the button does" });
+const primary = (name: string | RegExp) => screen.getByRole("button", { name });
 
 type User = Awaited<ReturnType<typeof flow>>["user"];
 
 async function fill(user: User, name: string, device = "/dev/sdd1") {
   await ready();
-  await user.click(fsOption(device));
-  await user.type(screen.getByRole("textbox", { name: /^Name/ }), name);
+  await user.click(fsCard(device));
+  await user.type(nameField(), name);
 }
 
-async function giveAccess(user: User, who: string, access = "Read and write") {
-  const group = screen.getByRole("radiogroup", {
-    name: new RegExp(`^Access for .?${who}.?$`),
-  });
-  await user.click(within(group).getByRole("radio", { name: access }));
+async function create(user: User, name: string) {
+  await user.click(primary(new RegExp(`^Create ${name}`)));
 }
-
-async function toSummary(user: User) {
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  await screen.findByText("Ready to add the shared folder");
-}
-
-const confirm = (user: User) =>
-  user.click(screen.getByRole("button", { name: "Add shared folder" }));
 
 describe("Add a shared folder", () => {
-  it("makes, gives access, turns SMB on, shares and applies once, then says how to reach it", async () => {
+  it("makes it, gives everyone access, turns SMB on, shares and applies once, then says how to reach it", async () => {
     const { user } = await flow();
     await fill(user, "Photos");
-    await giveAccess(user, "alex");
-    await giveAccess(user, "sam", "Read only");
-    await toSummary(user);
-    const summary = screen.getByText("Ready to add the shared folder")
-      .parentElement as HTMLElement;
-    expect(summary).toHaveTextContent(
-      "Make the shared folder Photos on EXT4 on /dev/sdd1, in the folder Photos.",
+    expect(summary()).toHaveTextContent(
+      "Makes Photos on EXT4 on /dev/sdd1 (7.8 GiB free).",
     );
-    expect(summary).toHaveTextContent("Read and write: alex.");
-    expect(summary).toHaveTextContent("Read only: sam.");
-    expect(summary).toHaveTextContent(
-      "Share it with Windows and Mac computers as \\\\nas\\Photos.",
+    expect(summary()).toHaveTextContent(
+      "alex and sam can read and change files. Nobody else can open it.",
     );
-    expect(summary).toHaveTextContent(
-      "Windows and Mac sharing is off now and will be turned on.",
+    expect(summary()).toHaveTextContent(
+      "Windows computers open it at \\\\nas\\Photos, Macs at smb://nas/Photos.",
     );
-    expect(summary).toHaveTextContent(
-      "Then apply the changes. No other change is pending.",
+    expect(summary()).toHaveTextContent(
+      "Turns on Windows and Mac sharing for the whole NAS.",
     );
-    expect(summary).not.toHaveTextContent("without a password");
-    // On arrival focus is on the summary's heading (6.3, 6.8).
-    await waitFor(() =>
-      expect(
-        screen.getByRole("heading", {
-          level: 3,
-          name: "Ready to add the shared folder",
-        }),
-      ).toHaveFocus(),
+    expect(summary()).toHaveTextContent(
+      "Takes effect when you press Create Photos.",
     );
+    expect(summary()).not.toHaveTextContent("without a password");
     expect(callNames()).not.toContain("ShareMgmt.set");
-    await confirm(user);
+    await create(user, "Photos");
 
     expect(
-      await screen.findByText("Photos is ready.", {}, LONG),
-    ).toBeInTheDocument();
-    const steps = screen.getByRole("list", { name: "Steps" });
-    for (const label of [
-      "Check the choices",
-      "Make the shared folder",
-      "Give access",
-      "Turn on Windows and Mac sharing",
-      "Share the folder",
-      "Save and share",
-      "Check that it is ready",
-    ]) {
-      expect(steps).toHaveTextContent(`Succeeded${label}`);
-    }
+      await screen.findByRole(
+        "heading",
+        { level: 2, name: "Photos is ready" },
+        LONG,
+      ),
+    ).toHaveFocus();
     const set = params("ShareMgmt.set")[0];
     expect(set).toMatchObject({
       uuid: "fa4b1c66-ef79-11e5-87a0-0002b3a176b4",
@@ -124,7 +94,7 @@ describe("Add a shared folder", () => {
     });
     expect(params("ShareMgmt.setPrivileges")[0]?.privileges).toEqual([
       { type: "user", name: "alex", perms: 7 },
-      { type: "user", name: "sam", perms: 5 },
+      { type: "user", name: "sam", perms: 7 },
     ]);
     expect(params("SMB.setSettings")[0]?.enable).toBe(true);
     expect(params("SMB.setShare")[0]).toMatchObject({
@@ -133,24 +103,25 @@ describe("Add a shared folder", () => {
       readonly: false,
     });
     expect(params("SMB.setShare")[0]).not.toHaveProperty("sharedfoldername");
+    expect(callNames()).not.toContain("NFS.setShare");
     expect(params("Config.applyChangesBg")).toHaveLength(1);
-    expect(
-      screen.getByRole("link", { name: "Open the shared folder" }),
-    ).toHaveAttribute(
+    expect(screen.getByText("\\\\nas\\Photos")).toBeVisible();
+    expect(screen.getByText("smb://nas/Photos")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open Photos" })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/ui\/storage\/shared-folders\/[0-9a-f-]{36}$/u),
     );
+    // "Add another shared folder" opens a fresh form at its first question.
+    await user.click(
+      screen.getByRole("button", { name: "Add another shared folder" }),
+    );
+    await waitFor(() => expect(nameField()).toHaveValue(""));
   }, 40_000);
 
   it("does not start while other changes are pending, and reads nothing for the form (R1)", async () => {
     await flow("pendingChanges");
     expect(
       await screen.findByText("Some changes are not applied yet", {}, LONG),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Apply or undo them before you add a shared folder, so that only its changes are applied at the end.",
-      ),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Apply them now" }),
@@ -176,10 +147,10 @@ describe("Add a shared folder", () => {
     ).toBeVisible();
     expect(screen.getByText("User list unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
-    expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Create/ })).toBeNull();
   });
 
-  it("sends the reader to Add storage when no file system can hold a shared folder", async () => {
+  it("sends the reader to Add storage when no storage can hold a shared folder", async () => {
     await renderApp({
       signedIn: true,
       scenario: "sharesNone",
@@ -198,119 +169,105 @@ describe("Add a shared folder", () => {
       "/ui/storage/filesystems/add",
     );
     expect(
-      screen.getByRole("button", {
-        name: "File systems that cannot hold a shared folder (4)",
-      }),
-    ).toBeVisible();
+      screen.getAllByText(
+        "The NAS does not offer this file system for shared folders.",
+      ),
+    ).toHaveLength(4);
   });
 
-  it("starts with everyone at No access, sharing on and guest access off", async () => {
-    const { user } = await flow();
+  it("states the only storage instead of offering a choice", async () => {
+    await flow("sharesOneStorage");
     await ready();
-    for (const who of ["family", "alex", "sam"]) {
-      const group = screen.getByRole("radiogroup", {
-        name: new RegExp(`^Access for .?${who}.?$`),
-      });
-      expect(
-        within(group).getByRole("radio", { name: "No access" }),
-      ).toBeChecked();
-    }
+    expect(screen.queryByRole("radio", { name: /on \/dev\//u })).toBeNull();
     expect(
-      screen.getByRole("checkbox", {
-        name: "Share it with Windows and Mac computers",
-      }),
-    ).toBeChecked();
-    const guest = screen.getByRole("checkbox", {
-      name: "Also let in anyone on the network, without a password",
-    });
-    expect(guest).not.toBeChecked();
-    expect(
-      screen.getByText(
-        "Windows and Mac sharing is off for the whole NAS. Sharing this folder turns it on.",
-      ),
-    ).toBeVisible();
-    await user.type(screen.getByRole("textbox", { name: /^Name/ }), "Photos");
-    await user.click(guest);
-    expect(
-      screen.getByText(
-        sentence(
-          /^Anyone on your network can open\s*Photos\s*without a password\./u,
-        ),
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        /^Folders made in this interface let in only the people given access/u,
-      ),
-    ).toBeVisible();
-    // The warning is the box's description, heard when the box is reached (15.2).
-    expect(guest).toHaveAccessibleDescription(
-      /Anyone who can reach your network.*Anyone on your network can open.*Photos.*without a password\..*Folders made in this interface/su,
+      screen.getByText(/^Its files are kept on/u).closest("p, div"),
+    ).toHaveTextContent(
+      "Its files are kept on EXT4 on /dev/sdd1 EXT4, which has 7.8 GiB free of 7.8 GiB.",
     );
-    await user.click(guest);
-    expect(guest).not.toHaveAccessibleDescription(/without a password\./u);
   });
 
-  it("checks every field on Continue in order, focusing the first and saying how many", async () => {
+  it("starts with everyone, Windows and Mac on, Linux off and guest access off, the name focused", async () => {
+    const { user } = await flow();
+    await waitFor(() => expect(nameField()).toHaveFocus());
+    expect(whoCard(/^Everyone here can read and change files/u)).toBeChecked();
+    // The rows a card sets are shown only for the two cards that need them.
+    expect(
+      screen.queryByRole("radiogroup", { name: /^Access for/u }),
+    ).toBeNull();
+    expect(way(/^Windows and Mac/u)).toBeChecked();
+    expect(way(/^Linux and media players/u)).not.toBeChecked();
+    expect(
+      screen.getByText(
+        "Windows and Mac sharing is off for the whole NAS. Creating the folder turns it on.",
+      ),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", {
+        name: /^More options: network list, read only, guests/u,
+      }),
+    );
+    expect(
+      await screen.findByRole("checkbox", {
+        name: "Also let in anyone on the network, without a password",
+      }),
+    ).not.toBeChecked();
+  });
+
+  it("starts at nobody chosen when more than ten people use the NAS", async () => {
+    await flow("sharesAddManyPeople");
+    await ready();
+    expect(whoCard(/^Only the people I choose/u)).toBeChecked();
+    expect(summary()).toHaveTextContent("Nobody can open it yet.");
+  });
+
+  it("checks everything on the primary in the order of the form, with links to each field", async () => {
     const { user } = await flow();
     await ready();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("3 things to fix")).toBeVisible();
-    expect(
-      screen.getByText("Choose the file system to put it on."),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Give at least one person or group access, or untick Share it with Windows and Mac computers.",
-      ),
-    ).toBeVisible();
-    await user.click(fsOption("/dev/sdd1"));
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("2 things to fix")).toBeVisible();
-    const name = screen.getByRole("textbox", { name: /^Name/ });
-    expect(name).toHaveFocus();
-    expect(
-      screen.getByText(
-        "Use 1 to 80 characters. Letters outside the Latin alphabet count as two or more.",
-      ),
-    ).toBeVisible();
+    await user.click(whoCard(/^Only the people I choose/u));
+    await user.click(primary(/^Create shared folder/u));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("There are 2 things to fix.");
+    const links = within(alert).getAllByRole("button");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Give the folder a name.",
+      "Choose at least one person or group who can open it.",
+    ]);
+    await user.click(links[0] as HTMLElement);
+    expect(nameField()).toHaveFocus();
+    // 0.5's rules as it is typed.
     for (const [typed, message] of [
       ["a/b", /^A name cannot contain any of these/u],
       [".hidden", /^A name cannot start with a full stop/u],
       ["Homes", /^Homes is a name Windows and Mac sharing keeps for itself/u],
-      ["\u05d0".repeat(41), /^Use 1 to 80 characters/u],
+      ["א".repeat(41), /^Use 1 to 80 characters/u],
     ] as const) {
-      await user.clear(name);
-      await user.type(name, typed);
-      await user.tab();
-      expect(await screen.findByText(message)).toBeVisible();
+      await user.clear(nameField());
+      await user.type(nameField(), typed);
+      // Under the field, and in the error summary while it is shown.
+      expect((await screen.findAllByText(message))[0]).toBeVisible();
     }
-    await user.clear(name);
-    await user.type(name, "Photos");
-    await user.click(
-      screen.getByRole("checkbox", {
-        name: "Share it with Windows and Mac computers",
-      }),
+    await user.clear(nameField());
+    await user.type(nameField(), "Photos");
+    // A row given access answers the other problem; the summary says who.
+    const sam = screen.getByRole("radiogroup", {
+      name: /^Access for .?sam.?$/u,
+    });
+    await user.click(within(sam).getByRole("radio", { name: "Read only" }));
+    expect(summary()).toHaveTextContent(
+      "sam can read files but not change them. Nobody else can open it.",
     );
-    await toSummary(user);
-    const summary = screen.getByText("Ready to add the shared folder")
-      .parentElement as HTMLElement;
-    expect(summary).toHaveTextContent("Nobody has access yet.");
-    expect(summary).toHaveTextContent(
-      "It is not shared with other computers yet. You can share it later from its page.",
-    );
-    // Change choices keeps every choice.
-    await user.click(screen.getByRole("button", { name: "Change choices" }));
-    expect(await screen.findByRole("textbox", { name: /^Name/ })).toHaveValue(
-      "Photos",
-    );
-    expect(fsOption("/dev/sdd1")).toBeChecked();
-  });
+    await create(user, "Photos");
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
+    expect(params("ShareMgmt.setPrivileges")[0]?.privileges).toEqual([
+      { type: "user", name: "sam", perms: 5 },
+    ]);
+  }, 40_000);
 
-  it("refuses a name another folder has, ignoring case", async () => {
+  it("refuses a name another folder has, ignoring case, as it is typed", async () => {
     const { user } = await flow("sharesSome");
     await fill(user, "photos");
-    await user.tab();
     expect(
       await screen.findByText(
         "There is already a shared folder called Photos.",
@@ -318,50 +275,77 @@ describe("Add a shared folder", () => {
     ).toBeVisible();
   });
 
-  it("lets a folder be shared with guests and nobody else, with the warning in the summary", async () => {
+  it("shares with Linux computers on the NAS's own network, read only, and turns Linux sharing on", async () => {
     const { user } = await flow();
-    await fill(user, "Public");
-    await user.click(
-      screen.getByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
+    await fill(user, "Photos");
+    await user.click(way(/^Linux and media players/u));
+    expect(
+      await screen.findByRole("radio", {
+        name: /^Computers on my home network \(192\.0\.2\.0\/24\)/u,
       }),
+    ).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Read only" })).toBeChecked();
+    expect(summary()).toHaveTextContent(
+      "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
     );
-    await toSummary(user);
-    const summary = screen.getByText("Ready to add the shared folder")
-      .parentElement as HTMLElement;
-    expect(summary).toHaveTextContent(
-      "Anyone on your network can open it without a password.",
+    expect(summary()).toHaveTextContent("Over NFS it is read only.");
+    expect(summary()).toHaveTextContent(
+      "Turns on Linux sharing for the whole NAS.",
     );
-    expect(summary).not.toHaveTextContent("Nobody has access yet.");
-    await confirm(user);
-    expect(await screen.findByText("Public is ready.", {}, LONG)).toBeVisible();
-    expect(params("SMB.setShare")[0]?.guest).toBe("allow");
-    expect(callNames()).not.toContain("ShareMgmt.setPrivileges");
+    await create(user, "Photos");
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
+    expect(params("NFS.setShare")[0]).toMatchObject({
+      client: "192.0.2.0/24",
+      options: "ro",
+    });
+    expect(params("NFS.setSettings")[0]?.enable).toBe(true);
+    expect(screen.getByText("nas:/export/Photos")).toBeVisible();
   }, 40_000);
 
-  it("cannot share while the NAS's name is too long, and still makes the folder", async () => {
+  it("refuses a name with a space for Linux sharing, and an address that is not one", async () => {
+    const { user } = await flow();
+    await fill(user, "Family Photos");
+    await user.click(way(/^Linux and media players/u));
+    await user.click(
+      await screen.findByRole("radio", { name: /^One computer/u }),
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Its address or name" }),
+      "not an address",
+    );
+    await create(user, "Family Photos");
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "Linux sharing cannot use a name or a folder with a space in it.",
+    );
+    expect(alert).toHaveTextContent(
+      "Write one address, such as 192.0.2.10, or one computer name.",
+    );
+    expect(callNames()).not.toContain("ShareMgmt.set");
+  });
+
+  it("cannot share with Windows and Mac while the NAS's name is too long, and still makes the folder", async () => {
     const { user } = await flow("sharesLongHost");
     await ready();
-    const share = screen.getByRole("checkbox", {
-      name: "Share it with Windows and Mac computers",
-    });
-    expect(share).not.toBeChecked();
-    expect(share).toHaveAttribute("aria-disabled", "true");
+    const smb = way(/^Windows and Mac/u);
+    expect(smb).not.toBeChecked();
+    expect(smb).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getAllByText(/nas-living-room1/u)[0]).toBeVisible();
+    await fill(user, "Music");
+    expect(summary()).toHaveTextContent(
+      "No computer can open it yet. You can share it later from its page.",
+    );
+    await create(user, "Music");
     expect(
-      screen.getByText(
-        sentence(/This NAS is called\s*nas-living-room1\s*\(16 characters\)/u),
-      ),
+      await screen.findByRole("heading", { name: "Music is ready" }, LONG),
     ).toBeVisible();
-    await user.click(fsOption("/dev/sdd1"));
-    await user.type(screen.getByRole("textbox", { name: /^Name/ }), "Music");
-    await toSummary(user);
-    await confirm(user);
-    expect(await screen.findByText("Music is ready.", {}, LONG)).toBeVisible();
     expect(callNames()).not.toContain("SMB.setSettings");
     expect(callNames()).not.toContain("SMB.setShare");
   }, 40_000);
 
-  it("chooses the file system handed over by Flow A, in memory", async () => {
+  it("chooses the storage handed over by Flow A, in memory", async () => {
     const { user } = await renderApp({
       signedIn: true,
       scenario: "sharesNone",
@@ -372,21 +356,15 @@ describe("Add a shared folder", () => {
       { name: "Next: share a folder on it" },
       LONG,
     );
-    expect(handover).toHaveTextContent(
-      "Make a shared folder on EXT4 on /dev/sdd1, choose who can use it, and share it with your computers.",
-    );
     const button = within(handover).getByRole("link", {
       name: "Share a folder on it",
     });
     expect(button).toHaveAttribute("href", "/ui/storage/shared-folders/add");
     await user.click(button);
     await ready();
-    expect(
-      screen.getByRole("radio", {
-        name: /on \/dev\/sdd1 \(the storage you just added\)/u,
-      }),
-    ).toBeChecked();
-    expect(fsOption("/dev/sda1")).not.toBeChecked();
+    expect(fsCard("/dev/sdd1")).toBeChecked();
+    expect(screen.getByText("The storage you just added")).toBeVisible();
+    expect(fsCard("/dev/sda1")).not.toBeChecked();
   }, 30_000);
 
   it("keeps a normal user off the flow without a call", async () => {
@@ -406,14 +384,12 @@ describe("when adding a shared folder fails (6.6)", () => {
   async function run(scenario: ScenarioName, name = "Photos") {
     const app = await flow(scenario);
     await fill(app.user, name);
-    await giveAccess(app.user, "alex");
-    await toSummary(app.user);
-    await confirm(app.user);
+    await create(app.user, name);
     return app;
   }
 
-  it("stops at the check when the file system is no longer offered, with nothing done", async () => {
-    // The candidates go once the reader has confirmed: step 1 reads them again.
+  it("stops at the check when the storage is no longer offered, then shows what can be done", async () => {
+    // The candidates go once the reader has pressed: step 1 reads them again.
     let gone = false;
     const app = await renderApp({
       signedIn: true,
@@ -425,24 +401,24 @@ describe("when adding a shared folder fails (6.6)", () => {
       },
     });
     await fill(app.user, "Photos");
-    await giveAccess(app.user, "alex");
-    await toSummary(app.user);
     gone = true;
-    await confirm(app.user);
+    await create(app.user, "Photos");
     expect(
       await screen.findByText(
-        sentence(
-          /cannot hold a shared folder any more: The NAS does not offer this file system/u,
-        ),
+        /cannot hold a shared folder any more: The NAS does not offer this file system/u,
         {},
         LONG,
       ),
     ).toBeVisible();
     expect(screen.getByText("Nothing was changed.")).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Change choices" }),
-    ).toBeVisible();
     expect(callNames()).not.toContain("ShareMgmt.set");
+    await app.user.click(
+      screen.getByRole("button", { name: "Change choices" }),
+    );
+    // Back at the form, which now has nowhere to put it.
+    expect(
+      await screen.findByRole("link", { name: "Add storage" }),
+    ).toBeVisible();
   }, 30_000);
 
   it("says the folder was not made, then the record without its folder, and removes it again", async () => {
@@ -480,29 +456,30 @@ describe("when adding a shared folder fails (6.6)", () => {
     await screen.findByText(/its folder could not be made on/u, {}, LONG);
     const before = params("ShareMgmt.set");
     await user.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Photos is ready.", {}, LONG)).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
     const again = params("ShareMgmt.set")[before.length];
     expect(again?.uuid).not.toBe("fa4b1c66-ef79-11e5-87a0-0002b3a176b4");
   }, 40_000);
 
-  it("offers this step again or Stop here when access could not be saved", async () => {
+  it("offers this step again or Stop here when access could not be saved, with focus on the decision", async () => {
     const { user } = await run("sharesAddFailsAccess");
-    expect(
-      await screen.findByText(
-        sentence(
-          /^Photos\s*was made, but who can use it could not be saved\.$/u,
-        ),
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
+    const title = await screen.findByText(
+      /was made, but who can use it could not be saved\./u,
+      {},
+      LONG,
+    );
+    expect(title.closest("[tabindex='-1']")).toHaveFocus();
     expect(
       screen.getByText(/If you undo them there, the folder's record goes/u),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
     );
-    expect(await screen.findByText("Photos is ready.", {}, LONG)).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
   }, 40_000);
 
   it("stops where the reader says, with what is left pending", async () => {
@@ -514,10 +491,12 @@ describe("when adding a shared folder fails (6.6)", () => {
     );
     await user.click(screen.getByRole("button", { name: "Stop here" }));
     expect(
-      await screen.findByText(
-        "Stopped here. The steps after this one did not run.",
-      ),
+      await screen.findByRole("heading", { name: "Photos was not finished" }),
     ).toBeVisible();
+    expect(
+      screen.getByText("Stopped here. The steps after this one did not run."),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open Photos" })).toBeVisible();
     expect(callNames()).not.toContain("Config.applyChangesBg");
   }, 40_000);
 
@@ -531,7 +510,9 @@ describe("when adding a shared folder fails (6.6)", () => {
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
     );
-    expect(await screen.findByText("Photos is ready.", {}, LONG)).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
   }, 40_000);
 
   it("offers to try applying again first after a failed apply (R7)", async () => {
@@ -542,7 +523,9 @@ describe("when adding a shared folder fails (6.6)", () => {
     await user.click(
       screen.getByRole("button", { name: "Try applying again" }),
     );
-    expect(await screen.findByText("Photos is ready.", {}, LONG)).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
   }, 40_000);
 
   it("says what is not ready after the apply, and offers to check again", async () => {
@@ -561,13 +544,15 @@ describe("when adding a shared folder fails (6.6)", () => {
     const { user } = await run("sharesAddFailsCut");
     expect(
       await screen.findByText(
-        "Could not tell whether “Make the shared folder” finished.",
+        "Could not tell whether “Make Photos on EXT4 on /dev/sdd1” finished.",
         {},
         LONG,
       ),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Check again" }));
-    expect(await screen.findByText("Photos is ready.", {}, LONG)).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
+    ).toBeVisible();
     expect(params("ShareMgmt.set")).toHaveLength(1);
   }, 40_000);
 });

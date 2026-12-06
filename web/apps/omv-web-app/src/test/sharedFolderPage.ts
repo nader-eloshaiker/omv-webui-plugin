@@ -31,7 +31,7 @@ export async function folderPage(
   });
   await screen.findByRole(
     "heading",
-    { level: 2, name: "Who can use it" },
+    { level: 2, name: "Who can open it" },
     LONG,
   );
   return app;

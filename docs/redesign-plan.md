@@ -175,15 +175,15 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 
 ## Status
 
-| Step                                      | State                                            |
-| ----------------------------------------- | ------------------------------------------------ |
-| 1. Network slice finished and merged      | done: #20, `1a7181a`                             |
-| 2. Visual foundation and three directions | done: `f58cedd`                                  |
-| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                       |
-| 4. Design system rewrite                  | done: #28, `08eeaa8`                             |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage and RAID done |
-| 6. Process change                         | in force from now                                |
-| 7. Remaining domains                      | waiting on 5                                     |
+| Step                                      | State                                                                                                                 |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                  |
+| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                       |
+| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                            |
+| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                  |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS and shared folders done; users and groups next |
+| 6. Process change                         | in force from now                                                                                                     |
+| 7. Remaining domains                      | waiting on 5                                                                                                          |
 
 Step 5 so far (2026-11-28): after the owner rejected the first reskin, the dashboard, the forms and
 the tables were redesigned in [design/redesign-rethink.md](design/redesign-rethink.md) and
@@ -247,10 +247,21 @@ Also open (2026-12-04): the router's page-change view transition (`defaultViewTr
 is resized during a page change. `raid.spec.ts` waits for the transition to end; the router is not
 fixed yet. It affects every page.
 
+Also open (2026-12-06): the mock does not answer `Zfs.listCompressionTypes`, so every page load on the
+mock logs one 404 for `rpc.php`. Add it to the ZFS mock scenarios.
+
 Also open (2026-12-04): three tests of `pnpm test:vm` fail that no recent change touched: a file
 system's mount entry, the sign-in with a second factor, and the 401 when signed out. Their messages
 point at the test VM's setup (the second-factor account is not asked for a code). Check the VM before
 relying on those three.
 
-Next: the remaining pages in the order of step 5: shared folders, users and
-groups, services, network, logs and processes, and the account pages.
+- **Shared folders** ([design/redesign-shares.md](design/redesign-shares.md)), agreed (journal,
+  2026-12-06) and built: a folder drawn as the path from its storage to the people who open it, cut
+  where it breaks (`ReachPicture`); a folder's page that answers first whether computers can open it,
+  with one save bar for every change; the list, problems first, with who can open each folder; and
+  Add a shared folder in the form pattern. `ReachPicture` and `PeoplePicker` are in the library. What
+  the build settled is in the journal (2026-12-06).
+
+Next: users and groups (with home folders): their spec and lab prototypes for the owner (step 6). After them, in the order
+of step 5, services, network, logs and processes, and the
+account pages.

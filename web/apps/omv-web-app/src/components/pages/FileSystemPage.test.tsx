@@ -749,10 +749,11 @@ describe("the sharing handover on a file system's page (2.4, D20; shares design 
     expect(links[0]).toHaveAttribute("href", "/ui/storage/shared-folders/add");
     await user.click(links[0] as HTMLElement);
     expect(
-      await screen.findByRole("heading", {
-        level: 2,
-        name: "Add a shared folder",
-      }),
+      await screen.findByRole(
+        "heading",
+        { level: 1, name: "Add a shared folder" },
+        LONG,
+      ),
     ).toBeVisible();
   });
 });

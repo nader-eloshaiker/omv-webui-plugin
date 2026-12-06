@@ -168,7 +168,13 @@ export function segmentBarDrawing(
         }
       }
     }
-    const w = Math.max(0, right - left);
+    // A piece of a split segment that still cannot be a piece wide (at `narrow` a segment is 2px)
+    // is not drawn: the rule stands in its place, never beside a hairline.
+    const room = Math.max(0, right - left);
+    const w =
+      m !== null && m.split === p.segment && room < size.piece - 0.01
+        ? 0
+        : room;
     return { x: left, w, filled: w * p.fill };
   });
   return {
@@ -180,15 +186,19 @@ export function segmentBarDrawing(
   };
 }
 
-/** The three sizes a bar is drawn at: a row of a map or list, a table cell, a page of its own. */
-export type SegmentBarSizeName = "row" | "cell" | "page";
+/**
+ * The four sizes a bar is drawn at: a row of a map or list, a table cell, a narrow table column, a
+ * page of its own.
+ */
+export type SegmentBarSizeName = "row" | "cell" | "narrow" | "page";
 
 /**
  * Every size has 20 segments of 5 %; only the pixels differ. The segments stand taller than they are
  * wide, so the bar has presence beside the words, and each size is one fixed width:
  * `row` 198px by 14 (a row of the NAS map), `cell` 148.5px by 12 (in a 36 to 44px table row, with
- * the rule's reach 18px in all), `page` 636px by 40 (a file system's own page, scaled down to a
- * narrower column).
+ * the rule's reach 18px in all), `narrow` 59px by 8 (under a name in a narrow table column, the
+ * shared folders list's Storage; segments of 2px with 1px gaps, so they stay crisp), `page` 636px by
+ * 40 (a file system's own page, scaled down to a narrower column).
  */
 export const SEGMENT_BAR_SIZES: Readonly<
   Record<SegmentBarSizeName, SegmentBarSize>
@@ -212,6 +222,16 @@ export const SEGMENT_BAR_SIZES: Readonly<
     rule: 1.25,
     piece: 1.25,
     radius: 1,
+  },
+  narrow: {
+    segment: 2,
+    height: 8,
+    gap: 1,
+    wide: 2,
+    ext: 2,
+    rule: 1,
+    piece: 1,
+    radius: 0.5,
   },
   page: {
     segment: 28,

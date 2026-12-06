@@ -164,15 +164,18 @@ export function segmentBarArgs(
               ? `Each segment is ${share}${NBSP}% of the drive, and no warning mark is set.`
               : `Each segment is ${share}${NBSP}% of the drive, and the rule is the warning mark at ${pct(mark)}.`,
         }
-      : {
-          figures: (
-            // A row says "used"; a cell under its column header does not need to.
-            <>
-              <strong>{`${pct(used)}${size === "row" ? " used" : ""}`}</strong>
-              {`, ${free} free`}
-            </>
-          ),
-        }),
+      : size === "narrow"
+        ? // A narrow column says only what is left, as the shared folders list does.
+          { figures: `${free} free` }
+        : {
+            figures: (
+              // A row says "used"; a cell under its column header does not need to.
+              <>
+                <strong>{`${pct(used)}${size === "row" ? " used" : ""}`}</strong>
+                {`, ${free} free`}
+              </>
+            ),
+          }),
   };
 }
 

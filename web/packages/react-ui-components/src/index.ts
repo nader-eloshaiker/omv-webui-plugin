@@ -202,3 +202,7 @@ export * from "./components/form-section/form-section";
 export * from "./components/more-options/more-options";
 export * from "./components/run-steps/run-steps";
 export * from "./components/statement-row/statement-row";
+
+// Shared folders (redesign-shares 1 and 3.3): the reach picture and the people picker.
+export * from "./components/people-picker/people-picker";
+export * from "./components/reach-picture/reach-picture";

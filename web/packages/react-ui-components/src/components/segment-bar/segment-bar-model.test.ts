@@ -43,6 +43,9 @@ describe("the segment bar's geometry", () => {
       expect(size.wide).toBeGreaterThan(size.gap);
     }
     expect(segmentBarWidth(SEGMENT_BAR_SIZES.row)).toBe(198);
+    expect(segmentBarWidth(SEGMENT_BAR_SIZES.cell)).toBe(148.5);
+    // The shared folders list's Storage column: "a 60px space bar", on whole pixels.
+    expect(segmentBarWidth(SEGMENT_BAR_SIZES.narrow)).toBe(59);
   });
 
   it("fills from the left, the last used segment in part", () => {
@@ -81,7 +84,8 @@ describe("the segment bar's geometry", () => {
   });
 
   it("splits segment 18 at a mark of 88 %, the rule at the mark between the two pieces", () => {
-    for (const size of SIZES) {
+    // The narrow size's 2px segment has no room for two pieces and a rule: see the next test.
+    for (const size of SIZES.filter((z) => z !== SEGMENT_BAR_SIZES.narrow)) {
       const model = segmentBarOf(41, 88);
       expect(model.mark).toEqual({ value: 88, split: 17 });
       expect(model.pieces).toHaveLength(21);
@@ -105,6 +109,23 @@ describe("the segment bar's geometry", () => {
       // The larger piece keeps half the wide gap; the gap between the two is wider than the others.
       expect(ruleX - (pa.x + pa.w)).toBeCloseTo(size.wide / 2);
       expect(pb.x - (pa.x + pa.w)).toBeGreaterThan(size.gap);
+    }
+  });
+
+  it("stands the rule in a split segment's place where the segment is too small to split", () => {
+    const size = SEGMENT_BAR_SIZES.narrow;
+    const d = segmentBarDrawing(segmentBarOf(95, 88), size);
+    expect(d.ruleX).toBeCloseTo(segmentBarX(88, size));
+    expect(d.at[17]?.w).toBe(0);
+    expect(d.at[18]?.w).toBe(0);
+    // Every other segment whole, and no piece anywhere is a hairline.
+    expect(d.at.filter((p) => p.w > 0)).toHaveLength(19);
+    for (const sz of SIZES) {
+      for (const mark of [85, 86, 88, 89.5]) {
+        for (const p of segmentBarDrawing(segmentBarOf(95, mark), sz).at) {
+          expect(p.w === 0 || p.w >= sz.piece - 0.01).toBe(true);
+        }
+      }
     }
   });
 

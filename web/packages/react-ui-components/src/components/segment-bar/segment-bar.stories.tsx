@@ -93,7 +93,10 @@ export const RowsLineUp: Story = {
   ),
 };
 
-/** The three sizes: a row of a map or a list, a table cell, and the file system's own page. */
+/**
+ * The four sizes: a row of a map or a list, a table cell, a narrow table column, and the file
+ * system's own page.
+ */
 export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col gap-8">
@@ -104,6 +107,10 @@ export const Sizes: Story = {
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-muted-foreground">Table cell</h3>
         <FileSystemTable />
+      </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm text-muted-foreground">Narrow table column</h3>
+        <StorageColumn />
       </div>
       <div className="flex flex-col gap-2">
         <h3 className="text-sm text-muted-foreground">Page</h3>
@@ -166,6 +173,65 @@ function FileSystemTable() {
 
 export const TableCell: Story = {
   render: () => <FileSystemTable />,
+};
+
+const FOLDERS = [
+  { folder: "Photos", row: FILE_SYSTEMS.data },
+  { folder: "Films", row: FILE_SYSTEMS.media },
+  { folder: "Backups", row: FILE_SYSTEMS.backup },
+  { folder: "Family archive 2019 to 2026", row: FILE_SYSTEMS.tank },
+] as const;
+
+/**
+ * The shared folders list's Storage column: the file system's name, and under it the narrow bar with
+ * what is left beside it. The mark is a rule alone and the status word is the row's to say.
+ */
+function StorageColumn() {
+  return (
+    <table className="border-collapse text-sm">
+      <thead>
+        <tr>
+          <th
+            scope="col"
+            className="pe-6 pb-2 text-start font-normal text-muted-foreground"
+          >
+            Folder
+          </th>
+          <th
+            scope="col"
+            className="pb-2 text-start font-normal text-muted-foreground"
+          >
+            Storage
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {FOLDERS.map(({ folder, row }) => (
+          <tr key={folder} className="border-t border-border">
+            <td className="py-cell-y pe-6 align-top font-semibold text-foreground">
+              {folder}
+            </td>
+            <td className="py-cell-y align-top">
+              <span className="flex min-w-0 flex-col items-start gap-1">
+                <span>{row.label}</span>
+                <SegmentBar {...segmentBarArgs(row, "narrow")} />
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** The narrow size in the shared folders list's Storage column. */
+export const NarrowColumn: Story = {
+  render: () => <StorageColumn />,
+};
+
+/** The narrow size past its mark: the used part past the rule in the warning stroke. */
+export const NarrowPastTheMark: Story = {
+  args: segmentBarArgs(FILE_SYSTEMS.media, "narrow"),
 };
 
 /** The page size past its mark: the headline, the free space, the status word and the legend. */

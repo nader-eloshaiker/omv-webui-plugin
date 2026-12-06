@@ -399,3 +399,73 @@ export function accessSummary(
   }
   return { rw, ro };
 }
+
+// ---- Who can open it, for the list (redesign-shares 2, 7.2) ----------------------------------------
+
+/**
+ * The people OMV lists and the groups each belongs to, worked out once for a whole list of folders:
+ * the same membership accessModel joins (a person's `groups`, and each group's `members`), only for
+ * groups OMV lists. The web administrator account is left out, as the grid never counts it.
+ */
+export interface PeopleIndex {
+  /** Each person who can be given access, with the listed groups they are in. */
+  people: readonly { name: string; groups: readonly string[] }[];
+}
+
+export function peopleIndex(
+  users: readonly UserAccount[],
+  groups: readonly UserGroup[],
+): PeopleIndex {
+  const groupNames = new Set(groups.map((g) => g.name));
+  const byPerson = new Map<string, Set<string>>();
+  for (const g of groups) {
+    for (const member of g.members ?? []) {
+      const set = byPerson.get(member) ?? new Set<string>();
+      set.add(g.name);
+      byPerson.set(member, set);
+    }
+  }
+  const people = users
+    .filter((u) => u.name !== WEB_ADMIN)
+    .map((u) => {
+      const set = new Set(byPerson.get(u.name));
+      for (const name of u.groups ?? []) {
+        if (groupNames.has(name)) {
+          set.add(name);
+        }
+      }
+      return { name: u.name, groups: [...set] };
+    });
+  return { people };
+}
+
+/**
+ * How many of the listed people can open a folder over the network with guest access off, and of how
+ * many: effectiveAccess for every person at once (a 0 for them or any of their groups refuses; else
+ * their own entry or a group's 7 or 5 lets them in), without building a grid per folder, so a list of
+ * 140 folders and 1,000 people stays cheap. Stale entries count for nobody.
+ */
+export function openersOf(
+  privileges: SharedFolderPrivileges | undefined,
+  index: PeopleIndex,
+): { count: number; of: number } {
+  const own = new Map<string, Access>();
+  const viaGroup = new Map<string, Access>();
+  for (const entry of entriesOf(privileges)) {
+    (entry.type === "group" ? viaGroup : own).set(
+      entry.name,
+      accessOf(entry.perms),
+    );
+  }
+  let count = 0;
+  for (const person of index.people) {
+    const values = [own.get(person.name) ?? "none"];
+    for (const group of person.groups) {
+      values.push(viaGroup.get(group) ?? "none");
+    }
+    if (!values.includes("blocked") && values.some(givesAccess)) {
+      count += 1;
+    }
+  }
+  return { count, of: index.people.length };
+}

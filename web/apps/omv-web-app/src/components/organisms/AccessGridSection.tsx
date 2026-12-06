@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The access grid of a shared folder (phase 5 shares design 3.2, 3.4; 0.4), the same component on a
 // folder's page and in the add flow (section 6): the library's AccessGrid with this slice's words, one
-// row per group and person (groups first, D2), each a choice of Read and write, Read only or No access
-// (and Blocked only on a row that stores it, D3), the lines that say what a group adds or takes away,
+// row per group and person (groups first, D2), each a choice of Read and change, Read only or No access
+// (and Blocked only on a row that stores it, D3), the lines that say what a group adds or takes away
+// (the words of ShareAccessChoice's rows, so the table and the rows agree),
 // the administrator's row unavailable with its reason, and the grid's states (loading, the lists'
 // failure with the server's words and a retry, no accounts with the classic Users page, filtered
 // empty). Each row's name is a router link to the person's or group's page (phase 5 users design
@@ -66,7 +67,7 @@ export function AccessGridSection({
   className,
 }: AccessGridSectionProps) {
   const { t } = useTranslation();
-  const accessWord = (access: Access) => t(`access.${access}`);
+  const accessWord = (access: Access) => t(`shareWho.${access}`);
 
   const note = (row: AccessRow): string | null => {
     if (model === undefined) {
@@ -80,14 +81,16 @@ export function AccessGridSection({
     }
     switch (line.kind) {
       case "viaGroup":
-        return t("access.viaGroup", {
+        return t("shareWho.through", {
           access: accessWord(line.access),
           group: isolateName(line.group),
         });
       case "blockedVia":
-        return t("access.blockedVia", { group: isolateName(line.group) });
+        return t("shareWho.blockedVia", { group: isolateName(line.group) });
       case "groupBlocks":
-        return t("access.blockedByGroup", { group: isolateName(line.group) });
+        return t("shareWho.blockedByGroup", {
+          group: isolateName(line.group),
+        });
     }
   };
 
@@ -158,10 +161,10 @@ export function AccessGridSection({
         access: t("access.col.access"),
       }}
       options={[
-        { value: "rw", label: t("access.rw") },
-        { value: "ro", label: t("access.ro") },
-        { value: "none", label: t("access.none") },
-        { value: "blocked", label: t("access.blocked") },
+        { value: "rw", label: accessWord("rw") },
+        { value: "ro", label: accessWord("ro") },
+        { value: "none", label: accessWord("none") },
+        { value: "blocked", label: accessWord("blocked") },
       ]}
       normalValues={NORMAL_ACCESS}
       accessValues={GIVES_ACCESS}

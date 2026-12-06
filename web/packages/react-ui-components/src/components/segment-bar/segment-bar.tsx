@@ -29,13 +29,15 @@ interface SegmentBarProps extends Omit<
   mark?: number | null;
   /**
    * The mark's value written above its rule, formatted by the caller: "85 %" in a row, "Warning at
-   * 85 %" on a page. Not drawn in a cell, which has no room. Leave it out to draw the rule alone.
+   * 85 %" on a page. Not drawn in a cell or a narrow column, which have no room. Leave it out to
+   * draw the rule alone.
    */
   markLabel?: React.ReactNode;
   /**
    * Set when the mark is crossed: the status label beside the figures and, only then, the used part
    * past the mark (the whole used part when no mark is set) in the status stroke (style guide 5.6). A
-   * cell has no room for the label: the table row it sits in shows it, beside the row's name.
+   * cell or a narrow column has no room for the label: the table row it sits in shows it, beside the
+   * row's name.
    */
   threshold?: CapacityThreshold;
   /** The meter's text alternative, the whole reading in words: "62 % used, 1.4 TiB free of 3.6 TiB." */
@@ -54,6 +56,7 @@ interface SegmentBarProps extends Omit<
    * Twenty segments of 5 % at every size, each size one fixed width.
    * `row`: a row of a map or a list, 198px wide, the figures under it.
    * `cell`: a table cell in a 36 to 44px row, 148.5px wide, the figures beside it.
+   * `narrow`: under a name in a narrow table column, 59px wide, the figures beside it.
    * `page`: the file system's own page, 636px wide under a headline.
    */
   size?: SegmentBarSizeName;
@@ -64,6 +67,7 @@ const rootClass = cva("flex min-w-0", {
     size: {
       row: "flex-col items-start gap-1.5",
       cell: "flex-row items-center gap-2.5",
+      narrow: "flex-row items-center gap-2",
       page: "flex-col items-start gap-2",
     },
   },
@@ -73,7 +77,7 @@ const rootClass = cva("flex min-w-0", {
 // Room above the bar for the mark's value, when it is written.
 const barClass = cva("relative block max-w-full flex-none", {
   variants: {
-    size: { row: "", cell: "", page: "" },
+    size: { row: "", cell: "", narrow: "", page: "" },
     marked: { true: "", false: "" },
   },
   compoundVariants: [
@@ -89,6 +93,7 @@ const markClass = cva(
       size: {
         row: "text-xs leading-4",
         cell: "text-xs leading-4",
+        narrow: "text-xs leading-4",
         page: "text-caption leading-5",
       },
     },
@@ -102,6 +107,7 @@ const figuresClass = cva(
       size: {
         row: "text-xs leading-4",
         cell: "text-caption whitespace-nowrap",
+        narrow: "text-caption whitespace-nowrap",
         page: "text-body",
       },
     },
@@ -126,6 +132,7 @@ const ruleClass = cva("fill-none stroke-foreground", {
     size: {
       row: "stroke-[1.5]",
       cell: "stroke-[1.25]",
+      narrow: "stroke-1",
       page: "stroke-2",
     },
   },
@@ -212,8 +219,11 @@ function SegmentBar({
   const box = SEGMENT_BAR_SIZES[size];
   const model = segmentBarOf(shown, mark);
   const drawing = segmentBarDrawing(model, box);
+  // A cell and a narrow column have no room for the mark's value: the rule alone.
   const showMark =
-    markLabel !== undefined && size !== "cell" && drawing.ruleX !== null;
+    markLabel !== undefined &&
+    (size === "row" || size === "page") &&
+    drawing.ruleX !== null;
   const tone = threshold?.status ?? "usage";
   const [initialStatus] = React.useState(threshold?.status);
   const statusWord = threshold ? (

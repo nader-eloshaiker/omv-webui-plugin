@@ -11,13 +11,15 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  PeoplePicker,
+  type PeoplePickerRow,
+  ReachPicture,
   useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
-import type { AccessRow } from "./AccessRows.tsx";
-import { AccessRows } from "./AccessRows.tsx";
-import { FolderPicture } from "./LineageStrip.tsx";
+import { folderPictureProps } from "./lineage.ts";
 import type {
+  Access,
   Drive,
   FolderForm,
   NfsReach,
@@ -25,6 +27,7 @@ import type {
   WhoPreset,
 } from "./model.ts";
 import {
+  ACCESS_OPTIONS,
   baseAccess,
   changedCounts,
   effectiveAccess,
@@ -286,7 +289,7 @@ export function AddFolder({
   };
 
   // A person a group lets in further than their own row says which group, and at what level.
-  const picker: AccessRow[] = PRINCIPALS.map((p) => {
+  const picker: PeoplePickerRow<Access>[] = PRINCIPALS.map((p) => {
     const own = form.picked[p.key] ?? baseAccess(form.who);
     const effective = p.kind === "person" ? levels.get(p.name) : undefined;
     const raised = effective !== undefined && effective !== own;
@@ -298,8 +301,11 @@ export function AddFolder({
         ).map((g) => g.name)
       : [];
     return {
-      key: p.key,
-      kind: p.kind,
+      id: p.key,
+      mark:
+        p.kind === "group"
+          ? { icon: "group" as const }
+          : { initials: p.name.slice(0, 2) },
       name: p.name,
       line:
         p.kind === "group"
@@ -490,10 +496,14 @@ export function AddFolder({
                 {withAccess.length} of {PEOPLE.length} people
               </span>
             </p>
-            <AccessRows
-              label="People and groups"
+            <PeoplePicker<Access>
+              aria-label="People and groups"
+              options={ACCESS_OPTIONS}
+              accessValues={["rw", "ro"]}
               rows={picker}
-              flagged={Boolean(whoError)}
+              invalid={Boolean(whoError)}
+              rowLabel={(name) => `Access for ${name}`}
+              changedLabel="Changed"
               onChange={(key, value) => {
                 set({ picked: { ...form.picked, [key]: value } });
               }}
@@ -649,14 +659,16 @@ export function AddFolder({
   );
 
   const picture = (
-    <FolderPicture
-      drive={drive ? { name: drive.name, free: gib(drive.freeGiB) } : null}
-      name={name}
-      smb={form.smb}
-      nfs={form.nfs}
-      people={withAccess}
-      guest={form.smb && form.guest}
-      live={live}
+    <ReachPicture
+      {...folderPictureProps({
+        drive: drive ? { name: drive.name, free: gib(drive.freeGiB) } : null,
+        name,
+        smb: form.smb,
+        nfs: form.nfs,
+        people: withAccess,
+        guest: form.smb && form.guest,
+        live,
+      })}
     />
   );
 

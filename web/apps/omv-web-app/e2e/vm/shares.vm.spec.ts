@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Shared folders, access and Windows and Mac sharing (SMB) on the test VM (phase 5 shares design 1 to
-// 8). Read-only by default: the list with its Sharing column, the SMB page, the existing shared
-// folder's page (its access, its SMB section and its delete section, nothing saved), and the add
-// flow's choices, left without confirming. The existing shared folder and its file system are never
-// changed.
+// Shared folders, access and Windows and Mac sharing (SMB) on the test VM, as rebuilt by
+// redesign-shares.md 2 to 4. Read-only by default: the list with its summary, its "Reached by" and
+// "Who can open it" columns, the SMB page, the existing shared folder's page (who can open it, its
+// Windows and Mac and Linux sections and its delete section, nothing saved), and the add form's
+// questions, left without creating. The existing shared folder and its file system are never changed.
 //
 // A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it and
 // hands over to "Add a shared folder", which makes a shared folder there with the test person given
-// Read and write and shares it over SMB (turning SMB on when it is off); its page then saves a
-// description, changes the share's options, stops sharing; the SMB page turns SMB off again when this
-// test turned it on; the folder is removed keeping its files; a second folder made without sharing is
-// deleted with its files; the file system is unmounted and the disk wiped. Every change is applied
-// through the band or the flows' own checkpoints, so nothing is left pending and SMB's settings end as
-// they began.
+// Read and change and shares it with Windows and Mac computers (turning SMB on when it is off); its
+// page then saves a description, changes the share's options and stops sharing, each through the
+// page's one save bar (stopping is the switch going off, with no dialog); the SMB page turns SMB off
+// again when this test turned it on; the folder is removed keeping its files; a second folder made
+// without sharing is deleted with its files; the file system is unmounted and the disk wiped. Every
+// change is applied through the band or the flows' own checkpoints, so nothing is left pending and
+// SMB's settings end as they began.
 //
 // Account names, the host name, addresses, UUIDs and serial numbers come from the VM and are never
 // printed. Any CSP or Trusted Types report, console error, page error or request to another origin
@@ -148,12 +149,66 @@ async function applyPending(page: Page) {
   await expect(band).toHaveCount(0, { timeout: 180_000 });
 }
 
-/** The access row of a person or group, by its accessible name. */
+/** A name inside a label or sentence, optionally isolated (FSI and PDI) as the pages show it. */
+const named = (before: string, name: string, after = "") =>
+  new RegExp(
+    `^${before}\\u2068?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\u2069?${after}$`,
+  );
+
+/** The access row of a person or group in the people picker (redesign-shares 3.3). */
 const accessChoice = (page: Page, name: string) =>
-  page.getByRole("radiogroup", {
-    // The name is isolated in the label (FSI and PDI), as every name inside a sentence is.
-    name: copy.access.rowLabel.replace("{{name}}", `\u2068${name}\u2069`),
-  });
+  page.getByRole("radiogroup", { name: named("Access for ", name) });
+
+const smbSection = (page: Page) =>
+  page.getByRole("region", { name: copy.sharedFolder.page.smb.title });
+const goneSection = (page: Page) =>
+  page.getByRole("region", { name: copy.sharedFolder.page.gone.title });
+const saveBar = (page: Page) =>
+  page.getByRole("region", { name: copy.sharedFolder.page.save.region });
+
+/** Save every change of a folder's page through its one bar (3.7), and wait for the bar to go. */
+async function saveChanges(page: Page, folder: string) {
+  await saveBar(page)
+    .getByRole("button", { name: /^Save (the change|\d+ changes)$/ })
+    .click();
+  await expect(
+    page
+      .getByText(
+        named(
+          "",
+          folder,
+          " saved\\. Apply the changes to reach your computers\\.",
+        ),
+      )
+      .first(),
+  ).toBeVisible({ timeout: 60_000 });
+  await expect(saveBar(page)).toHaveCount(0, { timeout: 30_000 });
+}
+
+/** Choose the scratch file system in the add form: a card when several are offered, else stated. */
+async function expectScratchChosen(page: Page, device: string) {
+  const card = page
+    .getByRole("radiogroup", { name: copy.addShare.where.label })
+    .getByRole("radio", { name: new RegExp(`^EXT4 on ${device}1\\b`) });
+  if ((await card.count()) > 0) {
+    if (!(await card.isChecked())) {
+      await card.click();
+    }
+    await expect(card).toBeChecked();
+  } else {
+    await expect(
+      page.getByText(/^Its files are kept on/).first(),
+    ).toContainText(`${device}1`);
+  }
+}
+
+/** The add form's primary and its end, for a name of this test (letters and hyphens only). */
+async function createFolder(page: Page, name: string) {
+  await page.getByRole("button", { name: named("Create ", name) }).click();
+  await expect(
+    page.getByRole("heading", { name: named("", name, " is ready") }),
+  ).toBeVisible({ timeout: 240_000 });
+}
 
 test.describe("shares on the VM", () => {
   test("lists the shared folders with their sharing, and opens the SMB page, writing nothing", async ({
@@ -163,12 +218,31 @@ test.describe("shares on the VM", () => {
     const seen = watch(page);
     await signIn(page, vm.admin);
     await page.goto("/ui/storage/shared-folders");
-    await expect(
-      page.getByRole("columnheader", { name: copy.sharedFolders.col.sharing }),
-    ).toBeVisible({ timeout: 30_000 });
+    for (const column of [
+      copy.sharedFolders.col.reachedBy,
+      copy.sharedFolders.col.who,
+    ]) {
+      await expect(
+        page.getByRole("columnheader", { name: column }),
+      ).toBeVisible({ timeout: 30_000 });
+    }
     await expect(
       page.getByRole("link", { name: /^Open shared folder / }).first(),
     ).toBeVisible();
+    // The summary answers first; the quick filters count the whole list.
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: /shared folders?\b/ })
+        .first(),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("radiogroup", { name: copy.sharedFolders.filter.label })
+        .getByRole("radio", {
+          name: new RegExp(`^${copy.sharedFolders.filter.all}`),
+        }),
+    ).toHaveAttribute("aria-checked", "true");
     expect(seen.calls).toContain("SMB.getShareList");
 
     await page.goto("/ui/services/smb");
@@ -199,22 +273,34 @@ test.describe("shares on the VM", () => {
       .first();
     await expect(first).toBeVisible({ timeout: 30_000 });
     await first.click();
+    for (const heading of [
+      copy.sharedFolder.page.who.title,
+      copy.sharedFolder.page.smb.title,
+      copy.sharedFolder.page.nfs.title,
+    ]) {
+      await expect(
+        page.getByRole("heading", {
+          level: 2,
+          name: new RegExp(`^${heading}`),
+        }),
+      ).toBeVisible({ timeout: 30_000 });
+    }
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.access.title }),
-    ).toBeVisible({ timeout: 30_000 });
-    await expect(
-      page.getByRole("heading", { level: 2, name: copy.folderSmb.title }),
+      goneSection(page).getByRole("button", {
+        name: copy.sharedFolder.page.gone.keepButton,
+      }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: copy.shareDelete.keep.open }),
-    ).toBeVisible();
+    // Nothing changed: no save bar.
+    await expect(saveBar(page)).toHaveCount(0);
     await expect.poll(() => seen.calls).toContain("UserMgmt.getUserList");
     await expect.poll(() => seen.calls).toContain("UserMgmt.getGroupList");
 
     await page.goto("/ui/storage/shared-folders/add");
     await expect(
       page
-        .getByRole("button", { name: copy.addShare.continue })
+        .getByRole("textbox", {
+          name: new RegExp(`^${copy.addShare.name.label}`),
+        })
         .or(page.getByText(copy.addStorage.preflightTitle)),
     ).toBeVisible({ timeout: 60_000 });
     await expect.poll(() => seen.calls).toContain("ShareMgmt.getCandidates");
@@ -298,85 +384,85 @@ test.describe("shares on the VM", () => {
       .first()
       .click();
 
-    // B. Add a shared folder on it: the handed-over file system is chosen; the test person gets
-    // Read and write; shared with Windows and Mac computers.
-    await expect(
-      page.getByRole("button", { name: copy.addShare.continue }),
-    ).toBeVisible({ timeout: 60_000 });
-    await expect(
-      page.getByRole("radio", {
-        name: new RegExp(`^EXT4 on ${device}1 `),
-        checked: true,
-      }),
-    ).toBeVisible();
+    // B. Add a shared folder on it (redesign-shares 4): the handed-over file system is chosen; only
+    // the test person may open it, with Read and change; shared with Windows and Mac computers.
+    const nameField = page.getByRole("textbox", {
+      name: new RegExp(`^${copy.addShare.name.label}`),
+    });
+    await expect(nameField).toBeVisible({ timeout: 60_000 });
+    await expectScratchChosen(page, device);
+    await nameField.fill(SHARED);
     await page
-      .getByRole("textbox", { name: copy.addShare.name.label })
-      .fill(SHARED);
+      .getByRole("radio", { name: new RegExp(`^${copy.shareWho.chosen}`) })
+      .click();
     await accessChoice(page, vm.user.username)
-      .getByRole("radio", { name: copy.access.rw })
+      .getByRole("radio", { name: copy.shareWho.rw, exact: true })
       .click();
     await expect(
-      page.getByRole("checkbox", { name: copy.addShare.smb.label }),
+      page.getByRole("switch", {
+        name: new RegExp(`^${copy.addShare.how.smb}`),
+      }),
     ).toBeChecked();
-    await page.getByRole("button", { name: copy.addShare.continue }).click();
     expect(seen.calls).not.toContain("ShareMgmt.set");
-    await page.getByRole("button", { name: copy.addShare.confirm }).click();
-    await expect(
-      page.getByText(copy.addShare.done.title.replace("{{name}}", SHARED)),
-    ).toBeVisible({ timeout: 240_000 });
+    await createFolder(page, SHARED);
     expect(seen.calls.filter((c) => c === "ShareMgmt.set")).toHaveLength(1);
     expect(seen.calls).toContain("ShareMgmt.setPrivileges");
     expect(seen.calls).toContain("SMB.setShare");
 
-    // C. Its page: a description, saved and applied through the band.
-    await page.getByRole("link", { name: copy.addShare.done.open }).click();
+    // C. Its page: a description, saved through the bar and applied through the band.
+    await page.getByRole("link", { name: named("Open ", SHARED) }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: SHARED }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(
       accessChoice(page, vm.user.username).getByRole("radio", {
-        name: copy.access.rw,
+        name: copy.shareWho.rw,
+        exact: true,
       }),
-    ).toBeChecked();
+    ).toBeChecked({ timeout: 30_000 });
     await page
-      .getByRole("button", { name: copy.sharedFolder.description.edit })
+      .getByRole("button", {
+        name: copy.sharedFolder.page.details.descriptionEdit,
+      })
       .click();
-    await page
-      .getByRole("textbox", { name: copy.sharedFolder.description.label })
-      .fill("Made by the browser test");
-    // Enter in the field saves (design 2.6).
-    await page
-      .getByRole("textbox", { name: copy.sharedFolder.description.label })
-      .press("Enter");
-    await expect(
-      page.getByText(copy.sharedFolder.description.saved).first(),
-    ).toBeVisible({ timeout: 30_000 });
+    const description = page.getByRole("textbox", {
+      name: copy.sharedFolder.description.label,
+    });
+    await description.fill("Made by the browser test");
+    // Enter keeps it as a change of the page; the bar saves it.
+    await description.press("Enter");
+    await expect(saveBar(page)).toContainText("1 change not saved");
+    await saveChanges(page, SHARED);
+    expect(seen.calls.filter((c) => c === "ShareMgmt.set")).toHaveLength(2);
     await applyPending(page);
     await expect(page.getByText("Made by the browser test")).toBeVisible();
 
     // D. The share's options: read only for everyone, saved and applied.
-    const sharing = page.getByRole("region", { name: copy.folderSmb.title });
-    await sharing.getByRole("button", { name: copy.folderSmb.change }).click();
-    await sharing
-      .getByRole("checkbox", { name: copy.folderSmb.form.readonly })
+    await smbSection(page)
+      .getByRole("switch", { name: copy.folderSmb.form.readonly })
       .click();
-    await sharing
-      .getByRole("button", { name: copy.folderSmb.form.save })
-      .click();
+    await saveChanges(page, SHARED);
     await applyPending(page);
 
-    // E. Stop sharing, applied; then SMB off again if this test turned it on.
-    await sharing
-      .getByRole("button", { name: copy.folderSmb.stop.open })
-      .click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: copy.folderSmb.stop.confirm, exact: true })
-      .click();
-    await applyPending(page);
-    await expect(sharing.getByText(copy.folderSmb.notShared)).toBeVisible({
-      timeout: 30_000,
+    // E. Stop sharing: the switch goes off, the bar says what it does, no dialog; applied. Then SMB
+    // off again if this test turned it on.
+    const share = smbSection(page).getByRole("switch", {
+      name: copy.sharedFolder.page.smb.share,
     });
+    await share.click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(
+      saveBar(page).getByText(
+        named(
+          "Stops sharing ",
+          SHARED,
+          " with Windows and Mac computers\\. The files stay\\.",
+        ),
+      ),
+    ).toBeVisible();
+    await saveChanges(page, SHARED);
+    await applyPending(page);
+    await expect(share).not.toBeChecked({ timeout: 30_000 });
     expect(seen.calls).toContain("SMB.deleteShare");
     if (!smbWasOn) {
       await page.goto("/ui/services/smb");
@@ -396,7 +482,9 @@ test.describe("shares on the VM", () => {
     await page
       .getByRole("link", { name: `Open shared folder ${SHARED}` })
       .click();
-    const keep = page.getByRole("button", { name: copy.shareDelete.keep.open });
+    const keep = goneSection(page).getByRole("button", {
+      name: copy.sharedFolder.page.gone.keepButton,
+    });
     await expect(keep).toHaveAttribute("aria-disabled", "false", {
       timeout: 30_000,
     });
@@ -411,32 +499,36 @@ test.describe("shares on the VM", () => {
       timeout: 120_000,
     });
 
-    // G. A second folder, not shared, deleted with its files (typed confirmation).
+    // G. A second folder, not shared, deleted with its files (typed confirmation, focus on Cancel).
     await page.goto("/ui/storage/shared-folders/add");
-    await expect(
-      page.getByRole("button", { name: copy.addShare.continue }),
-    ).toBeVisible({ timeout: 60_000 });
+    const second = page.getByRole("textbox", {
+      name: new RegExp(`^${copy.addShare.name.label}`),
+    });
+    await expect(second).toBeVisible({ timeout: 60_000 });
+    await expectScratchChosen(page, device);
+    await second.fill(UNSHARED);
     await page
-      .getByRole("radio", { name: new RegExp(`^EXT4 on ${device}1 ?`) })
+      .getByRole("radio", { name: new RegExp(`^${copy.shareWho.everyone}`) })
       .click();
     await page
-      .getByRole("textbox", { name: copy.addShare.name.label })
-      .fill(UNSHARED);
-    await page.getByRole("checkbox", { name: copy.addShare.smb.label }).click();
-    await page.getByRole("button", { name: copy.addShare.continue }).click();
-    await page.getByRole("button", { name: copy.addShare.confirm }).click();
-    await expect(
-      page.getByText(copy.addShare.done.title.replace("{{name}}", UNSHARED)),
-    ).toBeVisible({ timeout: 240_000 });
-    await page.getByRole("link", { name: copy.addShare.done.open }).click();
-    const files = page.getByRole("button", {
-      name: copy.shareDelete.files.open,
+      .getByRole("switch", { name: new RegExp(`^${copy.addShare.how.smb}`) })
+      .click();
+    await createFolder(page, UNSHARED);
+    await page.getByRole("link", { name: named("Open ", UNSHARED) }).click();
+    const files = goneSection(page).getByRole("button", {
+      name: copy.sharedFolder.page.gone.filesButton,
     });
     await expect(files).toHaveAttribute("aria-disabled", "false", {
       timeout: 30_000,
     });
     await files.click();
     const dialog = page.getByRole("alertdialog");
+    await expect(
+      dialog.getByRole("button", {
+        name: copy.shareDelete.cancel,
+        exact: true,
+      }),
+    ).toBeFocused({ timeout: 30_000 });
     await dialog
       .getByRole("textbox", {
         name: copy.shareDelete.files.typePrompt.replace("{{folder}}", UNSHARED),

@@ -2,12 +2,13 @@
 // NFS, the rsync server, copy jobs and the rest of SMB (phase 5 services design 1 to 12), in the
 // production build under the snippet's headers, on the remembering services mock
 // (src/mocks/servicesScenarios.ts): the NFS page turned on, and off through its confirmation; a
-// network let in from a folder's page and stopped; a folder offered to the rsync server with a sign-in
-// (the password typed twice, never pre-filled) and stopped; a copy job that deletes added through its
-// trial and the typed turn-on; Run now with its task, stopped; a job deleted; a recycle bin emptied
-// behind the typed name; and no stored password (the mock's EXAMPLE-PASSWORD) anywhere on the pages
-// that read one. Every page loads without a page error, console error or CSP violation
-// (support/fixtures.ts fails the test on any). No real system is involved.
+// computer let in from a folder's page and stopped, through the page's one save bar; a folder offered
+// to the rsync server with a sign-in (the password typed twice, never pre-filled) and stopped; a copy
+// job that deletes added through its trial and the typed turn-on; Run now with its task, stopped; a
+// job deleted; a recycle bin emptied behind the typed name; and no stored password (the mock's
+// EXAMPLE-PASSWORD) anywhere on the pages that read one. Every page loads without a page error,
+// console error or CSP violation (support/fixtures.ts fails the test on any). No real system is
+// involved.
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import type { ScenarioName } from "../src/mocks/scenarios.ts";
@@ -102,42 +103,68 @@ test("turns Linux and Unix sharing off through its confirmation, naming the fold
   ).toBeVisible();
 });
 
-test("lets a network in from a folder's page, read only, and stops letting it in", async ({
+test("lets computers in from a folder's page, read only, and stops letting them in, through its save bar", async ({
   page,
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "servicesSome");
   await page.goto(`/ui/storage/shared-folders/${SERVICES_FOLDERS.photos}`);
-  const section = page.getByRole("region", { name: copy.folderNfs.title });
-  await expect(section.getByText(copy.folderNfs.notShared)).toBeVisible(LONG);
-  await section.getByRole("button", { name: copy.folderNfs.letIn }).click();
-  const form = section.getByRole("form", {
-    name: copy.folderNfs.form.titleNew,
+  const section = page.getByRole("region", {
+    name: copy.sharedFolder.page.nfs.title,
   });
-  await form.getByRole("radio", { name: copy.folderNfs.form.network }).click();
-  await form
-    .getByRole("textbox", { name: copy.folderNfs.form.networkField })
-    .fill("192.0.2.0/24");
-  await form.getByRole("radio", { name: copy.access.ro, exact: true }).click();
-  expect(calls).not.toContain("NFS.setShare");
-  await form
-    .getByRole("button", { name: copy.folderNfs.form.letIn, exact: true })
-    .click();
+  const share = section.getByRole("switch", {
+    name: copy.sharedFolder.page.nfs.share,
+  });
+  await expect(share).not.toBeChecked(LONG);
   await expect(
-    section.getByRole("heading", { level: 3, name: /^Computers on / }),
-  ).toContainText("192.0.2.0/24", LONG);
+    section.getByText(copy.sharedFolder.page.nfs.notShared),
+  ).toBeVisible();
+  const bar = page.getByRole("region", {
+    name: copy.sharedFolder.page.save.region,
+  });
+  const save = bar.getByRole("button", {
+    name: /^Save (the change|\d+ changes)$/,
+  });
+
+  // The switch asks "Which computers?" in place (redesign-shares 3.5); one computer, read only.
+  await share.click();
+  const cards = section.getByRole("radiogroup", { name: copy.nfsReach.cards });
+  await cards
+    .getByRole("radio", { name: new RegExp(`^${copy.nfsReach.one}`) })
+    .click();
+  await section
+    .getByRole("textbox", { name: copy.folderNfs.form.oneField })
+    .fill("192.0.2.10");
+  await section
+    .getByRole("radiogroup", { name: copy.nfsReach.access })
+    .getByRole("radio", { name: copy.nfsReach.ro, exact: true })
+    .click();
+  await expect(bar).toContainText("1 change not saved");
+  expect(calls).not.toContain("NFS.setShare");
+  await save.click();
+  await expect(
+    section.getByRole("listitem").filter({ hasText: "192.0.2.10" }).first(),
+  ).toBeVisible(LONG);
   expect(calls).toContain("NFS.setShare");
+  await expect(bar).toHaveCount(0, LONG);
   await expect(
     page.getByRole("region", { name: copy.pending.label }),
   ).toBeVisible();
 
-  await section.getByRole("button", { name: copy.folderNfs.stop.open }).click();
-  const dialog = page.getByRole("alertdialog");
-  await expect(dialog).toContainText("192.0.2.0/24");
-  await dialog
-    .getByRole("button", { name: copy.folderNfs.stop.confirm, exact: true })
+  // Removing it is a change of the page, said in the bar, with no dialog.
+  await section
+    .getByRole("button", { name: copy.sharedFolder.page.nfs.remove })
+    .first()
     .click();
-  await expect(section.getByText(copy.folderNfs.notShared)).toBeVisible(LONG);
+  await expect(
+    section.getByText(copy.sharedFolder.page.nfs.removed),
+  ).toBeVisible();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(bar).toContainText(/192\.0\.2\.10/);
+  await save.click();
+  await expect(
+    section.getByText(copy.sharedFolder.page.nfs.notShared),
+  ).toBeVisible(LONG);
   expect(calls).toContain("NFS.deleteShare");
 });
 
@@ -341,7 +368,9 @@ test("empties a share's recycle bin only after the folder's name is typed", asyn
 }) => {
   const calls = await signInWith(page, rpc, "recycleBin");
   await page.goto(`/ui/storage/shared-folders/${SERVICES_FOLDERS.photos}`);
-  const smb = page.getByRole("region", { name: copy.folderSmb.title });
+  const smb = page.getByRole("region", {
+    name: copy.sharedFolder.page.smb.title,
+  });
   await smb.getByRole("button", { name: copy.folderSmb.empty.label }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(copy.folderSmb.empty.body);

@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a shared folder": the decisions in one form and the one summary (phase 5 shares design 6.1 to
-// 6.3, 6.8; owner, P4, P5, P8, P9). Every read the rules need comes first, and when any of them fails
-// nothing is offered (0.6, fail closed). The form: the file system (only those both OMV's list and
-// this interface allow, the one Flow A handed over chosen), the name, the folder on the file system,
-// the description, who can use it (everyone at No access, A5), and sharing with Windows and Mac
-// computers (on, A6) with its three options, guest access never preselected (Q6). Continue checks
-// every field in order, moves focus to the first problem and announces how many there are. The
-// summary has no typed confirmation: nothing is erased (UI-8). Nothing here is chosen from the address.
+// "Add a shared folder" as one form (redesign-shares 4; phase 5 shares design 6.1, 6.2, 6.8; 0.5, 0.6,
+// 0.9), as Add storage built the pattern: the questions on the left, the rail on the right with the
+// reach picture, "What this does" and the action bar, and on a narrow page the bar with Review. Every
+// read the rules need comes first, and when any of them fails nothing is offered (0.6, fail closed);
+// Linux sharing's reads and the NAS's own network only decide Linux's own choices. The primary,
+// "Create Photos" ("Create shared folder" before a name), checks everything in the order of the form,
+// shows the error summary when something is refused, and otherwise starts the run at once: nothing is
+// erased, so no confirmation (UI-8). The run then happens in place: the questions stay, read only,
+// and the rail shows its steps, its decisions and its end (AddShareRun). Nothing here is chosen from
+// the address; the storage Flow A handed over is in memory (sharesSession).
 import type {
   ConfiguredFilesystem,
   ShareCandidate,
@@ -15,24 +17,16 @@ import type {
   UserGroup,
 } from "@omv-webui/react-api-omv/generated";
 import {
-  Button,
-  CheckboxField,
-  Disclosure,
-  DisclosurePanel,
-  DisclosureTrigger,
+  ActionBar,
+  ConsequenceList,
   EmptyState,
-  ExternalLink,
-  Field,
-  FieldControl,
-  FieldError,
-  FieldHint,
-  FieldLabel,
-  JobSummary,
-  RadioGroupField,
-  RadioOption,
-  StatusPill,
+  ErrorSummary,
+  FormLayout,
+  FormReviewSheet,
+  ReachPicture,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useEffect,
   useId,
@@ -41,11 +35,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { formatBytes, parseByteCount } from "../../format/format.ts";
-import { inertBidi } from "../../format/isolate.ts";
+import { useTranslation } from "react-i18next";
+import {
+  useAddShareWords,
+  type AddShareFacts,
+} from "../../hooks/useAddShareWords.tsx";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";
+import { useConnection } from "../../hooks/useNetworkReads.ts";
+import { useNfsApi } from "../../hooks/useNfsApi.ts";
+import { useNfsSettings } from "../../hooks/useNfsReads.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
 import {
   useShareCandidates,
@@ -58,48 +57,42 @@ import {
   useUserAccounts,
   useUserGroups,
 } from "../../hooks/useSharesReads.ts";
-import { CLASSIC } from "../../navigation/navigation.ts";
-import {
-  accessModel,
-  accessSummary,
-  gridGivesAccess,
-  privilegesToSave,
-  type AccessModel,
-  type AccessRow,
-} from "../../sharedFolders/accessModel.ts";
+import { hasVersions } from "../../services/nfsModel.ts";
+import { accessModel } from "../../sharedFolders/accessModel.ts";
 import {
   addFlowStore,
+  clearAddDraft,
+  clearAddFlow,
   saveAddDraft,
   startAddFlow,
   type AddChoices,
-  type AddDraft,
 } from "../../sharedFolders/addFlow.ts";
 import {
-  defaultPath,
-  descriptionProblem,
-  displayPath,
-  isWholeFs,
-  nameProblem,
-  normalisePath,
-  pathProblem,
-  WHOLE_FS,
-} from "../../sharedFolders/nameRules.ts";
-import {
-  defaultFsChoice,
-  fsChoices,
-  type FsChoices,
-} from "../../sharedFolders/shareActions.ts";
+  addShareProblems,
+  defaultStorage,
+  initialAddForm,
+  privilegesOf,
+  relDirPath,
+  type AddShareForm,
+  type AddShareProblem,
+} from "../../sharedFolders/addForm.ts";
+import { homeNetwork } from "../../sharedFolders/homeNetwork.ts";
+import { reachClient } from "../../sharedFolders/nfsReach.ts";
+import { fsChoices } from "../../sharedFolders/shareActions.ts";
 import { sharesSession } from "../../sharedFolders/sharesSession.ts";
 import { shownFsName } from "../../sharedFolders/shownNames.ts";
-import { hostRule, shareAddresses } from "../../sharedFolders/smbModel.ts";
+import { hostRule } from "../../sharedFolders/smbModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
-import { FolderNameText } from "../atoms/FolderNameText.tsx";
-import { FsNameView } from "../atoms/FsNameView.tsx";
-import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { AccessGridSection } from "./AccessGridSection.tsx";
-import { AddShareSmbOptions } from "./AddShareSmbOptions.tsx";
+import {
+  AddShareQuestions,
+  type MoreOpen,
+  type NfsFacts,
+} from "./AddShareQuestions.tsx";
+import { AddShareRun } from "./AddShareRun.tsx";
+
+const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" } as const;
 
 /** The reads of 6.1, each with what the page says when it fails. */
 export function AddShareDecisions() {
@@ -113,6 +106,7 @@ export function AddShareDecisions() {
   const shares = useSmbShares();
   const services = useShareServices();
   const system = useSharesSystem();
+  const { run } = useMemoryStore(addFlowStore);
 
   const reads = [
     { q: candidates, words: t("addShare.fs.loadFailed") },
@@ -125,21 +119,24 @@ export function AddShareDecisions() {
     { q: services, words: t("smb.state.unread") },
   ];
   const failed = reads.find((r) => r.q.isError);
-  if (failed !== undefined) {
+  // A run shows what it was started with, whatever a read says now.
+  if (failed !== undefined && run === null) {
     return (
-      <ReadFailed
-        error={failed.q.error}
-        onRetry={() => {
-          for (const r of reads) {
-            if (r.q.isError) {
-              void r.q.refetch();
+      <div className="max-w-160">
+        <ReadFailed
+          error={failed.q.error}
+          onRetry={() => {
+            for (const r of reads) {
+              if (r.q.isError) {
+                void r.q.refetch();
+              }
             }
-          }
-        }}
-        retrying={reads.some((r) => r.q.isFetching)}
-      >
-        {failed.words}
-      </ReadFailed>
+          }}
+          retrying={reads.some((r) => r.q.isFetching)}
+        >
+          {failed.words}
+        </ReadFailed>
+      </div>
     );
   }
   if (
@@ -161,7 +158,7 @@ export function AddShareDecisions() {
     );
   }
   return (
-    <AddShareForm
+    <AddShareForm_
       candidates={candidates.data}
       fileSystems={fileSystems.data.data}
       folders={folders.data.data}
@@ -174,23 +171,7 @@ export function AddShareDecisions() {
   );
 }
 
-type Problem = "fs" | "name" | "path" | "comment" | "access";
-
-const newDraft = (fs: string | null, smb: boolean): AddDraft => ({
-  fs,
-  name: "",
-  custom: false,
-  path: "",
-  whole: false,
-  comment: "",
-  access: {},
-  smb,
-  browseable: true,
-  readonly: false,
-  guest: false,
-});
-
-function AddShareForm({
+function AddShareForm_({
   candidates,
   fileSystems,
   folders,
@@ -210,186 +191,242 @@ function AddShareForm({
   pending: readonly string[];
 }) {
   const { t } = useTranslation();
+  const words = useAddShareWords();
   const fsWords = useFsWords();
+  const navigate = useNavigate();
   const sharesApi = useSharesApi();
+  const nfsApi = useNfsApi();
   const fsApi = useFsApi();
-  const summaryItems = useAddShareSummary();
+  const { run, draft } = useMemoryStore(addFlowStore);
   const { handover } = useMemoryStore(sharesSession);
-  const choicesOf: FsChoices = useMemo(
+  const nfsSettings = useNfsSettings();
+  const connection = useConnection();
+
+  const choices = useMemo(
     () => fsChoices(candidates, fileSystems, folders, pending),
     [candidates, fileSystems, folders, pending],
   );
-  const model: AccessModel = useMemo(
+  const model = useMemo(
     () => accessModel(users, groups, undefined),
     [users, groups],
   );
+  const home = homeNetwork(connection.connection, connection.devices);
   const host = hostRule(hostname);
   const smbBlocked = !smbEnabled && !host.ok;
-  const [draft, setDraft] = useState<AddDraft>(() => {
+
+  const fresh = (): AddShareForm =>
+    initialAddForm({
+      fs: defaultStorage(choices.offered, handover)?.fs.devicefile ?? null,
+      model,
+      smbBlocked,
+      home,
+    });
+  const [form, setForm] = useState<AddShareForm>(() => {
     const saved = addFlowStore.getState().draft;
-    if (saved !== null) {
-      // "Change choices" brings every choice back, but guest access is never preselected (Q6) and
-      // sharing cannot be chosen while the NAS's name forbids it.
-      return { ...saved, smb: saved.smb && !smbBlocked };
-    }
-    return newDraft(
-      defaultFsChoice(choicesOf.offered, handover)?.fs.devicefile ?? null,
-      !smbBlocked,
-    );
+    // A form opened again keeps its answers, but guest access is never preselected (Q6) and sharing
+    // cannot be chosen while the NAS's name forbids it.
+    return saved === null
+      ? fresh()
+      : { ...saved, smb: saved.smb && !smbBlocked, guest: false };
   });
-  const [stage, setStage] = useState<"form" | "summary">("form");
-  const [fixed, setFixed] = useState<AddChoices | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [nameTouched, setNameTouched] = useState(false);
-  const [count, setCount] = useState("");
-  const summaryRef = useRef<HTMLHeadingElement>(null);
-  const fsRef = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [review, setReview] = useState(false);
+  const [more, setMore] = useState<MoreOpen>({
+    name: false,
+    where: false,
+    how: false,
+  });
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const wide = useFormLayoutWide(layoutRef);
   const nameRef = useRef<HTMLInputElement>(null);
+  const storageRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLInputElement>(null);
-  const accessRef = useRef<HTMLHeadingElement>(null);
-  const accessId = useId();
+  const whoRef = useRef<HTMLDivElement>(null);
+  const nfsRef = useRef<HTMLDivElement>(null);
+  const computerRef = useRef<HTMLInputElement>(null);
+  const refs = {
+    name: nameRef,
+    storage: storageRef,
+    path: pathRef,
+    comment: commentRef,
+    who: whoRef,
+    nfs: nfsRef,
+    computer: computerRef,
+  };
+  const railHeadingId = useId();
 
+  // The form opens at its first question (redesign-shares 4: "name focused"), once its reads are in;
+  // a run shown again keeps focus where the rail puts it.
   useEffect(() => {
-    if (stage === "summary") {
-      summaryRef.current?.focus();
+    if (addFlowStore.getState().run === null) {
+      nameRef.current?.focus({ preventScroll: true });
     }
-  }, [stage]);
+  }, []);
 
-  const edit = (change: Partial<AddDraft>) =>
-    setDraft((d) => ({ ...d, ...change }));
-  const chosen = choicesOf.offered.find((o) => o.fs.devicefile === draft.fs);
-  const mntentref = chosen?.candidate.uuid ?? "";
-  const reldirpath = !draft.custom
-    ? defaultPath(draft.name)
-    : draft.whole
-      ? WHOLE_FS
-      : normalisePath(draft.path);
-
-  const nameIssue = nameProblem(draft.name, folders);
-  const pathIssue =
-    draft.name === "" && !draft.custom
-      ? null
-      : pathProblem(reldirpath, mntentref, folders);
-  const commentIssue = descriptionProblem(draft.comment);
-  const needAccess =
-    draft.smb && !draft.guest && !gridGivesAccess(model, draft.access);
-  const problems: Problem[] = [
-    ...(chosen === undefined ? (["fs"] as const) : []),
-    ...(nameIssue !== null ? (["name"] as const) : []),
-    ...(nameIssue === null && pathIssue !== null ? (["path"] as const) : []),
-    ...(commentIssue !== null ? (["comment"] as const) : []),
-    ...(needAccess ? (["access"] as const) : []),
+  // While a run lasts, the questions show what it was started with.
+  const shown = run !== null && draft !== null ? draft : form;
+  const chosen = choices.offered.find((o) => o.fs.devicefile === shown.fs);
+  const nfsKnown = nfsSettings.data;
+  const nfs: NfsFacts =
+    nfsKnown !== undefined
+      ? {
+          state: "known",
+          enabled: nfsKnown.enable,
+          versionsOk: hasVersions(nfsKnown),
+        }
+      : nfsSettings.isError
+        ? {
+            state: "failed",
+            error: nfsSettings.error,
+            retry: () => void nfsSettings.refetch(),
+            retrying: nfsSettings.isFetching,
+          }
+        : { state: "loading" };
+  const facts: AddShareFacts = {
+    chosen,
+    model,
+    hostname,
+    smbEnabled,
+    nfsEnabled: nfsKnown?.enable ?? true,
+    home,
+  };
+  const context = {
+    model,
+    folders,
+    mntentref: chosen?.candidate.uuid ?? "",
+    nfsNoVersions:
+      nfsKnown !== undefined && !nfsKnown.enable && !hasVersions(nfsKnown),
+  };
+  const found = (f: AddShareForm): AddShareProblem[] => [
+    ...addShareProblems(f, context),
+    // Linux sharing's settings could not be read: it cannot be chosen until they are.
+    ...(f.nfs && nfsKnown === undefined
+      ? [{ field: "nfsVersions" } as const]
+      : []),
   ];
-  const shows = (p: Problem) => submitted && problems.includes(p);
-  const nameError =
-    nameIssue !== null && (submitted || nameTouched)
-      ? t(nameIssue.key, nameIssue)
-      : null;
-  const pathError =
-    shows("path") && pathIssue !== null ? t(pathIssue.key, pathIssue) : null;
+  const problems = attempt > 0 && run === null ? found(form) : [];
+  const primary = words.primaryLabel(shown);
+  const items = words.consequences(shown, facts);
 
-  const focusProblem = (p: Problem) => {
-    switch (p) {
-      case "fs":
-        fsRef.current?.focus();
-        return;
-      case "name":
-        nameRef.current?.focus();
-        return;
-      case "path":
-        (draft.custom && !draft.whole
-          ? pathRef.current
-          : nameRef.current
-        )?.focus();
-        return;
-      case "comment":
-        commentRef.current?.focus();
-        return;
-      case "access":
-        accessRef.current?.focus();
-    }
+  const change = (patch: Partial<AddShareForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
   };
 
-  const onContinue = () => {
-    setSubmitted(true);
-    const first = problems[0];
-    if (first !== undefined || chosen === undefined) {
-      setCount(t("addShare.check.count", { count: problems.length }));
-      if (first !== undefined) {
-        focusProblem(first);
-      }
+  const press = () => {
+    if (run !== null) {
       return;
     }
-    setCount("");
-    saveAddDraft(draft);
-    setFixed({
+    const refused = found(form);
+    const client = form.nfs ? reachClient(form.linux, home) : null;
+    if (
+      refused.length > 0 ||
+      chosen === undefined ||
+      (form.nfs && client === null)
+    ) {
+      if (refused.some((p) => p.field === "path")) {
+        setMore((m) => ({ ...m, where: true }));
+      }
+      if (refused.some((p) => p.field === "comment")) {
+        setMore((m) => ({ ...m, name: true }));
+      }
+      setAttempt((a) => a + 1);
+      return;
+    }
+    const start: AddChoices = {
       fs: chosen.fs,
-      mntentref,
-      name: draft.name,
-      reldirpath,
-      comment: draft.comment,
-      privileges: privilegesToSave(model, draft.access),
-      smb: draft.smb
+      mntentref: chosen.candidate.uuid,
+      name: form.name,
+      reldirpath: relDirPath(form),
+      comment: form.comment,
+      privileges: privilegesOf(form, model),
+      smb: form.smb
         ? {
-            browseable: draft.browseable,
-            readonly: draft.readonly,
-            guest: draft.guest ? "allow" : "no",
+            browseable: form.browseable,
+            readonly: form.readonly,
+            guest: form.guest ? "allow" : "no",
           }
         : null,
-      turnOn: draft.smb && !smbEnabled,
+      turnOn: form.smb && !smbEnabled,
+      nfs:
+        form.nfs && client !== null
+          ? { client, access: form.linux.access }
+          : null,
+      nfsTurnOn: form.nfs && nfsKnown?.enable === false,
+      nfsVersions: nfsKnown?.versions ?? [],
       hostname,
-    });
-    setStage("summary");
+    };
+    setReview(false);
+    saveAddDraft(form);
+    startAddFlow(
+      { shares: sharesApi, nfs: nfsApi, apply: fsApi.apply },
+      { apply: t("addShare.task.apply", { name: form.name }) },
+      start,
+    );
   };
 
-  if (stage === "summary" && fixed !== null) {
-    return (
-      <JobSummary
-        title={t("addShare.sum.title")}
-        titleLevel={3}
-        titleRef={summaryRef}
-        items={summaryItems(fixed, model, draft.access)}
-        confirmLabel={t("addShare.confirm")}
-        backLabel={t("addShare.changeChoices")}
-        onBack={() => setStage("form")}
-        onConfirm={() => {
-          startAddFlow(
-            { shares: sharesApi, apply: fsApi.apply },
-            { apply: t("addShare.task.apply", { name: fixed.name }) },
-            fixed,
-          );
-        }}
-      />
-    );
-  }
+  /** "Change choices": back to the form with every answer kept. */
+  const back = () => {
+    clearAddFlow();
+  };
 
-  const cannot =
-    choicesOf.cannot.length > 0 ? (
-      <Disclosure>
-        <DisclosureTrigger>
-          {t("addShare.fs.cannot", { count: choicesOf.cannot.length })}
-        </DisclosureTrigger>
-        <DisclosurePanel>
-          <ul className="flex flex-col gap-1 ps-1">
-            {choicesOf.cannot.map(({ fs, reason }) => (
-              <li key={fs.devicefile} className="flex flex-col">
-                <span>
-                  <FsNameView name={shownFsName(fs)} />
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {t(`addShare.fs.reason.${reason}`)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </DisclosurePanel>
-      </Disclosure>
-    ) : null;
+  /** "Add another shared folder": a fresh form. */
+  const again = () => {
+    clearAddFlow();
+    clearAddDraft();
+    setForm(fresh());
+    setAttempt(0);
+    setMore({ name: false, where: false, how: false });
+    requestAnimationFrame(() => {
+      refs.name.current?.focus();
+    });
+  };
 
-  if (choicesOf.offered.length === 0) {
+  const goTo = (id: string) => {
+    const focus = (el: HTMLElement | null | undefined) => {
+      el?.focus();
+      el?.scrollIntoView?.({ block: "nearest" });
+    };
+    const firstCard = (root: HTMLElement | null, checked: boolean) =>
+      root?.querySelector<HTMLElement>(
+        checked
+          ? "[data-slot=choice-card-control][data-checked]"
+          : "[data-slot=choice-card-control]:not([data-disabled])",
+      );
+    switch (id as AddShareProblem["field"]) {
+      case "name":
+        focus(refs.name.current);
+        return;
+      case "fs":
+        focus(firstCard(refs.storage.current, false));
+        return;
+      case "path":
+        setMore((m) => ({ ...m, where: true }));
+        requestAnimationFrame(() => focus(refs.path.current));
+        return;
+      case "comment":
+        setMore((m) => ({ ...m, name: true }));
+        requestAnimationFrame(() => focus(refs.comment.current));
+        return;
+      case "who":
+        focus(
+          firstCard(refs.who.current, true) ??
+            firstCard(refs.who.current, false),
+        );
+        return;
+      case "nfsComputer":
+        focus(refs.computer.current);
+        return;
+      case "nfsSpace":
+      case "nfsVersions":
+        focus(refs.nfs.current ?? refs.name.current);
+        return;
+    }
+  };
+
+  if (run === null && choices.offered.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex max-w-160 flex-col gap-5">
         <EmptyState
           action={
             <Link to="/storage/filesystems/add" className={routerLinkClass}>
@@ -399,317 +436,161 @@ function AddShareForm({
         >
           {t("addShare.fs.none")}
         </EmptyState>
-        {cannot}
+        {choices.cannot.length > 0 ? (
+          <ul className="flex flex-col gap-2">
+            {choices.cannot.map(({ fs, reason }) => (
+              <li key={fs.devicefile} className="flex flex-col">
+                <span className="font-semibold">
+                  {fsWords.nameOf(shownFsName(fs))}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {t(`addShare.fs.reason.${reason}`)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     );
   }
 
-  const fsHint = (o: (typeof choicesOf.offered)[number]): ReactNode => {
-    const free = formatBytes(parseByteCount(o.fs.available) ?? 0);
-    const type = fsWords.typeWord(o.fs.type);
-    if (o.usage === "warning" || o.usage === "critical") {
-      return (
-        <span className="flex flex-wrap items-center gap-2">
-          <span>{type}</span>
-          <StatusPill status={o.usage}>{t(`health.${o.usage}`)}</StatusPill>
-          <span>{t("addShare.fs.full", { free })}</span>
-        </span>
-      );
-    }
-    return `${type}, ${t("addShare.fs.free", { free })}`;
-  };
-
-  return (
-    <div className="flex flex-col gap-5">
-      <div ref={fsRef} tabIndex={-1} className="outline-hidden">
-        <RadioGroupField
-          legend={t("addShare.fs.legend")}
-          value={draft.fs ?? ""}
-          onValueChange={(value) => edit({ fs: value })}
-          error={shows("fs") ? t("addShare.fs.choose") : undefined}
-        >
-          {choicesOf.offered.map((o) => (
-            <RadioOption
-              key={o.fs.devicefile}
-              value={o.fs.devicefile}
-              label={
-                o.fs.devicefile === handover
-                  ? `${fsWords.nameOf(shownFsName(o.fs))} ${t("addShare.fs.handedOver")}`
-                  : fsWords.nameOf(shownFsName(o.fs))
-              }
-              hint={fsHint(o)}
-            />
-          ))}
-        </RadioGroupField>
-      </div>
-      {cannot}
-
-      <Field
-        invalid={nameError === null ? undefined : true}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("addShare.name.label")}</FieldLabel>
-        <FieldControl
-          ref={nameRef}
-          autoComplete="off"
-          spellCheck={false}
-          autoCapitalize="off"
-          dir="auto"
-          required
-          placeholder={t("addShare.name.placeholder")}
-          value={draft.name}
-          onChange={(event) => edit({ name: event.target.value })}
-          onBlur={() => setNameTouched(draft.name !== "")}
-        />
-        <FieldHint>{t("addShare.name.hint")}</FieldHint>
-        {nameError === null ? null : <FieldError match>{nameError}</FieldError>}
-      </Field>
-
-      <div className="flex max-w-[40rem] flex-col gap-2">
-        {draft.custom ? (
-          <>
-            <Field
-              invalid={pathError === null || draft.whole ? undefined : true}
-              disabled={draft.whole}
-            >
-              <FieldLabel>{t("addShare.path.label")}</FieldLabel>
-              <FieldControl
-                ref={pathRef}
-                autoComplete="off"
-                spellCheck={false}
-                autoCapitalize="off"
-                dir="auto"
-                disabled={draft.whole}
-                value={draft.whole ? WHOLE_FS : draft.path}
-                onChange={(event) => edit({ path: event.target.value })}
-              />
-              <FieldHint>{t("addShare.path.hint")}</FieldHint>
-              {pathError === null || draft.whole ? null : (
-                <FieldError match>{pathError}</FieldError>
-              )}
-            </Field>
-            <CheckboxField
-              label={t("addShare.path.whole")}
-              hint={t("addShare.path.wholeHint")}
-              checked={draft.whole}
-              onCheckedChange={(on: boolean) => edit({ whole: on })}
-              error={draft.whole ? (pathError ?? undefined) : undefined}
-            />
-            <div>
-              <Button
-                variant="ghost"
-                // The words line up with the field and sentence above: back by the padding and border.
-                className="-ms-2.75"
-                size="sm"
-                onClick={() => edit({ custom: false, whole: false, path: "" })}
-              >
-                {t("addShare.path.useDefault")}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            {chosen === undefined || draft.name === "" ? null : (
-              <p className="text-sm">
-                <Trans
-                  i18nKey="addShare.path.default"
-                  components={{
-                    path: <IdentifierText value={inertBidi(draft.name)} />,
-                    fs: <FsNameView name={shownFsName(chosen.fs)} />,
-                  }}
-                />
-              </p>
-            )}
-            {pathError === null ? null : (
-              <p className="text-sm text-critical-label">{pathError}</p>
-            )}
-            <div>
-              <Button
-                variant="ghost"
-                // The words line up with the field and sentence above: back by the padding and border.
-                className="-ms-2.75"
-                size="sm"
-                onClick={() => edit({ custom: true, path: draft.name })}
-              >
-                {t("addShare.path.other")}
-              </Button>
-            </div>
-          </>
-        )}
-      </div>
-
-      <Field
-        invalid={shows("comment") ? true : undefined}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("sharedFolder.description.label")}</FieldLabel>
-        <FieldControl
-          ref={commentRef}
-          autoComplete="off"
-          dir="auto"
-          value={draft.comment}
-          onChange={(event) => edit({ comment: event.target.value })}
-        />
-        <FieldHint>{t("sharedFolder.description.hint")}</FieldHint>
-        {shows("comment") ? (
-          <FieldError match>{t("sharedFolder.description.tooLong")}</FieldError>
-        ) : null}
-      </Field>
-
-      {/* C5: the folder page's grid, every row at No access to begin with (A5). A new folder has
-          no stored entries, so no row is Blocked and the stale-entry line never shows; the choices are
-          the form's, sent by the run's step 3. */}
-      <section aria-labelledby={accessId} className="flex flex-col gap-2">
-        <h3
-          id={accessId}
-          ref={accessRef}
-          tabIndex={-1}
-          aria-describedby={shows("access") ? `${accessId}-error` : undefined}
-          className="text-base font-semibold outline-hidden"
-        >
-          {t("access.title")}
-        </h3>
-        <p className="max-w-prose text-sm">{t("addShare.access.intro")}</p>
-        {shows("access") ? (
-          <p
-            id={`${accessId}-error`}
-            className="text-sm text-critical-label"
-            data-slot="field-error"
-          >
-            {t("addShare.check.needAccess")}
-          </p>
-        ) : null}
-        <AccessGridSection
-          label={t("access.title")}
-          model={model}
-          choices={draft.access}
-          onChoicesChange={(access) => edit({ access })}
-        />
-      </section>
-
-      <div className="flex flex-col gap-3">
-        <CheckboxField
-          label={t("addShare.smb.label")}
-          checked={draft.smb}
-          disabled={smbBlocked}
-          onCheckedChange={(on: boolean) => edit({ smb: on })}
-          hint={
-            smbBlocked ? (
-              <>
-                <Trans
-                  i18nKey="folderSmb.form.hostTooLong"
-                  values={{ count: host.length }}
-                  components={{
-                    host: <IdentifierText value={inertBidi(host.host)} />,
-                  }}
-                />{" "}
-                <ExternalLink
-                  href={CLASSIC.networkGeneral}
-                  newTabLabel={t("app.newTab")}
-                >
-                  {t("folderSmb.form.hostLink")}
-                </ExternalLink>
-              </>
-            ) : (
-              t("shares.term.smb")
-            )
-          }
-        />
-        {draft.smb ? (
-          <AddShareSmbOptions
-            values={{
-              browseable: draft.browseable,
-              readonly: draft.readonly,
-              guest: draft.guest,
-            }}
-            onChange={(values) => edit(values)}
-            folder={draft.name}
-            smbOff={!smbEnabled}
-          />
-        ) : null}
-      </div>
-
-      <p className="max-w-prose text-sm">{t("addShare.modeNote")}</p>
-      <p role="status" aria-live="polite" className="text-sm font-medium">
-        {count}
-      </p>
-      <div>
-        <Button onClick={onContinue}>{t("addShare.continue")}</Button>
-      </div>
-    </div>
+  const errorSummary = (
+    <ErrorSummary
+      title={t("addShare.problems", { count: problems.length })}
+      problems={problems.map((p) => ({
+        id: p.field,
+        message: words.problemText(p, form.name),
+      }))}
+      attempt={problems.length > 0 ? attempt : 0}
+      onGo={goTo}
+    />
   );
-}
-
-/** 6.3: one item per action, in the order they run. */
-function useAddShareSummary() {
-  const { t } = useTranslation();
-  const listOf = (rows: readonly AccessRow[]): string =>
-    rows
-      .map((r) =>
-        r.kind === "group"
-          ? t("addShare.sum.group", { name: inertBidi(r.name) })
-          : inertBidi(r.name),
-      )
-      .join(", ");
-  return (
-    fixed: AddChoices,
-    model: AccessModel,
-    access: AddDraft["access"],
-  ): (ReactNode | { content: ReactNode; tone: "warning" })[] => {
-    const fs = <FsNameView name={shownFsName(fixed.fs)} />;
-    const name = <FolderNameText value={fixed.name} />;
-    const path = (
-      <IdentifierText value={inertBidi(displayPath(fixed.reldirpath))} />
-    );
-    const items: (ReactNode | { content: ReactNode; tone: "warning" })[] = [];
-    if (isWholeFs(fixed.reldirpath)) {
-      items.push(
-        <Trans i18nKey="addShare.sum.makeWhole" components={{ name, fs }} />,
-      );
-    } else {
-      items.push(
-        <Trans i18nKey="addShare.sum.make" components={{ name, fs, path }} />,
-        <Trans i18nKey="addShare.sum.existing" components={{ path }} />,
-      );
-    }
-    const { rw, ro } = accessSummary(model, access);
-    if (rw.length > 0) {
-      items.push(<>{t("addShare.sum.rw", { list: listOf(rw) })}</>);
-    }
-    if (ro.length > 0) {
-      items.push(<>{t("addShare.sum.ro", { list: listOf(ro) })}</>);
-    }
-    if (rw.length === 0 && ro.length === 0 && fixed.smb === null) {
-      items.push(<>{t("addShare.sum.nobody")}</>);
-    }
-    if (fixed.smb === null) {
-      items.push(<>{t("addShare.sum.noShare")}</>);
-    } else {
-      const address = shareAddresses(fixed.hostname, fixed.name).windows;
-      items.push(
-        <Trans
-          i18nKey="addShare.sum.share"
-          components={{
-            address: <IdentifierText value={inertBidi(address)} />,
-          }}
-        />,
-      );
-      if (fixed.turnOn) {
-        items.push(<>{t("addShare.sum.smbOn")}</>);
-      }
-      if (fixed.smb.guest !== "no") {
-        items.push({
-          tone: "warning",
-          content: (
-            <>
-              <span className="block">{t("addShare.sum.guest")}</span>
-              <span className="block">{t("folderSmb.form.guestMode")}</span>
-            </>
-          ),
-        });
-      }
-    }
-    items.push(<>{t("addShare.sum.apply")}</>);
-    return items;
+  const picture = (
+    <ReachPicture
+      {...words.picture(shown, facts, run?.phase.kind === "done")}
+    />
+  );
+  const summary = (
+    <ConsequenceList aria-label={t("addShare.summaryLabel")} items={items} />
+  );
+  const cancel = () => {
+    void navigate({ to: "/storage/shared-folders" });
   };
+  const actionBar = (placement: "rail" | "bar") => (
+    <ActionBar
+      placement={placement}
+      primaryLabel={primary}
+      onPrimary={press}
+      cancelLabel={t("addShare.cancel")}
+      onCancel={cancel}
+      shortcut={SHORTCUT}
+      summary={placement === "bar" ? items[0]?.words : undefined}
+      reviewLabel={placement === "bar" ? t("addShare.review") : undefined}
+      onReview={
+        placement === "bar"
+          ? () => {
+              setReview(true);
+            }
+          : undefined
+      }
+    />
+  );
+
+  let rail: ReactNode;
+  if (run === null) {
+    rail = (
+      <>
+        {picture}
+        {wide ? errorSummary : null}
+        <h2
+          id={railHeadingId}
+          tabIndex={-1}
+          className="text-section text-foreground outline-hidden"
+        >
+          {t("addShare.whatThisDoes")}
+        </h2>
+        {summary}
+        {wide ? actionBar("rail") : null}
+      </>
+    );
+  } else {
+    rail = (
+      <>
+        {picture}
+        <AddShareRun
+          run={run}
+          headingId={railHeadingId}
+          onBack={back}
+          onAgain={again}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <FormLayout
+        ref={layoutRef}
+        wide={wide}
+        busy={run !== null}
+        railLabel={t("addShare.whatThisDoes")}
+        questions={
+          <div className="flex flex-col">
+            <a
+              href={`#${railHeadingId}`}
+              className="sr-only rounded-control focus:not-sr-only focus:mb-4 focus:self-start focus:px-2 focus:py-1 focus:underline"
+            >
+              {t("addShare.skipToSummary")}
+            </a>
+            {wide ? null : errorSummary}
+            <AddShareQuestions
+              form={shown}
+              onChange={change}
+              choices={choices}
+              // While a run lasts, the name it made is in the list: no live check then.
+              folders={run === null ? folders : []}
+              model={model}
+              handedOver={handover}
+              problems={problems}
+              attempt={attempt}
+              more={more}
+              onMore={(patch) => {
+                setMore((m) => ({ ...m, ...patch }));
+              }}
+              smb={{
+                enabled: smbEnabled,
+                blocked: smbBlocked
+                  ? { host: host.host, length: host.length }
+                  : null,
+              }}
+              nfs={nfs}
+              home={home}
+              refs={refs}
+            />
+          </div>
+        }
+        rail={rail}
+        bar={run === null ? actionBar("bar") : undefined}
+      />
+      <FormReviewSheet
+        open={review && run === null}
+        onOpenChange={setReview}
+        title={t("addShare.whatThisDoes")}
+      >
+        {picture}
+        {summary}
+        <ActionBar
+          primaryLabel={primary}
+          onPrimary={() => {
+            setReview(false);
+            press();
+          }}
+          cancelLabel={t("addShare.cancel")}
+          onCancel={() => {
+            setReview(false);
+          }}
+        />
+      </FormReviewSheet>
+    </>
+  );
 }

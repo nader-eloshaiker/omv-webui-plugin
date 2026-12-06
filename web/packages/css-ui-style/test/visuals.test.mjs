@@ -43,6 +43,7 @@ before(async () => {
     "animate-grow-y",
     "animate-ring-in",
     "animate-slot-in",
+    "animate-pop-in",
     "animate-arrive",
     "grow-box",
     "line-draw",
@@ -57,6 +58,7 @@ describe("the visual motions", () => {
       ["animate-grow-y", "grow-y", "--duration-glide"],
       ["animate-ring-in", "ring-in", "--duration-glide"],
       ["animate-slot-in", "slot-in", "--duration-slow"],
+      ["animate-pop-in", "pop-in", "--duration-slow"],
       ["line-draw", "line-draw", "--duration-glide"],
     ]) {
       const rule = css.match(new RegExp(`\\.${utility} \\{([^}]*)\\}`));

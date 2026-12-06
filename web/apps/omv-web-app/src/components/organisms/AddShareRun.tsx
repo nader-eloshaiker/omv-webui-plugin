@@ -1,26 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a shared folder" as it runs (phase 5 shares design 6.4 to 6.6, 6.8): the step list with each
-// state in words (announced politely by the list), the apply's running time and output, the decision a
-// failure needs with focus moved to it (assertive), the pause when other changes became pending (R10),
-// and the result with both addresses to copy. The run lives in memory for the session (addFlow.ts), so
-// this view shows it again when the reader comes back. Nothing retries by itself (UI-14); undo is only
-// the band's, with the sentence about the folder that stays on the disk (R6).
+// "Add a shared folder" as it runs, in the form's rail (redesign-shares 4; phase 5 shares design 6.4
+// to 6.6, 6.8): the steps with each state in words, the apply's running time and output, the decision
+// a failure needs with focus moved to it, the pause when other changes became pending (R10), and the
+// end: "Photos is ready" with its addresses to copy, "Open Photos" and "Add another shared folder", or
+// where the run stopped. The run lives in memory for the session (addFlow.ts), so the rail shows it
+// again when the reader comes back. Nothing retries by itself (UI-14); undo is only the band's, with
+// the sentence about the folder that stays on the disk (R6).
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
+  Button,
+  buttonClass,
   CopyButton,
+  Icon,
   Identifier,
   JobFailure,
-  JobResult,
-  JobStepList,
-  type JobStep,
+  RunSteps,
+  type RunStep,
+  type RunStepState,
   type TaskStatus,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import { useAddShareWords } from "../../hooks/useAddShareWords.tsx";
+import { nfsAddresses } from "../../services/nfsModel.ts";
 import {
   addFlowAction,
   clearAddDraft,
@@ -40,45 +46,69 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 
-const STATES: readonly TaskStatus[] = [
-  "waiting",
-  "running",
-  "succeeded",
-  "failed",
-  "cancelled",
-];
+const STEP_STATE: Record<TaskStatus, RunStepState> = {
+  waiting: "waiting",
+  running: "running",
+  succeeded: "done",
+  failed: "failed",
+  cancelled: "waiting",
+};
 
-export function AddShareRun({ run }: { run: AddRun }) {
+const HEADING = "text-section text-foreground outline-hidden";
+
+export function AddShareRun({
+  run,
+  headingId,
+  onBack,
+  onAgain,
+}: {
+  run: AddRun;
+  /** The rail's heading, the target of the form's skip link. */
+  headingId: string;
+  /** "Change choices": back to the form with every answer kept. */
+  onBack: () => void;
+  /** "Add another shared folder", "Start again": the run is forgotten and the form opens fresh. */
+  onAgain: () => void;
+}) {
   const { t } = useTranslation();
+  const words = useAddShareWords();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const decisionRef = useRef<HTMLDivElement>(null);
   const { phase, choices, busy } = run;
 
+  // Focus follows the run: the decision a failure needs, or the rail's heading as the run starts
+  // and when it ends.
   useEffect(() => {
     if (phase.kind === "failed" || phase.kind === "alsoPending") {
       decisionRef.current?.focus();
+    } else {
+      headingRef.current?.focus();
     }
   }, [phase.kind]);
 
-  const stepLabel = (step: AddStep) => t(`addShare.step.${step}`);
-  const statusLabels = Object.fromEntries(
-    STATES.map((s) => [s, t(`addStorage.state.${s}`)]),
-  ) as Record<TaskStatus, string>;
-  const steps: JobStep[] = run.steps.map((step) => {
-    const state = run.state[step] ?? { status: "waiting" as const };
-    return {
-      id: step,
-      label: stepLabel(step),
-      status: state.status,
-      detail:
-        state.taskId === undefined ? undefined : (
-          <StepTask
-            taskId={state.taskId}
-            label={stepLabel(step)}
-            failed={false}
-          />
-        ),
-    };
+  const stepLabel = (step: AddStep) => words.stepLabel(step, choices);
+  const stateWords: Record<RunStepState, string> = {
+    waiting: t("addStorage.state.waiting"),
+    running: t("addStorage.state.running"),
+    done: t("addStorage.state.succeeded"),
+    failed: t("addStorage.state.failed"),
+  };
+  const failedAt = phase.kind === "failed" ? phase.at : null;
+  const steps: RunStep[] = run.steps.map((step) => ({
+    id: step,
+    label: stepLabel(step),
+    state: STEP_STATE[run.state[step]?.status ?? "waiting"],
+  }));
+  // The task of the step that runs, or that failed: the apply's running time and its output.
+  const shownStep = run.steps.find((step) => {
+    const state = run.state[step];
+    return (
+      state?.taskId !== undefined &&
+      (state.status === "running" || failedAt === step)
+    );
   });
+  const shownTaskId =
+    shownStep === undefined ? undefined : run.state[shownStep]?.taskId;
 
   const serverMessage = (error: unknown) =>
     isRpcError(error)
@@ -98,7 +128,7 @@ export function AddShareRun({ run }: { run: AddRun }) {
   };
   const retryBusy =
     busy === "retry" || busy === "checkAgain" ? ("retry" as const) : undefined;
-  const changeChoices = () => clearAddFlow();
+  const changeChoices = onBack;
   const reasonWords = (reason: string) =>
     reason === "gone"
       ? t("addShare.fs.reason.missing")
@@ -110,11 +140,13 @@ export function AddShareRun({ run }: { run: AddRun }) {
         return (
           <JobFailure
             title={
-              <Trans
-                i18nKey="addShare.fail.fsGone"
-                values={{ reason: reasonWords(f.reason) }}
-                components={{ fs }}
-              />
+              <span>
+                <Trans
+                  i18nKey="addShare.fail.fsGone"
+                  values={{ reason: reasonWords(f.reason) }}
+                  components={{ fs }}
+                />
+              </span>
             }
             message={t("addShare.fail.nothingDone")}
             retryLabel={t("addShare.changeChoices")}
@@ -125,10 +157,12 @@ export function AddShareRun({ run }: { run: AddRun }) {
         return (
           <JobFailure
             title={
-              <Trans
-                i18nKey="addShare.fail.nameTaken"
-                components={{ other: <FolderNameText value={f.other} /> }}
-              />
+              <span>
+                <Trans
+                  i18nKey="addShare.fail.nameTaken"
+                  components={{ other: <FolderNameText value={f.other} /> }}
+                />
+              </span>
             }
             message={t("addShare.fail.nothingDone")}
             retryLabel={t("addShare.changeChoices")}
@@ -149,10 +183,12 @@ export function AddShareRun({ run }: { run: AddRun }) {
         return (
           <JobFailure
             title={
-              <Trans
-                i18nKey="addShare.fail.pending"
-                components={{ list: <ModuleNames ids={f.modules} /> }}
-              />
+              <span>
+                <Trans
+                  i18nKey="addShare.fail.pending"
+                  components={{ list: <ModuleNames ids={f.modules} /> }}
+                />
+              </span>
             }
             message={t("addShare.fail.pendingBody")}
             retryLabel={t("addShare.changeChoices")}
@@ -172,6 +208,15 @@ export function AddShareRun({ run }: { run: AddRun }) {
                 }}
               />
             }
+            retryLabel={t("addShare.changeChoices")}
+            onRetry={changeChoices}
+          />
+        );
+      case "nfsVersions":
+        return (
+          <JobFailure
+            title={t("addShare.fail.nfsVersions")}
+            message={t("addShare.fail.nothingDone")}
             retryLabel={t("addShare.changeChoices")}
             onRetry={changeChoices}
           />
@@ -206,7 +251,9 @@ export function AddShareRun({ run }: { run: AddRun }) {
           <JobFailure
             title={
               f.kind === "noDir" ? (
-                <Trans i18nKey="addShare.fail.noDir" components={{ fs }} />
+                <span>
+                  <Trans i18nKey="addShare.fail.noDir" components={{ fs }} />
+                </span>
               ) : (
                 t("addShare.fail.removeFailed")
               )
@@ -240,11 +287,13 @@ export function AddShareRun({ run }: { run: AddRun }) {
         return (
           <JobFailure
             title={
-              <Trans
-                i18nKey="addShare.fail.partial"
-                values={{ what: t(`addShare.fail.what.${f.what}`) }}
-                components={{ name }}
-              />
+              <span>
+                <Trans
+                  i18nKey="addShare.fail.partial"
+                  values={{ what: t(`addShare.fail.what.${f.what}`) }}
+                  components={{ name }}
+                />
+              </span>
             }
             message={stopBody}
             serverMessage={serverMessage(f.error)}
@@ -320,142 +369,178 @@ export function AddShareRun({ run }: { run: AddRun }) {
     );
   }
 
-  let result;
-  let links: ReactNode = null;
   if (phase.kind === "done") {
-    const addresses = shareAddresses(choices.hostname, choices.name);
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
-        <>
-          <span className="block font-semibold">
-            {t("addShare.done.title", { name: inertBidi(choices.name) })}
+    const smbAddresses =
+      choices.smb === null
+        ? null
+        : shareAddresses(choices.hostname, choices.name);
+    const linux =
+      choices.nfs === null
+        ? []
+        : nfsAddresses(choices.hostname, choices.name, choices.nfsVersions);
+    const rows: { key: string; label: string; text: string }[] = [
+      ...(smbAddresses === null
+        ? []
+        : [
+            {
+              key: "windows",
+              label: t("addShare.done.windows"),
+              text: smbAddresses.windows,
+            },
+            {
+              key: "mac",
+              label: t("addShare.done.mac"),
+              text: smbAddresses.mac,
+            },
+          ]),
+      ...linux.map((a) => ({
+        key: a.kind,
+        label:
+          a.kind === "v4"
+            ? t("addShare.done.linuxV4")
+            : t("addShare.done.linux"),
+        text: a.text,
+      })),
+    ];
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        <h2
+          ref={headingRef}
+          id={headingId}
+          tabIndex={-1}
+          className={`${HEADING} flex items-center gap-2.5`}
+        >
+          <span aria-hidden="true" className="flex shrink-0 text-ok-label">
+            <Icon name="shared-folder" size={24} mark="create" state="done" />
           </span>
-          {choices.smb === null ? (
-            <span className="block">{t("addShare.done.notShared")}</span>
-          ) : (
-            <span className="block">
-              <Trans
-                i18nKey="addShare.done.shared"
-                components={{
-                  windows: (
-                    <IdentifierText value={inertBidi(addresses.windows)} />
-                  ),
-                  mac: <IdentifierText value={inertBidi(addresses.mac)} />,
-                }}
-              />
-            </span>
-          )}
-          {choices.smb !== null && choices.smb.guest !== "no" ? (
-            <span className="block">{t("addShare.done.guest")}</span>
-          ) : null}
-        </>
-      ),
-    };
-    links = (
-      <div className="flex flex-col gap-3">
-        {choices.smb === null ? null : (
-          <dl className="flex flex-col gap-2">
-            {(
-              [
-                ["windows", t("sharedFolder.fact.addressWindows")],
-                ["mac", t("sharedFolder.fact.addressMac")],
-              ] as const
-            ).map(([key, label]) => (
-              <div key={key} className="flex flex-wrap items-center gap-2">
-                <dt className="text-sm text-muted-foreground">{label}</dt>
-                <dd className="flex items-center gap-1">
-                  <Identifier>{inertBidi(addresses[key])}</Identifier>
-                  <CopyButton
-                    text={addresses[key]}
-                    label={t("sharedFolder.copyAddress", {
-                      folder: inertBidi(choices.name),
-                    })}
-                    copiedLabel={t("common.copied")}
-                    selectedLabel={t("common.copySelected")}
-                    size="icon-sm"
-                  />
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {t("addShare.done.title", { name: inertBidi(choices.name) })}
+        </h2>
+        {rows.length === 0 ? (
+          <p className="max-w-prose">{t("addShare.done.notShared")}</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p className="max-w-prose">{t("addShare.done.reach")}</p>
+            <dl className="flex flex-col gap-2">
+              {rows.map((row) => (
+                <div key={row.key} className="flex min-w-0 flex-col gap-0.5">
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  <dd className="flex min-w-0 items-center gap-1">
+                    <Identifier className="min-w-0 [overflow-wrap:anywhere]">
+                      {inertBidi(row.text)}
+                    </Identifier>
+                    <CopyButton
+                      text={row.text}
+                      label={t("addShare.done.copy", {
+                        way: row.label,
+                        folder: inertBidi(choices.name),
+                      })}
+                      copiedLabel={t("common.copied")}
+                      selectedLabel={t("common.copySelected")}
+                      size="icon-sm"
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {smbAddresses === null ? null : (
+              <p className="max-w-prose text-sm text-muted-foreground">
+                {choices.smb !== null && choices.smb.guest !== "no"
+                  ? t("addShare.done.guest")
+                  : t("addShare.done.signIn")}
+              </p>
+            )}
+          </div>
         )}
-        <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex flex-wrap gap-2.5">
           <Link
             to="/storage/shared-folders/$folder"
             params={{ folder: phase.folder.uuid }}
-            className={routerLinkClass}
-          >
-            {t("addShare.done.open")}
-          </Link>
-          <Link
-            to="/storage/shared-folders/add"
-            className={routerLinkClass}
+            className={buttonClass({ variant: "primary", size: "lg" })}
             onClick={() => {
               clearAddDraft();
               clearAddFlow();
             }}
           >
-            {t("addShare.done.another")}
+            {t("addShare.done.open", { name: inertBidi(choices.name) })}
           </Link>
-        </p>
+        </div>
+        <div>
+          <Button variant="plain" size="sm" onClick={onAgain}>
+            {t("addShare.done.another")}
+          </Button>
+        </div>
       </div>
     );
-  } else if (phase.kind === "stopped" || phase.kind === "removed") {
+  }
+
+  if (phase.kind === "stopped" || phase.kind === "removed") {
     const made = phase.kind === "stopped" && run.uuid !== null;
-    result = {
-      status: "cancelled" as const,
-      statusLabel: t("addStorage.state.cancelled"),
-      message:
-        phase.kind === "removed" ? (
-          t("addShare.removed")
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+          {t("addShare.run.endedTitle", { name: inertBidi(choices.name) })}
+        </h2>
+        <RunSteps
+          aria-label={t("addStorage.steps")}
+          stateWords={stateWords}
+          steps={steps}
+        />
+        {phase.kind === "removed" ? (
+          <p className="max-w-prose">{t("addShare.removed")}</p>
         ) : (
-          <>
+          <p className="max-w-prose">
             <span className="block">{t("addStorage.stopped")}</span>
             {made ? <span className="block">{stopBody}</span> : null}
-          </>
-        ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {made && run.uuid !== null ? (
-          <Link
-            to="/storage/shared-folders/$folder"
-            params={{ folder: run.uuid }}
-            className={routerLinkClass}
-          >
-            {t("addShare.done.open")}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="neutral" onClick={onAgain}>
+            {t("addShare.run.startAgain")}
+          </Button>
+          {made && run.uuid !== null ? (
+            <Link
+              to="/storage/shared-folders/$folder"
+              params={{ folder: run.uuid }}
+              className={routerLinkClass}
+            >
+              {t("addShare.done.open", { name: inertBidi(choices.name) })}
+            </Link>
+          ) : null}
+          <Link to="/storage/shared-folders" className={routerLinkClass}>
+            {t("addShare.toList")}
           </Link>
-        ) : null}
-        <Link to="/storage/shared-folders" className={routerLinkClass}>
-          {t("addShare.toList")}
-        </Link>
-      </p>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <JobStepList
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+        {t("addShare.run.heading", { name: inertBidi(choices.name) })}
+      </h2>
+      <RunSteps
+        aria-label={t("addStorage.steps")}
+        stateWords={stateWords}
         steps={steps}
-        statusLabels={statusLabels}
-        label={t("addStorage.steps")}
+        ring="accent"
       />
+      {shownStep !== undefined && shownTaskId !== undefined ? (
+        <StepTask
+          taskId={shownTaskId}
+          label={words.stepLabel(shownStep, choices)}
+          failed={failedAt === shownStep}
+        />
+      ) : null}
       {decision ? (
         <div ref={decisionRef} tabIndex={-1} className="outline-hidden">
           {decision}
         </div>
-      ) : null}
-      <JobResult
-        result={result}
-        dismissLabel={t("addStorage.dismiss")}
-        onDismiss={() => {
-          clearAddDraft();
-          clearAddFlow();
-        }}
-      />
-      {links}
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t("addShare.run.canLeave")}
+        </p>
+      )}
     </div>
   );
 }

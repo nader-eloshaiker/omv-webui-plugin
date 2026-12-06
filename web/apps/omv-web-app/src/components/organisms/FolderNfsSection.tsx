@@ -1,559 +1,446 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Linux and Unix computers" on a shared folder's page (phase 5 services design 2; 0.3, 0.4, 0.5,
-// 0.10; P10 to P12): whether the folder is shared over NFS and with which computers, each entry with
-// its access, its address and any options set in the classic interface (no_root_squash warned, never
-// offered), the entry form in place ("Let a computer in…", "Change…"), and "Stop letting them in…"
-// with a plain confirmation (NFS.deleteShare: no file is touched).
+// "Linux and media players" on a shared folder's page (redesign-shares 3.5; phase 5 services design 2;
+// 0.4, 0.5; P10 to P12), as settings rows: "Share with Linux computers and media players" is a switch;
+// while on, one row per entry with the NFS reach glyph, its words, "Read and change" or "Read only" and
+// "Remove"; under them "Let in more computers…" and the address for every computer let in.
 //
-// Focus (2.3, 2.5, 18.2): opening the form moves focus to its heading; Cancel returns it to the button
-// that opened it (or the entry's heading for a change); after a save it moves to the saved entry's
-// heading; after stopping, the entry is gone, so it moves to the section heading.
-//
-// The section reads the NFS entries and settings itself (the same cache entries as the NFS page). When
-// either cannot be read, it says so with the server's words and offers no NFS action (2.6).
+// Turning the switch on with no entry opens the question in place: the add form's "Which computers?"
+// (NfsReachChoice), starting on the NAS's own network when it is known (7.4).
+// Every change is the page's draft (folderDraft.NfsDraft); the save bar saves it (3.7). A value or
+// options set in the classic interface are shown as stored and never offered (no_root_squash warned).
 import type {
   NfsShareRow,
   SharedFolder,
 } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
-  ConfirmDialog,
-  FactList,
-  FactListItem,
-  FactListLabel,
-  FactListValue,
   Identifier,
   InlineAlert,
-  ServerMessage,
+  PageSection,
+  SegmentedChoice,
   Skeleton,
-  buttonRowClass,
-  useToast,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState } from "react";
+import type { ReactElement, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { inertBidi, isolateName } from "../../format/isolate.ts";
-import { useNfsApi } from "../../hooks/useNfsApi.ts";
-import { useNfsEntrySave } from "../../hooks/useNfsEntrySave.ts";
-import { useNfsSettings, useNfsShares } from "../../hooks/useNfsReads.ts";
+import { inertBidi } from "../../format/isolate.ts";
 import { useNfsWords } from "../../hooks/useNfsWords.ts";
-import { useSharesSystem } from "../../hooks/useSharesReads.ts";
 import { classifyStored } from "../../services/clientRules.ts";
 import {
-  entriesOf,
   entryAccess,
   entryClient,
   folderRefusal,
   givesRoot,
   otherOptionsDiffer,
+  type AccessChoice,
 } from "../../services/nfsModel.ts";
 import {
-  beginNfsAction,
-  endNfsAction,
-  nfsFolderPending,
-  nfsSession,
-  recordNfsSaved,
-} from "../../services/nfsSession.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import { useMemoryStore } from "../../shell/memoryStore.ts";
+  newNfsEntry,
+  type DraftProblem,
+  type NfsDraft,
+  type NfsNewEntry,
+} from "../../sharedFolders/folderDraft.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
+import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
-import { TextSlot } from "../atoms/TextSlot.tsx";
 import { NfsAddressList } from "../molecules/NfsAddressList.tsx";
 import { NfsClientWords } from "../molecules/NfsClientWords.tsx";
-import { NfsEntryForm } from "./NfsEntryForm.tsx";
+import {
+  NfsReachGlyph,
+  type NfsGlyphReach,
+} from "../molecules/NfsReachGlyph.tsx";
+import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { SettingSwitch } from "../molecules/SettingSwitch.tsx";
+import { NfsReachChoice } from "./NfsReachChoice.tsx";
 
-type Editing = null | { kind: "new" } | { kind: "change"; uuid: string };
-type FocusTarget =
-  | { kind: "heading" }
-  | { kind: "letIn" }
-  | { kind: "form" }
-  | { kind: "entry"; uuid: string };
+const glyphOf = (client: string): NfsGlyphReach => {
+  const kind = classifyStored(client).kind;
+  return kind === "any" || kind === "anyWithPassword"
+    ? "any"
+    : kind === "network"
+      ? "home"
+      : "one";
+};
 
 export function FolderNfsSection({
+  id,
   folder,
   folderOk,
+  entries,
+  failed,
+  nfsOn,
+  versions,
   hostname,
-  focus = true,
+  draft,
+  onDraftChange,
+  homeNetwork,
+  problems,
+  pending,
+  saving,
+  switchRef,
+  nasOnChosen,
+  onTurnOnForNas,
 }: {
+  id: string;
   folder: SharedFolder;
-  /** Whether the folder is OK as its page reads it (the shares slice's 0.3). */
   folderOk: boolean;
+  /** The folder's entries as stored; undefined while read. */
+  entries: readonly NfsShareRow[] | undefined;
+  failed: { error: unknown; onRetry: () => void; retrying: boolean } | null;
+  /** Whether Linux sharing is on for the NAS; undefined while not known. */
+  nfsOn: boolean | undefined;
+  versions: readonly string[];
   hostname: string | undefined;
-  /** Read again on window focus (off while the page holds unsaved work). */
-  focus?: boolean;
+  draft: NfsDraft;
+  onDraftChange: (draft: NfsDraft) => void;
+  /** The NAS's own network, "192.0.2.0/24", or null when this page cannot tell. */
+  homeNetwork: string | null;
+  /** The save bar's problems, shown at the new entry they are about. */
+  problems: readonly DraftProblem[];
+  pending: boolean;
+  saving: boolean;
+  switchRef?: Ref<HTMLElement>;
+  /** Turning Linux sharing on for the whole NAS is in the draft. */
+  nasOnChosen: boolean;
+  /** Puts turning it on for the whole NAS in the draft, for entries already set up. */
+  onTurnOnForNas: () => void;
 }) {
   const { t } = useTranslation();
-  const api = useNfsApi();
-  const toast = useToast();
   const words = useNfsWords();
-  const shares = useNfsShares({ focus });
-  const settings = useNfsSettings({ focus });
-  const system = useSharesSystem();
-  const memory = useMemoryStore(nfsSession);
-  const pending = system.pending;
-  const noPasswordId = useId();
-  const accessNotUsedId = useId();
-  const reasonId = useId();
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const letInRef = useRef<HTMLButtonElement>(null);
-  const formHeadingRef = useRef<HTMLHeadingElement>(null);
-  const entryHeadingsRef = useRef(new Map<string, HTMLHeadingElement>());
-  const [editing, setEditing] = useState<Editing>(null);
-  const [stopping, setStopping] = useState<NfsShareRow | null>(null);
-  const [stopOpen, setStopOpen] = useState(false);
-  const { turnOn } = useNfsEntrySave();
-  // 2.3: the entry is saved, but turning NFS on failed; "Try again" makes only that second call.
-  const [turnOnFailed, setTurnOnFailed] = useState<{
-    uuid: string;
-    client: string;
-    error: unknown;
-  } | null>(null);
-  const [retrying, setRetrying] = useState(false);
-  const [stopBusy, setStopBusy] = useState(false);
-  const [stopError, setStopError] = useState<string | null>(null);
-  // Focus moves after the render that removed what held it, or showed where it goes.
-  const focusToRef = useRef<FocusTarget | null>(null);
-  useEffect(() => {
-    const target = focusToRef.current;
-    if (target === null || stopOpen) {
-      return;
-    }
-    const element =
-      target.kind === "heading"
-        ? headingRef.current
-        : target.kind === "letIn"
-          ? letInRef.current
-          : target.kind === "form"
-            ? formHeadingRef.current
-            : (entryHeadingsRef.current.get(target.uuid) ?? null);
-    if (element !== null) {
-      focusToRef.current = null;
-      element.focus();
-    }
-  });
-
-  const failed =
-    shares.isError && shares.data === undefined
-      ? shares
-      : settings.isError && settings.data === undefined
-        ? settings
-        : null;
-  const entries =
-    shares.data === undefined
-      ? undefined
-      : entriesOf(shares.data.data, folder.uuid);
-  const nfsOn = settings.data?.enable;
-  const refusal = folderRefusal(folder, folderOk);
-  const folderName = <FolderNameText value={folder.name} />;
-
-  const stop = async () => {
-    if (stopping === null || !stopOpen || stopBusy) {
-      return;
-    }
-    if (!beginNfsAction(folder.uuid, "stop")) {
-      setStopError(t("folderNfs.err.running"));
-      return;
-    }
-    setStopBusy(true);
-    setStopError(null);
-    const client = entryClient(stopping);
-    try {
-      await api.deleteShare(stopping.uuid);
-      recordNfsSaved(folder.uuid);
-      await api.shares().catch(() => undefined);
-      toast.show({
-        title:
-          client.kind === "any"
-            ? t("folderNfs.stoppedAny", { folder: isolateName(folder.name) })
-            : t("folderNfs.stopped", {
-                client: words.short(client),
-                folder: isolateName(folder.name),
-              }),
-      });
-      setStopOpen(false);
-      focusToRef.current = { kind: "heading" };
-    } catch (error) {
-      setStopError(
-        isRpcError(error)
-          ? `${t("folderNfs.stopFailed")} ${error.message}`
-          : t("folderNfs.stopFailed"),
-      );
-    } finally {
-      setStopBusy(false);
-      endNfsAction(folder.uuid);
-    }
-  };
-
-  const form = (entry: NfsShareRow | undefined) => (
-    <NfsEntryForm
-      key={entry?.uuid ?? "new"}
-      folder={{ uuid: folder.uuid, name: folder.name }}
-      folderOk={folderOk}
-      entry={entry}
-      settings={settings.data}
-      heading={{ ref: formHeadingRef }}
-      describedBy={
-        entries !== undefined && entries.length > 0
-          ? `${noPasswordId} ${accessNotUsedId}`
-          : undefined
-      }
-      onSaved={(uuid) => {
-        setEditing(null);
-        setTurnOnFailed(null);
-        focusToRef.current = { kind: "entry", uuid };
-      }}
-      onTurnOnFailed={(failure) => {
-        setEditing(null);
-        setTurnOnFailed(failure);
-      }}
-      onCancel={() => {
-        setEditing(null);
-        focusToRef.current =
-          entry === undefined
-            ? { kind: "letIn" }
-            : { kind: "entry", uuid: entry.uuid };
-      }}
-    />
-  );
-
-  const letInButton = (label: string) =>
-    refusal === null ? (
-      <Button
-        ref={letInRef}
-        variant="neutral"
-        onClick={() => {
-          focusToRef.current = { kind: "form" };
-          setEditing({ kind: "new" });
-        }}
-      >
-        {label}
-      </Button>
-    ) : (
-      <div className="flex flex-col items-start gap-1">
-        <Button
-          ref={letInRef}
-          variant="neutral"
-          disabled
-          focusableWhenDisabled
-          aria-describedby={reasonId}
-        >
-          {label}
-        </Button>
-        <p id={reasonId} className="max-w-prose text-sm">
-          {refusal === "notOk"
-            ? t("nfs.dialog.folderNotOk")
-            : t("folderNfs.cannot")}
-        </p>
-      </div>
-    );
-
-  const retryTurnOn = async () => {
-    if (turnOnFailed === null || retrying) {
-      return;
-    }
-    setRetrying(true);
-    try {
-      const result = await turnOn();
-      if (result.ok) {
-        toast.show({
-          title: t("folderNfs.saved", {
-            folder: isolateName(folder.name),
-            client: words.short(classifyStored(turnOnFailed.client)),
-          }),
-        });
-        focusToRef.current = { kind: "entry", uuid: turnOnFailed.uuid };
-        setTurnOnFailed(null);
-      } else {
-        setTurnOnFailed({
-          ...turnOnFailed,
-          error: "error" in result ? result.error : null,
-        });
-      }
-    } finally {
-      setRetrying(false);
-    }
-  };
-  const turnOnAlert =
-    turnOnFailed === null ? null : (
-      <InlineAlert
-        tone="critical"
-        title={
-          <Trans
-            i18nKey="folderNfs.turnOnFailed"
-            components={{
-              folder: folderName,
-              client: (
-                <TextSlot
-                  value={words.short(classifyStored(turnOnFailed.client))}
-                />
-              ),
-            }}
-          />
-        }
-      >
-        <span className="flex flex-col items-start gap-2">
-          {isRpcError(turnOnFailed.error) ? (
-            <ServerMessage label={t("app.serverMessage")}>
-              {turnOnFailed.error.message}
-            </ServerMessage>
-          ) : null}
-          <Button
-            variant="neutral"
-            size="sm"
-            loading={retrying}
-            onClick={() => void retryTurnOn()}
-          >
-            {t("folderNfs.tryAgain")}
-          </Button>
-        </span>
-      </InlineAlert>
-    );
+  const folderSlot = { folder: <FolderNameText value={folder.name} /> };
+  const accessOptions = [
+    { value: "rw" as const, label: t("nfsReach.rw") },
+    { value: "ro" as const, label: t("nfsReach.ro") },
+  ];
+  let nextKey = 1;
+  while (draft.added.some((e) => e.key === `new-${String(nextKey)}`)) {
+    nextKey += 1;
+  }
+  const addEntry = () =>
+    onDraftChange({
+      ...draft,
+      added: [
+        ...draft.added,
+        newNfsEntry(`new-${String(nextKey)}`, homeNetwork),
+      ],
+    });
+  const setAdded = (key: string, patch: Partial<NfsNewEntry>) =>
+    onDraftChange({
+      ...draft,
+      added: draft.added.map((e) => (e.key === key ? { ...e, ...patch } : e)),
+    });
 
   let body;
   if (failed !== null) {
     body = (
-      <InlineAlert tone="neutral" title={t("folderNfs.loadFailed")}>
-        <span className="flex flex-col items-start gap-2">
-          {isRpcError(failed.error) ? (
-            <ServerMessage label={t("app.serverMessage")}>
-              {failed.error.message}
-            </ServerMessage>
-          ) : null}
-          <Button
-            variant="neutral"
-            size="sm"
-            onClick={() => {
-              void shares.refetch();
-              void settings.refetch();
-            }}
-          >
-            {t("folderNfs.tryAgain")}
-          </Button>
-        </span>
-      </InlineAlert>
+      <ReadFailed
+        error={failed.error}
+        retrying={failed.retrying}
+        onRetry={failed.onRetry}
+      >
+        {t("folderNfs.loadFailed")}
+      </ReadFailed>
     );
-  } else if (entries === undefined || settings.data === undefined) {
+  } else if (entries === undefined || nfsOn === undefined) {
     body = (
       <div role="status" aria-busy="true">
         <span className="sr-only">{t("app.loading")}</span>
-        <Skeleton className="w-72 max-w-full" />
-      </div>
-    );
-  } else if (entries.length === 0) {
-    body = (
-      <div className="flex flex-col items-start gap-pair">
-        <p className="text-sm">{t("folderNfs.notShared")}</p>
-        {editing?.kind === "new"
-          ? form(undefined)
-          : letInButton(t("folderNfs.letIn"))}
+        <Skeleton shape="block" className="h-14 w-full max-w-[44rem]" />
       </div>
     );
   } else {
-    const versions = settings.data.versions;
+    const kept = entries.filter((e) => !draft.removed.includes(e.uuid));
+    const on = kept.length + draft.added.length > 0;
+    const refused =
+      entries.length === 0 ? folderRefusal(folder, folderOk) : null;
+    const unavailable =
+      refused === "nameSpace" || refused === "pathSpace"
+        ? t("folderNfs.cannot")
+        : undefined;
+    // Entries set up while NFS is off for the NAS: nothing on this page turns it on unless asked.
+    const nasOffAsk =
+      !nfsOn && kept.length > 0 && draft.added.length === 0 && !nasOnChosen;
     body = (
-      <div className="flex flex-col gap-group">
-        <div className="flex max-w-prose flex-col gap-1 text-sm">
-          <p id={noPasswordId}>{t("folderNfs.noPassword")}</p>
-          <p id={accessNotUsedId}>{t("folderNfs.accessNotUsed")}</p>
-        </div>
-        {nfsOn === false ? (
-          <p className="flex flex-col items-start gap-1 text-sm">
-            <span>{t("folderNfs.nfsOff")}</span>
-            <Link to="/services/nfs" className={routerLinkClass}>
-              {t("folderNfs.nfsOffLink")}
-            </Link>
-          </p>
+      <div className="flex max-w-[44rem] flex-col">
+        <SettingSwitch
+          switchRef={switchRef}
+          label={t("sharedFolder.page.nfs.share")}
+          hint={
+            on || entries.length > 0
+              ? nfsOn
+                ? t("sharedFolder.page.nfs.shareHint")
+                : nasOffAsk
+                  ? t("sharedFolder.page.nfs.nasOff")
+                  : t("sharedFolder.page.nfs.shareHintOff")
+              : `${t("sharedFolder.page.nfs.notShared")} ${t("sharedFolder.page.nfs.shareHint")}`
+          }
+          unavailable={on ? undefined : unavailable}
+          checked={on}
+          onCheckedChange={(next) =>
+            onDraftChange(
+              next
+                ? {
+                    removed: [],
+                    access: draft.access,
+                    added:
+                      entries.length > 0
+                        ? []
+                        : [newNfsEntry("new-1", homeNetwork)],
+                  }
+                : {
+                    removed: entries.map((e) => e.uuid),
+                    access: {},
+                    added: [],
+                  },
+            )
+          }
+        >
+          {nasOffAsk ? (
+            <Button
+              variant="neutral"
+              size="sm"
+              className="mt-2 self-start"
+              onClick={onTurnOnForNas}
+            >
+              {t("sharedFolder.page.nfs.turnOnNas")}
+            </Button>
+          ) : null}
+        </SettingSwitch>
+        {entries.length > 0 ? (
+          <ul className="flex flex-col">
+            {entries.map((entry) => (
+              <StoredEntry
+                key={entry.uuid}
+                entry={entry}
+                folder={folder}
+                removed={draft.removed.includes(entry.uuid)}
+                access={draft.access[entry.uuid]}
+                accessOptions={accessOptions}
+                saving={saving}
+                onAccess={(access) =>
+                  onDraftChange({
+                    ...draft,
+                    access: { ...draft.access, [entry.uuid]: access },
+                  })
+                }
+                onRemove={(remove) =>
+                  onDraftChange({
+                    ...draft,
+                    removed: remove
+                      ? [...draft.removed, entry.uuid]
+                      : draft.removed.filter((u) => u !== entry.uuid),
+                  })
+                }
+                clientWords={words.short(entryClient(entry))}
+              />
+            ))}
+          </ul>
         ) : null}
-        <ul className="flex flex-col gap-5">
-          {entries.map((entry, index) => {
-            const client = entryClient(entry);
-            const access = entryAccess(entry);
-            const differ = otherOptionsDiffer(entry);
-            const root = givesRoot(entry);
-            const changing =
-              editing?.kind === "change" && editing.uuid === entry.uuid;
-            return (
-              <li key={entry.uuid} className="flex flex-col gap-2">
-                <h3
-                  ref={(element) => {
-                    if (element === null) {
-                      entryHeadingsRef.current.delete(entry.uuid);
-                    } else {
-                      entryHeadingsRef.current.set(entry.uuid, element);
-                    }
-                  }}
-                  tabIndex={-1}
-                  className="text-base font-semibold outline-hidden [overflow-wrap:anywhere]"
-                >
-                  <NfsClientWords client={client} />
-                </h3>
-                <FactList>
-                  <FactListItem>
-                    <FactListLabel>{t("folderNfs.fact.access")}</FactListLabel>
-                    <FactListValue>
-                      {access.kind === "classic"
-                        ? t("nfs.shares.classicValue", {
-                            value: inertBidi(access.value),
-                          })
-                        : t(`access.${access.kind}`)}
-                    </FactListValue>
-                  </FactListItem>
-                  {index === 0 && hostname !== undefined ? (
-                    <FactListItem>
-                      <FactListLabel>
-                        {entries.length > 1
-                          ? t("folderNfs.fact.addressAll")
-                          : t("folderNfs.fact.address")}
-                      </FactListLabel>
-                      <FactListValue>
-                        <NfsAddressList
-                          hostname={hostname}
-                          folder={folder.name}
-                          versions={versions}
-                        />
-                      </FactListValue>
-                    </FactListItem>
-                  ) : null}
-                  {differ ? (
-                    <FactListItem>
-                      <FactListLabel>
-                        {t("folderNfs.fact.options")}
-                      </FactListLabel>
-                      <FactListValue>
-                        <span className="flex flex-wrap items-center gap-x-2">
-                          <Identifier
-                            dir="ltr"
-                            className="[overflow-wrap:anywhere]"
-                          >
-                            {inertBidi(entry.extraoptions ?? "")}
-                          </Identifier>
-                          <span className="text-sm text-muted-foreground">
-                            {t("folderNfs.optionsClassic")}
-                          </span>
-                        </span>
-                      </FactListValue>
-                    </FactListItem>
-                  ) : null}
-                </FactList>
-                {root ? (
-                  <InlineAlert tone="neutral" icon="warning" role="note">
-                    <span>
-                      <Trans
-                        i18nKey="folderNfs.rootWarn"
-                        components={{ folder: folderName }}
-                      />
-                    </span>
-                  </InlineAlert>
-                ) : null}
-                {changing ? (
-                  form(entry)
-                ) : (
-                  <div className={buttonRowClass}>
-                    <Button
-                      variant="neutral"
-                      onClick={() => {
-                        focusToRef.current = { kind: "form" };
-                        setEditing({ kind: "change", uuid: entry.uuid });
-                      }}
-                    >
-                      {t("folderNfs.change")}
-                    </Button>
-                    <Button
-                      variant="neutral"
-                      className="sm:ms-4"
-                      onClick={() => {
-                        setStopError(null);
-                        setStopping(entry);
-                        setStopOpen(true);
-                      }}
-                    >
-                      {t("folderNfs.stop.open")}
-                    </Button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        {editing?.kind === "new" ? (
-          form(undefined)
-        ) : (
-          <div>{letInButton(t("folderNfs.letAnother"))}</div>
-        )}
+        {draft.added.map((entry) => (
+          <NewEntry
+            key={entry.key}
+            entry={entry}
+            folderSlot={folderSlot}
+            homeNetwork={homeNetwork}
+            problem={problems.find(
+              (p) =>
+                (p.kind === "nfsAddress" ||
+                  p.kind === "nfsHome" ||
+                  p.kind === "nfsDuplicate") &&
+                p.key === entry.key,
+            )}
+            onChange={(patch) => setAdded(entry.key, patch)}
+            onDrop={() =>
+              onDraftChange({
+                ...draft,
+                added: draft.added.filter((e) => e.key !== entry.key),
+              })
+            }
+          />
+        ))}
+        {on ? (
+          <div className="border-t border-border py-3.5">
+            <Button variant="neutral" size="sm" onClick={addEntry}>
+              {t("sharedFolder.page.nfs.more")}
+            </Button>
+          </div>
+        ) : null}
+        {entries.length > 0 && hostname !== undefined ? (
+          <div className="flex flex-col gap-1 border-t border-border pt-3.5">
+            <span className="text-sm text-muted-foreground">
+              {entries.length > 1
+                ? t("folderNfs.fact.addressAll")
+                : t("folderNfs.fact.address")}
+            </span>
+            <NfsAddressList
+              hostname={hostname}
+              folder={folder.name}
+              versions={versions}
+            />
+          </div>
+        ) : null}
+        {on ? (
+          <div className="mt-3 flex max-w-prose flex-col gap-1 text-sm text-muted-foreground">
+            <p>{t("folderNfs.noPassword")}</p>
+            <p>{t("folderNfs.accessNotUsed")}</p>
+          </div>
+        ) : null}
       </div>
     );
   }
 
-  const stoppingClient = stopping === null ? null : entryClient(stopping);
-  const last = entries !== undefined && entries.length === 1;
-
   return (
-    <section
-      id="nfs"
-      aria-labelledby="folder-nfs"
-      className="flex min-w-0 flex-col gap-group"
+    <PageSection
+      id={id}
+      heading={t("sharedFolder.page.nfs.title")}
+      besideHeading={pending ? <PendingMark /> : undefined}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2
-          id="folder-nfs"
-          ref={headingRef}
-          tabIndex={-1}
-          className="text-section text-foreground outline-hidden"
-        >
-          {t("folderNfs.title")}
-        </h2>
-        {pending !== undefined &&
-        nfsFolderPending(memory, folder.uuid, pending) ? (
-          <PendingMark />
-        ) : null}
-      </div>
-      {turnOnAlert}
       {body}
-      {stopping !== null && stoppingClient !== null ? (
-        <ConfirmDialog
-          open={stopOpen}
-          onOpenChange={(open) => {
-            if (!open && !stopBusy) {
-              setStopOpen(false);
-            }
-          }}
-          title={t("folderNfs.stop.title", {
-            client: words.short(stoppingClient),
-            folder: isolateName(folder.name),
-          })}
-          description={
+    </PageSection>
+  );
+}
+
+function StoredEntry({
+  entry,
+  folder,
+  removed,
+  access,
+  accessOptions,
+  saving,
+  onAccess,
+  onRemove,
+  clientWords,
+}: {
+  entry: NfsShareRow;
+  folder: SharedFolder;
+  removed: boolean;
+  access: AccessChoice | undefined;
+  accessOptions: readonly { value: AccessChoice; label: string }[];
+  saving: boolean;
+  onAccess: (access: AccessChoice) => void;
+  onRemove: (remove: boolean) => void;
+  clientWords: string;
+}) {
+  const { t } = useTranslation();
+  const client = entryClient(entry);
+  const stored = entryAccess(entry);
+  const value = access ?? (stored.kind === "classic" ? null : stored.kind);
+  const glyph = glyphOf(entry.client);
+  return (
+    <li className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 border-t border-border py-3 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
+      <NfsReachGlyph reach={glyph} />
+      <span className={`flex min-w-0 flex-col ${removed ? "opacity-60" : ""}`}>
+        <span
+          className={`font-medium [overflow-wrap:anywhere] ${glyph === "any" ? "text-warning-label" : "text-foreground"} ${removed ? "line-through" : ""}`}
+        >
+          <NfsClientWords client={client} />
+        </span>
+        {removed ? (
+          <span className="text-sm text-muted-foreground">
+            {t("sharedFolder.page.nfs.removed")}
+          </span>
+        ) : null}
+        {!removed && stored.kind === "classic" && access === undefined ? (
+          <span className="text-sm text-muted-foreground">
+            {t("sharedFolder.page.nfs.classicAccess")}
+          </span>
+        ) : null}
+        {!removed && otherOptionsDiffer(entry) ? (
+          <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            <Identifier dir="ltr" className="[overflow-wrap:anywhere]">
+              {inertBidi(entry.extraoptions ?? "")}
+            </Identifier>
+            {t("folderNfs.optionsClassic")}
+          </span>
+        ) : null}
+      </span>
+      <span className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
+        {removed ? null : (
+          <SegmentedChoice<AccessChoice>
+            size="sm"
+            aria-label={t("sharedFolder.page.nfs.accessFor", {
+              who: clientWords,
+            })}
+            options={accessOptions}
+            value={value}
+            disabled={saving}
+            onValueChange={onAccess}
+          />
+        )}
+        <Button
+          variant="neutral"
+          size="sm"
+          disabled={saving}
+          onClick={() => onRemove(!removed)}
+        >
+          {removed
+            ? t("sharedFolder.page.nfs.keep")
+            : t("sharedFolder.page.nfs.remove")}
+        </Button>
+      </span>
+      {!removed && givesRoot(entry) ? (
+        <div className="col-span-2 sm:col-span-3">
+          <InlineAlert tone="neutral" icon="warning" role="note">
             <span>
               <Trans
-                i18nKey="folderNfs.stop.body"
-                values={{ clientSentence: words.sentence(stoppingClient) }}
-                components={{ folder: folderName }}
+                i18nKey="folderNfs.rootWarn"
+                components={{ folder: <FolderNameText value={folder.name} /> }}
               />
-              {last ? (
-                <>
-                  {" "}
-                  <Trans
-                    i18nKey="folderNfs.stop.last"
-                    components={{ folder: folderName }}
-                  />
-                </>
-              ) : null}
             </span>
-          }
-          cancelLabel={t("folderNfs.stop.cancel")}
-          confirmLabel={t("folderNfs.stop.confirm")}
-          pending={stopBusy}
-          error={stopError ?? undefined}
-          onConfirm={() => void stop()}
-        >
-          {otherOptionsDiffer(stopping) ? (
-            <p className="text-base text-foreground">
-              {t("folderNfs.stop.options")}
-            </p>
-          ) : null}
-        </ConfirmDialog>
+          </InlineAlert>
+        </div>
       ) : null}
-    </section>
+    </li>
+  );
+}
+
+function NewEntry({
+  entry,
+  folderSlot,
+  homeNetwork,
+  problem,
+  onChange,
+  onDrop,
+}: {
+  entry: NfsNewEntry;
+  folderSlot: { folder: ReactElement };
+  homeNetwork: string | null;
+  problem: DraftProblem | undefined;
+  onChange: (patch: Partial<NfsNewEntry>) => void;
+  onDrop: () => void;
+}) {
+  const { t } = useTranslation();
+  const error =
+    problem?.kind === "nfsAddress" ? (
+      t("folderNfs.err.address")
+    ) : problem?.kind === "nfsDuplicate" ? (
+      <Trans
+        i18nKey="folderNfs.err.duplicate"
+        components={{
+          client: <IdentifierText value={inertBidi(problem.client)} />,
+          ...folderSlot,
+        }}
+      />
+    ) : problem?.kind === "nfsHome" ? (
+      t("nfsReach.homeUnknown")
+    ) : undefined;
+  return (
+    <div
+      id={`nfs-${entry.key}`}
+      className="flex flex-col gap-group border-t border-border py-4"
+    >
+      <NfsReachChoice
+        value={entry}
+        onChange={onChange}
+        homeNetwork={homeNetwork}
+        folder={folderSlot.folder}
+        error={error}
+        fieldName={`nfs-${entry.key}`}
+      />
+      <div>
+        <Button variant="neutral" size="sm" onClick={onDrop}>
+          {t("sharedFolder.page.nfs.notAdd")}
+        </Button>
+      </div>
+    </div>
   );
 }

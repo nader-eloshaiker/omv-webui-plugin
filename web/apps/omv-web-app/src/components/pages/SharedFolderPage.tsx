@@ -1,20 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A shared folder's page (phase 5 shares design 2), for administrators: can this folder be reached,
-// where is it, who may use it, and how do computers reach it? `address` is the folder's UUID from the
-// route, already checked against the pattern (null when it failed): a null address makes no call
-// (UI-4). Otherwise the page reads, in parallel, the whole-list reads of 2.1 and finds the row whose
-// `uuid` matches exactly; every later call uses that row's fields, never the address. A normal user
-// gets the "only administrators" page, and nothing is called first.
+// A shared folder's page (redesign-shares 3; phase 5 shares design 2), for administrators: can my
+// computers open it, who can, and where are its files. `address` is the folder's UUID from the route,
+// already checked against the pattern (null when it failed): a null address makes no call (UI-4).
+// Otherwise the page reads, in parallel, the whole-list reads of 2.1 and finds the row whose `uuid`
+// matches exactly; every later call uses that row's fields, never the address. A normal user gets the
+// "only administrators" page, and nothing is called first.
 //
-// The reader's unsaved work (the access grid's choices, the share form's values) is held here: while
-// it exists the page does not read again on window focus, Refresh asks first, and leaving asks through
-// the router's block (2.1, 2.8). After a deletion its result takes the place of the page's content.
-// The folder's name is shown with its bidirectional controls as "�" in the breadcrumb, the title and
-// the document title (format/isolate.ts), so a name cannot pass for another.
+// Composed as the pool's and the array's pages: the header with the breadcrumb, the answer, the reach
+// picture on its plate to the right at 1024px and wider, "Read at" with Refresh and the jump links;
+// "What to do now" when the path is broken; Who can open it, Windows and Mac, Linux and media players
+// as settings rows; Copies and Details; Remove or delete after a rule. Every change on the page is one
+// draft (folderDraft), counted and saved by one save bar (3.7): while it holds anything the page does
+// not read again on window focus, Refresh asks first, and leaving asks through the router's block.
+// After a deletion its result takes the place of the page's content. The folder's name is shown with
+// its bidirectional controls as "�" in the breadcrumb, the title and the document title.
+import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
-  Button,
   ConfirmDialog,
   EmptyState,
   FactListSkeleton,
@@ -25,17 +28,21 @@ import {
   Skeleton,
 } from "@omv-webui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
-import { useFormat } from "../../format/useFormat.ts";
 import { holdsHomeFolders } from "../../homeFolders/homeModel.ts";
+import { useFolderSaveFlow } from "../../hooks/useFolderSaveFlow.ts";
+import { useFsWords } from "../../hooks/useFsWords.ts";
 import {
   useSharedFolderView,
   type SharedFolderView,
 } from "../../hooks/useSharedFolderView.ts";
 import { serviceUses } from "../../services/folderUses.ts";
+import { nfsFolderPending, nfsSession } from "../../services/nfsSession.ts";
 import { useSession } from "../../session/sessionContext.ts";
+import { accessModel, rebaseChoices } from "../../sharedFolders/accessModel.ts";
 import {
   shareDeleteOf,
   shareDeletes,
@@ -43,36 +50,55 @@ import {
   type ShareDeleteWords,
 } from "../../sharedFolders/deleteRun.ts";
 import {
+  draftEmpty,
+  EMPTY_DRAFT,
+  folderChanges,
+  smbChoiceOf,
+  type FolderBase,
+  type FolderDraft,
+} from "../../sharedFolders/folderDraft.ts";
+import {
+  FOLDER_SECTIONS,
   folderUse,
-  holdsUnsaved,
   NO_ACCESS_DRAFT,
-  type AccessDraft,
-  type ShareDraft,
 } from "../../sharedFolders/folderPage.ts";
+import {
+  breakOf,
+  folderAnswer,
+  linuxReach,
+  nfsWay,
+  smbWay,
+  whoCanOpen,
+  type ReachModel,
+} from "../../sharedFolders/folderReach.ts";
+import { reachClient } from "../../sharedFolders/nfsReach.ts";
 import {
   sectionPending,
   sharesSession,
 } from "../../sharedFolders/sharesSession.ts";
-import { folderShareState, smbOn } from "../../sharedFolders/smbModel.ts";
+import { guestMode, smbOn } from "../../sharedFolders/smbModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
-import { FolderStateView } from "../molecules/FolderStateView.tsx";
-import { KeepCopyLine } from "../molecules/KeepCopyLine.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { FolderAccessSection } from "../organisms/FolderAccessSection.tsx";
+import { FolderDetails } from "../organisms/FolderDetails.tsx";
 import { FolderNfsSection } from "../organisms/FolderNfsSection.tsx";
+import { FolderSaveBar } from "../organisms/FolderSaveBar.tsx";
 import { FolderSmbSection } from "../organisms/FolderSmbSection.tsx";
 import { FolderTodoCard } from "../organisms/FolderTodoCard.tsx";
-import { FolderUsedBy } from "../organisms/FolderUsedBy.tsx";
 import { RepointDialog } from "../organisms/RepointDialog.tsx";
 import { ShareDeleteDialog } from "../organisms/ShareDeleteDialog.tsx";
 import { ShareDeleteSection } from "../organisms/ShareDeleteSection.tsx";
-import { SharedFolderSummary } from "../organisms/SharedFolderSummary.tsx";
+import {
+  SharedFolderAnswer,
+  SharedFolderAside,
+  SharedFolderOnThisPage,
+} from "../organisms/SharedFolderSummary.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function SharedFolderRoutePage() {
@@ -141,14 +167,16 @@ function Loading() {
       <p role="status" className="sr-only">
         {t("sharedFolder.loading")}
       </p>
-      <div className="flex flex-col gap-group">
+      <div className="flex flex-col gap-group lg:flex-row lg:justify-between">
         <div aria-hidden="true" className="flex flex-col gap-pair">
           <Skeleton className="w-24" />
           <Skeleton shape="block" className="h-8 w-56" />
           <Skeleton className="w-40" />
+          <Skeleton className="mt-4 h-6 w-80 max-w-full" />
         </div>
-        <FactListSkeleton rows={6} />
+        <Skeleton shape="block" className="h-44 w-full max-w-md rounded-lg" />
       </div>
+      <FactListSkeleton rows={3} />
       {["access", "sharing"].map((part) => (
         <div key={part} aria-hidden="true" className="flex flex-col gap-pair">
           <Skeleton shape="block" className="h-6 w-48" />
@@ -223,13 +251,11 @@ function DeletedResult({ deleted }: { deleted: Deleted }) {
 
 function Found({ address }: { address: string }) {
   const { t } = useTranslation();
-  const [access, setAccess] = useState<AccessDraft>(NO_ACCESS_DRAFT);
-  const [share, setShare] = useState<ShareDraft>(null);
+  const [draft, setDraft] = useState<FolderDraft>(EMPTY_DRAFT);
   const [deleted, setDeleted] = useState<Deleted | null>(null);
   useMemoryStore(shareDeletes);
-  const accessDirty = Object.keys(access.choices).length > 0;
-  // While the form is open or the grid holds changes, nothing reads again on focus (2.1).
-  const v = useSharedFolderView(address, !accessDirty && share === null);
+  // While the page holds changes, nothing reads again on focus (2.1): the reader's work stays.
+  const v = useSharedFolderView(address, draftEmpty(draft));
 
   if (deleted !== null) {
     return <DeletedResult deleted={deleted} />;
@@ -288,46 +314,114 @@ function Found({ address }: { address: string }) {
     return <NotFound />;
   }
   return (
-    <Sections
-      v={v}
-      access={access}
-      onAccessChange={setAccess}
-      share={share}
-      onShareChange={setShare}
-      onDeleted={setDeleted}
-    />
+    <Sections v={v} draft={draft} setDraft={setDraft} onDeleted={setDeleted} />
   );
 }
 
+const listRead = <T,>(q: {
+  data: { data: T[] } | undefined;
+  isError: boolean;
+  error: unknown;
+}) => ({
+  data: q.data?.data,
+  failed: q.isError && q.data === undefined,
+  error: q.error,
+});
+
+/** A read's failure for a section: its error and Try again, or null. */
+const failure = (
+  qs: readonly {
+    data: unknown;
+    isError: boolean;
+    error: unknown;
+    isFetching: boolean;
+    refetch: () => Promise<unknown>;
+  }[],
+) => {
+  const failed = qs.find((q) => q.isError && q.data === undefined);
+  return failed === undefined
+    ? null
+    : {
+        error: failed.error,
+        retrying: qs.some((q) => q.isFetching),
+        onRetry: () => {
+          for (const q of qs) {
+            void q.refetch();
+          }
+        },
+      };
+};
+
 function Sections({
   v,
-  access,
-  onAccessChange,
-  share,
-  onShareChange,
+  draft,
+  setDraft,
   onDeleted,
 }: {
   v: SharedFolderView;
-  access: AccessDraft;
-  onAccessChange: (draft: AccessDraft) => void;
-  share: ShareDraft;
-  onShareChange: (draft: ShareDraft) => void;
+  draft: FolderDraft;
+  setDraft: Dispatch<SetStateAction<FolderDraft>>;
   onDeleted: (deleted: Deleted) => void;
 }) {
   const { t } = useTranslation();
-  const format = useFormat();
+  const fsWords = useFsWords();
   const memory = useMemoryStore(sharesSession);
-  const stateRef = useRef<HTMLDivElement>(null);
+  const nfsMemory = useMemoryStore(nfsSession);
   const repointRef = useRef<HTMLButtonElement>(null);
-  const [stopOpen, setStopOpen] = useState(false);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const whoRef = useRef<HTMLDivElement>(null);
+  const smbSwitchRef = useRef<HTMLElement>(null);
+  const guestRef = useRef<HTMLElement>(null);
   const [repointOpen, setRepointOpen] = useState(false);
   const [askRefresh, setAskRefresh] = useState(false);
 
   const row = v.row;
-  if (row === undefined || v.state === undefined) {
+  const state = v.state;
+  // The stored access the rows were changed on: kept while the draft holds changes (0.10).
+  const openedOn = draft.access.base?.privileges ?? row?.privileges;
+  const users = v.users.data?.data;
+  const groups = v.groups.data?.data;
+  const model =
+    users === undefined || groups === undefined
+      ? undefined
+      : accessModel(users, groups, openedOn);
+  const entries = v.entries;
+  const smbOnNow = smbOn(v.smb);
+  const nfsOn = v.nfsSettings.data?.enable;
+  const folderOk = state?.pill === "ok";
+  const base: FolderBase | null =
+    row === undefined
+      ? null
+      : { folder: row, model, share: v.share, entries: entries ?? [] };
+  const flow = useFolderSaveFlow({
+    folder: row ?? ({ uuid: "", name: "" } as SharedFolder),
+    base: base ?? {
+      folder: { uuid: "", name: "" } as SharedFolder,
+      model: undefined,
+      share: undefined,
+      entries: [],
+    },
+    draft,
+    setDraft,
+    openedOn,
+    smbOn: smbOnNow,
+    nfsOn,
+    hostname: v.system.hostname,
+    homeNetwork: v.homeNetwork,
+    folderOk,
+  });
+
+  if (row === undefined || state === undefined || base === null) {
     return null;
   }
-  const unsaved = holdsUnsaved(access, share, v.share);
+  const changes = folderChanges(base, draft);
+  const unsaved = changes.count > 0;
+  const edit = (next: (d: FolderDraft) => FolderDraft) => {
+    if (flow.flow.kind !== "failed") {
+      flow.reset();
+    }
+    setDraft(next);
+  };
   const refresh = () => {
     if (unsaved) {
       setAskRefresh(true);
@@ -338,30 +432,8 @@ function Sections({
   const pending = v.pending;
   const mark = (section: "access" | "sharing" | "description") =>
     sectionPending(memory, row.uuid, section, pending);
-  const shareView = folderShareState(v.share, smbOn(v.smb));
-  const read = <T,>(q: {
-    data: T | undefined;
-    isError: boolean;
-    error: unknown;
-    refetch: () => Promise<unknown>;
-  }) => ({
-    data: q.data,
-    failed: q.isError && q.data === undefined,
-    error: q.error,
-    retry: () => void q.refetch(),
-  });
-  const list = <T,>(q: {
-    data: { data: T[] } | undefined;
-    isError: boolean;
-    error: unknown;
-    refetch: () => Promise<unknown>;
-  }) => ({
-    data: q.data?.data,
-    failed: q.isError && q.data === undefined,
-    error: q.error,
-    retry: () => void q.refetch(),
-  });
-  const shares = list(v.shares);
+  const nfsPending = nfsFolderPending(nfsMemory, row.uuid, pending);
+  const shares = listRead(v.shares);
   const holdsHomes = holdsHomeFolders(v.home.data, row.uuid);
   const use = folderUse({
     used: row._used,
@@ -374,10 +446,84 @@ function Sections({
     },
     services: serviceUses(row.uuid, v.serviceReads.reads),
   });
+
+  // The answer and the picture follow what is stored, never the draft (3.1).
+  const answer = folderAnswer({
+    state,
+    todo: v.todo,
+    share: v.share,
+    smb: v.smb,
+    privileges: row.privileges,
+    model: v.model,
+    entries: entries ?? [],
+  });
+  const free = v.fs === undefined ? null : parseByteCount(v.fs.available);
+  const linux = linuxReach(entries ?? []);
+  const reach: ReachModel = {
+    storage: {
+      name: v.fs === undefined ? inertBidi(row.device) : fsWords.nameText(v.fs),
+      free: free === null || free < 0 ? null : formatBytes(free),
+    },
+    folder: inertBidi(row.name),
+    smb: smbWay(v.share, v.smb, mark("sharing")),
+    nfs: nfsWay(entries?.length ?? 0, nfsOn, nfsPending),
+    nfsWho:
+      linux?.kind === "network" || linux?.kind === "one"
+        ? inertBidi(linux.value)
+        : undefined,
+    who: v.model === undefined ? null : whoCanOpen(v.model),
+    guest:
+      v.share !== undefined &&
+      v.share.enable &&
+      guestMode(v.share.guest) !== "no",
+    broken: breakOf(answer),
+    accessPending: mark("access"),
+  };
+  const anyPending =
+    mark("access") || mark("sharing") || mark("description") || nfsPending;
+
+  const smbChoice = draft.smb ?? smbChoiceOf(v.share);
+  const problems = flow.flow.kind === "problems" ? flow.flow.problems : [];
+  const flagged =
+    problems.some((p) => p.kind === "nobody") ||
+    (flow.flow.kind === "refused" && flow.flow.refusal.kind === "nobody");
+
+  const go = (target: "who" | "guest" | "smb") => {
+    const element =
+      target === "who"
+        ? whoRef.current
+        : target === "guest"
+          ? (guestRef.current ?? smbSwitchRef.current)
+          : smbSwitchRef.current;
+    element?.scrollIntoView?.({ block: "center" });
+    element?.focus();
+  };
+
+  const showCurrent = () => {
+    if (
+      flow.flow.kind !== "refused" ||
+      flow.flow.refusal.kind !== "accessChanged" ||
+      model === undefined
+    ) {
+      return;
+    }
+    const now = flow.flow.refusal.now;
+    const after = accessModel(users ?? [], groups ?? [], now);
+    const choices = rebaseChoices(model, after, draft.access.choices);
+    flow.reset();
+    setDraft((d) => ({
+      ...d,
+      access:
+        Object.keys(choices).length === 0
+          ? NO_ACCESS_DRAFT
+          : { choices, base: { privileges: now } },
+    }));
+  };
+
   const readAt = v.folders.dataUpdatedAt;
 
   return (
-    <Page aria-busy={v.refreshing || undefined}>
+    <Page aria-busy={v.refreshing || undefined} className="pb-section">
       <PageHeader
         before={<Crumbs current={row.name} />}
         title={
@@ -392,123 +538,168 @@ function Sections({
           </PageTitle>
         }
         subtitle={
-          v.fs !== undefined || row.device !== "" ? (
-            <p>
-              <Trans
-                i18nKey="sharedFolder.subtitle"
-                components={{
-                  fs: <FsNameSlot fs={v.fs} fallback={row.device} />,
-                }}
-              />
-            </p>
-          ) : undefined
+          <p>
+            <Trans
+              i18nKey={
+                v.fs === undefined
+                  ? "sharedFolder.page.subtitleNoFs"
+                  : reach.storage.free === null
+                    ? "sharedFolder.page.subtitleNoFree"
+                    : "sharedFolder.page.subtitle"
+              }
+              values={{
+                type: v.fs === undefined ? "" : fsWords.typeWord(v.fs.type),
+                free: reach.storage.free ?? "",
+              }}
+              components={{
+                fs: <FsNameSlot fs={v.fs} fallback={row.device} />,
+              }}
+            />
+            {row.comment === "" ? null : (
+              <>
+                {" "}
+                <bdi dir="auto" className="[overflow-wrap:anywhere]">
+                  {inertBidi(row.comment)}
+                </bdi>
+              </>
+            )}
+          </p>
         }
+        aside={<SharedFolderAside model={reach} />}
       >
-        <div className="flex flex-col gap-pair">
-          <div
-            ref={stateRef}
-            tabIndex={-1}
-            role="status"
-            className="outline-hidden"
-          >
-            <FolderStateView state={v.state} fs={v.fs} />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p
-              role="status"
-              className="text-xs text-muted-foreground tabular-nums"
-            >
-              {readAt === 0 || v.refreshing
-                ? ""
-                : t("sharedFolder.readAt", { time: format.clock(readAt) })}
-            </p>
-            <Button
-              variant="neutral"
-              size="sm"
-              loading={v.refreshing}
-              onClick={refresh}
-            >
-              {t("sharedFolders.refresh")}
-            </Button>
-          </div>
-        </div>
-
-        {v.todo === null ? null : (
-          <FolderTodoCard
-            todo={v.todo}
+        <div ref={headerRef} tabIndex={-1} className="outline-hidden">
+          <SharedFolderAnswer
+            answer={answer}
             folder={row}
             fs={v.fs}
-            repointRef={repointRef}
-            onRepoint={() => setRepointOpen(true)}
+            pending={anyPending}
+            hostname={v.system.hostname}
+            readAt={readAt}
+            onRefresh={refresh}
+            refreshing={v.refreshing}
           />
-        )}
-
-        <SharedFolderSummary
-          folder={row}
-          fs={v.fs}
-          state={v.state}
-          hostname={v.system.hostname}
-          shared={
-            shareView.kind === "shared" && v.settings.data?.enable === true
-          }
-          descriptionPending={mark("description")}
-        />
+        </div>
+        <SharedFolderOnThisPage />
       </PageHeader>
 
-      <FolderAccessSection
-        key={row.uuid}
-        folder={row}
-        share={v.share}
-        users={list(v.users)}
-        groups={list(v.groups)}
-        draft={access}
-        onDraftChange={onAccessChange}
-        pending={mark("access")}
-      />
-
-      <FolderSmbSection
-        folder={row}
-        shares={shares}
-        settings={read(v.settings)}
-        hostname={v.system.hostname}
-        draft={share}
-        onDraftChange={onShareChange}
-        pending={mark("sharing")}
-        pendingModules={v.system.pending}
-        stopOpen={stopOpen}
-        onStopOpenChange={setStopOpen}
-      />
-
-      <FolderNfsSection
-        folder={row}
-        folderOk={v.state.pill === "ok"}
-        hostname={v.system.hostname}
-        focus={!unsaved}
-      />
-
-      {use === null ? null : (
-        <FolderUsedBy
-          use={use}
-          onRetry={() => {
-            void v.shares.refetch();
-            void v.serviceReads.refetch();
-          }}
+      {v.todo === null ? null : (
+        <FolderTodoCard
+          todo={v.todo}
+          folder={row}
+          fs={v.fs}
+          repointRef={repointRef}
+          onRepoint={() => setRepointOpen(true)}
+          onChooseWho={() => go("who")}
         />
       )}
 
-      <KeepCopyLine uuid={row.uuid} />
+      <FolderAccessSection
+        id={FOLDER_SECTIONS.who}
+        folder={row}
+        model={model}
+        failed={failure([v.users, v.groups])}
+        choices={draft.access.choices}
+        onChoicesChange={(choices) =>
+          edit((d) => ({
+            ...d,
+            access:
+              Object.keys(choices).length === 0
+                ? NO_ACCESS_DRAFT
+                : {
+                    choices,
+                    base: d.access.base ?? { privileges: row.privileges },
+                  },
+          }))
+        }
+        pending={mark("access")}
+        flagged={flagged}
+        guests={
+          smbChoice.shared && !smbChoice.forget && smbChoice.guest !== "no"
+        }
+        onGoToGuest={() => go("guest")}
+        saving={flow.running}
+        focusRef={whoRef}
+      />
+
+      <FolderSmbSection
+        id={FOLDER_SECTIONS.smb}
+        folder={row}
+        share={v.share}
+        failed={failure([v.shares, v.settings])}
+        ready={v.shares.data !== undefined && v.settings.data !== undefined}
+        smb={v.smb}
+        hostname={v.system.hostname}
+        choice={smbChoice}
+        changed={changes.smb.length > 0}
+        onChoiceChange={(choice) => edit((d) => ({ ...d, smb: choice }))}
+        pending={mark("sharing")}
+        pendingModules={v.system.pending}
+        shareRef={smbSwitchRef}
+        guestRef={guestRef}
+        nasOnChosen={draft.smbOnOwed}
+        onTurnOnForNas={() => edit((d) => ({ ...d, smbOnOwed: true }))}
+      />
+
+      <FolderNfsSection
+        id={FOLDER_SECTIONS.nfs}
+        folder={row}
+        folderOk={folderOk}
+        entries={entries}
+        failed={failure([v.nfsShares, v.nfsSettings])}
+        nfsOn={nfsOn}
+        versions={v.nfsSettings.data?.versions ?? []}
+        hostname={v.system.hostname}
+        draft={draft.nfs}
+        onDraftChange={(nfs) => edit((d) => ({ ...d, nfs }))}
+        homeNetwork={v.homeNetwork}
+        problems={problems}
+        pending={nfsPending}
+        saving={flow.running}
+        nasOnChosen={draft.nfsOnOwed}
+        onTurnOnForNas={() => edit((d) => ({ ...d, nfsOnOwed: true }))}
+      />
+
+      <FolderDetails
+        id={FOLDER_SECTIONS.details}
+        folder={row}
+        fs={v.fs}
+        description={draft.description}
+        onDescriptionChange={(description) =>
+          edit((d) => ({ ...d, description }))
+        }
+        descriptionPending={mark("description")}
+        saving={flow.running}
+        use={use}
+        onUseRetry={() => {
+          void v.shares.refetch();
+          void v.serviceReads.refetch();
+        }}
+      />
 
       <ShareDeleteSection
+        id={FOLDER_SECTIONS.gone}
         folder={row}
-        folders={list(v.folders)}
+        fs={v.fs}
+        folders={listRead(v.folders)}
         shares={shares}
-        fileSystems={list(v.fileSystems)}
+        fileSystems={listRead(v.fileSystems)}
         pending={pending}
         homeFolders={holdsHomes}
         services={v.serviceReads.reads}
         recheckServices={v.serviceReads.recheck}
         onRetry={() => void v.refresh()}
-        onStopSharing={() => setStopOpen(true)}
+        onStopSharing={() => {
+          // The switch goes off as a change (7.5); a share turned off in the classic interface goes too.
+          edit((d) => ({
+            ...d,
+            smb: {
+              ...(d.smb ?? smbChoiceOf(v.share)),
+              shared: false,
+              forget: v.share !== undefined && !v.share.enable,
+            },
+          }));
+          requestAnimationFrame(() => go("smb"));
+        }}
         onDone={(outcome, way, words) => {
           if (outcome === "unknown") {
             void v.refresh();
@@ -516,6 +707,26 @@ function Sections({
           }
           onDeleted({ way, pending: outcome === "pending", words });
         }}
+      />
+
+      <FolderSaveBar
+        folder={row.name}
+        changes={changes}
+        smb={draft.smb}
+        clientOf={(entry) => reachClient(entry, v.homeNetwork)}
+        flow={flow.flow}
+        targets={{
+          who: whoRef.current?.id ?? FOLDER_SECTIONS.who,
+          smb: FOLDER_SECTIONS.smb,
+          nfs: FOLDER_SECTIONS.nfs,
+          description: FOLDER_SECTIONS.details,
+        }}
+        onSave={flow.save}
+        onDiscard={() => {
+          flow.reset();
+          setDraft(EMPTY_DRAFT);
+        }}
+        onShowCurrent={showCurrent}
       />
 
       <RepointDialog
@@ -526,7 +737,7 @@ function Sections({
         fileSystems={v.fileSystems.data?.data}
         share={v.share}
         pending={pending}
-        finalFocus={stateRef}
+        finalFocus={headerRef}
         onSaved={() => void v.refresh()}
       />
 
@@ -539,8 +750,8 @@ function Sections({
         confirmLabel={t("sharedFolder.unsaved.refresh")}
         onConfirm={() => {
           setAskRefresh(false);
-          onAccessChange(NO_ACCESS_DRAFT);
-          onShareChange(null);
+          flow.reset();
+          setDraft(EMPTY_DRAFT);
           void v.refresh();
         }}
       />

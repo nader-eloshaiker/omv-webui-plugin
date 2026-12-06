@@ -889,7 +889,7 @@ The owner reviewed the dashboard re-composed in the new system and rejected the 
 
 The owner chose:
 
-1. **An accent: Cobalt** (hue 258, `#0065da`), from three candidates (Iris, Cobalt, Glacier) compared in Storybook. It means one thing, *do this*: the one primary button in a view, the next step of the worst problem, the current step of a flow, first-steps progress, and the create button of an empty page. At most one filled accent per region. Sky blue keeps links, selection, checked controls and the focus ring. Status, pending, destructive buttons and charts never take the accent.
+1. **An accent: Cobalt** (hue 258, `#0065da`), from three candidates (Iris, Cobalt, Glacier) compared in Storybook. It means one thing, _do this_: the one primary button in a view, the next step of the worst problem, the current step of a flow, first-steps progress, and the create button of an empty page. At most one filled accent per region. Sky blue keeps links, selection, checked controls and the focus ring. Status, pending, destructive buttons and charts never take the accent.
 2. **The dashboard becomes a map of the NAS**: the answer in words with area chips; a short list of what needs you; the map in lanes (disks, storage, shared folders, ways in, network) with status in place and each lane ending in its action; a live strip; first steps beside the NAS's facts. Every region spans the full width or a fixed split, so none can leave a hole.
 3. **Two preferences**: "Show tips" (newcomer tips, which also fade by themselves) and "Animations: Full / Reduced" (on top of the system's reduced-motion setting).
 4. **Create flows say what they do.** "Add a shared folder" and "Add a person" already create and apply in one go; the button names the outcome ("Create Photos") and the summary says it takes effect at once.
@@ -1237,7 +1237,6 @@ exception to the rule, the owner chose the exception: `WebGui.setLocalStorageIte
 disks, keyed by a hash. It is written into UI-4 by name, and the dashboard's test allows that write
 and no other.
 
-
 ## 2026-12-04 — Add storage's erase is confirmed in a dialog (owner)
 
 The owner saw the lab prototypes of Add storage and the file systems list
@@ -1275,3 +1274,45 @@ and agreed them as they are, with the spec's three points (9):
 
 Deleting a pool still refuses while the pool holds file systems (phase-5-zfs 9.2); the redesign
 keeps that refusal.
+
+## 2026-12-06 — Shared folders' prototypes agreed (owner)
+
+The owner saw the shared folders prototypes ([design/redesign-shares.md](design/redesign-shares.md):
+the reach picture, a folder's page in its states, the delete dialog) and agreed them as they are,
+with the spec's five points (7):
+
+- A folder's page has one save bar. It replaces the four separate saves.
+- The list reads who can open each folder (`ShareMgmt.getPrivileges`): 25 folders at most, four at
+  a time, cached.
+- Sharing never gives anyone access by itself. A share turned on with nobody given access is
+  refused at save, and the person chooses who.
+- Linux sharing starts with "Computers on my home network". This overrides services P10's "One
+  computer".
+- Stopping a share is a switch with Undo, not a dialog. The files are not touched. Delete keeps both
+  of its dialogs.
+
+## 2026-12-06 — Shared folders built: what the build settled
+
+The build of [design/redesign-shares.md](design/redesign-shares.md) settled these points the spec left open. They are open to
+the owner's correction.
+
+- **Who can open each folder (7.2).** `ShareMgmt.getList` already returns each folder's stored access
+  entries. The list counts from them, with the user and group lists, by the same rules as a folder's
+  page; a test checks that the two agree. So the list makes no read per folder. This keeps 7.2's
+  intent with fewer reads.
+- **Sharing off for the whole NAS.** When a share is set up but Windows and Mac (or Linux) sharing is
+  off for the NAS and nothing else changes, saving would do nothing. The section says so and offers
+  "Turn it on for the whole NAS", which counts as one change in the save bar. "Saving turns it on."
+  stays for a share or entry that is new.
+- **The refusal of 7.3** applies when the save changes access or Windows and Mac sharing. A change to
+  the description or to Linux sharing still saves for a folder nobody can open.
+- **The save bar's order** (3.7): turning a service on for the NAS runs right after the share that
+  needs it, and "Try again" retries from that step.
+- **The answer and the picture** show what is stored, not what is changed and not yet saved.
+- **The add rail** draws the reach picture at its compact size, as the approved prototype did.
+- **Linux sharing** starts at Read only. When the NAS's own network cannot be worked out, "Computers
+  on my home network" is unavailable and "One computer" is chosen.
+- **The access cards** set people's own rows only. Groups start at No access, and the admin account
+  shows only in the table.
+- **The name field's focus** (4): a page reached by a link focuses its title, as every page does, so
+  the name field is focused only when Add a shared folder is opened directly. The app-wide rule wins.
