@@ -967,44 +967,58 @@ the area under a live line, which shows the data (foundation 3.4).
 ## 11. Words: Simplified Technical English
 
 Every string in the interface follows ASD-STE100 (Simplified Technical English), about 80% strict
-(owner, 2026-12-06: "more words doesn't mean better"). Fewer words, each with one meaning. This
-section overrides any longer wording in a spec, a design document or the catalogue. A screen that
-needs more words to make sense has a layout or picture problem: fix that, not the text.
+(owner, 2026-12-06: "more words doesn't mean better"). The aim is text that reads right the first
+time. Fewer words help only when the sentence still sounds like a person wrote it: a clipped
+fragment that must be read twice is worse than a longer sentence (owner, 2026-12-07). This section
+overrides any wording in a spec, a design document or the catalogue.
 
-### 11.1 Limits
+### 11.1 Read it as the user
+
+These come first. A string that passes every other rule and fails one of these is wrong.
+
+1. **Write a sentence a person would say.** Read it aloud. If it sounds clipped or you must read it
+   twice, rewrite it. Join two short sentences when one is the reason for the other ("It is turned
+   on but has stopped, so computers cannot connect to it.").
+2. **Lead with the action or the thing the user cares about.** "Checking the disk health will wake
+   any disk that is sleeping", not "Disk health is read only when you ask".
+3. **Leave out what is implied or does not change what the user does.** No "this is read-only", no
+   "which takes a few seconds", no repeat of the title, the picture or the save bar.
+4. **No word that reads two ways.** "Read only when you ask" reads as "read-only". Pick another word.
+
+### 11.2 Limits
+
+The limits are guides that catch rambling text. Never cut a sentence into fragments to meet one.
 
 | Text | Limit |
 | ---- | ----- |
-| Page answer (the first sentence) | 1 sentence, at most 12 words |
+| Page answer (the first sentence) | 1 sentence, about 12 words |
 | Heading, button, label, menu item | at most 5 words; a button is a verb and its object |
-| Help text under a field | 1 sentence, at most 15 words; none if the label says it |
-| Instruction | 1 action, at most 15 words, imperative |
+| Help text under a field | 1 sentence, about 15 words; none if the label says it |
+| Instruction | 1 action, about 15 words, imperative |
 | Description | at most 20 words a sentence |
 | Notice or "What to do now" | a 1-sentence cause, then numbered steps |
 | Dialog body | at most 2 sentences: what is lost, what stays |
-| Error | what failed, then what to do; at most 2 short sentences |
+| Error | what failed, then what to do |
 
-### 11.2 Rules
+### 11.3 Rules
 
-1. **Say each fact once on a screen.** Do not repeat the title, the picture or the save bar in a
-   sentence. If the picture shows it, the text does not.
-2. **Active voice, simple tenses.** "Save the changes", not "The changes will be saved". Use "can"
-   and "cannot", not "could not", "is able to" or "may".
-3. **Imperative for steps.** One action a sentence. Number the steps when there are two or more.
-4. **No filler.** Cut "just", "simply", "please", "currently", "now" (when it adds nothing), "yet",
-   "any more", "a while", "in order to", "note that", "also" and "some" where it hedges.
-5. **No conditions in a sentence where a state can show them.** Show "Off" and its consequence, not
+1. **Active voice, simple tenses.** "Save the changes", not "The changes will be saved". "Will" is
+   fine for what happens next ("will wake"). Use "can" and "cannot", not "could not", "is able to"
+   or "may".
+2. **Imperative for steps.** One action a sentence. Number the steps when there are two or more.
+3. **No filler.** Cut "just", "simply", "please", "currently", "any more", "a while", "in order
+   to", "note that", and hedges.
+4. **No conditions in a sentence where a state can show them.** Show "Off" and its consequence, not
    "If it is off, then ...".
-6. **One reassurance, where loss is feared.** "The files stay." once, beside the action that seems
+5. **One reassurance, where loss is feared.** "The files stay." once, beside the action that seems
    to delete them. Never in a status line.
-7. **The technical name comes second, once a page**, in a subtitle or a label: "Linux sharing
+6. **The technical name comes second, once a page**, in a subtitle or a label: "Linux sharing
    (NFS)". Not in every sentence.
-8. **No idioms, no phrasal verbs where a verb exists**: "start" not "fire up", "find" not "look
-   up", "connect" not "hook up". "Turn on" and "turn off" are the two exceptions (see 11.3).
-9. **Sentence case, full stops on sentences, none on labels.** A fragment is never set as a
-   sentence (section 8 of the design skill still applies).
+7. **No idioms, no phrasal verbs where a verb exists**: "start" not "fire up", "find" not "look
+   up". "Turn on" and "turn off" are the exceptions (see 11.4).
+8. **Sentence case, full stops on sentences, none on labels.**
 
-### 11.3 One word, one meaning
+### 11.4 One word, one meaning
 
 | Use | For | Not |
 | --- | --- | --- |
@@ -1024,18 +1038,18 @@ needs more words to make sense has a layout or picture problem: fix that, not th
 | open | a person or computer reads a folder | access, reach, mount (for a person) |
 | cannot | a fact | could not, is unable to, may not |
 
-### 11.4 Before and after
+### 11.5 Before and after
 
 | Before | After |
 | ------ | ----- |
-| After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | Windows and Mac computers cannot open Films, Music and Photos. The files and settings stay. |
-| Use the same workgroup as your Windows computers. Changing it does not stop shared folders working; some computers may take a while to list the NAS under the new one. | Use the workgroup of your Windows computers. |
-| On, but not running. Shared folders cannot be reached. The SMB service details may say why. | On, but not running. Computers cannot open shared folders. |
-| Saving stopped at "{{step}}". What says Saved is saved; the rest is still changed. | Saving stopped at "{{step}}". Steps marked Saved are saved. |
+| Disk health is read only when you ask. It wakes sleeping disks, which takes a few seconds. | Checking the disk health will wake any disk that is sleeping. |
+| It is on, but stopped. Computers cannot use it. | It is turned on but has stopped, so computers cannot connect to it. |
+| Updates finish when the NAS restarts. Restart it from the power menu of the classic interface. | Restart the NAS to finish installing updates. Use the power menu in the classic interface. |
+| After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | After you apply the changes, Windows and Mac computers cannot open Films, Music and Photos. The files and settings stay. |
 
-### 11.5 How to check
+### 11.6 How to check
 
-Run `node tools/copy-check.mjs`. It reads the English catalogue and lists each string that breaks a
-limit in 11.1 or uses a word that 11.2 or 11.3 rules out, by page area. A new or changed string
-must pass. Read the result before saying a slice is done; then read the screen at 390 px wide and
-cut what it repeats.
+1. Read every changed string on the screen, at 390 px and at desktop width, as the user. Apply
+   11.1 first.
+2. Run `node tools/copy-check.mjs`. It flags filler words and very long text. It cannot tell if a
+   sentence reads well, so a clean result does not mean the copy is done.

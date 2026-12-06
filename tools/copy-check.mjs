@@ -16,7 +16,7 @@ const CATALOGUE = fileURLToPath(
 
 const LIMIT = { sentence: 20, sentences: 2, hint: 15, label: 5 };
 
-// Words that 11.2 and 11.3 rule out, with what to use.
+// Words that 11.3 and 11.4 rule out, with what to use.
 const BANNED = [
   [/\bjust\b/i, "cut it"],
   [/\bsimply\b/i, "cut it"],

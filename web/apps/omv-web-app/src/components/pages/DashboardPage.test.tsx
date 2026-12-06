@@ -49,7 +49,7 @@ describe("the answer", () => {
       expect(answer()).toHaveAccessibleName("No problems found so far."),
     );
     expect(
-      screen.getByText(/Disks report their health only when you ask/),
+      screen.getByText(/Disk health is only checked when you ask/),
     ).toBeInTheDocument();
     expect(needs()).not.toBeInTheDocument();
     // Disk health is read only when the person asks.
@@ -146,9 +146,9 @@ describe("the answer", () => {
     await waitFor(() =>
       expect(answer()).toHaveAccessibleName("Cannot read part of the NAS."),
     );
-    expect(screen.getByText(/^Cannot read the ways in\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Cannot read the services\.$/)).toBeInTheDocument();
     const map = region("Your NAS");
-    expect(map).toHaveTextContent("Cannot read the ways in");
+    expect(map).toHaveTextContent("Cannot read the services");
     // The server's message is text, never markup (UI-2).
     expect(
       within(map)
