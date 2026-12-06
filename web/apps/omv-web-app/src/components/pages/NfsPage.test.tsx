@@ -119,7 +119,7 @@ describe("Linux sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping the versions", async () => {
     const { user } = await page({ enable: false, running: false });
     const line = await screen.findByText(
-      "Off. Linux computers cannot open shared folders.",
+      "Linux computers cannot open shared folders.",
       {},
       LONG,
     );

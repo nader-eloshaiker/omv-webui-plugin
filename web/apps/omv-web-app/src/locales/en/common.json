@@ -780,8 +780,8 @@
       "drivesNone": "Only the system disk",
       "folderCount_one": "{{count}} folder",
       "folderCount_other": "{{count}} folders",
-      "waysOn_one": "{{folders}}, {{count}} way in on",
-      "waysOn_other": "{{folders}}, {{count}} ways in on",
+      "waysOn_one": "{{folders}}, ways in on: {{count}}",
+      "waysOn_other": "{{folders}}, ways in on: {{count}}",
       "sharingNone": "No shared folders",
       "networkUp": "{{name}} at {{speed}}",
       "goTo": "Go to {{part}}",
@@ -1874,7 +1874,7 @@
     "subtitle": "SMB/CIFS",
     "intro": "Share each folder from its own page.",
     "state": {
-      "off": "Off. Windows and Mac computers cannot open shared folders.",
+      "off": "Windows and Mac computers cannot open shared folders.",
       "on": "On.",
       "down": "On, but not running. Computers cannot open shared folders.",
       "downLink": "Open the SMB service details",
@@ -1941,7 +1941,7 @@
     "subtitle": "NFS",
     "intro": "Choose on each folder's page which computers can open it.",
     "state": {
-      "off": "Off. Linux computers cannot open shared folders.",
+      "off": "Linux computers cannot open shared folders.",
       "on": "On.",
       "down": "On, but not running. Computers cannot open shared folders.",
       "downLink": "Open the NFS service details",
@@ -6806,7 +6806,7 @@
     "sshInstead": "For encryption, copy over SSH instead.",
     "sshLink": "Open SSH",
     "state": {
-      "off": "Off. Other computers cannot copy to or from the NAS.",
+      "off": "Other computers cannot copy to or from the NAS.",
       "on": "On.",
       "down": "On, but not running. Other computers cannot copy to or from the NAS.",
       "downLink": "Open System logs",

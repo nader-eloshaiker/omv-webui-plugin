@@ -43,7 +43,7 @@ describe("Windows and Mac sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping every other setting", async () => {
     const { user } = await page("sharesNone");
     const line = await stateLine(
-      "Off. Windows and Mac computers cannot open shared folders.",
+      "Windows and Mac computers cannot open shared folders.",
     );
     expect(line.parentElement).toHaveTextContent("Disabled");
     expect(screen.getByText("Windows and Mac sharing is off.")).toBeVisible();

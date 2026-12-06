@@ -129,7 +129,7 @@ describe("the rsync server tab (9)", () => {
   it("says it is off with no folder offered, and turns it on as a save to the band", async () => {
     const { user } = await tab("servicesNone");
     const line = await screen.findByText(
-      "Off. Other computers cannot copy to or from the NAS.",
+      "Other computers cannot copy to or from the NAS.",
       {},
       LONG,
     );
