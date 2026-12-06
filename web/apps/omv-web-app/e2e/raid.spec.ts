@@ -358,10 +358,10 @@ test("makes a RAID5 bigger with the free disk, only after its name is typed", as
   await expect(bigger).not.toBeChecked();
   await bigger.click();
   await page.getByRole("checkbox", { name: /, \/dev\/sdd$/ }).click();
-  // The summary says, before the button is pressed, that reshaping cannot be undone.
+  // The summary says, before the button is pressed, that growing the array cannot be undone.
   await expect(
     page.getByRole("list", { name: copy.addStorage.summaryLabel }).first(),
-  ).toContainText(/Reshaping .* cannot be undone/);
+  ).toContainText(/md0 grows from .* cannot be undone/);
   const primary = say(copy.raidAdd.primary.bigger, {
     device: "sdd",
     name: "md0",
