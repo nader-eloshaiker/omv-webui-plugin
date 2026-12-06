@@ -47,11 +47,25 @@ const flatten = (node, path, out) => {
   return out;
 };
 
-const plain = (text) =>
-  text
-    .replace(/<(\w+)><\/\1>/g, "X")
-    .replace(/<\/?\w+>/g, "")
-    .replace(/\{\{[^}]+\}\}/g, "X");
+// Text for counting words, never for display. A tag (<fs></fs>, <strong>) becomes a break, a
+// tag with nothing inside it becomes one word, and a placeholder ({{name}}) becomes one word.
+const plain = (text) => {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const close = text[i] === "<" ? text.indexOf(">", i) : -1;
+    if (close === -1) {
+      out += text[i];
+      i += 1;
+      continue;
+    }
+    const tag = text.slice(i + 1, close);
+    const empty = !tag.startsWith("/") && text.startsWith(`</${tag}>`, close + 1);
+    out += empty ? "X" : "";
+    i = empty ? close + 1 + tag.length + 3 : close + 1;
+  }
+  return out.replace(/\{\{[^}]+\}\}/g, "X");
+};
 
 const sentencesOf = (text) =>
   plain(text)
