@@ -1206,7 +1206,7 @@
       "unknown": "Not known",
       "loadFailed": "Cannot read Windows and Mac sharing."
     },
-    "smbOff": "Windows and Mac sharing is off: these computers cannot open any folder.",
+    "smbOff": "Windows and Mac sharing is turned off, so these computers cannot open any folder.",
     "smbOffLink": "Open Windows and Mac sharing",
     "footerLine": "File permissions and advanced Windows and Mac options are in the classic interface.",
     "classicLink": "Shared folders in the classic interface",
@@ -1321,14 +1321,14 @@
       "linux_other": "{{count}} with Linux computers",
       "linuxFirst_one": "{{count}} is shared with Linux computers",
       "linuxFirst_other": "{{count}} are shared with Linux computers",
-      "notShared_one": "{{count}} is not shared",
-      "notShared_other": "{{count}} are not shared",
+      "notShared_one": "{{count}} is not shared with any computer yet",
+      "notShared_other": "{{count}} are not shared with any computer yet",
       "noneShared": "None is shared.",
       "one": {
         "smb": "It is shared with Windows and Mac computers.",
         "linux": "It is shared with Linux computers.",
         "both": "It is shared with Windows, Mac and Linux computers.",
-        "none": "It is not shared."
+        "none": "No computer can open it yet."
       }
     },
     "empty": {
@@ -1380,7 +1380,7 @@
     },
     "rename": {
       "why": "Why can't I rename it?",
-      "body": "The name is its network address, so it cannot change. Add a shared folder for the same folder instead, and move what uses this one."
+      "body": "You cannot rename it, because computers use its name as its network address. Add a new shared folder for the same folder instead."
     },
     "todo": {
       "fsGone": {
@@ -1405,7 +1405,7 @@
       },
       "smbOff": {
         "title": "Windows and Mac sharing off",
-        "body": "It is off for the whole NAS, so computers cannot open this folder."
+        "body": "It is turned off for the whole NAS, so computers cannot open this folder."
       },
       "smbDown": {
         "title": "Windows and Mac sharing stopped"
@@ -1445,7 +1445,7 @@
         "allChange_other": "{{count}} people can read and change files.",
         "allRead_one": "{{count}} person can read files.",
         "allRead_other": "{{count}} people can read files.",
-        "mixed": "Of {{count}} people, {{change}} can change files and {{read}} can read them.",
+        "mixed": "{{change}} of {{count}} people can change files, and {{read}} can only read them.",
         "linuxToo": {
           "network": "Linux computers on <client></client> can too.",
           "one": "The Linux computer at <client></client> can too.",
@@ -1461,14 +1461,14 @@
         "notShared": "No computer can open it.",
         "guests": "Anyone on your network can open it, without a password.",
         "nobody": "It is shared, but nobody has access.",
-        "smbDown": "Windows and Mac computers cannot open it: sharing is stopped.",
-        "smbOff": "Windows and Mac computers cannot open it: sharing is off for the NAS.",
+        "smbDown": "Windows and Mac computers cannot open it, because sharing has stopped.",
+        "smbOff": "Windows and Mac computers cannot open it, because sharing is turned off for the NAS.",
         "broken": {
-          "notMounted": "No computer can open it: its file system <fs></fs> is not mounted.",
-          "fsGone": "No computer can open it: its file system is not set up.",
-          "fsMissing": "No computer can open it: its file system <fs></fs> is missing.",
-          "missing": "No computer can open it: its folder is not on <fs></fs>.",
-          "notDir": "No computer can open it: it points at a file, not a folder."
+          "notMounted": "No computer can open it, because its file system <fs></fs> is not mounted.",
+          "fsGone": "No computer can open it, because its file system is not set up.",
+          "fsMissing": "No computer can open it, because its file system <fs></fs> is missing.",
+          "missing": "No computer can open it, because its folder is not on <fs></fs>.",
+          "notDir": "No computer can open it, because it points at a file, not a folder."
         },
         "unknown": "Unknown state: <code></code>.",
         "pending": "Computers see your changes after you apply them."
@@ -1548,12 +1548,12 @@
         "shareHint": "It opens in File Explorer and Finder.",
         "shareHintOff": "Saving turns on Windows and Mac sharing for the NAS.",
         "disabled": "Turned off in the classic interface.",
-        "stopWarn": "Windows and Mac computers cannot open it after you apply. The files stay.",
-        "notRunning": "Windows and Mac sharing is not running. Computers cannot open it.",
+        "stopWarn": "After you apply, Windows and Mac computers cannot open it. The files stay.",
+        "notRunning": "Windows and Mac sharing is not running, so computers cannot open it.",
         "readonlyHint": "Nobody can change files from Windows or Mac computers.",
         "guest": "Let in anyone on your network without a password",
-        "guestHint": "Use this only for files any visitor can see.",
-        "nasOff": "Windows and Mac sharing is off for the whole NAS.",
+        "guestHint": "Use this only for files that you are happy for any visitor to see.",
+        "nasOff": "Windows and Mac sharing is turned off for the whole NAS.",
         "turnOnNas": "Turn it on for the NAS"
       },
       "nfs": {
@@ -1563,14 +1563,14 @@
         "shareHintOff": "Saving turns on Linux sharing for the NAS.",
         "notShared": "Not shared.",
         "accessFor": "What {{who}} can do",
-        "classicAccess": "Its access is set in the classic interface. Choose one to replace it.",
+        "classicAccess": "Its access was set in the classic interface. Choose an option here to replace it.",
         "remove": "Remove",
         "keep": "Keep",
         "removed": "Removed when you save.",
         "more": "Let in more computers…",
         "notAdd": "Do not add",
         "newEntry": "New: {{who}}",
-        "nasOff": "Linux sharing is off for the whole NAS.",
+        "nasOff": "Linux sharing is turned off for the whole NAS.",
         "turnOnNas": "Turn it on for the NAS"
       },
       "details": {
@@ -1598,7 +1598,7 @@
         "keptComputers": "Computers",
         "keptCut1": "Cannot open",
         "keptCut2": "through it",
-        "filesCaption": "{{folder}} and every file in it are deleted from {{fs}}. {{fs}} stays."
+        "filesCaption": "{{folder}} and every file in it are deleted. The file system {{fs}} stays."
       },
       "save": {
         "region": "Changes not saved",
@@ -1661,7 +1661,7 @@
     "term": {
       "sharedFolder": "A folder on the NAS that other computers can open. You choose who can open it, and how.",
       "smb": "The way Windows and Mac computers open shared folders (SMB). Linux computers can use it too.",
-      "smbService": "It must be on for Windows and Mac computers to open any folder.",
+      "smbService": "It must be turned on for Windows and Mac computers to open any folder.",
       "access": "Access sets who can open this folder and who can change its files.",
       "group": "A group is a set of people. Access given to a group applies to everyone in it.",
       "path": "The folder this shared folder uses, inside its file system."
@@ -1740,7 +1740,7 @@
     "everyone": "Everyone here can read and change files",
     "everyoneLine_one": "This NAS has one person.",
     "everyoneLine_other": "This NAS has {{count}} people.",
-    "readSome": "Everyone can read; some can change",
+    "readSome": "Everyone can read files, and some can change them",
     "readSomeLine": "You choose who can change files.",
     "chosen": "Only the people I choose",
     "chosenLine": "Nobody else can open it.",
@@ -1758,10 +1758,10 @@
     "groupEmpty": "{{group}}: empty",
     "through": "Also gets {{access}} through {{group}}",
     "blockedVia": "Blocked: cannot open it, even through {{group}}",
-    "blockedByGroup": "Blocked by {{group}}, whatever this row says",
+    "blockedByGroup": "Blocked by {{group}}, whatever is set here",
     "asTable": "Show as a table",
     "asRows": "Show as rows",
-    "guestLine": "Guest access is on: anyone on your network can open it, even with No access.",
+    "guestLine": "Guest access is turned on, so anyone on your network can open it, even people set to No access.",
     "guestLink": "Change it under Windows and Mac"
   },
   "folderSmb": {
@@ -2131,7 +2131,7 @@
       "placeholder": "For example: Photos",
       "length": "Use 1 to 80 characters. Non-Latin letters count as two or more.",
       "chars": "A name cannot contain \" \\ / [ ] : | < > + = ; , * ? or start or end with a space.",
-      "dots": "A name cannot start with a full stop or contain two in a row.",
+      "dots": "A name cannot start with a full stop or have two full stops in a row.",
       "reserved": "Windows and Mac sharing keeps {{name}} for itself. Choose another name.",
       "taken": "There is already a shared folder called {{other}}.",
       "empty": "Give the folder a name."
@@ -2145,12 +2145,12 @@
       "taken": "{{other}} already uses this folder.",
       "placeholder": "{{name}}/",
       "placeholderEmpty": "The same as the name",
-      "hint": "A missing folder is made. An existing folder keeps its files and permissions.",
+      "hint": "If the folder does not exist, the NAS makes it. An existing folder keeps its files and permissions.",
       "addHint": "Leave it empty to use the name. An existing folder keeps its files and permissions."
     },
     "sum": {
       "rw": "{{who}} can read and change files. Nobody else can open it.",
-      "ro": "{{who}} can read files, not change them. Nobody else can open it.",
+      "ro": "{{who}} can read files but not change them. Nobody else can open it.",
       "smbOn": "Turns on Windows and Mac sharing for the whole NAS.",
       "guest": "Anyone on your network can open it, without a password.",
       "made": "Makes {{name}} on {{fs}} ({{free}} free).",
@@ -2163,7 +2163,7 @@
       "whole": "It shares all of {{fs}}, with every folder on it.",
       "people_one": "{{count}} person",
       "people_other": "{{count}} people",
-      "rwRo": "{{rw}} can read and change files, {{ro}} can only read them. Nobody else can open it.",
+      "rwRo": "{{rw}} can read and change files, and {{ro}} can only read them. Nobody else can open it.",
       "nobody": "Nobody can open it.",
       "smb": "Windows computers open it at {{windows}}, Macs at {{mac}}.",
       "copyWindows": "Copy the Windows address of {{folder}}",
@@ -2171,7 +2171,7 @@
       "nfsOne": "The computer at {{client}} can open it over NFS, without a password.",
       "nfsOneEmpty": "The computer you name can open it over NFS, without a password.",
       "nfsAny": "Any computer can open it over NFS, without a password.",
-      "nfsReadOnly": "Over NFS it is read only.",
+      "nfsReadOnly": "Over NFS, computers can only read the files.",
       "nfsOn": "Turns on Linux sharing for the whole NAS.",
       "notShared": "No computer can open it. Share it later from its page.",
       "when": "Takes effect when you press {{button}}.",
@@ -2209,23 +2209,23 @@
         "nfsOn": "turn on Linux sharing"
       },
       "stopHere": "Stop here",
-      "stopBody": "<path></path> stays on <fs></fs>. Its changes are pending in the band, where you can undo them.",
+      "stopBody": "<path></path> stays on <fs></fs>. Its changes are not applied yet, and you can undo them at the top of the page.",
       "apply": "Applying the changes failed.",
       "notReady": "The changes are applied, but {{what}}.",
       "unknown": "Cannot tell if “{{step}}” finished.",
-      "unknownBody": "The connection stopped before the NAS answered. Check again to continue from the first step not done.",
+      "unknownBody": "The connection stopped before the NAS answered. Check again to continue from where it stopped.",
       "checkRead": "Cannot check the choices again.",
       "pending": "Other changes became pending: <list></list>.",
       "pendingBody": "Apply or undo them first. Nothing was changed.",
       "hostTooLong": "Windows and Mac sharing cannot be turned on with this NAS name.",
       "nothingDone": "Nothing was changed.",
-      "removeFailed": "The shared folder's record is not removed.",
-      "nfsVersions": "Linux sharing cannot turn on: no NFS version is chosen."
+      "removeFailed": "The shared folder is still in the list.",
+      "nfsVersions": "Linux sharing cannot turn on, because no NFS version is chosen."
     },
     "preflightBody": "Apply or undo them first, so only the new folder's changes are applied.",
-    "alsoBody": "Also pending: <list></list>. These are applied too.",
+    "alsoBody": "Other changes are waiting, and they apply with it: <list></list>.",
     "loading": "Checking what this NAS can share…",
-    "removed": "The shared folder's record is removed. The disk is not changed.",
+    "removed": "The shared folder is removed. Nothing on the disk changed.",
     "toList": "Open Shared folders",
     "tryAgain": "Try again",
     "tryStep": "Try this step again",
@@ -2291,11 +2291,11 @@
       "smbOff": "Creating the folder turns on Windows and Mac sharing for the NAS.",
       "nfsOff": "Creating the folder turns on Linux sharing for the NAS.",
       "nfsUnread": "Cannot read the Linux sharing settings.",
-      "nfsVersions": "Linux sharing is off and has no NFS version chosen. Choose one on its page.",
+      "nfsVersions": "Linux sharing is turned off and has no NFS version chosen. Choose one on its page.",
       "nfsVersionsLink": "Open Linux sharing"
     },
     "nfs": {
-      "space": "Linux sharing cannot use a space in the name or folder. Remove the space, or turn off Linux and media players."
+      "space": "Linux sharing cannot use a space in the name or folder. Remove the space, or stop sharing with Linux computers."
     },
     "pic": {
       "storageNew": "New storage",
@@ -2330,7 +2330,7 @@
   },
   "shareDelete": {
     "title": "Delete this shared folder",
-    "intro": "Removing keeps the files on the disk. Deleting with its files deletes every file in the folder.",
+    "intro": "You can remove the shared folder and keep its files, or delete it together with every file in it.",
     "keep": {
       "open": "Remove, keep the files…",
       "title": "Remove the shared folder {{folder}}?",
@@ -2346,7 +2346,7 @@
       "copyFirst": "Copy the files you need to another place first.",
       "instead": "Remove and keep the files instead",
       "typePrompt": "Type {{folder}} to confirm.",
-      "typeHint": "The button works when the name matches.",
+      "typeHint": "Type the name to turn on the button.",
       "confirm": "Delete folder and files"
     },
     "blocked": {
@@ -2386,15 +2386,15 @@
       "keep": "{{folder}} was not removed.",
       "files": "{{folder}} was not deleted.",
       "partly": "Some files are possibly deleted.",
-      "saveBody": "The shared folder is removed. The change stays pending in the band."
+      "saveBody": "The shared folder is removed, but the change is not applied yet. Apply or undo it at the top of the page."
     },
     "unknown": "Cannot tell if {{folder}} is removed.",
     "checkAgain": "Check again",
     "blockedTitle": "Cannot remove it now",
     "preflightTitle": "Changes are not applied",
-    "preflightBody": "Removing saves its change, and other pending changes apply with it. Apply or undo them first.",
+    "preflightBody": "Other changes are waiting, and they would apply with this one. Apply or undo them first.",
     "saveFailedTitle": "The change is not saved.",
-    "stillThere": "{{folder}} is not removed: it is still in the list."
+    "stillThere": "{{folder}} is still in the list, so it was not removed."
   },
   "account": {
     "title": "Your account",
@@ -4435,7 +4435,7 @@
       "arrayStays": "The array stays. Add storage on it, or delete it on its page.",
       "save": "The array was not saved.",
       "saveAndMount": "The array was not saved, and its file system not mounted.",
-      "saveBody": "The changes wait in the band. The array exists on the disks.",
+      "saveBody": "The array exists on the disks, but the changes are not applied yet. Apply them at the top of the page.",
       "notVerified": "The NAS did not report the array, or its file system, as expected.",
       "fsCreate": "The file system was not created.",
       "clear": "The new array was not cleared.",
@@ -5369,7 +5369,7 @@
       "fsTaken": "{{pool}} already has a file system or volume called {{name}}. Choose another name on the pool's page.",
       "poolStays": "The pool stays. Add a file system on its page.",
       "save": "The pool's settings were not saved.",
-      "saveBody": "The changes stay in the band. The pool exists on its disks.",
+      "saveBody": "The pool exists on its disks, but the changes are not applied yet. Apply them at the top of the page.",
       "notMounted": "{{name}} was created but is not mounted.",
       "notMountedBody": "The pool exists. Its page shows what ZFS reports.",
       "goOnPool": "Go on with the pool alone"
@@ -5715,7 +5715,7 @@
       "task": "Delete snapshot {{snapshot}}",
       "done": "Snapshot <snapshot></snapshot> was deleted.",
       "failed": "Snapshot {{snapshot}} was not deleted.",
-      "goneAnyway": "The snapshot is deleted, but the change was not saved. It waits in the band."
+      "goneAnyway": "The snapshot is deleted, but the change is not applied yet. Apply it at the top of the page."
     },
     "previous": "Previous 50",
     "next": "Next 50"
@@ -5893,7 +5893,7 @@
       "doneTitle": "{{fs}} was deleted.",
       "doneBody": "Its space is free on pool <pool></pool>.",
       "failed": "{{fs}} was not deleted.",
-      "goneAnyway": "The file system is deleted, but the change was not saved. It waits in the band.",
+      "goneAnyway": "The file system is deleted, but the change is not applied yet. Apply it at the top of the page.",
       "unknown": "Cannot tell if {{fs}} was deleted. Refresh to see."
     },
     "pool": {
@@ -5921,7 +5921,7 @@
       "openDisk": "Open disk {{device}}",
       "failed": "Pool {{pool}} was not deleted.",
       "notCleared": "If the pool is gone but its disks still hold its marks, they are wiped before reuse.",
-      "goneAnyway": "The pool is deleted, but the change was not saved. It waits in the band.",
+      "goneAnyway": "The pool is deleted, but the change is not applied yet. Apply it at the top of the page.",
       "unknown": "Cannot tell if pool {{pool}} was deleted. Refresh to see."
     },
     "blocked": {
@@ -6058,7 +6058,7 @@
       "notDeleted": "<name></name> is still on this NAS. Deleting them did not finish.",
       "staleAccess": "Shared folders still list <name></name>, who was deleted: {{folders}}."
     },
-    "savedNote": "Saved and in effect. The email and SSH changes in the band only refresh addresses and keys.",
+    "savedNote": "Saved and in effect. The email and SSH changes waiting at the top of the page only refresh addresses and keys.",
     "addNameNoPage": "This page cannot open: the name matches the address of “Add a person”. Open this person in the classic interface.",
     "action": {
       "details": "saving their details",
@@ -6178,7 +6178,7 @@
       "nextSignIn": "This works from their next sign-in. Ask them to sign out and in again.",
       "sshNow": "SSH sign-in changes when you save, without Apply."
     },
-    "savedNoteAdmin": "Saved; administrator rights work from their next sign-in. The email and SSH changes in the band only refresh addresses and keys."
+    "savedNoteAdmin": "Saved. Administrator rights work from their next sign-in. The email and SSH changes waiting at the top of the page only refresh addresses and keys."
   },
   "systemGroup": {
     "root": "the NAS's superuser group; it also allows SSH sign-in",
@@ -6304,7 +6304,7 @@
       "deleteAgainBody": "Nothing of theirs is kept.",
       "access": "{{name}} is added, but access to {{folders}} is not saved.",
       "stopHere": "Stop here",
-      "stopBody": "<name></name> stays on the NAS and can sign in. Their saved access is pending in the band, where you can undo it.",
+      "stopBody": "<name></name> stays on the NAS and can sign in. Their access is saved but not applied yet, and you can undo it at the top of the page.",
       "apply": "Applying the changes failed.",
       "notAsChosen": "{{name}} is added, but {{what}} is not as you chose.",
       "what": {
@@ -6387,7 +6387,7 @@
       "title": "{{name}} was not deleted.",
       "access": "<name></name> is deleted, but {{folders}} still list them.",
       "accessStop": "Saving access on those folders removes the entry.",
-      "saveBody": "<name></name> is deleted. The change stays pending in the band.",
+      "saveBody": "<name></name> is deleted, but the change is not applied yet. Apply or undo it at the top of the page.",
       "save": "Saving the change failed.",
       "stillThere": "{{name}} is still on this NAS."
     },
@@ -6630,7 +6630,7 @@
       "checkRead": "Cannot check if the name is free.",
       "pending": "Other changes became pending: <list></list>.",
       "pendingBody": "Apply or undo them first. Nothing was changed.",
-      "stopBody": "<group></group> stays on the NAS. Its saved access is pending in the band, where you can undo it.",
+      "stopBody": "<group></group> stays on the NAS. Its access is saved but not applied yet, and you can undo it at the top of the page.",
       "what": {
         "members": "its members",
         "access": "its access to {{folder}}"
@@ -6692,7 +6692,7 @@
       "delete": "<group></group> is empty, but not deleted.",
       "notDeleted": "{{group}} was not deleted.",
       "access": "<group></group> is deleted, but {{folders}} still list it.",
-      "saveBody": "<group></group> is deleted. The change stays pending in the band.",
+      "saveBody": "<group></group> is deleted, but the change is not applied yet. Apply or undo it at the top of the page.",
       "putBack": "The members are not put back."
     },
     "putBack": "Put the members back",
@@ -6703,7 +6703,7 @@
     "preflightBody": "Deleting saves its change, and other pending changes apply with it. Apply or undo them first.",
     "folderAccess": "{{folder}} ({{access}})",
     "putBackDone": "The members of {{group}} are back. It is not deleted.",
-    "stoppedBody": "<group></group> is deleted. What is left stays pending in the band.",
+    "stoppedBody": "<group></group> is deleted. The other changes are not applied yet, and they wait at the top of the page.",
     "deletedAt": "Deleted"
   },
   "homeFolders": {
@@ -6989,7 +6989,7 @@
       "jobTo": "The copy job <job></job> copies into it."
     },
     "fix": {
-      "nfs": "Stop letting every computer in above, then apply.",
+      "nfs": "Stop sharing it with Linux computers above, then apply.",
       "rsyncModule": "Open the rsync server",
       "job": "Open the copy job"
     }

@@ -109,7 +109,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
       ),
     ).toBeVisible();
     expect(section).toHaveTextContent(
-      "Stop letting every computer in above, then apply.",
+      "Stop sharing it with Linux computers above, then apply.",
     );
     expect(section).toHaveTextContent(
       /The copy job .?Media to Backup.? copies into it\./u,

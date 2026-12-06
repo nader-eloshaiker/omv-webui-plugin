@@ -81,7 +81,7 @@ describe("the shared folders list", () => {
     await sharedFolders({ scenario: "sharesSome" });
     const summary = await screen.findByText("3 shared folders.");
     expect(summary.closest("[role=status]")).toHaveTextContent(
-      "3 shared folders. 2 are shared with Windows and Mac computers, 1 is not shared.",
+      "3 shared folders. 2 are shared with Windows and Mac computers, 1 is not shared with any computer yet.",
     );
     expect(screen.getByText(/^Read at /)).toBeInTheDocument();
     const photos = cellsOf(await rowOf("Photos"));

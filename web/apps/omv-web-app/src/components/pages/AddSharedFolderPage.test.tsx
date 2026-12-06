@@ -248,7 +248,7 @@ describe("Add a shared folder", () => {
     });
     await user.click(within(sam).getByRole("radio", { name: "Read only" }));
     expect(summary()).toHaveTextContent(
-      "sam can read files, not change them. Nobody else can open it.",
+      "sam can read files but not change them. Nobody else can open it.",
     );
     await create(user, "Photos");
     expect(
@@ -282,7 +282,7 @@ describe("Add a shared folder", () => {
     expect(summary()).toHaveTextContent(
       "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
     );
-    expect(summary()).toHaveTextContent("Over NFS it is read only.");
+    expect(summary()).toHaveTextContent("Over NFS, computers can only read the files.");
     expect(summary()).toHaveTextContent(
       "Turns on Linux sharing for the whole NAS.",
     );
@@ -433,7 +433,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     await user.click(screen.getByRole("button", { name: "Remove it again" }));
     expect(
       await screen.findByText(
-        "The shared folder's record is removed. The disk is not changed.",
+        "The shared folder is removed. Nothing on the disk changed.",
         {},
         LONG,
       ),
@@ -461,7 +461,7 @@ describe("when adding a shared folder fails (6.6)", () => {
       LONG,
     );
     expect(title.closest("[tabindex='-1']")).toHaveFocus();
-    expect(screen.getByText(/where you can undo them/u)).toBeVisible();
+    expect(screen.getByText(/you can undo them at the top of the page/u)).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
     );
