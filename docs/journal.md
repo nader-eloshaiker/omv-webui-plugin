@@ -889,7 +889,7 @@ The owner reviewed the dashboard re-composed in the new system and rejected the 
 
 The owner chose:
 
-1. **An accent: Cobalt** (hue 258, `#0065da`), from three candidates (Iris, Cobalt, Glacier) compared in Storybook. It means one thing, *do this*: the one primary button in a view, the next step of the worst problem, the current step of a flow, first-steps progress, and the create button of an empty page. At most one filled accent per region. Sky blue keeps links, selection, checked controls and the focus ring. Status, pending, destructive buttons and charts never take the accent.
+1. **An accent: Cobalt** (hue 258, `#0065da`), from three candidates (Iris, Cobalt, Glacier) compared in Storybook. It means one thing, _do this_: the one primary button in a view, the next step of the worst problem, the current step of a flow, first-steps progress, and the create button of an empty page. At most one filled accent per region. Sky blue keeps links, selection, checked controls and the focus ring. Status, pending, destructive buttons and charts never take the accent.
 2. **The dashboard becomes a map of the NAS**: the answer in words with area chips; a short list of what needs you; the map in lanes (disks, storage, shared folders, ways in, network) with status in place and each lane ending in its action; a live strip; first steps beside the NAS's facts. Every region spans the full width or a fixed split, so none can leave a hole.
 3. **Two preferences**: "Show tips" (newcomer tips, which also fade by themselves) and "Animations: Full / Reduced" (on top of the system's reduced-motion setting).
 4. **Create flows say what they do.** "Add a shared folder" and "Add a person" already create and apply in one go; the button names the outcome ("Create Photos") and the summary says it takes effect at once.
@@ -1237,7 +1237,6 @@ exception to the rule, the owner chose the exception: `WebGui.setLocalStorageIte
 disks, keyed by a hash. It is written into UI-4 by name, and the dashboard's test allows that write
 and no other.
 
-
 ## 2026-12-04 — Add storage's erase is confirmed in a dialog (owner)
 
 The owner saw the lab prototypes of Add storage and the file systems list
@@ -1315,3 +1314,5 @@ the owner's correction.
   on my home network" is unavailable and "One computer" is chosen.
 - **The access cards** set people's own rows only. Groups start at No access, and the admin account
   shows only in the table.
+- **The name field's focus** (4): a page reached by a link focuses its title, as every page does, so
+  the name field is focused only when Add a shared folder is opened directly. The app-wide rule wins.

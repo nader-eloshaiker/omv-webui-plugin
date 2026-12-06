@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Phase 3 pages in the production build, under the snippet's headers (UI-1, Trusted Types
 // enforced), on the contract's examples: the dashboard with the set-up checklist, the SSH form saved
-// and applied, the shared-folders table, and a normal user's account. Each page is walked with the
-// keyboard: its controls are reached by Tab in reading order. Any CSP or Trusted Types violation,
-// console error, page error or request to another origin fails a test (support/fixtures.ts).
+// and applied, the shared-folders list with its quick filters, and a normal user's account. Each
+// page is walked with the keyboard: its controls are reached by Tab in reading order. Any CSP or
+// Trusted Types violation, console error, page error or request to another origin fails a test
+// (support/fixtures.ts).
 import type { Locator, Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
@@ -187,7 +188,7 @@ test("an administrator changes an SSH setting by keyboard, saves it and applies 
   await expect(page.getByText(copy.pending.itemMark)).toHaveCount(0);
 });
 
-test("an administrator reads, sorts and searches the shared folders by keyboard", async ({
+test("an administrator reads, filters and searches the shared folders by keyboard", async ({
   page,
   rpc,
 }) => {
@@ -202,26 +203,51 @@ test("an administrator reads, sorts and searches the shared folders by keyboard"
   });
   await expect(table.getByRole("row", { name: /a4share/ })).toBeVisible();
 
+  // The summary first, then the toolbar (Add, search, the quick filters with one stop, the technical
+  // columns), then the row's link and its menu (redesign-shares 2).
   const names = await tabThroughMain(page);
   expectInOrder(names, [
-    copy.sharedFolders.search,
-    /^Add a shared folder/,
-    copy.sharedFolders.col.name,
-    copy.sharedFolders.col.status,
-    // The header's footnote marker follows its words.
-    new RegExp(`^${copy.sharedFolders.col.used}`),
-    copy.sharedFolders.copyPath.replace("{{name}}", "a4share"),
     copy.sharedFolders.refresh,
+    copy.sharedFolders.what,
+    /^Add a shared folder/,
+    copy.sharedFolders.search,
+    new RegExp(`^${copy.sharedFolders.filter.all} ?\\d+$`),
+    copy.sharedFolders.technical,
+    /^Open shared folder \u2068?a4share\u2069?$/,
+    /^Actions for \u2068?a4share\u2069?$/,
   ]);
+  // The quick filters are one stop: only the chosen one is reached.
+  expect(
+    names.filter((n) =>
+      new RegExp(`^${copy.sharedFolders.filter.unreachable}`).test(n),
+    ),
+  ).toEqual([]);
 
-  const status = table.getByRole("button", {
-    name: copy.sharedFolders.col.status,
+  // The arrow keys choose a filter; one with nothing in it says so.
+  const filters = page.getByRole("radiogroup", {
+    name: copy.sharedFolders.filter.label,
   });
-  await pressUntilFocused(page, status);
-  await page.keyboard.press("Enter");
+  const all = filters.getByRole("radio", {
+    name: new RegExp(`^${copy.sharedFolders.filter.all}`),
+  });
+  await pressUntilFocused(page, all);
+  await page.keyboard.press("ArrowRight");
   await expect(
-    table.getByRole("columnheader", { name: copy.sharedFolders.col.status }),
-  ).toHaveAttribute("aria-sort", "ascending");
+    filters.getByRole("radio", {
+      name: new RegExp(`^${copy.sharedFolders.filter.unreachable}`),
+    }),
+  ).toBeFocused();
+  await expect(
+    page.getByText(
+      copy.sharedFolders.noMatch.filter.replace(
+        "{{filter}}",
+        copy.sharedFolders.filter.unreachable,
+      ),
+    ),
+  ).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(all).toHaveAttribute("aria-checked", "true");
+  await expect(table.getByRole("row", { name: /a4share/ })).toBeVisible();
 
   const search = page.getByRole("searchbox", {
     name: copy.sharedFolders.search,
@@ -230,7 +256,7 @@ test("an administrator reads, sorts and searches the shared folders by keyboard"
   await page.keyboard.type("nothing-like-this");
   await expect(
     page.getByText(
-      copy.sharedFolders.filteredEmpty.replace(
+      copy.sharedFolders.noMatch.search.replace(
         "{{search}}",
         "nothing-like-this",
       ),

@@ -175,15 +175,15 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 
 ## Status
 
-| Step                                      | State                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                   |
-| 2. Visual foundation and three directions | done: `f58cedd`                                                                                        |
-| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                             |
-| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                   |
+| Step                                      | State                                                                                                                 |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                  |
+| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                       |
+| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                            |
+| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                  |
 | 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS and shared folders done; users and groups next |
-| 6. Process change                         | in force from now                                                                                      |
-| 7. Remaining domains                      | waiting on 5                                                                                           |
+| 6. Process change                         | in force from now                                                                                                     |
+| 7. Remaining domains                      | waiting on 5                                                                                                          |
 
 Step 5 so far (2026-11-28): after the owner rejected the first reskin, the dashboard, the forms and
 the tables were redesigned in [design/redesign-rethink.md](design/redesign-rethink.md) and

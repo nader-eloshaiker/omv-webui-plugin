@@ -7,9 +7,9 @@
 // A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it, and
 // two shared folders with documentation names are made there (webui-test-src, webui-test-dest), not
-// shared over SMB. The source folder's page lets in the network 192.0.2.0/24 read only over NFS,
-// applied, then stops letting it in, applied (NFS turned on first only when it was off, and off again
-// at the end, through the NFS page). The source folder is offered to the rsync server with a sign-in
+// shared over SMB. The source folder's page lets in the one computer 192.0.2.10 read only over NFS
+// through its save bar, applied, then stops letting it in the same way, applied (NFS turned on first
+// only when it was off, and off again at the end, through the NFS page). The source folder is offered to the rsync server with a sign-in
 // whose password is made for this run and never printed, applied, then no longer offered, applied
 // (the rsync server turned on and off again only when it was off). A local copy job from the source
 // into the destination that also deletes is added through the trial and the typed turn-on, "Only
@@ -40,7 +40,7 @@ const SYSTEM_DISKS = new Set(["sda", "nvme0n1"]);
 // Documentation names and addresses, made and removed by this test only.
 const SRC = "webui-test-src";
 const DEST = "webui-test-dest";
-const NETWORK = "192.0.2.0/24";
+const COMPUTER = "192.0.2.10";
 const SIGN_IN = "webui-test";
 
 /** A sentence as the page writes it: each name inside it isolated (FSI and PDI), which a match ignores. */
@@ -228,25 +228,51 @@ async function rsyncdIsOn(page: Page): Promise<boolean> {
   return turnOff.isVisible();
 }
 
-/** Make a shared folder on the scratch file system, not shared over SMB, from the add page. */
+/**
+ * Make a shared folder on the scratch file system from the add page (redesign-shares 4): everyone here
+ * may open it, and no computer can reach it yet (Windows and Mac turned off, Linux left off).
+ */
 async function addFolder(page: Page, device: string, name: string) {
-  await expect(
-    page.getByRole("button", { name: copy.addShare.continue }),
-  ).toBeVisible({ timeout: 60_000 });
-  const fs = page.getByRole("radio", {
-    name: new RegExp(`^EXT4 on ${device}1 ?`),
+  const nameField = page.getByRole("textbox", {
+    name: new RegExp(`^${copy.addShare.name.label}`),
   });
-  if (!(await fs.isChecked())) {
-    await fs.click();
+  await expect(nameField).toBeVisible({ timeout: 60_000 });
+  await nameField.fill(name);
+  // Several storages are cards; one is stated.
+  const fs = page
+    .getByRole("radiogroup", { name: copy.addShare.where.label })
+    .getByRole("radio", { name: new RegExp(`^EXT4 on ${device}1\\b`) });
+  if ((await fs.count()) > 0) {
+    if (!(await fs.isChecked())) {
+      await fs.click();
+    }
+  } else {
+    await expect(
+      page.getByText(/^Its files are kept on/).first(),
+    ).toContainText(`${device}1`);
   }
   await page
-    .getByRole("textbox", { name: copy.addShare.name.label })
-    .fill(name);
-  await page.getByRole("checkbox", { name: copy.addShare.smb.label }).uncheck();
-  await page.getByRole("button", { name: copy.addShare.continue }).click();
-  await page.getByRole("button", { name: copy.addShare.confirm }).click();
+    .getByRole("radio", { name: new RegExp(`^${copy.shareWho.everyone}`) })
+    .click();
+  const smb = page.getByRole("switch", {
+    name: new RegExp(`^${copy.addShare.how.smb}`),
+  });
+  if (await smb.isChecked()) {
+    await smb.click();
+  }
   await expect(
-    page.getByText(copy.addShare.done.title.replace("{{name}}", name)),
+    page.getByRole("switch", { name: new RegExp(`^${copy.addShare.how.nfs}`) }),
+  ).not.toBeChecked();
+  // The names of this test are documentation names: letters and hyphens only.
+  await page
+    .getByRole("button", {
+      name: new RegExp(`^Create \\u2068?${name}\\u2069?$`),
+    })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: new RegExp(`^\\u2068?${name}\\u2069? is ready$`),
+    }),
   ).toBeVisible({ timeout: 240_000 });
 }
 
@@ -257,9 +283,9 @@ async function deleteFolder(page: Page, name: string) {
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible({
     timeout: 30_000,
   });
-  const files = page.getByRole("button", {
-    name: copy.shareDelete.files.open,
-  });
+  const files = page
+    .getByRole("region", { name: copy.sharedFolder.page.gone.title })
+    .getByRole("button", { name: copy.sharedFolder.page.gone.filesButton });
   await expect(files).toHaveAttribute("aria-disabled", "false", {
     timeout: 30_000,
   });
@@ -487,40 +513,60 @@ test.describe("services on the VM", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: SRC }),
     ).toBeVisible({ timeout: 30_000 });
-    const nfs = page.getByRole("region", { name: copy.folderNfs.title });
-    await expect(nfs.getByText(copy.folderNfs.notShared)).toBeVisible({
-      timeout: 30_000,
+    const nfs = page.getByRole("region", {
+      name: copy.sharedFolder.page.nfs.title,
     });
-    await nfs.getByRole("button", { name: copy.folderNfs.letIn }).click();
-    const form = nfs.getByRole("form", { name: copy.folderNfs.form.titleNew });
-    await form
-      .getByRole("radio", { name: copy.folderNfs.form.network })
-      .click();
-    await form
-      .getByRole("textbox", { name: copy.folderNfs.form.networkField })
-      .fill(NETWORK);
-    await form
-      .getByRole("radio", { name: copy.access.ro, exact: true })
-      .click();
-    await form
-      .getByRole("button", { name: copy.folderNfs.form.letIn, exact: true })
-      .click();
-    const entry = nfs.getByRole("heading", {
-      level: 3,
-      name: /^Computers on /,
+    const share = nfs.getByRole("switch", {
+      name: copy.sharedFolder.page.nfs.share,
     });
-    await expect(entry).toContainText(NETWORK, { timeout: 30_000 });
+    await expect(share).not.toBeChecked({ timeout: 30_000 });
+    await expect(
+      nfs.getByText(copy.sharedFolder.page.nfs.notShared),
+    ).toBeVisible();
+    const bar = page.getByRole("region", {
+      name: copy.sharedFolder.page.save.region,
+    });
+    const save = bar.getByRole("button", {
+      name: /^Save (the change|\d+ changes)$/,
+    });
+    await share.click();
+    const cards = nfs.getByRole("radiogroup", { name: copy.nfsReach.cards });
+    // The NAS's own network is offered first and chosen, when the page can tell it (7.4); its
+    // address is the VM's and is never printed.
+    const home = cards.getByRole("radio", {
+      name: new RegExp(`^${copy.nfsReach.homeNoNetwork}`),
+    });
+    if ((await home.getAttribute("aria-disabled")) !== "true") {
+      await expect(home).toBeChecked();
+    }
+    await cards
+      .getByRole("radio", { name: new RegExp(`^${copy.nfsReach.one}`) })
+      .click();
+    await nfs
+      .getByRole("textbox", { name: copy.folderNfs.form.oneField })
+      .fill(COMPUTER);
+    await nfs
+      .getByRole("radiogroup", { name: copy.nfsReach.access })
+      .getByRole("radio", { name: copy.nfsReach.ro, exact: true })
+      .click();
+    await expect(bar).toContainText("1 change not saved");
+    await save.click();
+    const entry = nfs.getByRole("listitem").filter({ hasText: COMPUTER });
+    await expect(entry.first()).toBeVisible({ timeout: 30_000 });
+    await expect(bar).toHaveCount(0, { timeout: 30_000 });
     expect(seen.calls.filter((c) => c === "NFS.setShare")).toHaveLength(1);
     await applyPending(page);
-    await expect(entry).toContainText(NETWORK);
-    await nfs.getByRole("button", { name: copy.folderNfs.stop.open }).click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: copy.folderNfs.stop.confirm, exact: true })
-      .click();
-    await expect(nfs.getByText(copy.folderNfs.notShared)).toBeVisible({
-      timeout: 30_000,
-    });
+    await expect(entry.first()).toBeVisible();
+    // Stopping is a change of the page, said in the bar, with no dialog.
+    await share.click();
+    await expect(
+      nfs.getByText(copy.sharedFolder.page.nfs.removed).first(),
+    ).toBeVisible();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await save.click();
+    await expect(
+      nfs.getByText(copy.sharedFolder.page.nfs.notShared),
+    ).toBeVisible({ timeout: 30_000 });
     expect(seen.calls.filter((c) => c === "NFS.deleteShare")).toHaveLength(1);
     await applyPending(page);
 

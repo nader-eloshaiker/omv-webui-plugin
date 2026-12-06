@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Phase 3 acceptance on the test VM (docs/07): "sign in, change an SSH setting, apply, watch the task
 // finish, see the new value" against the real backend, then the setting is put back and applied again,
-// so the VM ends as it started; the shared-folders table asks the backend for exactly the page it
-// shows; and a normal user's session has its own account page and nothing an administrator has. Any
-// CSP or Trusted Types report, console error, page error or request to another origin fails a test
-// (support/vmFixtures.ts).
+// so the VM ends as it started; the shared-folders list reads every folder once and pages, filters and
+// searches it in the browser; and a normal user's session has its own account page and nothing an
+// administrator has. Any CSP or Trusted Types report, console error, page error or request to another
+// origin fails a test (support/vmFixtures.ts).
 //
 // Account names, the host name, passwords and folder names come from the env file or the VM and are
 // never printed. Apply is global (it applies every pending change), so the SSH journey runs only when
@@ -172,7 +172,7 @@ test.describe("an administrator", () => {
     await signOut(page, rpcLog);
   });
 
-  test("the shared-folders table asks the backend for exactly the page, order and size it shows", async ({
+  test("the shared-folders list reads every folder once, and pages, filters and searches it here", async ({
     page,
     rpcLog,
     vm,
@@ -185,7 +185,7 @@ test.describe("an administrator", () => {
       search?: unknown;
     }
     const reads: ListParams[] = [];
-    const pages: { params: ListParams; total: number; rows: number }[] = [];
+    let total: number | undefined;
     page.on("request", (request) => {
       if (!request.url().endsWith("/rpc.php")) {
         return;
@@ -209,118 +209,109 @@ test.describe("an administrator", () => {
       ) {
         return;
       }
-      const params = (field(body, "params") ?? {}) as ListParams;
       try {
-        const reply = field(await response.json(), "response");
-        const total = field(reply, "total");
-        const data = field(reply, "data");
-        if (typeof total === "number" && Array.isArray(data)) {
-          pages.push({ params, total, rows: data.length });
+        const count = field(field(await response.json(), "response"), "total");
+        if (typeof count === "number") {
+          total = count;
         }
       } catch {
         // The page closed before the body arrived.
       }
     });
-    const lastPage = () => pages.filter((p) => p.params.limit !== null).at(-1);
+    // The whole list, with all five paging fields (shares design 11.2; redesign-shares 2).
+    const WHOLE = {
+      start: 0,
+      limit: null,
+      sortfield: null,
+      sortdir: null,
+      search: null,
+    };
 
     await signIn(page, vm.admin);
     await openNavGroup(page, "storage");
     await navigation(page)
       .getByRole("link", { name: copy.nav.items.storage["shared-folders"] })
       .click();
-    const table = page.getByRole("table", {
-      name: copy.sharedFolders.tableLabel,
-    });
-    await expect(table).toBeVisible();
-
-    // The first page, as the stock page sorts it, and a second read of every folder for the count.
-    await expect
-      .poll(() => lastPage()?.params)
-      .toEqual({
-        start: 0,
-        limit: 25,
-        sortfield: "name",
-        sortdir: "asc",
-      });
-    // The whole list, for the roll-up, with all five paging fields (shares design 11.2).
-    expect(reads).toContainEqual({
-      start: 0,
-      limit: null,
-      sortfield: null,
-      sortdir: null,
-      search: null,
-    });
-    const first = lastPage();
-    if (first === undefined) {
-      throw new Error("The table's first page was not read.");
+    await expect.poll(() => total, { timeout: 30_000 }).toBeDefined();
+    expect(reads.length).toBeGreaterThan(0);
+    // Every read is of the whole list: paging, the filters and the search are done here.
+    for (const read of reads) {
+      expect(read).toEqual(WHOLE);
     }
+    const count = total ?? 0;
     test.info().annotations.push({
       type: "shared folders on the VM",
-      description: String(first.total),
+      description: String(count),
     });
-    if (first.total === 0) {
-      await expect(page.getByText(copy.sharedFolders.empty)).toBeVisible();
-    } else {
-      // The rows and the range on screen are the backend's page, exactly.
-      await expect(table.locator("tbody tr")).toHaveCount(first.rows);
+    if (count === 0) {
       await expect(
-        page.getByText(
-          copy.table.range
-            .replace("{{from}}", "1")
-            .replace("{{to}}", String(Math.min(25, first.total)))
-            .replace("{{total}}", String(first.total)),
-          { exact: true },
-        ),
+        page.getByText(copy.sharedFolders.empty.title),
       ).toBeVisible();
-
-      // A header sorts on the server, from the first page.
-      await table
-        .getByRole("button", { name: copy.sharedFolders.col.status })
-        .click();
-      await expect
-        .poll(() => lastPage()?.params)
-        .toEqual({ start: 0, limit: 25, sortfield: "status", sortdir: "asc" });
-      await table
-        .getByRole("button", { name: copy.sharedFolders.col.status })
-        .click();
-      await expect
-        .poll(() => lastPage()?.params)
-        .toEqual({ start: 0, limit: 25, sortfield: "status", sortdir: "desc" });
-
-      // Ten rows a page: the size goes to the backend, and the table shows that many at most.
-      await page.getByRole("combobox", { name: copy.table.pageSize }).click();
-      await page.getByRole("option", { name: "10", exact: true }).click();
-      await expect
-        .poll(() => lastPage()?.params)
-        .toEqual({ start: 0, limit: 10, sortfield: "status", sortdir: "desc" });
-      await expect(table.locator("tbody tr")).toHaveCount(
-        Math.min(10, first.total),
-      );
-      if (first.total > 10) {
+    } else {
+      const table = page.getByRole("table", {
+        name: copy.sharedFolders.tableLabel,
+      });
+      const folders = table.getByRole("link", {
+        name: /^Open shared folder /,
+      });
+      await expect(folders.first()).toBeVisible({ timeout: 30_000 });
+      // The summary answers first, from the same list.
+      await expect(
+        page
+          .getByRole("status")
+          .filter({ hasText: /shared folders?\b/ })
+          .first(),
+      ).toBeVisible();
+      // 25 a page; a folder whose address is not a UUID has no link, so at most that many.
+      expect(await folders.count()).toBeLessThanOrEqual(Math.min(25, count));
+      if (count > 10) {
+        await expect(
+          page.getByText(
+            copy.table.range
+              .replace("{{from}}", "1")
+              .replace("{{to}}", String(Math.min(25, count)))
+              .replace("{{total}}", String(count)),
+            { exact: true },
+          ),
+        ).toBeVisible();
+        // Ten rows a page, in the browser: no read asks for a page.
+        const before = reads.length;
+        await page.getByRole("combobox", { name: copy.table.pageSize }).click();
+        await page.getByRole("option", { name: "10", exact: true }).click();
+        await expect.poll(() => folders.count()).toBeLessThanOrEqual(10);
         await page.getByRole("button", { name: copy.table.next }).click();
-        await expect
-          .poll(() => lastPage()?.params)
-          .toMatchObject({ start: 10, limit: 10 });
+        for (const read of reads.slice(before)) {
+          expect(read).toEqual(WHOLE);
+        }
       }
 
-      // A search the backend cannot match: sent once, from the first page, and shown as such.
+      // The quick filters count the whole list; "All" holds every folder.
+      const filters = page.getByRole("radiogroup", {
+        name: copy.sharedFolders.filter.label,
+      });
+      await expect(
+        filters.getByRole("radio", {
+          name: new RegExp(`^${copy.sharedFolders.filter.all}\\s*${count}$`),
+        }),
+      ).toHaveAttribute("aria-checked", "true");
+
+      // A search nothing matches: said as such, and nothing is asked of the backend for it.
+      const before = reads.length;
       const search = page.getByRole("searchbox", {
         name: copy.sharedFolders.search,
       });
       await search.fill("zz-no-folder-is-called-this");
       await expect(
         page.getByText(
-          copy.sharedFolders.filteredEmpty.replace(
+          copy.sharedFolders.noMatch.search.replace(
             "{{search}}",
             "zz-no-folder-is-called-this",
           ),
         ),
       ).toBeVisible();
-      expect(lastPage()?.params).toMatchObject({
-        start: 0,
-        search: "zz-no-folder-is-called-this",
-      });
-      expect(lastPage()?.total).toBe(0);
+      for (const read of reads.slice(before)) {
+        expect(read).toEqual(WHOLE);
+      }
     }
     // Nothing but reads (UI-4).
     expect(
