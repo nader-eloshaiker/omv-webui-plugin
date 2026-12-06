@@ -78,9 +78,7 @@ describe("Storage > RAID", () => {
     ).toBeVisible();
     // Nothing polls an idle NAS.
     expect(
-      screen.queryByText(
-        "Updated every 30 seconds while an array is synchronising, rebuilding or being checked.",
-      ),
+      screen.queryByText("Updated every 30 seconds while an array is busy."),
     ).toBeNull();
     expect(
       seenCalls.filter((c) => c.call.startsWith("MdMgmt.") && c.background),
@@ -107,7 +105,7 @@ describe("Storage > RAID", () => {
     expect(summary()).toHaveTextContent("1 array. md0 has a failed disk.");
     expect(t).toHaveTextContent("Critical");
     expect(t).toHaveTextContent(
-      "A disk is missing or has failed. If one more fails, its files are lost. Replace the disk.",
+      "A disk is missing or failed. If one more fails, the files are lost.",
     );
     // No storage is offered on an array short of a disk (9.3).
     expect(
@@ -135,7 +133,7 @@ describe("Storage > RAID", () => {
       expect.stringMatching(/^\d+%, about /),
     );
     expect(t).toHaveTextContent(
-      "Synchronising its disks. Its files can be used, but it is not fully protected until this ends.",
+      "Synchronising its disks. Not fully protected until this ends.",
     );
     expect(t).toHaveTextContent("Warning");
     // Busy, not a problem: the summary does not say it needs the reader.
@@ -143,9 +141,7 @@ describe("Storage > RAID", () => {
       /^1 array\. md0 is synchronising its disks, \d+% done\.$/,
     );
     expect(
-      screen.getByText(
-        "Updated every 30 seconds while an array is synchronising, rebuilding or being checked.",
-      ),
+      screen.getByText("Updated every 30 seconds while an array is busy."),
     ).toBeVisible();
   });
 
@@ -161,20 +157,16 @@ describe("Storage > RAID", () => {
       LONG,
     );
     expect(t).toHaveTextContent(
-      "Being reshaped to use the added disks. Do not turn off the NAS until this ends.",
+      "Growing onto the added disks. Do not turn off the NAS until this ends.",
     );
   });
 
   it("draws two disks joining when there is no array yet, with Create array", async () => {
     await list("admin");
     expect(
-      await screen.findByText("There are no RAID arrays yet.", {}, LONG),
+      await screen.findByText("There are no RAID arrays.", {}, LONG),
     ).toBeVisible();
-    expect(
-      screen.getByText(
-        "An array combines disks so the NAS keeps working when one fails.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("An array needs two or more disks.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Create array" })).toHaveAttribute(
       "href",
       "/ui/storage/md/create",
@@ -189,7 +181,7 @@ describe("Storage > RAID", () => {
   it("shows a failed read as an error, not as no arrays", async () => {
     await list("raidReadFails");
     expect(
-      await screen.findByText("Could not read the RAID arrays.", {}, LONG),
+      await screen.findByText("Cannot read the RAID arrays.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText(/mdadm --detail --scan/)).toBeVisible();
     expect(screen.queryByText(/There are no RAID arrays yet/)).toBeNull();
@@ -199,7 +191,7 @@ describe("Storage > RAID", () => {
     await list("raidNoPlugin");
     expect(
       await screen.findByText(
-        "RAID needs the openmediavault-md plugin, which is not installed on this NAS.",
+        "RAID needs the openmediavault-md plugin.",
         {},
         LONG,
       ),
@@ -218,9 +210,7 @@ describe("Storage > RAID", () => {
     expect(t).not.toHaveTextContent("otherpc");
     expect(t.querySelector("img")).toBeNull();
     // An array whose device file is not /dev/mdN has no page.
-    expect(t).toHaveTextContent(
-      "This page cannot open this array. Manage it in the classic interface.",
-    );
+    expect(t).toHaveTextContent("Manage this array in the classic interface.");
     expect(
       within(t).queryByRole("link", { name: "Open RAID /dev/md/media" }),
     ).toBeNull();
@@ -231,15 +221,11 @@ describe("Storage > RAID", () => {
     const t = await table();
     await waitFor(
       () =>
-        expect(t).toHaveTextContent(
-          "Its state is “clean, frobnicating”, which this page does not recognise.",
-        ),
+        expect(t).toHaveTextContent("Unknown state: “clean, frobnicating”."),
       LONG,
     );
     expect(t).toHaveTextContent("Unknown");
-    expect(summary()).toHaveTextContent(
-      "The state of md0 is not one this page recognises.",
-    );
+    expect(summary()).toHaveTextContent("md0 has an unknown state.");
   });
 
   it("lists twenty arrays without paging, the busy one first", async () => {

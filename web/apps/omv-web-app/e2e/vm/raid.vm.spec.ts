@@ -442,9 +442,7 @@ test.describe("RAID on the VM", () => {
       page.getByRole("button", { name: copy.raidDelete.open }),
     ).toHaveAttribute("aria-disabled", "true");
     await expect(
-      page.getByText(
-        /It holds the file system .*, which is set up on this NAS\./,
-      ),
+      page.getByText(/It holds the file system .*, which is in use\./),
     ).toBeVisible();
 
     // 4. Add a spare.

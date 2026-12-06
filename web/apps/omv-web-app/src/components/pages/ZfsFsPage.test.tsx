@@ -39,7 +39,7 @@ describe("a file system's page (4.3)", () => {
       screen.getByText(/^ZFS file system on tank, .* used$/),
     ).toBeVisible();
     expect(
-      await screen.findByText("Nothing uses this file system yet.", {}, LONG),
+      await screen.findByText("Nothing uses this file system.", {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("FsTab.getByFsName");
     // Its every property is read only on the reader's press.
@@ -183,11 +183,7 @@ describe("settings (4.4)", () => {
     await user.type(field, "1");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
-      await screen.findByText(
-        /It already holds .*\. Choose a limit above that/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/It holds .*\. Choose a larger limit/, {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("Zfs.setProperties");
   });
@@ -269,11 +265,7 @@ describe("deleting a file system, then the pool (9)", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      await within(dialog).findByText(
-        /an undo cannot bring back what was deleted/,
-        {},
-        LONG,
-      ),
+      await within(dialog).findByText(/undo cannot bring it back/, {}, LONG),
     ).toBeVisible();
     expect(
       within(dialog).queryByRole("button", { name: "Delete file system" }),

@@ -113,9 +113,7 @@ describe("creating an array", () => {
       /Makes a parity array with about 16\.0\sGiB you can use\./,
     );
     expect(summary()).toHaveTextContent("Keeps working if 1 disk fails.");
-    expect(
-      primary("Erase 3 disks and create parity array"),
-    ).toBeInTheDocument();
+    expect(primary("Wipe 3 disks and create parity array")).toBeInTheDocument();
     // Reading only: getCandidates, never a change.
     expect(callNames()).toContain("MdMgmt.getCandidates");
     expect(callNames()).not.toContain("MdMgmt.create");
@@ -152,7 +150,7 @@ describe("creating an array", () => {
     await tick(user, "/dev/sdb", "/dev/sdc");
     await user.click(level("Stripe, no protection RAID0"));
     expect(summary()).toHaveTextContent(
-      "If any disk fails, everything on all of them is lost.",
+      "If one disk fails, all files are lost.",
     );
     // A stripe has nothing to synchronise (the line leaves with its exit motion).
     await waitFor(() =>
@@ -160,7 +158,7 @@ describe("creating an array", () => {
     );
     await leaveEmpty(user);
     expect(summary()).toHaveTextContent(/Leaves it empty/);
-    await user.click(primary("Erase 2 disks and create stripe"));
+    await user.click(primary("Wipe 2 disks and create stripe"));
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveAccessibleName("Erase 2 disks?");
     expect(dialog).toHaveTextContent(
@@ -172,7 +170,7 @@ describe("creating an array", () => {
       ).toHaveFocus(),
     );
     const button = within(dialog).getByRole("button", {
-      name: "Erase 2 disks and create stripe",
+      name: "Wipe 2 disks and create stripe",
     });
     expect(button).toHaveAttribute("aria-disabled", "true");
     const field = within(dialog).getByRole("textbox", {
@@ -196,7 +194,7 @@ describe("creating an array", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /It has no protection: if one disk fails, everything on it is lost\./,
+        /No protection: if one disk fails, all files are lost\./,
       ),
     ).toBeVisible();
     const sent = calls("MdMgmt.create")[0]?.params as {
@@ -236,12 +234,12 @@ describe("creating an array", () => {
       /Makes a mirror with about 8\.0\sGiB you can use\./,
     );
     expect(summary()).toHaveTextContent(
-      "Then synchronises its disks, which takes hours. Its files can be used meanwhile.",
+      "Then synchronises its disks, which takes hours. You can use it meanwhile.",
     );
     expect(summary()).toHaveTextContent(
-      "Formats it as Standard (EXT4) and mounts it, so shared folders can use it at once.",
+      "Formats it as Standard (EXT4) and mounts it for shared folders.",
     );
-    await confirm(user, "Erase 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
     // The run happens in place: the questions stay, read only.
     expect(
       await screen.findByRole("heading", {
@@ -287,9 +285,7 @@ describe("creating an array", () => {
       await screen.findByText("Some changes are not applied yet", {}, LONG),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        "Apply or undo them before you create an array, so that only these changes are applied at the end.",
-      ),
+      screen.getByText("Apply or undo them before you create an array."),
     ).toBeVisible();
     // The form is not shown, so no disk can be chosen.
     expect(screen.queryByRole("checkbox", { name: /\/dev\/sdb$/ })).toBeNull();
@@ -300,14 +296,14 @@ describe("creating an array", () => {
     const { user } = await create("raidCreateFails");
     await tick(user, "/dev/sdb", "/dev/sdc");
     await leaveEmpty(user);
-    await confirm(user, "Erase 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
     const failure = await screen.findByRole("alert", {}, LONG);
     await waitFor(
       () => expect(failure).toHaveTextContent("The array was not created."),
       LONG,
     );
     expect(failure).toHaveTextContent(
-      "The disks may now carry parts of an unfinished array.",
+      "The disks can hold parts of an unfinished array.",
     );
     expect(failure).toHaveTextContent("Device or resource busy");
     expect(calls("MdMgmt.create")).toHaveLength(1);
@@ -316,7 +312,7 @@ describe("creating an array", () => {
   it("quick-wipes a new array that shows an earlier array's file system, then goes on", async () => {
     const { user } = await create("raidLeftoverFs");
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Erase 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
     expect(
       await screen.findByRole(
         "heading",
@@ -347,12 +343,12 @@ describe("creating an array", () => {
       },
     });
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Erase 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
     const failure = await screen.findByRole("alert", {}, { timeout: 40000 });
     await waitFor(() =>
-      expect(failure).toHaveTextContent("The new array could not be cleared."),
+      expect(failure).toHaveTextContent("The new array was not cleared."),
     );
-    expect(failure).toHaveTextContent("Nothing else was erased.");
+    expect(failure).toHaveTextContent("Nothing else was wiped.");
     expect(failure).toHaveTextContent("wipefs -a /dev/md0");
     expect(
       within(failure)

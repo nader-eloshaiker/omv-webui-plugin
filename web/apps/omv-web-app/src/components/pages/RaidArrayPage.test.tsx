@@ -89,7 +89,7 @@ describe("an array's page", () => {
       await page(address);
       expect(
         await screen.findByText(
-          "There is no array with this name on this NAS. It may have been deleted, or have a new name after a restart.",
+          "No array has this name. It was deleted, or a restart changed its name.",
           {},
           LONG,
         ),
@@ -146,7 +146,7 @@ describe("an array's page", () => {
     ).toBeNull();
     expect(
       screen.getByText(
-        "The array is already missing a disk. Taking out another would leave it without protection, or destroy it.",
+        "The array is already missing a disk. Taking out another can lose all files.",
       ),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Take sdb out…" }));
@@ -156,9 +156,7 @@ describe("an array's page", () => {
       { name: "Take /dev/sdb out of RAID /dev/md0?" },
       LONG,
     );
-    expect(dialog).toHaveTextContent(
-      "It has failed and holds no part of the working array, so nothing is lost.",
-    );
+    expect(dialog).toHaveTextContent("It has failed, so nothing is lost.");
     // A failed disk is not among the array's disks with a size: no stray ", ." where it would be.
     expect(dialog).toHaveTextContent(
       "serial number EXAMPLE-SERIAL-0003. Failed.",
@@ -200,7 +198,7 @@ describe("an array's page", () => {
       LONG,
     );
     expect(dialog).toHaveTextContent(
-      "The array then runs without that disk and loses protection. It cannot lose another disk.",
+      "The array loses protection. It cannot lose another disk.",
     );
     const confirm = within(dialog).getByRole("button", {
       name: "Take disk out",
@@ -241,21 +239,19 @@ describe("an array's page", () => {
     await waitFor(() => expect(t).toHaveTextContent("Not known"), LONG);
     expect(within(t).queryByRole("button", { name: /^Take / })).toBeNull();
     expect(
-      screen.getAllByText(
-        "Could not tell what each disk is doing, so this cannot be done now.",
-      ).length,
+      screen.getAllByText("Cannot read the disk roles, so this cannot be done.")
+        .length,
     ).toBeGreaterThan(0);
   });
 
   it("makes every change unavailable while the state cannot be read", async () => {
     await page("md0", "raidStateFalse");
     expect(
-      await screen.findAllByText("Could not read its state.", {}, LONG),
+      await screen.findAllByText("Cannot read its state.", {}, LONG),
     ).not.toHaveLength(0);
     expect(
-      screen.getAllByText(
-        "Its state could not be read, so it cannot be changed now.",
-      ).length,
+      screen.getAllByText("Cannot read its state, so it cannot be changed.")
+        .length,
     ).toBeGreaterThan(0);
     const t = await disks();
     expect(within(t).queryByRole("button", { name: /^Take / })).toBeNull();
@@ -271,9 +267,7 @@ describe("an array's page", () => {
       { name: "Check RAID /dev/md0?" },
       LONG,
     );
-    expect(dialog).toHaveTextContent(
-      "The disks are woken and kept busy until it ends.",
-    );
+    expect(dialog).toHaveTextContent("It takes hours and keeps the disks busy");
     await user.click(
       within(dialog).getByRole("button", { name: "Start checking" }),
     );
@@ -318,9 +312,7 @@ describe("an array's page", () => {
     );
     expect(
       document.getElementById(button.getAttribute("aria-describedby") ?? ""),
-    ).toHaveTextContent(
-      "It holds the file system array, which is set up on this NAS.",
-    );
+    ).toHaveTextContent("It holds the file system array, which is in use.");
     expect(callNames()).not.toContain("MdMgmt.delete");
   });
 
@@ -343,9 +335,7 @@ describe("an array's page", () => {
       LONG,
     );
     await waitFor(() =>
-      expect(dialog).toHaveTextContent(
-        "Everything stored on this array is lost, and the array cannot be put back together.",
-      ),
+      expect(dialog).toHaveTextContent("Everything on this array is lost."),
     );
     expect(dialog).toHaveTextContent("/dev/sdb");
     expect(dialog).toHaveTextContent("/dev/sdc");

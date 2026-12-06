@@ -107,7 +107,7 @@ describe("creating a pool", () => {
     const { user } = await create("zfsLeftover");
     await tick(user, "/dev/sde", "/dev/sdb", "/dev/sdc", "/dev/sdd");
     expect(layout("Double parity RAID-Z2")).toBeChecked();
-    await user.click(primary("Erase 4 disks and create pool"));
+    await user.click(primary("Wipe 4 disks and create pool"));
     const dialog = await screen.findByRole("alertdialog");
     expect(
       within(dialog).getByRole("textbox", {
@@ -122,18 +122,18 @@ describe("creating a pool", () => {
     const name = screen.getByRole("textbox", { name: "Pool name" });
     await user.clear(name);
     await user.type(name, "mirror1");
-    await user.click(primary("Erase 2 disks and create pool"));
+    await user.click(primary("Wipe 2 disks and create pool"));
     expect(
       (
         await screen.findAllByText(
-          "mirror1 is a word ZFS keeps for itself. Choose another name.",
+          "ZFS keeps mirror1 for itself. Choose another name.",
         )
       ).length,
     ).toBeGreaterThan(0);
     await user.clear(name);
     await user.type(name, "srv");
     expect(
-      (await screen.findAllByText(/srv is a folder the system uses/)).length,
+      (await screen.findAllByText(/The system uses the folder \/srv\./)).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole("alertdialog")).toBeNull();
   });
@@ -141,7 +141,7 @@ describe("creating a pool", () => {
   it("creates a mirror named pool1 with the file system data at one checkpoint, after every device typed", async () => {
     const { user } = await create();
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Erase 2 disks and create pool", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create pool", "/dev/sdb /dev/sdc");
     expect(
       await screen.findByRole("heading", { name: "pool1 is ready" }, RUN),
     ).toBeVisible();
@@ -171,7 +171,7 @@ describe("creating a pool", () => {
     const { user } = await create();
     await tick(user, "/dev/sdb");
     await user.click(layout("Stripe, no protection"));
-    await user.click(primary("Erase 1 disk and create pool"));
+    await user.click(primary("Wipe 1 disk and create pool"));
     const dialog = await screen.findByRole("alertdialog");
     expect(
       within(dialog).getByText("This pool has no protection"),
@@ -184,11 +184,13 @@ describe("creating a pool", () => {
   it("says the disks may have changed after a refused create, and chooses again", async () => {
     const { user } = await create("zfsCreateFails");
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Erase 2 disks and create pool", "/dev/sdb /dev/sdc");
+    await confirm(user, "Wipe 2 disks and create pool", "/dev/sdb /dev/sdc");
     expect(
       await screen.findByText("The pool was not created.", {}, RUN),
     ).toBeVisible();
-    expect(screen.getByText(/the disks may have been changed/)).toBeVisible();
+    expect(
+      screen.getByText(/ZFS can change the disks even when it refuses/),
+    ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Change choices" }));
     // Read again: the disks the refused create touched are now offered only to erase.
     const reuse = await screen.findByRole(
@@ -285,10 +287,10 @@ describe("replacing a disk (Flow F)", () => {
     );
     await user.click(within(news).getAllByRole("radio")[0] as HTMLElement);
     const button = screen.getByRole("button", {
-      name: new RegExp(`^Erase sd[a-z]+ and replace ${escape(old)}$`),
+      name: new RegExp(`^Wipe sd[a-z]+ and replace ${escape(old)}$`),
     });
-    const device = /^Erase (\S+) and/.exec(button.textContent ?? "")?.[1] ?? "";
-    const label = `Erase ${device} and replace ${old}`;
+    const device = /^Wipe (\S+) and/.exec(button.textContent ?? "")?.[1] ?? "";
+    const label = `Wipe ${device} and replace ${old}`;
     await user.click(button);
     const dialog = await screen.findByRole("alertdialog");
     const prompt = within(dialog).getByRole("textbox", {
