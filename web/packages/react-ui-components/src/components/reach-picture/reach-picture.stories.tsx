@@ -64,9 +64,12 @@ const meta = {
     people: THREE,
   },
   decorators: [
-    // A phone's width holds the plate, as a page at 390px does.
+    // A phone's width holds the plate, as a page at 390px does. The add rail has no plate: the
+    // drawing stands at the rail's own width with nothing round it.
     (Story, { parameters }) =>
-      parameters.phone ? (
+      parameters.rail ? (
+        <div className="w-[25rem]">{Story()}</div>
+      ) : parameters.phone ? (
         <Phone>
           <Plate>{Story()}</Plate>
         </Phone>
@@ -273,6 +276,30 @@ export const SmallInTheAddRail: Story = {
   decorators: [
     (Story) => <div className="w-full max-w-[25rem]">{Story()}</div>,
   ],
+};
+
+/**
+ * In the add rail at a 1280px page: 25rem wide, with no plate or padding round it. The storage's name
+ * is cut short to the room it has before the drawing's left edge, never past it.
+ */
+export const SmallAtTheRailWidth: Story = {
+  args: {
+    size: "small",
+    storage: { name: "EXT4 on /dev/sda1", line: "7.8 GiB free" },
+    folder: { name: "Its name", state: "new" },
+    smb: { label: "Windows, Mac", state: "used" },
+    nfs: { label: "Linux, players", state: "notUsed" },
+    people: {
+      avatars: [
+        { id: "alex", initials: "al" },
+        { id: "robin", initials: "ro" },
+        { id: "sam", initials: "sa" },
+      ],
+      label: "3 people",
+    },
+    peopleRead: true,
+  },
+  parameters: { rail: true },
 };
 
 /** Before the form has a drive or a name: both dashed, the words in the placeholder ink. */

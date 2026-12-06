@@ -178,6 +178,12 @@ interface Layout {
    * its cut they would sit on the folder's words.
    */
   nfsBreakUnder: boolean;
+  /**
+   * How far, in the drawing's units, words may run past its left and right edges: the large sizes
+   * stand on a plate with 16px of padding round them, the add rail's small size has none. Every word
+   * is cut short to the room it has inside that.
+   */
+  bleed: number;
   svgClass: string;
 }
 
@@ -214,6 +220,7 @@ const ROW: Layout = {
   room: { storage: 96, folder: 100, storageLine: 112, folderLine: 84 },
   wrapFolderLine: 16,
   nfsBreakUnder: true,
+  bleed: 16,
   svgClass: "max-w-[30rem]",
 };
 
@@ -272,6 +279,7 @@ const SMALL: Layout = {
   },
   wrapFolderLine: Infinity,
   nfsBreakUnder: false,
+  bleed: 0,
   svgClass: "max-w-[26.25rem]",
 };
 
@@ -584,7 +592,28 @@ function useFitted(
   return [ref, fit(text, max)];
 }
 
-/** One line of words in the drawing. A name or a fact with `room` is cut short to fit it. */
+/** The drawing's width and how far words may run past its edges (`Layout.bleed`). */
+const EdgeContext = React.createContext({ w: Infinity, bleed: 0 });
+
+/** The most a word anchored at `x` may be wide and still end inside the drawing's edges. */
+function edgeRoom(
+  x: number,
+  anchor: "start" | "middle" | "end",
+  edge: { w: number; bleed: number },
+): number {
+  const left = x + edge.bleed;
+  const right = edge.w + edge.bleed - x;
+  return anchor === "middle"
+    ? 2 * Math.min(left, right)
+    : anchor === "start"
+      ? right
+      : left;
+}
+
+/**
+ * One line of words in the drawing, cut short to `room` and to the room it has before the drawing's
+ * edge.
+ */
 function Words({
   at: point,
   anchor = "middle",
@@ -602,7 +631,12 @@ function Words({
   chars?: number;
   children: string;
 }) {
-  const [ref, shown] = useFitted(children, chars, room);
+  const edge = React.use(EdgeContext);
+  const [ref, shown] = useFitted(
+    children,
+    chars,
+    Math.min(room, edgeRoom(point.x, anchor, edge)),
+  );
   return (
     <text
       ref={ref}
@@ -877,205 +911,211 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
         : `${draw(p.fs)} ${join(p.nfs)} ${join(p.nfsPeople)}`;
 
   const peopleLabelY = pp.y + l.peopleGap(people.guest === true);
+  const edge = { w: l.w, bleed: l.bleed };
 
   return (
-    <svg
-      viewBox={`0 0 ${String(l.w)} ${String(l.h)}`}
-      data-orient={l.orient}
-      focusable="false"
-      className={cn(
-        "mx-auto block h-auto w-full overflow-visible font-sans",
-        l.svgClass,
-      )}
-    >
-      <g className={after}>
-        <Line
-          d={draw(p.smb)}
-          on={!cut && smb.state !== "notUsed" && smb.state !== "offForNas"}
-          pending={smb.state === "pending"}
-        />
-        <Line
-          d={draw(p.smbPeople)}
-          on={!cut && reaches(smb) && anyone}
-          pending={smb.state === "pending" || people.pending === true}
-        />
-        <Line
-          d={draw(p.nfs)}
-          on={!cut && nfs.state !== "notUsed" && nfs.state !== "offForNas"}
-          pending={nfs.state === "pending"}
-          index={1}
-        />
-        <Line
-          d={draw(p.nfsPeople)}
-          on={!cut && reaches(nfs) && anyone}
-          pending={nfs.state === "pending" || people.pending === true}
-          index={1}
-        />
-      </g>
-      <Line d={draw(p.fs)} on={!cut && storageState === "present"} />
-      {lightPath === null ? null : (
-        <path
-          ref={light}
-          data-part="light"
-          d={lightPath}
-          pathLength={1}
-          className="fill-none stroke-trace stroke-4 opacity-0 [stroke-dasharray:0.14_1] [stroke-dashoffset:0.14] [stroke-linecap:round]"
-        />
-      )}
-
-      <Node
-        box={sb}
-        icon="file-system"
-        state={
-          storageState === "present"
-            ? "on"
-            : storageState === "new"
-              ? "new"
-              : "off"
-        }
-      />
-      <Words
-        at={sName}
-        anchor={sName.anchor}
-        className={cn(l.type.label, "font-semibold")}
-        tone={storageState === "new" ? "placeholder" : "plain"}
-        chars={l.fit.storage}
-        room={l.room.storage}
+    <EdgeContext value={edge}>
+      <svg
+        viewBox={`0 0 ${String(l.w)} ${String(l.h)}`}
+        data-orient={l.orient}
+        focusable="false"
+        className={cn(
+          "mx-auto block h-auto w-full overflow-visible font-sans",
+          l.svgClass,
+        )}
       >
-        {storage.name}
-      </Words>
-      {storage.line ? (
-        <Words
-          at={{ x: sName.x, y: sName.y + l.step }}
-          anchor={sName.anchor}
-          className={l.type.fact}
-          tone="muted"
-          room={l.room.storageLine}
-        >
-          {storage.line}
-        </Words>
-      ) : null}
-
-      <g className={after}>
-        <Node
-          box={fb}
-          icon="shared-folder"
-          state={folder.state === "new" ? "new" : "on"}
-        />
-        <Words
-          at={fName}
-          anchor={fName.anchor}
-          className={cn(l.type.folder, "font-semibold")}
-          tone={folder.state === "new" ? "placeholder" : "plain"}
-          chars={l.fit.folder}
-          room={l.room.folder}
-        >
-          {folder.name}
-        </Words>
-        {folder.line
-          ? wrap(folder.line, l.wrapFolderLine).map((line, i) => (
-              <Words
-                key={`${String(i)}-${line}`}
-                at={{ x: fName.x, y: fName.y + l.step * (i + 1) }}
-                anchor={fName.anchor}
-                className={l.type.fact}
-                tone="muted"
-                room={l.room.folderLine}
-              >
-                {line}
-              </Words>
-            ))
-          : null}
-
-        {way(smb, smbBox, "service-smb", "smb")}
-        {way(nfs, nfsBox, "service-nfs", "nfs")}
-
-        <g
-          data-part="people"
-          data-guest={people.guest || undefined}
-          data-nobody={people.nobody || undefined}
-          data-pending={people.pending || undefined}
-        >
-          {people.guest ? (
-            <circle
-              cx={pp.x}
-              cy={pp.y}
-              r={l.ring}
-              className="fill-none stroke-warning-stroke stroke-[1.5] [stroke-dasharray:4_3]"
-            />
-          ) : null}
-          {shown.length === 0 ? (
-            <circle
-              cx={pp.x}
-              cy={pp.y}
-              r={l.avatar}
-              className={cn(
-                "fill-none [stroke-dasharray:3_3]",
-                people.nobody
-                  ? "stroke-warning-stroke stroke-[1.5]"
-                  : "stroke-art-faint stroke-1",
-              )}
-            />
-          ) : null}
-          {shown.map((avatar, i) => (
-            <g
-              key={avatar.id}
-              transform={`translate(${String(pp.x + (i - (shown.length - 1) / 2) * l.spread)} ${String(pp.y)})`}
-            >
-              <g
-                data-part="avatar"
-                className={
-                  popsIn(avatar.id)
-                    ? "origin-center animate-pop-in grow-box [animation-delay:calc(var(--i,0)*var(--motion-stagger))]"
-                    : undefined
-                }
-                // The avatar's place in the stagger, through the CSSOM (UI-1).
-                style={{ "--i": i } as React.CSSProperties}
-              >
-                <circle
-                  r={l.avatar}
-                  className="fill-muted-strong stroke-page stroke-2"
-                />
-                <text
-                  y={3.8}
-                  textAnchor="middle"
-                  className={cn(l.type.avatar, "fill-foreground font-semibold")}
-                >
-                  {avatar.initials}
-                </text>
-              </g>
-            </g>
-          ))}
-          <Words
-            at={{ x: pp.x, y: peopleLabelY }}
-            className={cn(l.type.label, "font-semibold")}
-            tone={people.nobody ? "warning" : "plain"}
-          >
-            {people.label}
-          </Words>
-          {people.line ? (
-            <Words
-              at={{ x: pp.x, y: peopleLabelY + l.step }}
-              className={l.type.fact}
-              tone={people.pending ? "pending" : "muted"}
-            >
-              {people.line}
-            </Words>
-          ) : null}
+        <g className={after}>
+          <Line
+            d={draw(p.smb)}
+            on={!cut && smb.state !== "notUsed" && smb.state !== "offForNas"}
+            pending={smb.state === "pending"}
+          />
+          <Line
+            d={draw(p.smbPeople)}
+            on={!cut && reaches(smb) && anyone}
+            pending={smb.state === "pending" || people.pending === true}
+          />
+          <Line
+            d={draw(p.nfs)}
+            on={!cut && nfs.state !== "notUsed" && nfs.state !== "offForNas"}
+            pending={nfs.state === "pending"}
+            index={1}
+          />
+          <Line
+            d={draw(p.nfsPeople)}
+            on={!cut && reaches(nfs) && anyone}
+            pending={nfs.state === "pending" || people.pending === true}
+            index={1}
+          />
         </g>
-      </g>
+        <Line d={draw(p.fs)} on={!cut && storageState === "present"} />
+        {lightPath === null ? null : (
+          <path
+            ref={light}
+            data-part="light"
+            d={lightPath}
+            pathLength={1}
+            className="fill-none stroke-trace stroke-4 opacity-0 [stroke-dasharray:0.14_1] [stroke-dashoffset:0.14] [stroke-linecap:round]"
+          />
+        )}
 
-      {cut ? (
-        <Cut
-          at={p.fs.mid}
-          tone="critical"
-          words={folderBreak}
-          place={row ? "above" : "right"}
+        <Node
+          box={sb}
+          icon="file-system"
+          state={
+            storageState === "present"
+              ? "on"
+              : storageState === "new"
+                ? "new"
+                : "off"
+          }
         />
-      ) : null}
-      {wayCut(smb, p.smb, "smb", "left")}
-      {wayCut(nfs, p.nfs, "nfs", "right")}
-    </svg>
+        <Words
+          at={sName}
+          anchor={sName.anchor}
+          className={cn(l.type.label, "font-semibold")}
+          tone={storageState === "new" ? "placeholder" : "plain"}
+          chars={l.fit.storage}
+          room={l.room.storage}
+        >
+          {storage.name}
+        </Words>
+        {storage.line ? (
+          <Words
+            at={{ x: sName.x, y: sName.y + l.step }}
+            anchor={sName.anchor}
+            className={l.type.fact}
+            tone="muted"
+            room={l.room.storageLine}
+          >
+            {storage.line}
+          </Words>
+        ) : null}
+
+        <g className={after}>
+          <Node
+            box={fb}
+            icon="shared-folder"
+            state={folder.state === "new" ? "new" : "on"}
+          />
+          <Words
+            at={fName}
+            anchor={fName.anchor}
+            className={cn(l.type.folder, "font-semibold")}
+            tone={folder.state === "new" ? "placeholder" : "plain"}
+            chars={l.fit.folder}
+            room={l.room.folder}
+          >
+            {folder.name}
+          </Words>
+          {folder.line
+            ? wrap(folder.line, l.wrapFolderLine).map((line, i) => (
+                <Words
+                  key={`${String(i)}-${line}`}
+                  at={{ x: fName.x, y: fName.y + l.step * (i + 1) }}
+                  anchor={fName.anchor}
+                  className={l.type.fact}
+                  tone="muted"
+                  room={l.room.folderLine}
+                >
+                  {line}
+                </Words>
+              ))
+            : null}
+
+          {way(smb, smbBox, "service-smb", "smb")}
+          {way(nfs, nfsBox, "service-nfs", "nfs")}
+
+          <g
+            data-part="people"
+            data-guest={people.guest || undefined}
+            data-nobody={people.nobody || undefined}
+            data-pending={people.pending || undefined}
+          >
+            {people.guest ? (
+              <circle
+                cx={pp.x}
+                cy={pp.y}
+                r={l.ring}
+                className="fill-none stroke-warning-stroke stroke-[1.5] [stroke-dasharray:4_3]"
+              />
+            ) : null}
+            {shown.length === 0 ? (
+              <circle
+                cx={pp.x}
+                cy={pp.y}
+                r={l.avatar}
+                className={cn(
+                  "fill-none [stroke-dasharray:3_3]",
+                  people.nobody
+                    ? "stroke-warning-stroke stroke-[1.5]"
+                    : "stroke-art-faint stroke-1",
+                )}
+              />
+            ) : null}
+            {shown.map((avatar, i) => (
+              <g
+                key={avatar.id}
+                transform={`translate(${String(pp.x + (i - (shown.length - 1) / 2) * l.spread)} ${String(pp.y)})`}
+              >
+                <g
+                  data-part="avatar"
+                  className={
+                    popsIn(avatar.id)
+                      ? "origin-center animate-pop-in grow-box [animation-delay:calc(var(--i,0)*var(--motion-stagger))]"
+                      : undefined
+                  }
+                  // The avatar's place in the stagger, through the CSSOM (UI-1).
+                  style={{ "--i": i } as React.CSSProperties}
+                >
+                  <circle
+                    r={l.avatar}
+                    className="fill-muted-strong stroke-page stroke-2"
+                  />
+                  <text
+                    y={3.8}
+                    textAnchor="middle"
+                    className={cn(
+                      l.type.avatar,
+                      "fill-foreground font-semibold",
+                    )}
+                  >
+                    {avatar.initials}
+                  </text>
+                </g>
+              </g>
+            ))}
+            <Words
+              at={{ x: pp.x, y: peopleLabelY }}
+              className={cn(l.type.label, "font-semibold")}
+              tone={people.nobody ? "warning" : "plain"}
+            >
+              {people.label}
+            </Words>
+            {people.line ? (
+              <Words
+                at={{ x: pp.x, y: peopleLabelY + l.step }}
+                className={l.type.fact}
+                tone={people.pending ? "pending" : "muted"}
+              >
+                {people.line}
+              </Words>
+            ) : null}
+          </g>
+        </g>
+
+        {cut ? (
+          <Cut
+            at={p.fs.mid}
+            tone="critical"
+            words={folderBreak}
+            place={row ? "above" : "right"}
+          />
+        ) : null}
+        {wayCut(smb, p.smb, "smb", "left")}
+        {wayCut(nfs, p.nfs, "nfs", "right")}
+      </svg>
+    </EdgeContext>
   );
 }
 
