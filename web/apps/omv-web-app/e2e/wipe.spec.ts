@@ -82,7 +82,7 @@ test("the system disk and a RAID member are refused in words, with no way round"
   await expect(
     section(page).getByText(
       // Named by its device, never mdadm's "host:name" (RAID design 0.1).
-      "It is part of the RAID array /dev/md0. Wiping it would damage the array.",
+      "It is part of RAID /dev/md0. Wiping it damages the array.",
     ),
   ).toBeVisible();
   await expect(

@@ -157,7 +157,7 @@ describe("deleting a person (7)", () => {
     const { user } = await personPage("usersPending", "sam");
     await user.click(screen.getByRole("button", { name: /Delete .?sam.?…/ }));
     expect(
-      await screen.findByRole("button", { name: "Apply them now" }, LONG),
+      await screen.findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.deleteUser")).toHaveLength(0);
   });

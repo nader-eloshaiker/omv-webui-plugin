@@ -57,9 +57,7 @@ test("set up disk monitoring: from the Overview to the summary by keyboard, waki
   const check = page.getByRole("button", { name: copy.diskCheck.check });
   await check.focus();
   await page.keyboard.press("Enter");
-  await expect(
-    page.getByText(/^Using the disk health checked at /),
-  ).toBeVisible();
+  await expect(page.getByText(/^Using the check at /)).toBeVisible();
   expect(rpc.calls.filter((c) => c === "Smart.getListBg")).toHaveLength(1);
 
   // The NVMe disk is offered and ticked; the virtual SATA disks report no health and start unticked.

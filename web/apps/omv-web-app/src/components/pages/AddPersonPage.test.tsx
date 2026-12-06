@@ -62,7 +62,7 @@ describe("the pre-flight (6.1, R1)", () => {
       path: "/usermgmt/users/add",
     });
     expect(
-      await screen.findByRole("button", { name: "Apply them now" }, LONG),
+      await screen.findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
   });

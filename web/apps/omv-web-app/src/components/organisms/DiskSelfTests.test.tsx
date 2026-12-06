@@ -78,13 +78,11 @@ describe("a disk's scheduled self-tests", () => {
     const { section } = await diskPage("sdd");
     expect(
       await within(section).findByText(
-        "No self-tests are scheduled for this disk. A regular short test lets the disk find problems early.",
+        "No self-tests are scheduled. A regular short test finds problems early.",
       ),
     ).toBeInTheDocument();
     expect(
-      await within(section).findByText(
-        "Self-tests run only while the disk is watched.",
-      ),
+      await within(section).findByText("Self-tests run only on watched disks."),
     ).toBeInTheDocument();
   });
 

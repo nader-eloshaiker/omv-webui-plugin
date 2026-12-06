@@ -160,7 +160,7 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
     expect(
       await within(dialog).findByRole(
         "button",
-        { name: "Apply them now" },
+        { name: "Apply them" },
         LONG,
       ),
     ).toBeVisible();

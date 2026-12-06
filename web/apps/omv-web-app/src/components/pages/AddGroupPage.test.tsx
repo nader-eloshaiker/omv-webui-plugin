@@ -221,7 +221,7 @@ describe("Add a group", () => {
   it("does not start while other changes are pending (R1)", async () => {
     await flow("usersPending");
     expect(
-      await screen.findByText(/Some changes are not applied yet/, {}, LONG),
+      await screen.findByText(/Some changes are not applied/, {}, LONG),
     ).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /^Name/ })).toBeNull();
   });

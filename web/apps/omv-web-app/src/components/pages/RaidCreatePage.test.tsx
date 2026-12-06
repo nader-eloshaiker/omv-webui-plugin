@@ -107,7 +107,7 @@ describe("creating an array", () => {
       /Choose 1 more disk\./,
     );
     expect(summary()).toHaveTextContent(
-      /^Erases 3 disks: sdb, sdc,? and sdd \(3\s×\s8\.0\sGiB\)\./,
+      /^Wipes 3 disks: sdb, sdc,? and sdd \(3\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
       /Makes a parity array with about 16\.0\sGiB you can use\./,
@@ -160,9 +160,9 @@ describe("creating an array", () => {
     expect(summary()).toHaveTextContent(/Leaves it empty/);
     await user.click(primary("Wipe 2 disks and create stripe"));
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveAccessibleName("Erase 2 disks?");
+    expect(dialog).toHaveAccessibleName("Wipe 2 disks?");
     expect(dialog).toHaveTextContent(
-      "Everything on these disks is erased. This cannot be undone.",
+      "Everything on these disks is lost. This cannot be undone.",
     );
     await waitFor(() =>
       expect(
@@ -228,7 +228,7 @@ describe("creating an array", () => {
     const { user } = await create();
     await tick(user, "/dev/sdb", "/dev/sdc");
     expect(summary()).toHaveTextContent(
-      /^Erases 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
+      /^Wipes 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
       /Makes a mirror with about 8\.0\sGiB you can use\./,
@@ -282,7 +282,7 @@ describe("creating an array", () => {
       path: "/storage/md/create",
     });
     expect(
-      await screen.findByText("Some changes are not applied yet", {}, LONG),
+      await screen.findByText("Some changes are not applied", {}, LONG),
     ).toBeVisible();
     expect(
       screen.getByText("Apply or undo them before you create an array."),

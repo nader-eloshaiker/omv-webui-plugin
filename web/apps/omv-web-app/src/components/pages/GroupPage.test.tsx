@@ -308,7 +308,7 @@ describe("deleting a group (11)", () => {
     expect(
       await within(dialog).findByRole(
         "button",
-        { name: "Apply them now" },
+        { name: "Apply them" },
         LONG,
       ),
     ).toBeVisible();
