@@ -472,11 +472,7 @@ describe("the signed-in person (0.8)", () => {
     await personPage("usersSelf", "example-admin");
     expect(screen.getByText("You are signed in as this person.")).toBeVisible();
     expect(
-      await screen.findByRole(
-        "radio",
-        { name: /^Administrator/ },
-        LONG,
-      ),
+      await screen.findByRole("radio", { name: /^Administrator/ }, LONG),
     ).toBeChecked();
     expect(
       screen.getByText(
