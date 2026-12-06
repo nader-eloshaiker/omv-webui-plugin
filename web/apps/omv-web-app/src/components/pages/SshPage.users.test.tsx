@@ -40,7 +40,7 @@ describe("the SSH page and the people (13.2)", () => {
     await sshPage(list([person("sam", [])]));
     expect(
       await screen.findByText(
-        "Nobody may sign in over SSH yet: allow it on a person's page.",
+        "Nobody has SSH sign-in. Allow it on a person's page.",
         {},
         LONG,
       ),
@@ -57,7 +57,7 @@ describe("the SSH page and the people (13.2)", () => {
     );
     expect(
       await screen.findByText(
-        /^People who may sign in over SSH: .?alex.? and .?robin.?\.$/,
+        /^People with SSH sign-in: .?alex.? and .?robin.?\.$/,
         {},
         LONG,
       ),
@@ -74,7 +74,7 @@ describe("the SSH page and the people (13.2)", () => {
       ]),
     );
     const line = await screen.findByText(
-      /^People who may sign in over SSH: .*and 3 more\.$/,
+      /^People with SSH sign-in: .*and 3 more\.$/,
       {},
       LONG,
     );

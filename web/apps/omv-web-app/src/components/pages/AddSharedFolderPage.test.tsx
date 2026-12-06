@@ -277,7 +277,7 @@ describe("Add a shared folder", () => {
     await user.click(way(/^Linux and media players/u));
     expect(
       await screen.findByRole("radio", {
-        name: /^Computers on my home network \(192\.0\.2\.0\/24\)/u,
+        name: /^My home network \(192\.0\.2\.0\/24\)/u,
       }),
     ).toBeChecked();
     expect(screen.getByRole("radio", { name: "Read only" })).toBeChecked();
