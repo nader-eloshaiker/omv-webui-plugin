@@ -65,7 +65,7 @@ describe("Add a shared folder", () => {
       "alex and sam can read and change files. Nobody else can open it.",
     );
     expect(summary()).toHaveTextContent(
-      "Windows computers open it at \\\\nas\\Photos, Macs at smb://nas/Photos.",
+      "Windows computers open it at \\\\nas\\Photos and Macs at smb://nas/Photos.",
     );
     expect(summary()).toHaveTextContent(
       "Turns on Windows and Mac sharing for the whole NAS.",
@@ -176,7 +176,7 @@ describe("Add a shared folder", () => {
     expect(
       screen.getByText(/^Its files are kept on/u).closest("p, div"),
     ).toHaveTextContent(
-      "Its files are kept on EXT4 on /dev/sdd1 EXT4, which has 7.8 GiB free of 7.8 GiB.",
+      "Its files are kept on EXT4 on /dev/sdd1 EXT4 with 7.8 GiB free of 7.8 GiB.",
     );
   });
 
@@ -280,7 +280,7 @@ describe("Add a shared folder", () => {
     ).toBeChecked();
     expect(screen.getByRole("radio", { name: "Read only" })).toBeChecked();
     expect(summary()).toHaveTextContent(
-      "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
+      "Computers on your home network (192.0.2.0/24) can open it over NFS without a password.",
     );
     expect(summary()).toHaveTextContent(
       "Computers can only read the files over NFS.",
@@ -317,7 +317,7 @@ describe("Add a shared folder", () => {
       "Linux sharing cannot use a space in the name or folder.",
     );
     expect(alert).toHaveTextContent(
-      "Write one address, such as 192.0.2.10, or one computer name.",
+      "Write one address such as 192.0.2.10 or one computer name.",
     );
     expect(callNames()).not.toContain("ShareMgmt.set");
   });
@@ -458,13 +458,13 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("offers this step again or Stop here when access could not be saved, with focus on the decision", async () => {
     const { user } = await run("sharesAddFailsAccess");
     const title = await screen.findByText(
-      /is made, but this step failed: give access\./u,
+      /is made but this step failed: give access\./u,
       {},
       LONG,
     );
     expect(title.closest("[tabindex='-1']")).toHaveFocus();
     expect(
-      screen.getByText(/you can undo them at the top of the page/u),
+      screen.getByText(/You can undo them at the top of the page/u),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
@@ -477,7 +477,7 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("stops where the reader says, with what is left pending", async () => {
     const { user } = await run("sharesAddFailsShare");
     await screen.findByText(
-      /is made, but this step failed: share it with Windows and Mac computers/u,
+      /is made but this step failed: share it with Windows and Mac computers/u,
       {},
       LONG,
     );
@@ -493,7 +493,7 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("turns SMB on again with this step after it failed", async () => {
     const { user } = await run("sharesAddFailsSmbOn");
     await screen.findByText(
-      /is made, but this step failed: turn on Windows and Mac sharing/u,
+      /is made but this step failed: turn on Windows and Mac sharing/u,
       {},
       LONG,
     );
@@ -522,7 +522,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     await run("sharesAddFailsVerify");
     expect(
       await screen.findByText(
-        "The changes are applied, but Windows and Mac sharing is not running.",
+        "The changes are applied but Windows and Mac sharing is not running.",
         {},
         { timeout: 20_000 },
       ),

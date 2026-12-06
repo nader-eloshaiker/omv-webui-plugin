@@ -39,6 +39,8 @@ const BANNED = [
   [/\b(?<!virtual |time )machines?\b/i, "computer"],
   [/\berase|destroy/i, "delete, wipe"],
   [/\bactivate/i, "turn on, apply"],
+  // 11.1 rule 6: few commas.
+  [/, (so|because|which|then)\b/, "result first and 'because' with no comma, 'and then', or two sentences"],
 ];
 
 const FRONTED =

@@ -74,7 +74,7 @@ describe("the delete section (8.1)", () => {
       screen.getByText(
         (_, el) =>
           el?.tagName === "SPAN" &&
-          el.textContent === "Movies uses Media/Movies, inside this folder.",
+          el.textContent === "Movies uses Media/Movies inside this folder.",
       ),
     ).toBeVisible();
     expect(

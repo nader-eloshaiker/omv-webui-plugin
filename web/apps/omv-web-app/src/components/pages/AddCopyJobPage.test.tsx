@@ -132,7 +132,7 @@ describe("adding a copy job (5)", () => {
 
     await user.click(screen.getByRole("button", { name: "Turn the job on…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: `Turn on ${iso("Photos to Backup")}, which deletes files in ${iso("Backup")}?`,
+      name: `Turn on ${iso("Photos to Backup")} and delete files in ${iso("Backup")}?`,
     });
     expect(dialog).toHaveTextContent("Photos: 12 files now.");
     const confirm = within(dialog).getByRole("button", {

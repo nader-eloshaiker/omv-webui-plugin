@@ -36,7 +36,7 @@ describe("a file system's page (4.3)", () => {
       }),
     ).toBeVisible();
     expect(
-      screen.getByText(/^ZFS file system on tank, .* used$/),
+      screen.getByText(/^ZFS file system on tank with .* used$/),
     ).toBeVisible();
     expect(
       await screen.findByText("Nothing uses this file system.", {}, LONG),

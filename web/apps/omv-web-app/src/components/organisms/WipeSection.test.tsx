@@ -97,9 +97,13 @@ describe("the wipe section", () => {
     [
       "disksNas",
       "sda",
-      "It holds the file system data, which is in use. Shared folders or services use it.",
+      "It holds the file system data. That file system is in use. Shared folders or services use it.",
     ],
-    ["disksNas", "sdb", "It holds the file system media, which is in use."],
+    [
+      "disksNas",
+      "sdb",
+      "It holds the file system media. That file system is in use.",
+    ],
     [
       "disksNas",
       "sde",
@@ -121,7 +125,7 @@ describe("the wipe section", () => {
     [
       "disksSwap",
       "sda",
-      "It holds the file system archive, set up on this NAS.",
+      "It holds the file system archive that is set up on this NAS.",
     ],
   ] as const)(
     "%s %s: refuses with the blocker in words (P1, P5)",
@@ -206,7 +210,7 @@ describe("the wipe section", () => {
     });
     await waitFor(() =>
       expect(section).toHaveTextContent(
-        "It holds the file system EXT4 on /dev/sda1, set up on this NAS.",
+        "It holds the file system EXT4 on /dev/sda1 that is set up on this NAS.",
       ),
     );
     expect(wipeButton(section)).toHaveAttribute("aria-disabled", "true");
@@ -410,7 +414,7 @@ describe("the wipe dialog", () => {
       name: "Cannot wipe this disk",
     });
     expect(dialog).toHaveTextContent(
-      "It holds the file system usb-copy, which is in use.",
+      "It holds the file system usb-copy. That file system is in use.",
     );
     expect(
       within(dialog).queryByRole("button", { name: "Wipe disk" }),
@@ -420,7 +424,7 @@ describe("the wipe dialog", () => {
     // The page's section updates to match.
     await waitFor(() =>
       expect(section).toHaveTextContent(
-        "It holds the file system usb-copy, which is in use.",
+        "It holds the file system usb-copy. That file system is in use.",
       ),
     );
     await user.click(close);
@@ -456,7 +460,7 @@ describe("the wipe dialog", () => {
       name: "Cannot wipe this disk",
     });
     expect(refused).toHaveTextContent(
-      "It holds the file system new-data, which is in use.",
+      "It holds the file system new-data. That file system is in use.",
     );
     expect(wipeCalls()).toHaveLength(0);
   });

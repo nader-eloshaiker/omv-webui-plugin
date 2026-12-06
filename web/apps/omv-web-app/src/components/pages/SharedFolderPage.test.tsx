@@ -40,7 +40,7 @@ describe("a shared folder's page (2)", () => {
     // The answer of 3.1, with its status word.
     expect(
       screen.getByText(
-        /Windows and Mac computers can open it\. 1 of 2 people can change files, and 1 can only read them\./,
+        /Windows and Mac computers can open it\. 1 of 2 people can change files and 1 can only read them\./,
       ),
     ).toBeVisible();
     // Its SMB share's options, as settings rows.
@@ -168,7 +168,7 @@ describe("what to do now (3.2)", () => {
   it("warns when it is shared and nobody can open it yet, and moves to Who can open it", async () => {
     const { user } = await folderPage("sharesNobody");
     expect(
-      screen.getByText("It is shared, but nobody has access."),
+      screen.getByText("It is shared but nobody has access."),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Choose who can open it" }),
@@ -185,7 +185,7 @@ describe("what to do now (3.2)", () => {
     const { user } = await folderPage("sharesSmbOff");
     expect(
       screen.getByText(
-        "Windows and Mac computers cannot open it, because sharing is turned off for the NAS.",
+        "Windows and Mac computers cannot open it because sharing is turned off for the NAS.",
       ),
     ).toBeVisible();
     // No address to copy: no computer can open it this way now.
@@ -206,7 +206,7 @@ describe("what to do now (3.2)", () => {
     await folderPage("sharesSmbDown");
     expect(
       await screen.findByText(
-        "Windows and Mac computers cannot open it, because sharing has stopped.",
+        "Windows and Mac computers cannot open it because sharing has stopped.",
         {},
         LONG,
       ),

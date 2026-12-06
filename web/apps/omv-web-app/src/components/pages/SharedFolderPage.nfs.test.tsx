@@ -62,7 +62,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       "NFS asks for no password: the NAS trusts each computer you let in. Let in only computers you trust.",
     );
     expect(section()).toHaveTextContent(
-      "The file permissions decide access over NFS, not the Access setting.",
+      "The file permissions decide access over NFS and not the Access setting.",
     );
     expect(screen.getByText("1 change not saved")).toBeVisible();
 
@@ -113,7 +113,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     expect(
       (
         await screen.findAllByText(
-          "Write one address, such as 192.0.2.10, or one computer name.",
+          "Write one address such as 192.0.2.10 or one computer name.",
           {},
           LONG,
         )
@@ -143,7 +143,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       within(cards()).getByRole("radio", { name: /^Any computer/u }),
     );
     expect(section()).toHaveTextContent(
-      "Any computer that can reach this NAS can open Photos, with no password. This includes visitors' computers.",
+      "Any computer that can reach this NAS can open Photos with no password. This includes visitors' computers.",
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("NFS.setShare")).toHaveLength(1), LONG);
@@ -260,7 +260,7 @@ describe("a folder shared over NFS (3.5)", () => {
       "subtree_check,insecure,no_root_squash(set in the classic interface)",
     );
     expect(within(s).getByRole("note")).toHaveTextContent(
-      "Administrators of these computers can read, change and delete every file in Photos, whatever its permissions. This is set in the classic interface.",
+      "Administrators of these computers can read, change and delete every file in Photos whatever its permissions. This is set in the classic interface.",
     );
   });
 

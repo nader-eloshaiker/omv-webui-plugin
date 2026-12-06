@@ -218,7 +218,9 @@ describe("Set up disk monitoring", () => {
     ).toBeInTheDocument();
     // The USB disk reports no health readings: not offered.
     expect(
-      screen.getByText("No health readings, so not listed: /dev/sdd."),
+      screen.getByText(
+        "Not listed because no health readings came back: /dev/sdd.",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText("/dev/sdc keeps its scheduled self-test."),
@@ -251,7 +253,9 @@ describe("Set up disk monitoring", () => {
     expect(screen.getByRole("textbox", { name: /^Warn at/ })).toHaveValue("50");
     expect(screen.getByText(/emailed at 55\s°C/)).toBeInTheDocument();
     expect(
-      screen.getByText("Email is not set up, so problems go only to the log."),
+      screen.getByText(
+        "Problems go only to the log because email is not set up.",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/^You can set up email later\./),
@@ -267,7 +271,7 @@ describe("Set up disk monitoring", () => {
     const sda = screen.getByRole("checkbox", { name: /\/dev\/sda/ });
     expect(sda).not.toBeChecked();
     expect(sda).toHaveAccessibleDescription(
-      /Cannot read its health, so watching can fail\./,
+      /Watching can fail because its health cannot be read\./,
     );
     // The read-only CD drive is not named as missing health readings.
     expect(screen.queryByText(/^Not listed because/)).not.toBeInTheDocument();
@@ -353,7 +357,7 @@ describe("Set up disk monitoring", () => {
       "/dev/sda, /dev/sdb, /dev/sdc, /dev/sde, /dev/sdf keep their scheduled self-tests.",
       "Skip checks while a disk is asleep.",
       "Record a disk at 50 °C and email you at 55 °C.",
-      "Email is not set up, so problems go only to the log.",
+      "Problems go only to the log because email is not set up.",
       "Check each watched disk every 30 minutes.",
       "Apply the changes. Nothing on your disks changes.",
     ]);
@@ -714,7 +718,7 @@ describe("Set up disk monitoring", () => {
       )
     ).closest<HTMLElement>('[role="alert"]')!;
     expect(failure).toHaveTextContent(
-      "Applied, but /dev/nvme0n1 does not show as watched.",
+      "Applied but /dev/nvme0n1 does not show as watched.",
     );
     const reads = calls("Smart.getScheduleList").length;
     await user.click(screen.getByRole("button", { name: "Check again" }));

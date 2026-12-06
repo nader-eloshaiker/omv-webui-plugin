@@ -101,7 +101,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /They are an administrator, with full control of the NAS/,
+        /They are an administrator with full control of the NAS/,
       ),
     ).toBeVisible();
     expect(screen.getByText("Home folders are off.")).toBeVisible();
@@ -116,7 +116,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     await personPage("usersHomeGone", "alex");
     expect(
       await screen.findByText(
-        "Home folders are on, but their shared folder does not exist.",
+        "Home folders are on but their shared folder does not exist.",
         {},
         LONG,
       ),

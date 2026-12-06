@@ -211,7 +211,7 @@ describe("Storage > Disks", () => {
     await disks({ scenario: "disksUseFails" });
     expect(
       await screen.findByText(
-        "Cannot read what the disks hold, so no disk can be wiped.",
+        "No disk can be wiped because the NAS cannot read what the disks hold.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -226,7 +226,9 @@ describe("Storage > Disks", () => {
 
   it("fails closed when the RAID plugin's read fails for another reason, and reads again on Try again", async () => {
     const { user } = await disks({ scenario: "disksRaidFails" });
-    await screen.findByText(/^Cannot read what the disks hold,/);
+    await screen.findByText(
+      /^No disk can be wiped because the NAS cannot read what the disks hold\./,
+    );
     expect(await rowOf("/dev/sda")).toHaveTextContent("Not known");
     const before = seenCalls.filter(
       (c) => c.call === "MdMgmt.enumerateDevices",
@@ -275,7 +277,7 @@ describe("Storage > Disks", () => {
     });
     expect(
       await screen.findByText(
-        "No disks found. Connect one, then press Look for new disks.",
+        "No disks found. Connect one and press Look for new disks.",
       ),
     ).toBeInTheDocument();
   });

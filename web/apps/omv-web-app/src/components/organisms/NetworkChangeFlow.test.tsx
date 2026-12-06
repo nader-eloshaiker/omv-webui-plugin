@@ -506,9 +506,11 @@ describe("1.5: the reconnect watch", () => {
     w.down = false;
     await wait(4);
     expect(
-      await screen.findByText(/^The NAS still answers at/u),
+      await screen.findByText(
+        /^The change is probably not applied because the NAS still answers at/u,
+      ),
     ).toHaveTextContent(
-      "The NAS still answers at 192.0.2.10, so the change is probably not applied.",
+      "The change is probably not applied because the NAS still answers at 192.0.2.10.",
     );
   });
 
@@ -526,9 +528,9 @@ describe("1.5: the reconnect watch", () => {
     const card = await screen.findByRole("region", {
       name: "Your router probably gave the NAS a new address.",
     });
-    expect(within(card).getByText(/router's device list/u)).toHaveTextContent(
-      "http://nas.local/ui/",
-    );
+    expect(
+      within(card).getByText(/device list of your router/u),
+    ).toHaveTextContent("http://nas.local/ui/");
     expect(within(card).queryByRole("link")).toBeNull();
     expect(within(card).getByText("omv-firstaid")).toBeVisible();
   });

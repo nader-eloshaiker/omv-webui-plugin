@@ -163,7 +163,7 @@ describe("Add a group", () => {
     expect(
       (
         await screen.findAllByText(
-          "Use small letters a to z, digits, and . _ or -, starting with a letter.",
+          "Use small letters a to z, digits and . _ or -. Start with a letter.",
         )
       ).length,
     ).toBeGreaterThan(0);
@@ -301,7 +301,7 @@ describe("Add a group", () => {
     await press(user);
     expect(
       await screen.findByText(
-        /friends.? is added, but not fully set up\./,
+        /friends.? is added but not fully set up\./,
         {},
         LONG,
       ),
@@ -312,7 +312,7 @@ describe("Add a group", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "Its members stay on the NAS, with their own access.",
+      "Its members stay on the NAS with their own access.",
     );
     await user.click(
       within(dialog).getByRole("button", { name: /Delete .?friends.? again/ }),

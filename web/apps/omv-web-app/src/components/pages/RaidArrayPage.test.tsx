@@ -89,7 +89,7 @@ describe("an array's page", () => {
       await page(address);
       expect(
         await screen.findByText(
-          "No array has this name. It was deleted, or a restart changed its name.",
+          "No array has this name. It was deleted or a restart changed its name.",
           {},
           LONG,
         ),
@@ -156,7 +156,9 @@ describe("an array's page", () => {
       { name: "Take /dev/sdb out of RAID /dev/md0?" },
       LONG,
     );
-    expect(dialog).toHaveTextContent("It has failed, so nothing is lost.");
+    expect(dialog).toHaveTextContent(
+      "Nothing is lost because it has already failed.",
+    );
     // A failed disk is not among the array's disks with a size: no stray ", ." where it would be.
     expect(dialog).toHaveTextContent(
       "serial number EXAMPLE-SERIAL-0003. Failed.",
@@ -239,8 +241,9 @@ describe("an array's page", () => {
     await waitFor(() => expect(t).toHaveTextContent("Not known"), LONG);
     expect(within(t).queryByRole("button", { name: /^Take / })).toBeNull();
     expect(
-      screen.getAllByText("Cannot read the disk roles, so this cannot be done.")
-        .length,
+      screen.getAllByText(
+        "This cannot be done because the disk roles cannot be read.",
+      ).length,
     ).toBeGreaterThan(0);
   });
 
@@ -250,8 +253,9 @@ describe("an array's page", () => {
       await screen.findAllByText("Cannot read its state.", {}, LONG),
     ).not.toHaveLength(0);
     expect(
-      screen.getAllByText("Cannot read its state, so it cannot be changed.")
-        .length,
+      screen.getAllByText(
+        "It cannot be changed because its state cannot be read.",
+      ).length,
     ).toBeGreaterThan(0);
     const t = await disks();
     expect(within(t).queryByRole("button", { name: /^Take / })).toBeNull();
@@ -312,7 +316,9 @@ describe("an array's page", () => {
     );
     expect(
       document.getElementById(button.getAttribute("aria-describedby") ?? ""),
-    ).toHaveTextContent("It holds the file system array, which is in use.");
+    ).toHaveTextContent(
+      "It holds the file system array. That file system is in use.",
+    );
     expect(callNames()).not.toContain("MdMgmt.delete");
   });
 

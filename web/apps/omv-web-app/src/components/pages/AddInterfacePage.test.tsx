@@ -214,7 +214,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       "192.0.2.20",
       "33",
       "",
-      "Write a size from 1 to 32, such as 24, or a mask such as 255.255.255.0.",
+      "Write a size from 1 to 32 like 24 or a mask like 255.255.255.0.",
     ],
     [
       "192.0.2.20",
@@ -226,7 +226,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       "192.0.2.20",
       "24",
       "192.0.2.20",
-      "Write the router's address, not the NAS's.",
+      "Write the address of the router and not of the NAS.",
     ],
     ["192.0.2.10", "24", "", "enp2s0 already uses 192.0.2.10."],
   ])("%s/%s via %s: %s", async (address, size, router, message) => {
@@ -258,7 +258,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Add a name server, or the NAS cannot look up names.",
+        "Add a name server or the NAS cannot look up names.",
       ),
     ).toBeVisible();
     // Focus moves to the first refused field.
@@ -302,7 +302,9 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       screen.getByText("Write an IPv6 address such as 2001:db8::10."),
     ).toBeVisible();
     expect(
-      screen.getByText("Write a prefix length from 1 to 128, usually 64."),
+      screen.getByText(
+        "Write a prefix length from 1 to 128. It is usually 64.",
+      ),
     ).toBeVisible();
   });
 
@@ -332,12 +334,12 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write a size from 576 to 9216 bytes, or choose Standard. The smallest is 1280 when IPv6 is on.",
+        "Write a size from 576 to 9216 bytes or choose Standard. The smallest is 1280 when IPv6 is on.",
       ),
     ).toBeVisible();
     expect(
       screen.getByText(
-        "Write an address such as 00:00:5e:00:53:01, with an even first pair.",
+        "Write an address like 00:00:5e:00:53:01 with an even first pair.",
       ),
     ).toBeVisible();
     expect(
@@ -367,7 +369,7 @@ describe("6: join a Wi-Fi network", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write the password, 8 to 63 characters (or 64 hexadecimal digits).",
+        "Write the password in 8 to 63 characters or 64 hexadecimal digits.",
       ),
     ).toBeVisible();
     await user.clear(screen.getByLabelText("Wi-Fi password"));
@@ -420,14 +422,14 @@ describe("7: make a bond", () => {
     const own = within(ports).getByRole("checkbox", { name: /^enp2s0/u });
     expect(own).toHaveAttribute("aria-disabled", "true");
     expect(ports).toHaveTextContent(
-      "This page uses it. Connect through another interface first, then change enp2s0.",
+      "This page uses it. Connect through another interface first. Then change enp2s0.",
     );
     expect(screen.getByText(/^The NAS names it/u)).toHaveTextContent(
       "The NAS names it bond0.",
     );
     expect(
       screen.getByText(
-        "The bond uses its first port's hardware address, so it usually keeps that port's address.",
+        "The bond uses the hardware address of its first port. It usually keeps the address of that port.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -568,7 +570,7 @@ describe("9: make a bridge", () => {
     );
     expect(
       screen.getByText(
-        "The bridge gets its own hardware address, so your router can give it a new address.",
+        "The bridge gets its own hardware address. Your router can give it a new address.",
       ),
     ).toBeVisible();
     await user.click(save());

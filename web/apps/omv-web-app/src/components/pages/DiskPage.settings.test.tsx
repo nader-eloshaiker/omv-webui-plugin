@@ -173,7 +173,7 @@ describe("a disk's monitoring", () => {
     await user.type(limit, "48");
     expect(
       within(monitoring()).getByText(
-        "Recorded at this temperature, emailed at 53 °C.",
+        "Recorded at this temperature and emailed at 53 °C.",
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -275,7 +275,7 @@ describe("a disk's power settings", () => {
     ).toBeInTheDocument();
     expect(
       within(section).getByText(
-        "These settings cannot be removed once saved, only changed.",
+        "These settings cannot be removed once saved. They can only be changed.",
       ),
     ).toBeInTheDocument();
     await user.click(

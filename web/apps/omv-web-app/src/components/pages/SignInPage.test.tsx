@@ -44,7 +44,7 @@ describe("loading the app", () => {
     await renderApp({ signedIn: true, scenario: "user" });
     expect(
       await screen.findByText(
-        "You are signed in as example-user, with user rights.",
+        "You are signed in as example-user with user rights.",
       ),
     ).toBeInTheDocument();
   });
@@ -71,7 +71,7 @@ describe("signing in with a password", () => {
     await signIn(user, "example-user");
     expect(
       await screen.findByText(
-        "You are signed in as example-user, with user rights.",
+        "You are signed in as example-user with user rights.",
       ),
     ).toBeInTheDocument();
   });
@@ -114,7 +114,7 @@ describe("signing in with a password", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Sign-in failed");
     expect(alert).toHaveTextContent(
-      "Check the user name and password, then try again.",
+      "Check the user name and password and try again.",
     );
     expect(alert).toHaveTextContent(
       "Message from the serverIncorrect username or password.",
@@ -141,7 +141,7 @@ describe("signing in with a password", () => {
     await signIn(user);
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Too many attempts");
-    expect(alert).toHaveTextContent("Wait a few minutes, then try again.");
+    expect(alert).toHaveTextContent("Wait a few minutes and try again.");
     expect(alert).toHaveTextContent(
       "Too many failed verification attempts. Please try again later.",
     );
@@ -183,7 +183,7 @@ describe("the one-time code (totp)", () => {
     await user.click(screen.getByRole("button", { name: "Verify" }));
     expect(
       await screen.findByText(
-        "You are signed in as example-2fa, with user rights.",
+        "You are signed in as example-2fa with user rights.",
       ),
     ).toBeInTheDocument();
     const login = callNames().indexOf("Session.login");

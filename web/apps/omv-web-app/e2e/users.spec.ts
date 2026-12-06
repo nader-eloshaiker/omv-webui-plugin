@@ -68,7 +68,7 @@ test("the Users list answers first, filters, and opens a person's page", async (
   await expect(table).toBeVisible();
   await expect(
     page.getByText(
-      "3 people. 1 is an administrator, and 1 can sign in over SSH.",
+      "3 people. 1 is an administrator and 1 can sign in over SSH.",
       { exact: false },
     ),
   ).toBeVisible();
@@ -158,7 +158,7 @@ test("adds a person to their result, and leaves no password on the page", async 
   // The rail says what pressing the button does; the press starts the run (redesign-users 4).
   await expect(
     page.getByRole("list", { name: copy.addShare.summaryLabel }),
-  ).toContainText(/Adds .?alex.?, who signs in as .?alex.?\./);
+  ).toContainText(/Adds .?alex.? who signs in as .?alex.?\./);
   await page
     .getByRole("button", { name: /^Add .?alex/ })
     .first()

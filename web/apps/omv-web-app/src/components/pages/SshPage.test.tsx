@@ -149,7 +149,7 @@ describe("the SSH page", () => {
     await user.clear(port());
     await user.tab();
     expect(
-      screen.getByText("Enter a port number, such as 22."),
+      screen.getByText("Enter a port number such as 22."),
     ).toBeInTheDocument();
     expect(port()).toHaveAttribute("aria-invalid", "true");
 
@@ -164,7 +164,7 @@ describe("the SSH page", () => {
     await user.click(save());
     expect(
       screen.getByText(
-        "This web interface uses port 80. Choose another, such as 22.",
+        "This web interface uses port 80. Choose another port such as 22.",
       ),
     ).toBeInTheDocument();
     expect(port()).toHaveFocus();

@@ -455,7 +455,7 @@ describe("a normal user's dashboard", () => {
       "Thu Nov 19 11:50:30 2026",
     );
     expect(
-      screen.getByText("You are signed in as example-user, with user rights."),
+      screen.getByText("You are signed in as example-user with user rights."),
     ).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByRole("link", {

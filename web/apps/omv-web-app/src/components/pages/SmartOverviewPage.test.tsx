@@ -80,7 +80,7 @@ describe("Disk health overview", () => {
     ).toHaveAttribute("href", "/ui/storage/smart/self-tests");
     expect(
       await within(card()).findByText(
-        "Email is not set up, so problems go only to the log.",
+        "Problems go only to the log because email is not set up.",
       ),
     ).toBeInTheDocument();
     expect(

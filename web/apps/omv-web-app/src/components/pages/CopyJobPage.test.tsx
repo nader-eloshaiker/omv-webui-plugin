@@ -183,7 +183,7 @@ describe("changing a job (6)", () => {
     // Every sentence names the other computer's side in 0.2's words, never blank.
     const form = screen.getByRole("form", { name: "Change the job" });
     expect(form).toHaveTextContent(
-      "A file in photos on backup.example.org replaces the file of the same name in Backup, even a newer one.",
+      "A file in photos on backup.example.org replaces the file of the same name in Backup even when that file is newer.",
     );
     expect(form).toHaveTextContent(
       "Makes Backup an exact copy of photos on backup.example.org.",
@@ -274,7 +274,7 @@ describe("running a job now (7)", () => {
       name: `Stop ${iso("Media to Backup (large)")}?`,
     });
     expect(stop).toHaveTextContent(
-      "Copied files stay, and deleted files stay deleted. The next run continues.",
+      "Copied files stay and deleted files stay deleted. The next run continues.",
     );
     await user.click(
       within(stop).getByRole("button", { name: "Stop the copy" }),
@@ -310,7 +310,7 @@ describe("running a job now (7)", () => {
     );
     expect(
       await screen.findByText(
-        `${iso("Documents to Backup")} stopped at once without a message. Wait for a scheduled run to end, then try again.`,
+        `${iso("Documents to Backup")} stopped at once without a message. Wait for a scheduled run to end and try again.`,
         {},
         LONG,
       ),

@@ -108,7 +108,7 @@ describe("Disk health settings", () => {
     expect(minutes()).toHaveValue("1");
     expect(
       screen.getByText(
-        /Now 45 seconds, set elsewhere\. Saving rounds it to minutes\./,
+        /Now 45 seconds from another setting\. Saving rounds it to minutes\./,
       ),
     ).toBeInTheDocument();
     expect(save()).toHaveAttribute("aria-disabled", "true");

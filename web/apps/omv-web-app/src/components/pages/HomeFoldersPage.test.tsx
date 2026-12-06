@@ -162,7 +162,7 @@ describe("the home folders page: states (12.7)", () => {
     });
     expect(
       await screen.findByText(
-        "Home folders are on, but their shared folder does not exist.",
+        "Home folders are on but their shared folder does not exist.",
         {},
         LONG,
       ),
@@ -333,7 +333,7 @@ describe("turning them on (12.5)", () => {
     expect(sent).toContain("FileSystemMgmt.getList");
     expect(
       await screen.findByText(
-        /^Home folders are on, in .?Backups.?\.$/,
+        /^.?Backups.? now holds the home folders\.$/,
         {},
         LONG,
       ),
@@ -399,7 +399,7 @@ describe("turning them on (12.5)", () => {
     );
     expect(
       await screen.findByText(
-        /^Home folders are on, in .?Photos.?\.$/,
+        /^.?Photos.? now holds the home folders\.$/,
         {},
         LONG,
       ),
@@ -557,7 +557,7 @@ describe("turning them off (12.6)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Programs that keep files in home folders, such as add-ons, cannot find them.",
+        "Programs like add-ons that keep files in home folders cannot find them.",
       ),
     ).toBeVisible();
     expect(

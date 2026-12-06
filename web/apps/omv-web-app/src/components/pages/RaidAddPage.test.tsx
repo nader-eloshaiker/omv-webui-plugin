@@ -63,7 +63,7 @@ describe("adding a disk", () => {
     await user.click(await card("/dev/sdb"));
     expect(summary()).toHaveTextContent(/^Wipes sdb/);
     expect(summary()).toHaveTextContent(
-      /md0 rebuilds onto sdb, which takes hours\./,
+      /md0 rebuilds onto sdb\. This takes hours/,
     );
     expect(summary()).toHaveTextContent("Then it can lose 1 disk again.");
     await user.click(primary("Wipe sdb and replace the missing disk"));

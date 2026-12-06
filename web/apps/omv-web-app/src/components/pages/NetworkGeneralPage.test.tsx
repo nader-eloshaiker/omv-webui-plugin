@@ -37,7 +37,7 @@ describe("2.2: the name card", () => {
     expect(name).toHaveValue("nas");
     expect(domain).toHaveValue("");
     expect(screen.getByText(/^Computers find it as/u)).toHaveTextContent(
-      "Computers find it as nas, nas.local, or \\\\nas from Windows.",
+      "Computers find it as nas or nas.local. Windows also finds it as \\\\nas.",
     );
     expect(screen.queryByText(/^This page uses/u)).toBeNull();
     expect(save()).toHaveAttribute("aria-disabled", "true");
@@ -83,7 +83,7 @@ describe("2.2: the name card", () => {
   it("shows the connection line when the page was opened by name", async () => {
     await page("networkByName");
     expect(await screen.findByText(/^This page uses/u)).toHaveTextContent(
-      "This page uses nas.example.org, probably through enp2s0.",
+      "This page uses nas.example.org and probably goes through enp2s0.",
     );
   });
 });
@@ -96,7 +96,7 @@ describe("0.8: the checks in the browser", () => {
     await user.click(domain);
     expect(name).toHaveAccessibleDescription(
       expect.stringContaining(
-        "Use 1 to 63 letters, digits and hyphens, not starting or ending with a hyphen.",
+        "Use 1 to 63 letters, digits and hyphens. Do not start or end with a hyphen.",
       ),
     );
     await user.click(save());
@@ -110,7 +110,7 @@ describe("0.8: the checks in the browser", () => {
     await user.click(name);
     expect(domain).toHaveAccessibleDescription(
       expect.stringContaining(
-        "Computers use .local to find each other. Choose another, such as internal.",
+        "Computers use .local to find each other. Choose another name such as internal.",
       ),
     );
     await user.clear(domain);

@@ -195,7 +195,7 @@ describe("Linux sharing", () => {
       "Its administrator acts as the NAS administrator",
     );
     expect(rows[2]).toHaveTextContent(
-      "Other options, set in the classic interface",
+      "Other options set in the classic interface",
     );
     expect(
       within(rows[0]!).getByRole("button", {
@@ -253,7 +253,7 @@ describe("Linux sharing", () => {
       "cannot open these folders over NFS: Media, Photos.",
     );
     expect(dialog).toHaveTextContent(
-      "Close files on these computers first, or they can stop responding.",
+      "Close files on these computers first or they can stop responding.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -290,7 +290,7 @@ describe("Linux sharing", () => {
   it("says when it is on but not running, with the service details", async () => {
     await page({ running: false });
     const line = await screen.findByText(
-      "On, but not running. Computers cannot open shared folders.",
+      "On but not running. Computers cannot open shared folders.",
       {},
       LONG,
     );

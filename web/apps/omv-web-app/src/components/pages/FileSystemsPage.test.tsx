@@ -258,9 +258,9 @@ describe("Storage > File systems", () => {
         [
           "13 file systems.",
           "2 file systems are missing: their disks are not connected or have failed.",
-          "not-mounted is not mounted, so its files cannot be opened.",
+          "The files on not-mounted cannot be opened because it is not mounted.",
           "backups is full.",
-          "media is 91% full, past its warning level of 85%.",
+          "media is 91% full and past its warning level of 85%.",
           "Cannot read how full usb-disk is.",
           "1 more on a disk is not mounted.",
         ].join(" "),

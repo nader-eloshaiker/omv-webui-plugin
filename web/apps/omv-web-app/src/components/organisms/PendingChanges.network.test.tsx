@@ -203,7 +203,7 @@ describe("1.8: the apply confirmation's network check", () => {
     const { user, region } = await band({ stored: { total: 0, data: [] } });
     const dialog = await openApply(user, region);
     expect(dialog).toHaveTextContent(
-      "The pending settings leave enp2s0, which this page uses, without an address.",
+      "The pending settings leave enp2s0 without an address. This page uses that interface.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Apply 3 changes" }),
@@ -363,8 +363,8 @@ describe("10.4: Undo after an interface's settings were removed", () => {
     );
     // The interface's name is its own element: the sentence's text is matched around it.
     expect(
-      await screen.findByText(/is back, but a queued job/u),
-    ).toHaveTextContent(/^enp3s0 is back, but a queued job turns it off/u);
+      await screen.findByText(/is back but a queued job/u),
+    ).toHaveTextContent(/^enp3s0 is back but a queued job turns it off/u);
     expect(seenCalls.some((c) => c.call === "Config.applyChangesBg")).toBe(
       false,
     );

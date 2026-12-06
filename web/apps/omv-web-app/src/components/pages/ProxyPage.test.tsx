@@ -90,7 +90,7 @@ describe("stored passwords (12.3, P9)", () => {
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("main")).toHaveTextContent(
-      "Type the stored password again, or remove it, for: Web (HTTP), Secure web (HTTPS).",
+      "Type the stored password again or remove it for: Web (HTTP), Secure web (HTTPS).",
     );
     await answerStored(user);
     expect(save).not.toHaveAttribute("aria-disabled", "true");
@@ -184,7 +184,7 @@ describe("no proxy yet", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await within(ftp).findByText(
-        "Write the proxy's name or address, such as proxy.example.org.",
+        "Write the name or address of the proxy such as proxy.example.org.",
       ),
     ).toBeInTheDocument();
     expect(host).toHaveFocus();

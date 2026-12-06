@@ -248,7 +248,7 @@ describe("a group's page (9)", () => {
     expect(drew).toBeChecked();
     expect(drew).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getAllByText(/main group, set outside this interface/).length,
+      screen.getAllByText(/It was set outside this interface\./).length,
     ).toBeGreaterThan(0);
     const del = screen.getByRole("button", { name: /Delete .?media.?…/ });
     expect(del).toHaveAttribute("aria-disabled", "true");
@@ -327,7 +327,7 @@ describe("deleting a group (11)", () => {
       { name: "Put the members back" },
       LONG,
     );
-    expect(dialog).toHaveTextContent(/family.? is empty, but not deleted\./);
+    expect(dialog).toHaveTextContent(/family.? is empty but not deleted\./);
     const emptied = paramsOf("UserMgmt.setGroup")[0];
     expect(emptied?.members).toEqual([]);
     await user.click(putBack);

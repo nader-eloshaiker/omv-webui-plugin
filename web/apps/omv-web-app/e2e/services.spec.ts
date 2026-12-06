@@ -276,7 +276,7 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
 
   await page.getByRole("button", { name: copy.addJob.turnOn.button }).click();
   const dialog = page.getByRole("alertdialog", {
-    name: isolated("Turn on Photos to Backup, which deletes files in Backup?"),
+    name: isolated("Turn on Photos to Backup and delete files in Backup?"),
   });
   await expect(dialog).toContainText("Photos: 12 files now.");
   const confirm = dialog.getByRole("button", {

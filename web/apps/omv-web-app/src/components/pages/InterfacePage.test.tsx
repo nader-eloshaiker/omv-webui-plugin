@@ -92,7 +92,7 @@ describe("4.2: this page's port", () => {
     ).toBeVisible();
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
-      "This page uses enp2s0. Removing its settings cuts this page off. Connect through another interface first, then change enp2s0.",
+      "This page uses enp2s0. Removing its settings cuts this page off. Connect through another interface first. Then change enp2s0.",
     );
     expect(within(remove).queryByRole("button")).toBeNull();
     expect(
@@ -128,7 +128,7 @@ describe("4.2 item 5: not set up here", () => {
     const { user } = await page("networkTwo", "enp3s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This port has no settings, so it has no address.",
+      "This port has no address because it has no settings.",
     );
     expect(
       screen.queryByRole("region", { name: "Remove its settings" }),
@@ -147,7 +147,7 @@ describe("4.2 item 5: not set up here", () => {
     await page("networkUnmanaged", "enp2s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This page uses this port, which is set up elsewhere. Changes here leave it as it is.",
+      "This page uses this port. It is set up elsewhere and changes here leave it as it is.",
     );
     expect(
       within(settings).getByRole("button", { name: "Set up this port…" }),
@@ -172,7 +172,7 @@ describe("4.2: layers", () => {
     expect(settings).toHaveTextContent("Checks links every 100 ms");
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
-      "This page uses bond0.10, which runs on bond0.",
+      "This page uses bond0.10 on top of bond0.",
     );
     expect(within(remove).queryByRole("button")).toBeNull();
   });
@@ -199,7 +199,7 @@ describe("4.2: layers", () => {
     await page("networkLayers", "bond0.10");
     const now = await region("Now");
     expect(await within(now).findByText(/VLAN ID/u)).toHaveTextContent(
-      "VLAN ID 10, runs on bond0",
+      "VLAN ID 10 on bond0",
     );
   });
 
@@ -283,7 +283,7 @@ describe("10.2: removing an interface's settings", () => {
     );
     expect(
       await screen.findByText(
-        "This port has no settings, so it has no address.",
+        "This port has no address because it has no settings.",
       ),
     ).toBeVisible();
     await waitFor(() =>

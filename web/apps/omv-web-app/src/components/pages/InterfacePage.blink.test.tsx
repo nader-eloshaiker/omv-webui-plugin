@@ -100,7 +100,7 @@ describe("4.4: blink its light", () => {
   it("warns on this page's port and, when the NAS stops answering, waits for it", async () => {
     const { user, dialog } = await openBlink("networkTwo", "enp2s0");
     expect(dialog).toHaveTextContent(
-      "Some ports stop data while they blink, so this page can stop for 10 seconds.",
+      "This page can stop for 10 seconds because some ports stop data while they blink.",
     );
     let down = true;
     server.use(
@@ -147,7 +147,7 @@ describe("4.4: blink its light", () => {
         "This page lost the NAS after the change.",
       ),
     ).toBeVisible();
-    expect(dialog).toHaveTextContent("Wait two minutes, then try again.");
+    expect(dialog).toHaveTextContent("Wait two minutes and try again.");
     down = false;
     await user.click(within(dialog).getByRole("button", { name: "Try again" }));
     expect(

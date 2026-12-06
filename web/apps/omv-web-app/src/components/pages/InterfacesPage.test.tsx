@@ -106,7 +106,9 @@ describe("3.2: the populated page", () => {
     await page("networkVpn");
     await table();
     expect(
-      screen.getByText("1 virtual interface (containers, VPNs) not shown."),
+      screen.getByText(
+        "1 virtual interface for containers or VPNs is not shown.",
+      ),
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "wg0" })).toBeNull();
   });
@@ -126,8 +128,8 @@ describe("3.2: the populated page", () => {
   it("says plainly when this page's port has no settings here, with no offer to set it up as it is (VM fact)", async () => {
     await page("networkUnmanaged");
     await table();
-    expect(screen.getByText(/which is set up elsewhere/u)).toHaveTextContent(
-      "This page uses enp2s0, which is set up elsewhere. Changes here leave it as it is.",
+    expect(screen.getByText(/It is set up elsewhere/u)).toHaveTextContent(
+      "This page uses enp2s0. It is set up elsewhere and changes here leave it as it is.",
     );
     expect(screen.queryByText(/Set it up as it is now/u)).toBeNull();
     expect(screen.queryByText(/may leave it without an address/u)).toBeNull();
@@ -222,7 +224,7 @@ describe("3.3: states", () => {
     expect(screen.getByText(/Cannot open netlink socket/u)).toBeVisible();
     expect(
       screen.getByText(
-        "Cannot read the interfaces, so the one this page uses is unknown.",
+        "The interface this page uses is unknown because the interfaces cannot be read.",
       ),
     ).toBeVisible();
     const setUp = screen.getByRole("button", { name: "Set up…" });
@@ -281,7 +283,7 @@ describe("3.3: states", () => {
     };
     await page("networkOne", { networkEnumerateDevicesList: () => empty });
     expect(
-      await screen.findByText("No network ports, only virtual ones."),
+      await screen.findByText("No network ports. There are only virtual ones."),
     ).toBeVisible();
   });
 });

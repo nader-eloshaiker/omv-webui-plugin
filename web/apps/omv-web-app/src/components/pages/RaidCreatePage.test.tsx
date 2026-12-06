@@ -193,9 +193,7 @@ describe("creating an array", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        /No protection: if one disk fails, all files are lost\./,
-      ),
+      screen.getByText(/No protection: all files are lost if one disk fails\./),
     ).toBeVisible();
     const sent = calls("MdMgmt.create")[0]?.params as {
       devices: string[];
@@ -234,7 +232,7 @@ describe("creating an array", () => {
       /Makes a mirror with about 8\.0\sGiB you can use\./,
     );
     expect(summary()).toHaveTextContent(
-      "Then synchronises its disks, which takes hours. You can use it meanwhile.",
+      "Then synchronises its disks. This takes hours but you can use it meanwhile.",
     );
     expect(summary()).toHaveTextContent(
       "Formats it as Standard (EXT4) and mounts it for shared folders.",
@@ -264,7 +262,7 @@ describe("creating an array", () => {
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(
       screen.getByText(
-        /md0 is a mirror with about .*, mounted for shared folders\./,
+        /md0 is a mirror with about .*\. It is mounted for shared folders\./,
       ),
     ).toBeVisible();
     expect(

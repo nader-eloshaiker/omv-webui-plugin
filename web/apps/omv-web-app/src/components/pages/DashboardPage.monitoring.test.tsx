@@ -244,7 +244,7 @@ describe("the disk temperatures", () => {
       ),
     ).toBeInTheDocument();
     expect(temps).toHaveTextContent(
-      /sdi and sdu are asleep, so they were not read/,
+      /sdi and sdu were not read because they are asleep/,
     );
     await user.click(
       within(temps).getByRole("button", { name: /^Show the other \d+.disks$/ }),

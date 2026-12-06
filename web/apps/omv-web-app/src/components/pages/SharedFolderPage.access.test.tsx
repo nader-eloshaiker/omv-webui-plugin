@@ -203,7 +203,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     ).toBeVisible();
     expect(choose("alex", "Blocked")).toBeChecked();
     expect(
-      screen.getByText(/Blocked: cannot open it, even through .family./),
+      screen.getByText(/Blocked: cannot open it even through .family./),
     ).toBeVisible();
     // Blocked is offered only where it is stored.
     expect(

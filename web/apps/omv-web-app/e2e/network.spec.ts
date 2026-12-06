@@ -733,7 +733,7 @@ test("undoes a removal from the band, then applies the queued jobs and the netwo
   await press(undo);
   const dialog = page.getByRole("alertdialog", { name: `${label}?` });
   await press(dialog.getByRole("button", { name: label }));
-  await expect(page.getByText(/is back, but a queued job/).first()).toBeVisible(
+  await expect(page.getByText(/is back but a queued job/).first()).toBeVisible(
     LONG,
   );
   expect(calls).toContain("Config.revertChangesBg");

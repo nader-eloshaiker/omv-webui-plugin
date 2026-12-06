@@ -117,7 +117,7 @@ describe("Windows and Mac sharing", () => {
   it("says when it is on but not running, with the service details", async () => {
     await page("sharesSmbDown");
     const line = await stateLine(
-      "On, but not running. Computers cannot open shared folders.",
+      "On but not running. Computers cannot open shared folders.",
     );
     expect(line.parentElement).toHaveTextContent("Critical");
     expect(

@@ -224,7 +224,7 @@ describe("the rsync server tab (9)", () => {
   it("says when it is on but not running, with the system logs", async () => {
     await tab("servicesDown");
     const line = await screen.findByText(
-      "On, but not running. Other computers cannot copy to or from the NAS.",
+      "On but not running. Other computers cannot copy to or from the NAS.",
       {},
       LONG,
     );
@@ -412,7 +412,7 @@ describe("offering a folder (10)", () => {
     await user.tab();
     expect(
       within(dialog).getByText(
-        'Use 1 to 64 letters, digits, ".", "_" or "-", starting with a letter or digit.',
+        'Use 1 to 64 letters, digits, ".", "_" or "-". Start with a letter or digit.',
       ),
     ).toBeVisible();
     await user.clear(name);
@@ -470,7 +470,7 @@ describe("offering a folder (10)", () => {
     );
     expect(
       await within(dialog).findByText(
-        "Write one address, such as 192.0.2.10, or one computer name.",
+        "Write one address such as 192.0.2.10 or one computer name.",
       ),
     ).toBeVisible();
     await user.click(
@@ -656,7 +656,7 @@ describe("changing and stopping (10.2, 10.4)", () => {
       name: /^Stop offering .*Photos.* over rsync\?$/u,
     });
     expect(dialog).toHaveTextContent(
-      "Other computers cannot open rsync://nas/photos/, and their copy jobs to it fail.",
+      "Other computers cannot open rsync://nas/photos/ and their copy jobs to it fail.",
     );
     expect(dialog).toHaveTextContent("Its name and password are removed.");
     expect(

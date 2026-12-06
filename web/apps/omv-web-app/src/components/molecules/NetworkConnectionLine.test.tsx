@@ -36,7 +36,7 @@ describe("NetworkConnectionLine", () => {
         iface: "enp2s0",
         under: [],
       },
-      "This page uses nas, probably through enp2s0.",
+      "This page uses nas and probably goes through enp2s0.",
     ],
     [
       "nameOnly",
@@ -46,7 +46,7 @@ describe("NetworkConnectionLine", () => {
     [
       "unknownAddress",
       { kind: "unknownAddress", host: "203.0.113.9", family: 4 },
-      "This page uses 203.0.113.9, but no interface has that address. A router or a VPN passes it on.",
+      "This page uses 203.0.113.9 but no interface has that address. A router or a VPN passes it on.",
     ],
     [
       "otherName",
@@ -56,7 +56,7 @@ describe("NetworkConnectionLine", () => {
     [
       "tunnel",
       { kind: "tunnel", host: "localhost", families: [4, 6] },
-      "This page uses a tunnel, or runs on the NAS. The interface is unknown.",
+      "This page uses a tunnel or runs on the NAS. The interface is unknown.",
     ],
     [
       "unmanaged",
@@ -69,12 +69,12 @@ describe("NetworkConnectionLine", () => {
         network: null,
         virtual: true,
       },
-      "This page uses wg0 at 203.0.113.5, which has no settings here.",
+      "This page uses wg0 at 203.0.113.5. That interface has no settings here.",
     ],
     [
       "readFailed",
       { kind: "readFailed", host: "nas" },
-      "Cannot read the interfaces, so the one this page uses is unknown.",
+      "The interface this page uses is unknown because the interfaces cannot be read.",
     ],
     ["loading", { kind: "loading" }, "Finding the interface this page uses…"],
   ])("%s", (_kind, connection, words) => {

@@ -993,6 +993,12 @@ These come first. A string that passes every other rule and fails one of these i
    checklist", "Account", not "This NAS", "Right now", "Your NAS", "First steps" or "Your account".
    Form sections are nouns ("Name", "Access", "RAID level"), not questions ("What is it called?").
    Say "needs attention", not "needs you". No "Welcome to", "so far", "Show me around".
+6. **Few commas.** A comma usually means two ideas share one sentence. Put the result first and
+   the cause after it with "because" and no comma: "Computers cannot connect to it because it has
+   stopped", not "It has stopped, so computers cannot connect to it". Write "and then" for
+   "then", "like" or "such as" with no commas around it, and split a sentence in two rather than
+   add a comma clause ("..., which ..."). Keep commas only in lists of three or more and in data
+   lines (model, serial number, size).
 
 ### 11.2 Limits
 

@@ -59,7 +59,7 @@ describe("deleting a person (7)", () => {
     expect(dialog).toHaveTextContent(/membership of .?family.?/);
     expect(dialog).toHaveTextContent(/alex@example.org/);
     expect(dialog).toHaveTextContent("What stays");
-    expect(dialog).toHaveTextContent(/Jobs, the Rsync server/);
+    expect(dialog).toHaveTextContent(/Jobs, the rsync server/);
     const off = within(dialog).getByRole("checkbox", {
       name: /off the access lists of 2 shared folders/,
     });

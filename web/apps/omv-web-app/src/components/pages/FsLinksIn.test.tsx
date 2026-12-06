@@ -60,7 +60,11 @@ describe("links into the file systems pages (9)", () => {
 
   it("does not offer Add storage on a disk that holds a file system in use", async () => {
     await renderApp({ signedIn: true, path: "/storage/disks/sda" });
-    await screen.findByText(/which is in use\./, {}, { timeout: 8000 });
+    await screen.findByText(
+      /That file system is in use\./,
+      {},
+      { timeout: 8000 },
+    );
     expect(
       screen.queryByRole("link", { name: "Add storage on this disk" }),
     ).toBeNull();

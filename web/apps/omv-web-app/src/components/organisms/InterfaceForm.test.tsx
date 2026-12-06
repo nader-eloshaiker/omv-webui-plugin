@@ -180,7 +180,7 @@ describe("5.5: refused on this page's interface", () => {
       within(group("IPv4")).getByRole("radio", { name: /^Off/u }),
     );
     const reason =
-      "This page uses IPv4 on enp2s0. Turning it off cuts this page off. Connect through another interface first, then change enp2s0.";
+      "This page uses IPv4 on enp2s0. Turning it off cuts this page off. Connect through another interface first. Then change enp2s0.";
     await waitFor(() =>
       expect(save()).toHaveAttribute("aria-disabled", "true"),
     );
@@ -351,7 +351,7 @@ describe("6.2: this page's Wi-Fi", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write the password, 8 to 63 characters (or 64 hexadecimal digits).",
+        "Write the password in 8 to 63 characters or 64 hexadecimal digits.",
       ),
     ).toBeVisible();
     const password = "typed-again-Pw8";

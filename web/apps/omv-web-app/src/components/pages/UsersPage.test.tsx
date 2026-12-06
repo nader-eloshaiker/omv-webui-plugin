@@ -62,7 +62,7 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersSome");
     const line = await summary(/cannot open any shared folder/);
     expect(line).toHaveTextContent(
-      "3 people. 1 is an administrator, and 1 can sign in over SSH. 1 person cannot open any shared folder: Cannot open anything.",
+      "3 people. 1 is an administrator and 1 can sign in over SSH. 1 person cannot open any shared folder: Cannot open anything.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();

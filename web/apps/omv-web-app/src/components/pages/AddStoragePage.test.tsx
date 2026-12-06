@@ -108,7 +108,7 @@ describe("Add storage: one disk", () => {
       screen.getByRole("button", { name: "Unusable disks (3)" }),
     );
     expect(screen.getByText("This is the system disk.")).toBeVisible();
-    expect(screen.getByText(/which is in use\.$/)).toBeVisible();
+    expect(screen.getByText(/That file system is in use\.$/)).toBeVisible();
     expect(screen.getByText("It is read-only.")).toBeVisible();
     // EXT4 unless changed; the warning level behind More options.
     expect(
@@ -219,7 +219,7 @@ describe("Add storage: one disk", () => {
       /^Wipes sdd, an empty 8\.0\sGiB disk\./,
     );
     expect(summary()).toHaveTextContent(
-      /Makes new storage of 8\.0\sGiB, formatted as Standard \(EXT4\)\./,
+      /Makes new storage of 8\.0\sGiB formatted as Standard \(EXT4\)\./,
     );
     expect(summary()).toHaveTextContent(
       "Takes effect when you press Wipe sdd and add storage.",
@@ -310,7 +310,7 @@ describe("Add storage: one disk", () => {
     });
     expect(
       screen.getByText(
-        /^EXT4 on \/dev\/sdd1 is mounted, with 7\.7\sGiB free\.$/,
+        /^EXT4 on \/dev\/sdd1 is mounted with 7\.7\sGiB free\.$/,
       ),
     ).toBeVisible();
     expect(
@@ -439,7 +439,7 @@ describe("Add storage: one disk", () => {
     expect(
       await screen.findByText("/dev/sdd cannot be used now.", {}, LONG),
     ).toBeInTheDocument();
-    expect(screen.getByText(/which is in use\./)).toBeVisible();
+    expect(screen.getByText(/That file system is in use\./)).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Choose another disk" }),
     ).toBeVisible();
@@ -451,7 +451,7 @@ describe("Add storage: one disk", () => {
     const sdd = await card("/dev/sdd");
     expect(screen.getByText("Holds something: wiped if chosen")).toBeVisible();
     expect(sdd).toHaveAccessibleDescription(
-      /Holds the file system old-pc \(NTFS\), not used on this NAS\./,
+      /Holds the file system old-pc \(NTFS\) that is not used on this NAS\./,
     );
     await user.click(sdd);
     expect(summary()).toHaveTextContent(
@@ -571,7 +571,7 @@ describe("Add storage: one disk", () => {
     await addOn(user, "sdb");
     expect(
       await screen.findByText(
-        "The changes were applied, but the file system is not mounted.",
+        "The changes were applied but the file system is not mounted.",
         {},
         LONG,
       ),
@@ -613,7 +613,7 @@ describe("Add storage: one disk", () => {
     await addOn(user, "sdb");
     expect(
       await screen.findByText(
-        "/dev/sdb was wiped, but creating the file system failed.",
+        "/dev/sdb was wiped but creating the file system failed.",
         {},
         LONG,
       ),
@@ -728,7 +728,7 @@ describe("Add storage: several disks, combined", () => {
     expect(await box("/dev/sdc")).toBeChecked();
     expect(
       screen.getByText("BTRFS", { selector: "strong" }).closest("p"),
-    ).toHaveTextContent(/^Combined disks use BTRFS, which spreads/);
+    ).toHaveTextContent(/^Combined disks use BTRFS to spread/);
   });
 
   it("offers the four ways with the space each leaves, and asks for enough disks for the way", async () => {
@@ -810,9 +810,7 @@ describe("Add storage: several disks, combined", () => {
       devicefiles: `${SDB.devicefile},${SDD.devicefile}`,
     });
     // The mirror of two 8 GiB disks holds about 8 GiB, as the summary said; the link opens it.
-    expect(
-      screen.getByText(/is mounted, with 7\.8\sGiB free\.$/),
-    ).toBeVisible();
+    expect(screen.getByText(/is mounted with 7\.8\sGiB free\.$/)).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Open the file system" }),
     ).toHaveAttribute(

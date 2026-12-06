@@ -107,7 +107,7 @@ describe("the form's checks (6.2, 0.6, 0.7)", () => {
   it.each([
     [
       "Alex",
-      "Use small letters a to z, digits, and . _ or -, starting with a letter.",
+      "Use small letters a to z, digits and . _ or -. Start with a letter.",
     ],
     ["admin", /The NAS or Windows keeps .?admin.? for itself/],
     ["robin", /There is already a person called/],
@@ -220,13 +220,13 @@ describe("adding a person (6.3 to 6.5)", () => {
     await user.click(ssh);
 
     expect(summary()).toHaveTextContent(
-      /Adds .?casey.?, who signs in as .?casey.?\./,
+      /Adds .?casey.? who signs in as .?casey.?\./,
     );
     expect(summary()).toHaveTextContent(
-      /Can open .?Documents.? \(.+\) and .?Photos.? \(.+\), through .?family.?\./,
+      /Can open .?Documents.? \(.+\) and .?Photos.? \(.+\) through .?family.?\./,
     );
     expect(summary()).toHaveTextContent(
-      /Can also open .?Backups.? \(read only\), given to .?casey.? alone\./,
+      /Can also open .?Backups.? \(read only\) through access given to .?casey.? alone\./,
     );
     expect(summary()).toHaveTextContent(
       "Can use the NAS's command line over SSH.",
@@ -275,7 +275,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     ]);
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(document.body).toHaveTextContent(
-      /They can open .?Backups.?, .?Documents.?,? and .?Photos.?, signed in as/,
+      /They can open .?Backups.?, .?Documents.?,? and .?Photos.? when signed in as/,
     );
     expect(screen.getByRole("link", { name: "Open casey" })).toHaveAttribute(
       "href",
@@ -349,7 +349,7 @@ describe("failures (6.6)", () => {
     await user.click(primary("Add casey"));
     expect(
       await screen.findByText(
-        /casey.? is added, but not fully set up\./,
+        /casey.? is added but not fully set up\./,
         {},
         LONG,
       ),

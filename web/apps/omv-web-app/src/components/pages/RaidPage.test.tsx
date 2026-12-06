@@ -138,7 +138,7 @@ describe("Storage > RAID", () => {
     expect(t).toHaveTextContent("Warning");
     // Busy, not a problem: the summary does not say it needs the reader.
     expect(summary()).toHaveTextContent(
-      /^1 array\. md0 is synchronising its disks, \d+% done\.$/,
+      /^1 array\. md0 is synchronising its disks \(\d+% done\)\.$/,
     );
     expect(
       screen.getByText("Updated every 30 seconds while an array is busy."),

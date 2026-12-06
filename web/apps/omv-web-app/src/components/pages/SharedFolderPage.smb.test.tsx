@@ -53,7 +53,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     await user.click(toggle(SHARE));
     await user.click(toggle(GUEST));
     expect(toggle(GUEST)).toHaveAccessibleDescription(
-      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password, even with No access\..*Guests can see this folder but not open it/su,
+      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password\. This includes people set to No access\..*Guests can see this folder but not open it/su,
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
@@ -105,7 +105,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
   it("refuses to turn sharing on for a NAS name longer than 15 characters", async () => {
     await folderPage("sharesLongHost");
     expect(
-      await within(section()).findByText(/\(16 characters\)/, {}, LONG),
+      await within(section()).findByText(/has 16 characters\./, {}, LONG),
     ).toBeVisible();
     expect(within(section()).getByText("nas-living-room1")).toBeVisible();
     expect(
@@ -114,7 +114,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
       }),
     ).toBeVisible();
     expect(toggle(SHARE)).toHaveAttribute("aria-disabled", "true");
-    expect(toggle(SHARE)).toHaveAccessibleDescription(/\(16 characters\)/);
+    expect(toggle(SHARE)).toHaveAccessibleDescription(/has 16 characters\./);
     expect(calls("SMB.setShare")).toHaveLength(0);
     expect(calls("SMB.setSettings")).toHaveLength(0);
   });

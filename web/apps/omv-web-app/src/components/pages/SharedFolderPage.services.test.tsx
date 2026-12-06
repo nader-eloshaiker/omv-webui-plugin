@@ -109,7 +109,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
       ),
     ).toBeVisible();
     expect(section).toHaveTextContent(
-      "Stop sharing it with Linux computers above, then apply.",
+      "Stop sharing it with Linux computers above and then apply.",
     );
     expect(section).toHaveTextContent(
       /The copy job .?Media to Backup.? copies into it\./u,
@@ -362,7 +362,7 @@ describe("emptying a recycle bin (11.4)", () => {
     {
       why: "Windows and Mac sharing is off",
       answers: { smbGetSettings: "off" } as Answers,
-      reason: "Windows and Mac sharing is off, so it cannot be emptied.",
+      reason: "It cannot be emptied because Windows and Mac sharing is off.",
     },
   ])("is unavailable while $why", async ({ answers, reason }) => {
     const { user } = await page("recycleBin", F.photos, answers);

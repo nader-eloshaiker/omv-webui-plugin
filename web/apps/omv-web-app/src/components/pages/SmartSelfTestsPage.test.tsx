@@ -47,7 +47,7 @@ describe("Scheduled self-tests", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Monitoring is off, so no self-test runs."),
+      screen.getByText("No self-test runs because monitoring is off."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Open the settings" }),

@@ -318,7 +318,7 @@ test("creates a mirror with the file system data at one checkpoint, after the ty
   const name = page.getByRole("textbox", { name: copy.zfsCreate.name });
   await expect(name).toHaveValue("pool1");
   await expect(page.getByText(/^A file system named/)).toHaveText(
-    "A file system named data, for shared folders.",
+    "A file system named data for shared folders.",
   );
   await expectNoSidewaysScroll(page);
   // A drive card's name is its size and kind, then its device: "8.0 GiB disk, /dev/sdb".

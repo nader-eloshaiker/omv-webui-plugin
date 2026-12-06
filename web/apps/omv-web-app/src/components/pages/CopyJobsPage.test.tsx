@@ -193,7 +193,7 @@ describe("Run now's three confirmations (7.2)", () => {
       name: `Run a trial of ${iso("Photos into Media, trial only")}?`,
     });
     expect(trial).toHaveTextContent(
-      "It shows what the job copies and deletes, and changes nothing.",
+      "It shows what the job copies and deletes. It changes nothing.",
     );
     expect(
       within(trial).getByRole("button", { name: "Run the trial" }),

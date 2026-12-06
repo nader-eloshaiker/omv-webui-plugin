@@ -82,7 +82,7 @@ describe("creating a pool", () => {
       "pool1",
     );
     expect(screen.getByText(/^A file system named/)).toHaveTextContent(
-      "A file system named data, for shared folders.",
+      "A file system named data for shared folders.",
     );
     expect(callNames()).not.toContain("Zfs.addPool");
   });

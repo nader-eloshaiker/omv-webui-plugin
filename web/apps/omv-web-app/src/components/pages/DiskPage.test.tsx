@@ -400,7 +400,7 @@ describe("what the page says about the disk", () => {
     expect(fact("Model")).toHaveTextContent(/^WDC WD40EFRX$/);
     expect(
       screen.getByText(
-        "Several disks behind a hardware RAID controller, seen as one disk.",
+        "Several disks behind a hardware RAID controller that show as one disk.",
       ),
     ).toBeInTheDocument();
   });

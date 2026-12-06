@@ -89,7 +89,7 @@ describe("a normal user's details", () => {
     await user.tab();
     expect(
       screen.getByText(
-        "Enter an email address like name@example.com, or leave it empty.",
+        "Enter an email address like name@example.com or leave it empty.",
       ),
     ).toBeInTheDocument();
     await user.click(

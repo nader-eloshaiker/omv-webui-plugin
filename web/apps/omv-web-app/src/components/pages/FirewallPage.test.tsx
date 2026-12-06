@@ -45,7 +45,7 @@ describe("what the rules do to this page (11.5)", () => {
     );
     expect(
       screen.getByText(
-        "4 rules coming in, 0 going out. Traffic that no rule fits goes through.",
+        "4 rules coming in and 0 going out. Traffic that no rule fits goes through.",
         { exact: false },
       ),
     ).toBeInTheDocument();
@@ -130,7 +130,7 @@ describe("what the rules do to this page (11.5)", () => {
     await waitFor(
       () =>
         expect(screen.getByRole("main")).toHaveTextContent(
-          "This page uses nas.example.org, probably through enp2s0.",
+          "This page uses nas.example.org and probably goes through enp2s0.",
         ),
       LONG,
     );
@@ -170,7 +170,7 @@ describe("the IPv6 list (P2)", () => {
     expect(rows[1]).toHaveTextContent("Note in the log");
     expect(rows[1]).toHaveTextContent("ping (ICMP)");
     expect(await checkLine()).toHaveTextContent(
-      "This page uses IPv4, which these rules do not check.",
+      "These rules do not check IPv4 and this page uses it.",
     );
     expect(window.location.pathname).toBe("/ui/network/firewall");
     expect(callNames()).toContain("Iptables.getRules6");
@@ -212,7 +212,7 @@ describe("states (11.9)", () => {
   it("SSH settings that could not be read are not checked, and say so", async () => {
     await firewall("networkReadFailsPorts");
     expect(await checkLine()).toHaveTextContent(
-      "Cannot read the SSH settings, so SSH is not checked.",
+      "SSH is not checked because the SSH settings cannot be read.",
     );
   });
 });
