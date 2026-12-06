@@ -169,9 +169,9 @@ describe("Service details", () => {
     expect(
       await screen.findByRole("region", { name: "Status of NFS" }),
     ).toHaveTextContent("Service disabled");
-    // Linux and Unix sharing has its page here now (services design 12.3); no classic link.
+    // Linux sharing has its page here now (services design 12.3); no classic link.
     expect(
-      screen.getByRole("link", { name: "Linux and Unix sharing settings" }),
+      screen.getByRole("link", { name: "Linux sharing settings" }),
     ).toHaveAttribute("href", "/ui/services/nfs");
     expect(
       screen.queryByRole("link", { name: /Open NFS settings/u }),

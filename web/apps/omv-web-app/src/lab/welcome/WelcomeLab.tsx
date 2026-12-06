@@ -205,12 +205,12 @@ export default function WelcomeLab() {
       : []),
     ...nas.folders.map((f) => ({
       id: `do.share.${f.id}`,
-      label: `Share ${f.name} with Linux and Unix computers`,
+      label: `Share ${f.name} with Linux computers`,
       group: "Do",
       hint: "NFS",
       keywords: ["linux", "nfs"],
       onSelect: () => {
-        onNote(`Opens the Linux and Unix sharing of ${f.name}.`);
+        onNote(`Opens the Linux sharing of ${f.name}.`);
       },
     })),
     {

@@ -395,7 +395,7 @@ describe("when the NFS reads fail (2.6)", () => {
     await folderPage("sharesSome", PHOTOS, { answers: nfs.answers });
     expect(
       await within(section()).findByText(
-        "Cannot read the Linux and Unix sharing of this folder.",
+        "Cannot read the Linux sharing of this folder.",
         {},
         LONG,
       ),

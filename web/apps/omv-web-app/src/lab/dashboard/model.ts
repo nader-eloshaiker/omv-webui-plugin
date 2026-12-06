@@ -1022,7 +1022,7 @@ const WAYS: MapWay[] = [
   },
   {
     id: "nfs",
-    name: "Linux and Unix",
+    name: "Linux",
     tech: "NFS",
     on: true,
     running: true,

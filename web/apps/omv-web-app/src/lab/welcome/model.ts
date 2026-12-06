@@ -182,7 +182,7 @@ function ways(newNas: boolean): NasWay[] {
     },
     {
       id: "nfs",
-      name: "Linux and Unix",
+      name: "Linux",
       tech: "NFS",
       enabled: on("nfs"),
       running: on("nfs"),

@@ -37,7 +37,7 @@ function onOpen({ enabled = true, focus = false }: SharesReadOptions) {
   } as const;
 }
 
-/** Whether Linux and Unix sharing is on, and its versions (0.3). */
+/** Whether Linux sharing is on, and its versions (0.3). */
 export const useNfsSettings = (options: SharesReadOptions = {}) =>
   useNfsGetSettings({ query: onOpen(options) });
 

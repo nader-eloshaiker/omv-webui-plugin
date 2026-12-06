@@ -204,7 +204,7 @@
       "serviceDown_other": "{{list}} are on, but stopped. Computers cannot use them.",
       "serviceLink": {
         "samba": "Open SMB/CIFS settings in the classic interface",
-        "nfs": "Open Linux and Unix sharing",
+        "nfs": "Open Linux sharing",
         "rsyncd": "Open the rsync server",
         "ssh": "Open SSH settings"
       },
@@ -556,7 +556,7 @@
           "tech": "SMB"
         },
         "nfs": {
-          "name": "Linux and Unix",
+          "name": "Linux",
           "tech": "NFS"
         },
         "rsync": {
@@ -966,7 +966,7 @@
     "issue": "Console welcome message",
     "mdadm": "RAID",
     "monit": "Service monitoring",
-    "nfs": "Linux and Unix sharing (NFS)",
+    "nfs": "Linux sharing (NFS)",
     "nginx": "Web server",
     "pam": "Sign-in rules",
     "phpfpm": "Web interface back end",
@@ -2001,8 +2001,8 @@
     }
   },
   "folderNfs": {
-    "title": "Linux and Unix computers",
-    "notShared": "Not shared with Linux and Unix computers.",
+    "title": "Linux computers",
+    "notShared": "Not shared with Linux computers.",
     "letIn": "Let a computer in…",
     "letAnother": "Let another computer in…",
     "cannot": "NFS cannot share a name or folder with a space in it. Add a shared folder without spaces for these files.",
@@ -2044,8 +2044,8 @@
       "cancel": "Cancel",
       "confirm": "Stop letting them in"
     },
-    "nfsOff": "Linux and Unix sharing is off for the NAS.",
-    "nfsOffLink": "Open Linux and Unix sharing",
+    "nfsOff": "Linux sharing is off for the NAS.",
+    "nfsOffLink": "Open Linux sharing",
     "form": {
       "titleNew": "Let a computer in",
       "titleChange": "Change who can connect",
@@ -2065,7 +2065,7 @@
       "classicValue": "Now: <client></client>, from the classic interface. Choose one to replace it.",
       "access": "Access",
       "accessHint": "Read only: they can open and copy files, not change them.",
-      "nfsOff": "Saving turns on Linux and Unix sharing for the NAS.",
+      "nfsOff": "Saving turns on Linux sharing for the NAS.",
       "letIn": "Let them in",
       "save": "Save",
       "cancel": "Cancel",
@@ -2086,12 +2086,12 @@
     "saveFailed": "Who can connect is not saved.",
     "saved": "{{folder}} saved for {{client}}. Apply the changes to share it.",
     "savedChange": "Changes for {{client}} saved. Apply the changes.",
-    "turnOnFailed": "<folder></folder> is set up for <client></client>, but Linux and Unix sharing did not turn on.",
+    "turnOnFailed": "<folder></folder> is set up for <client></client>, but Linux sharing did not turn on.",
     "tryAgain": "Try again",
     "stopped": "{{client}} stops using {{folder}} when you apply the changes.",
     "stoppedAny": "Computers stop using {{folder}} when you apply the changes.",
     "stopFailed": "Letting them in did not stop.",
-    "loadFailed": "Cannot read the Linux and Unix sharing of this folder."
+    "loadFailed": "Cannot read the Linux sharing of this folder."
   },
   "nfsReach": {
     "question": "Which computers?",
@@ -2291,7 +2291,7 @@
       "nfsOff": "Creating the folder turns on Linux sharing for the NAS.",
       "nfsUnread": "Cannot read the Linux sharing settings.",
       "nfsVersions": "Linux sharing is off and has no NFS version chosen. Choose one on its page.",
-      "nfsVersionsLink": "Open Linux and Unix sharing"
+      "nfsVersionsLink": "Open Linux sharing"
     },
     "nfs": {
       "space": "Linux sharing cannot use a space in the name or folder. Remove the space, or turn off Linux and media players."
@@ -2606,7 +2606,7 @@
     "emptyNfs": "Nothing is shared over NFS.",
     "link": {
       "smbPage": "Windows and Mac sharing settings",
-      "nfsPage": "Linux and Unix sharing settings",
+      "nfsPage": "Linux sharing settings",
       "ssh": "Open SSH settings"
     },
     "documentTitle": "{{tab}} – Services"
@@ -6982,7 +6982,7 @@
   },
   "folderDelete": {
     "blocker": {
-      "nfs": "It is shared with Linux and Unix computers.",
+      "nfs": "It is shared with Linux computers.",
       "rsyncModule": "It is offered to the rsync server as <name></name>.",
       "jobFrom": "The copy job <job></job> copies from it.",
       "jobTo": "The copy job <job></job> copies into it."

@@ -470,7 +470,7 @@ export function folderSentences(
     out.push({
       id: "nfsOn",
       icon: "nas",
-      parts: ["Linux and Unix sharing is turned on for the whole NAS."],
+      parts: ["Linux sharing is turned on for the whole NAS."],
     });
   }
   out.push({

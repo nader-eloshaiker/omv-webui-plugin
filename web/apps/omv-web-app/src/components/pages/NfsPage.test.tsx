@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "Linux and Unix sharing", through the whole app on MSW (phase 5 services design 1;
+// Services > NFS, "Linux sharing", through the whole app on MSW (phase 5 services design 1;
 // P10 to P12, P17): loading, each failed read, the state line in each state, turning it on (a save to
 // the band, refused with no version chosen) and off (a plain confirmation naming the folders), the
 // entries grouped by folder with their words, addresses and notes, sharing a folder from the dialog
@@ -91,7 +91,7 @@ const SOME = () => [
   }),
 ];
 
-describe("Linux and Unix sharing", () => {
+describe("Linux sharing", () => {
   it("says it is loading while the settings are on their way", async () => {
     server.use(
       http.post("*/rpc.php", async ({ request }) => {
@@ -491,9 +491,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(
-        "Saving turns on Linux and Unix sharing for the NAS.",
-      ),
+      within(dialog).getByText("Saving turns on Linux sharing for the NAS."),
     ).toBeVisible();
     await user.type(
       within(dialog).getByRole("textbox", { name: "Its address or name" }),

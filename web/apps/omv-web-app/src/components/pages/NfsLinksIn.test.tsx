@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// How Linux and Unix sharing fits the other pages (phase 5 services design 12.1 to 12.3, 13): the
+// How Linux sharing fits the other pages (phase 5 services design 12.1 to 12.3, 13): the
 // dashboard's Services card row and its attention row lead to /services/nfs; the Shared folders list's
 // Reached by column says "Linux" for a folder with an entry (redesign-shares 2), and "Linux: not known"
 // when the entries cannot be read; the NFS menu item has its route here.
@@ -26,7 +26,7 @@ const nfsService = (running: boolean): FixedAnswer => ({
 });
 
 describe("the dashboard (12.2)", () => {
-  it("leads the map's way in for NFS to Linux and Unix sharing", async () => {
+  it("leads the map's way in for NFS to Linux sharing", async () => {
     const { app, user } = await renderApp({
       signedIn: true,
       answers: { servicesGetStatus: nfsService(true) },
@@ -35,7 +35,7 @@ describe("the dashboard (12.2)", () => {
     await user.click(
       await within(map).findByRole(
         "button",
-        { name: /^Linux and Unix, NFS: running/ },
+        { name: /^Linux, NFS: running/ },
         LONG,
       ),
     );
@@ -51,7 +51,7 @@ describe("the dashboard (12.2)", () => {
     });
     const link = await screen.findByRole(
       "link",
-      { name: "Open Linux and Unix sharing" },
+      { name: "Open Linux sharing" },
       LONG,
     );
     expect(link).toHaveAttribute("href", "/ui/services/nfs");

@@ -61,7 +61,7 @@ const sentence = (text: string) =>
 
 const LONG = { timeout: 30_000 };
 
-test("turns Linux and Unix sharing on, to the band", async ({ page, rpc }) => {
+test("turns Linux sharing on, to the band", async ({ page, rpc }) => {
   const calls = await signInWith(page, rpc, "servicesNone");
   await page.goto("/ui/services/nfs");
   await expect(
@@ -82,7 +82,7 @@ test("turns Linux and Unix sharing on, to the band", async ({ page, rpc }) => {
   ).toBeVisible();
 });
 
-test("turns Linux and Unix sharing off through its confirmation, naming the folders", async ({
+test("turns Linux sharing off through its confirmation, naming the folders", async ({
   page,
   rpc,
 }) => {

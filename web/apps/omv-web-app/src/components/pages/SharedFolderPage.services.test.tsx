@@ -103,7 +103,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     const section = deleteSection();
     expect(
       await within(section).findByText(
-        "It is shared with Linux and Unix computers.",
+        "It is shared with Linux computers.",
         {},
         LONG,
       ),
