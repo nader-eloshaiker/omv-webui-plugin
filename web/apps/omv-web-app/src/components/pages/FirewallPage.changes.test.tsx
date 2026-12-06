@@ -42,7 +42,7 @@ describe("adding a rule (11.4)", () => {
     const { user, mock } = await firewall("firewallNone");
     holdNetworkWritesToContract(mock);
     expect(
-      await screen.findByText(/^No firewall rules\./, {}, LONG),
+      await screen.findByText("No rules in this list.", {}, LONG),
     ).toBeInTheDocument();
     const dialog = await addDialog(user);
     // None preselected (D10).
@@ -60,11 +60,7 @@ describe("adding a rule (11.4)", () => {
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
     // findByText fails when the toast never appears; the toast may be re-rendered just after.
-    await screen.findByText(
-      "The rule is saved. It takes effect when you apply the changes.",
-      {},
-      LONG,
-    );
+    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(paramsOf("Iptables.setRule")).toEqual([
       expect.objectContaining({
         rulenum: -1,
@@ -97,7 +93,7 @@ describe("adding a rule (11.4)", () => {
     await choosePort(user, dialog, "80 (this web interface)");
     expect(
       within(dialog).getByText(
-        "These rules would block this page for every computer, this one too.",
+        "These rules block this page for every computer.",
       ),
     ).toBeInTheDocument();
     const add = within(dialog).getByRole("button", { name: "Add rule" });
@@ -220,11 +216,7 @@ describe("adding a rule (11.4)", () => {
     await user.click(within(dialog).getByRole("combobox", { name: "Where" }));
     await user.click(await screen.findByRole("option", { name: "At the top" }));
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
-    await screen.findByText(
-      "The rule is saved. It takes effect when you apply the changes.",
-      {},
-      LONG,
-    );
+    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     const [list] = paramsOf("Iptables.setRules6") as {
       family: string;
       source: string;
@@ -251,7 +243,7 @@ describe("adding a rule (11.4)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
     expect(
       await within(dialog).findByText(
-        "Write one IPv4 address, a network such as 192.0.2.0/24, or a range.",
+        "Write an IPv4 address, a network such as 192.0.2.0/24, or a range.",
       ),
     ).toBeInTheDocument();
   });
@@ -275,7 +267,7 @@ describe("Block everything else (11.6)", () => {
     );
     expect(
       within(block).getByText(
-        "Nothing above allows this page, so it would be blocked. Allow it first.",
+        "No rule above allows this page. Allow it first.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -302,11 +294,7 @@ describe("Block everything else (11.6)", () => {
       within(dialog).getByRole("combobox", { name: "Where" }),
     ).toHaveTextContent("At the top");
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
-    await screen.findByText(
-      "The rule is saved. It takes effect when you apply the changes.",
-      {},
-      LONG,
-    );
+    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(paramsOf("Iptables.setRules")).toEqual([
       [
         expect.objectContaining({
@@ -330,7 +318,7 @@ describe("Block everything else (11.6)", () => {
       LONG,
     );
     expect(block).toHaveTextContent(
-      "If this computer is on the same network as the NAS (192.0.2.0/24), it is one of them.",
+      "If this computer is on 192.0.2.0/24, it is one.",
     );
     await user.click(
       within(block).getByRole("button", { name: "Review the change…" }),
@@ -338,9 +326,7 @@ describe("Block everything else (11.6)", () => {
     // The rule just added is pending: the flow asks for it to be applied or undone first (R1).
     await waitFor(
       () =>
-        expect(screen.getByRole("main")).toHaveTextContent(
-          "Other changes are waiting to be applied",
-        ),
+        expect(screen.getByRole("main")).toHaveTextContent("Waiting to apply:"),
       LONG,
     );
     expect(paramsOf("Iptables.setRule")).toEqual([]);
@@ -367,12 +353,10 @@ describe("order (11.7)", () => {
     );
     const rows = await ruleRows();
     expect(rows[0]).toHaveTextContent("Rule 2");
-    await user.click(
-      screen.getByRole("button", { name: "Save the new order" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Save the order" }));
     // findByText fails when the toast never appears; the toast may be re-rendered just after.
     await screen.findByText(
-      "The new order is saved. It takes effect when you apply the changes.",
+      "Saved. Apply the changes to use them.",
       {},
       // 200 rules re-read, checked and written: slow when the whole suite runs at once.
       { timeout: 45_000 },
@@ -407,12 +391,10 @@ describe("order (11.7)", () => {
       throw new Error("no rule");
     }
     state.config.rules[0] = { ...first, comment: "Changed elsewhere" };
-    await user.click(
-      screen.getByRole("button", { name: "Save the new order" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Save the order" }));
     expect(
       await screen.findByText(
-        "The rules were changed since you opened them. Their new order is shown; move them again.",
+        "The rules changed since you opened them. Move them again.",
         {},
         LONG,
       ),
@@ -447,7 +429,7 @@ describe("deleting a rule (11.8)", () => {
       "Coming in, TCP to port 445 (Windows and Mac sharing)",
     );
     expect(dialog).toHaveTextContent(
-      "After the changes are applied, computers on 203.0.113.0/24 (256 addresses) can reach the NAS again for this traffic: Coming in, TCP to port 445 (Windows and Mac sharing). A rule below may still refuse it.",
+      "After you apply the changes, computers on 203.0.113.0/24 (256 addresses) can send this traffic again: Coming in, TCP to port 445 (Windows and Mac sharing). A rule below can still refuse it.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -481,7 +463,7 @@ describe("deleting a rule (11.8)", () => {
     );
     expect(
       await screen.findByText(
-        "Rule 3 is deleted. This takes effect when you apply the changes.",
+        "Rule 3 is deleted. Apply the changes to use them.",
         {},
         LONG,
       ),
@@ -505,10 +487,10 @@ describe("deleting a rule (11.8)", () => {
       LONG,
     );
     expect(dialog).toHaveTextContent(
-      "After the changes are applied, the rules below it decide what happens to this traffic.",
+      "After you apply the changes, the rules below decide this traffic.",
     );
     expect(dialog).toHaveTextContent(
-      "These rules would block this page for every computer, this one too.",
+      "These rules block this page for every computer.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Delete rule" }),

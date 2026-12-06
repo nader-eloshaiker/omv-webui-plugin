@@ -22,15 +22,9 @@ describe("what the rules do to this page (11.5)", () => {
     await firewall("firewallNone");
     expect(await checkLine()).toHaveTextContent("The rules let this page in.");
     expect(
-      screen.getByText(
-        "No rules. Every computer that can reach the NAS can use all of its services.",
-      ),
+      screen.getByText("No rules. Every computer can use every service."),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "No firewall rules. Every computer that can reach the NAS can use all of its services. Add a rule to refuse or allow traffic.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("No rules in this list.")).toBeInTheDocument();
     expect(
       screen.getAllByRole("button", { name: "Add a rule…" }).length,
     ).toBeGreaterThan(0);
@@ -44,14 +38,14 @@ describe("what the rules do to this page (11.5)", () => {
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "blockedSome");
     expect(line).toHaveTextContent(
-      "These rules block this page for the computer at 198.51.100.7. This page cannot tell whether this computer is one of them.",
+      "These rules block this page for the computer at 198.51.100.7. This page cannot tell if this computer is one.",
     );
     expect(line).toHaveTextContent(
       "SSH: blocked for the computer at 198.51.100.7.",
     );
     expect(
       screen.getByText(
-        "4 rules for traffic coming in and 0 for traffic going out. Traffic that no rule fits is let through.",
+        "4 rules coming in, 0 going out. Traffic that no rule fits goes through.",
         { exact: false },
       ),
     ).toBeInTheDocument();
@@ -78,10 +72,10 @@ describe("what the rules do to this page (11.5)", () => {
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "onlySome");
     expect(line).toHaveTextContent(
-      "These rules let only computers on 192.0.2.0/24 (256 addresses) open this page.",
+      "Only computers on 192.0.2.0/24 (256 addresses) can open this page.",
     );
     expect(line).toHaveTextContent(
-      "If this computer is on the same network as the NAS (192.0.2.0/24), it is one of them.",
+      "If this computer is on 192.0.2.0/24, it is one.",
     );
     const rows = await ruleRows();
     expect(rows[1]).toHaveTextContent("This NAS talking to itself");
@@ -121,7 +115,7 @@ describe("what the rules do to this page (11.5)", () => {
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "blockedAll");
     expect(line).toHaveTextContent(
-      "These rules would block this page for every computer, this one too.",
+      "These rules block this page for every computer.",
     );
   });
 
@@ -136,7 +130,7 @@ describe("what the rules do to this page (11.5)", () => {
     await waitFor(
       () =>
         expect(screen.getByRole("main")).toHaveTextContent(
-          "This page reaches the NAS by its name, nas.example.org, most likely through enp2s0.",
+          "This page uses nas.example.org, probably through enp2s0.",
         ),
       LONG,
     );
@@ -152,7 +146,7 @@ describe("what the rules do to this page (11.5)", () => {
     await waitFor(
       () =>
         expect(screen.getByRole("main")).toHaveTextContent(
-          "No interface of the NAS reports that address",
+          "no interface has that address",
         ),
       LONG,
     );
@@ -171,7 +165,7 @@ describe("the IPv6 list (P2)", () => {
     const rows = await ruleRows();
     expect(rows[0]).toHaveTextContent("Coming in, TCP to port 8443");
     expect(rows[0]).toHaveTextContent(
-      "Computers on 2001:db8::/32 (a very large number of addresses)",
+      "Computers on 2001:db8::/32 (very many addresses)",
     );
     expect(rows[1]).toHaveTextContent("Note in the log");
     expect(rows[1]).toHaveTextContent("ping (ICMP)");
@@ -199,7 +193,7 @@ describe("states (11.9)", () => {
   it("a failed read says so with the server's message, and no check or toolbar", async () => {
     await firewall("networkReadFailsFirewall");
     expect(
-      await screen.findByText("Could not read the firewall rules.", {}, LONG),
+      await screen.findByText("Cannot read the firewall rules.", {}, LONG),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -218,7 +212,7 @@ describe("states (11.9)", () => {
   it("SSH settings that could not be read are not checked, and say so", async () => {
     await firewall("networkReadFailsPorts");
     expect(await checkLine()).toHaveTextContent(
-      "Could not read the SSH settings, so SSH is not checked.",
+      "Cannot read the SSH settings, so SSH is not checked.",
     );
   });
 });

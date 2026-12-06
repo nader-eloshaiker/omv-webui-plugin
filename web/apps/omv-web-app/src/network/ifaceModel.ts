@@ -287,7 +287,7 @@ export interface IfaceListRow {
   connection: ConnectionWord;
   ipv4: { how: HowKey; inUse: ReturnType<typeof addressInUse> };
   ipv6: { how: HowKey; inUse: ReturnType<typeof addressInUse> };
-  /** "Not applied yet" with the pending mark (0.3). */
+  /** "Not applied" with the pending mark (0.3). */
   notApplied: boolean;
   /** The stored settings, when it has any and they were read. */
   settings: IfaceSettings | null;
@@ -1005,7 +1005,7 @@ export function sizeReadout(
 
 /** Why an interface cannot be a bond's port or a bridge's interface (0.8's "Make a bond or bridge"). */
 export type MemberRefusal =
-  /** "This page reaches the NAS through it." with `network.impact.otherWay`. */
+  /** "This page uses it." with `network.impact.otherWay`. */
   | { code: "bond.thisPagePort"; iface: string }
   /** It has settings of its own (not offered). */
   | { code: "hasSettings"; iface: string }
@@ -1181,9 +1181,9 @@ export function checkWifi(draft: {
 // ---- Removing an interface's settings (10) ---------------------------------------------------------
 
 export type RemovalRefusal =
-  /** "This page reaches the NAS through {{iface}}. Removing its settings would cut it off." + otherWay. */
+  /** "This page uses {{iface}}. Removing its settings cuts this page off." + otherWay. */
   | { code: "ifaceDelete.refusedThis"; iface: string }
-  /** "This page reaches the NAS through {{top}}, which runs on {{iface}}." + otherWay. */
+  /** "This page uses {{top}}, which runs on {{iface}}." + otherWay. */
   | { code: "ifaceDelete.refusedUnder"; top: string; iface: string }
   /** "The VLAN {{vlan}} runs on {{iface}}. Remove the VLAN first." */
   | { code: "ifaceDelete.refusedVlan"; vlan: string; iface: string }

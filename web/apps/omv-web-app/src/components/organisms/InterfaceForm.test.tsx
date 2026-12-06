@@ -89,7 +89,7 @@ async function change(
 const opened = () =>
   screen.findByRole(
     "heading",
-    { level: 2, name: /^Change the settings of/u },
+    { level: 2, name: /^Change [a-z]/u },
     { timeout: 3000 },
   );
 const save = () =>
@@ -142,11 +142,11 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     await user.type(v4("Address"), "192.0.2.20");
     expect(save()).toHaveAccessibleName("Review the change…");
     expect(described(save())).toMatch(
-      /^This page stops working at 192\.0\.2\.10\. The NAS will be at 192\.0\.2\.20\./u,
+      /^This page stops at 192\.0\.2\.10\. The NAS moves to 192\.0\.2\.20\./u,
     );
     expect(
       sentence(
-        "Computers that reach the NAS at 192.0.2.10 (shared folders, bookmarks, copy jobs) must use 192.0.2.20.",
+        "Shared folders, bookmarks and copy jobs at 192.0.2.10 must use 192.0.2.20.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -155,7 +155,7 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     ).toHaveTextContent("Review the change to enp2s0");
     expect(
       screen.getByRole("textbox", {
-        name: "Type the new address to confirm it: 192.0.2.20",
+        name: "Type the new address to confirm: 192.0.2.20",
       }),
     ).toBeVisible();
     expect(callNames()).not.toContain("Network.setEthernetIface");
@@ -180,7 +180,7 @@ describe("5.5: refused on this page's interface", () => {
       within(group("IPv4")).getByRole("radio", { name: /^Off/u }),
     );
     const reason =
-      "This page reaches the NAS over IPv4 through enp2s0. Turning IPv4 off would cut it off. Connect this computer through another interface first, then change enp2s0 from there.";
+      "This page uses IPv4 on enp2s0. Turning it off cuts this page off. Connect through another interface first, then change enp2s0.";
     await waitFor(() =>
       expect(save()).toHaveAttribute("aria-disabled", "true"),
     );
@@ -209,9 +209,7 @@ describe("5.5 and 5.7: another interface", () => {
     await user.click(
       within(group("IPv6")).getByRole("radio", { name: /^Off/u }),
     );
-    expect(
-      sentence("With both off, the NAS cannot be reached through enp2s0."),
-    ).toBeVisible();
+    expect(sentence("With both off, enp2s0 has no connection.")).toBeVisible();
     expect(save()).toHaveAccessibleName("Save");
     expect(described(save())).toBe("This page keeps working.");
     const before = seenCalls.length;
@@ -226,9 +224,7 @@ describe("5.5 and 5.7: another interface", () => {
       method6: "manual",
     });
     expect(
-      await screen.findByText(
-        /^The settings of .*enp2s0.* are saved\. They take effect when you apply the changes\.$/u,
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeVisible();
     // Read again immediately before the write (R4).
     const names = callNames().slice(before);
@@ -273,9 +269,9 @@ describe("5.8: states", () => {
     );
     await user.click(save());
     expect(
-      await screen.findByText(/was changed since you opened it/u),
+      await screen.findByText(/changed since you opened it/u),
     ).toHaveTextContent(
-      "enp2s0 was changed since you opened it. Its new settings are shown; make your change again.",
+      "enp2s0 changed since you opened it. Make your change again.",
     );
     expect(screen.getByRole("textbox", { name: "Name servers" })).toHaveValue(
       "198.51.100.53",
@@ -324,7 +320,7 @@ describe("5.8: states", () => {
       await screen.findByText(
         (_, el) =>
           el?.tagName === "P" &&
-          el.textContent === "Could not read the settings of enp2s0.",
+          el.textContent === "Cannot read the settings of enp2s0.",
       ),
     ).toBeVisible();
     expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
@@ -345,7 +341,7 @@ describe("6.2: this page's Wi-Fi", () => {
     const field = screen.getByLabelText("Type the Wi-Fi password to save");
     expect(field).toHaveValue("");
     expect(field).toHaveAccessibleDescription(
-      /The NAS does not give it back to this page\. Type the same password to keep it, or a new one\./u,
+      /The NAS does not show it\. Type the same one or a new one\./u,
     );
     expect(screen.getByRole("textbox", { name: "Network name" })).toHaveValue(
       "EXAMPLE-NETWORK",
@@ -363,7 +359,7 @@ describe("6.2: this page's Wi-Fi", () => {
     );
     expect(save()).toHaveAccessibleName("Review the change…");
     expect(described(save())).toMatch(
-      /If the network name or password is wrong, the NAS cannot join the Wi-Fi network, and this page loses it\./u,
+      /A wrong network name or password cuts this page off\./u,
     );
     await user.click(save());
     await screen.findByRole("heading", { name: /^Review the change to/u });
@@ -403,9 +399,7 @@ describe("7: a bond on this page's path", () => {
     expect(save()).toHaveAccessibleName("Save");
     await user.click(enp26s0);
     expect(save()).toHaveAccessibleName("Review the change…");
-    expect(described(save())).toMatch(
-      /^If this setting is wrong, this page loses the NAS/u,
-    );
+    expect(described(save())).toMatch(/^A wrong setting cuts this page off/u);
     expect(screen.queryByText(/^The NAS names it/u)).toBeNull();
   });
 });
