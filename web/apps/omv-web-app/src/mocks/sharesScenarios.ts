@@ -46,9 +46,13 @@ import { delay, http } from "msw";
 export const SHARES_SCENARIOS = [
   "sharesNone",
   "sharesSome",
+  "sharesOneDown",
+  "sharesNoStorage",
   "sharesMany",
   "sharesBroken",
   "sharesSmbDown",
+  "sharesSmbOff",
+  "sharesNobody",
   "sharesNoUsers",
   "sharesStale",
   "sharesClassicOptions",
@@ -67,6 +71,8 @@ export const SHARES_SCENARIOS = [
   "sharesAddFailsCut",
   "sharesDeleteSlow",
   "sharesHostile",
+  "sharesOneStorage",
+  "sharesAddManyPeople",
 ] as const;
 export type SharesScenarioName = (typeof SHARES_SCENARIOS)[number];
 
@@ -75,11 +81,19 @@ export const SHARES_SCENARIO_LABELS: Record<SharesScenarioName, string> = {
     "Shares: no shared folder, SMB off, alex, sam and the group family",
   sharesSome:
     "Shares: Photos shared with alex and sam, Public with guests, Backups not shared; SMB on",
+  sharesOneDown:
+    "Shares: as sharesSome, and Films on Archive, whose disk is not mounted (hand-written)",
+  sharesNoStorage:
+    "Shares: no shared folder, and no mounted file system to hold one (hand-written)",
   sharesMany:
     "Shares: 140 shared folders, 1,000 people and 60 groups (hand-written)",
   sharesBroken:
     "Shares: a folder of each Critical state and an unknown code (hand-written)",
   sharesSmbDown: "Shares: SMB on but not running (hand-written)",
+  sharesSmbOff:
+    "Shares: as sharesSome, with Windows and Mac sharing off for the NAS (hand-written)",
+  sharesNobody:
+    "Shares: as sharesSome, and Photos shared with nobody given access (hand-written)",
   sharesNoUsers: "Shares: no user accounts and no groups",
   sharesStale:
     "Shares: access entries for a deleted account and group, and a Blocked person (hand-written)",
@@ -114,6 +128,10 @@ export const SHARES_SCENARIO_LABELS: Record<SharesScenarioName, string> = {
     "Shares: deleting Big with its files takes 40 s; deleting Huge is cut (hand-written)",
   sharesHostile:
     "Shares: long, right-to-left and markup-looking names and descriptions (hand-written)",
+  sharesOneStorage:
+    "Add a shared folder: one data drive to hold it, SMB off (hand-written)",
+  sharesAddManyPeople:
+    "Add a shared folder: 14 people, so nobody is chosen at first; SMB on (hand-written)",
 };
 
 export const isSharesScenario = (name: string): name is SharesScenarioName =>
@@ -445,6 +463,29 @@ function share(
 }
 
 const TWO_PEOPLE = () => [user("alex"), user("sam")];
+/** More than ten people: "Add a shared folder" then starts at "Only the people I choose" (4). */
+const FOURTEEN_PEOPLE = () =>
+  [
+    "alex",
+    "sam",
+    "robin",
+    "jo",
+    "kim",
+    "lee",
+    "max",
+    "pat",
+    "ray",
+    "ash",
+    "bea",
+    "cal",
+    "dana",
+    "eli",
+  ].map((name, i) => ({
+    ...user("sam"),
+    name,
+    uid: 1000 + i,
+    dir: `/home/${name}`,
+  }));
 const THREE_PEOPLE = () => [user("alex"), user("sam"), user("robin")];
 
 /** The Photos, Public and Backups of sharesSome. */
@@ -599,6 +640,41 @@ export function newSharesMockState(name: SharesScenarioName): SharesMockState {
       config = { ...someFolders(), settings: clone(SMB_ON) };
       break;
     }
+    case "sharesSmbOff":
+      config = { ...someFolders(), settings: clone(SMB_OFF) };
+      break;
+    case "sharesNobody": {
+      const some = someFolders();
+      const [photos] = some.folders;
+      if (photos !== undefined) {
+        photos.privileges = [];
+      }
+      config = { ...some, settings: clone(SMB_ON) };
+      break;
+    }
+    case "sharesOneDown": {
+      const sdb1 = all.find((e) => e.uuid === ENTRY.sdb1);
+      if (sdb1 !== undefined) {
+        sdb1.fs.mounted = false;
+      }
+      const some = someFolders();
+      const films = folder(4, "Films", ENTRY.sdb1, {
+        comment: "Home videos",
+        privileges: [priv("group", "family", 7)],
+      });
+      config = {
+        folders: [...some.folders, films],
+        shares: [...some.shares, share(3, films.uuid)],
+        settings: clone(SMB_ON),
+      };
+      break;
+    }
+    case "sharesNoStorage":
+      users = TWO_PEOPLE();
+      for (const entry of all) {
+        entry.fs.mounted = false;
+      }
+      break;
     case "sharesMany": {
       const many = manyStory();
       ({ users, groups, config } = many);
@@ -723,6 +799,17 @@ export function newSharesMockState(name: SharesScenarioName): SharesMockState {
       ({ users, groups, config } = hostile);
       break;
     }
+    case "sharesOneStorage": {
+      users = TWO_PEOPLE();
+      // One data drive: the only place that can hold a shared folder.
+      const kept = all.filter((e) => e.uuid === ENTRY.sdd1);
+      all.splice(0, all.length, ...kept);
+      break;
+    }
+    case "sharesAddManyPeople":
+      users = FOURTEEN_PEOPLE();
+      config = { folders: [], shares: [], settings: clone(SMB_ON) };
+      break;
   }
   const dirs = config.folders
     .filter((f) => f.reldirpath !== "/")

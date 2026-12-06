@@ -352,68 +352,6 @@
   font-weight: 400;
   color: var(--theme-muted-foreground);
 }
-/* A list on the page ground, rows apart by hairlines, not a box. */
-.lf-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-block: 1px solid var(--theme-border);
-}
-.lf-rows[data-flagged] {
-  border-block-color: var(--theme-critical-stroke);
-}
-.lf-row {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 12px;
-  padding: 8px 0;
-  border-block-start: 1px solid var(--theme-border);
-}
-.lf-row:first-child {
-  border-block-start: 0;
-}
-@container (max-width: 520px) {
-  .lf-row {
-    grid-template-columns: 32px minmax(0, 1fr);
-  }
-  .lf-row-choice {
-    grid-column: 1 / -1;
-  }
-}
-.lf-row-avatar,
-.lf-row-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-full);
-  background: var(--theme-muted-strong);
-  color: var(--theme-foreground);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.lf-row-icon {
-  border-radius: var(--radius-md);
-  color: var(--theme-muted-foreground);
-}
-.lf-row-words {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.lf-row-name {
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-.lf-row[data-level="none"] .lf-row-name {
-  color: var(--theme-muted-foreground);
-}
-.lf-row-line {
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
-  overflow-wrap: anywhere;
-}
 
 /* ─── Group chips ─────────────────────────────────────────────────────────────────────────────── */
 /* Groups as a checkbox list: each a checkbox, its name, and what it opens. */
@@ -666,40 +604,6 @@
 .lf-pic-level[data-level="none"] {
   fill: var(--theme-tertiary-foreground);
 }
-.lf-avatar circle {
-  fill: var(--theme-muted-strong);
-  stroke: var(--theme-page);
-  stroke-width: 2;
-}
-.lf-avatar text {
-  fill: var(--theme-foreground);
-  font-size: 9px;
-  font-weight: 600;
-  text-anchor: middle;
-}
-.lf-avatar-pop {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: lf-pop var(--duration-slow) var(--ease-settle) both;
-  animation-delay: calc(var(--i, 0) * var(--motion-stagger));
-}
-@keyframes lf-pop {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
-}
-.lf-avatar-ghost {
-  fill: none;
-  stroke: var(--theme-art-faint);
-  stroke-dasharray: 3 3;
-}
-.lf-guest-ring {
-  fill: none;
-  stroke: var(--theme-warning-stroke);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
 
 /* ─── The action bar ──────────────────────────────────────────────────────────────────────────── */
 .lf-actions {
@@ -821,7 +725,6 @@
   opacity: 1;
   transition: opacity var(--duration-fast) var(--ease-standard);
 }
-[data-motion="reduced"] .lf-avatar-pop,
 [data-motion="reduced"] .lf-arrive {
   animation: fade-in var(--duration-fast) var(--ease-standard) both;
 }

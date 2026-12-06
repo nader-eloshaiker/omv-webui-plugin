@@ -1,702 +1,1021 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The shared folders (phase 3 design 4; phase 5 shares design 1). ShareMgmt.getList pages, sorts and
-// searches on the server; the table's state lives in memory (tableStore.ts), never in the address
-// (UI-4). A second, separate read of every folder counts the ones that cannot be reached and finds
-// this session's unfinished work (1.5); if it fails, those are left out and the table is unaffected.
-// SMB.getShareList, read whole, fills the Sharing column, which is not sortable (it is not a server
-// field); if it fails, the column says "Not known" and a line above the table says so (design 18 #7).
-// After the first load, a new page, sort or search keeps the current rows on screen, marked busy,
-// instead of flashing skeletons. Everything from the server is text.
-import {
-  useShareMgmtGetList,
-  type SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+// The Shared folders list's table (redesign-shares 2; phase 5 shares design 1): which folders are
+// shared, how computers reach them, who can open them, and is any broken. Above it the toolbar: Add a
+// shared folder, the search, the quick filters and "Technical columns". One table, problems first and
+// then by name, grouped by storage when two or more are shown, 25 rows a page. Each row: the folder
+// (linked to its page) with its description or its storage under it; its status, the worse of the
+// folder's and its file system's (0.3), with why; how computers reach it; who can open it; its storage
+// with a space bar; and a menu: Open, the two addresses to copy, and the two ways to delete it, which
+// open the delete dialog its page uses. Narrower than 40rem it stacks (style guide 5.2).
+//
+// The table's page, filter, search and columns live in memory for the session (tableStore.ts), never
+// in the address (UI-4). Everything from the server is text (UI-2); an address is text to copy, never
+// a link (UI-3).
+import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
   CopyButton,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   EmptyState,
+  Icon,
+  IconPlate,
+  Identifier,
   InlineAlert,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   PairStack,
   SearchField,
+  SegmentBar,
   ServerMessage,
-  StatusPill,
+  Skeleton,
+  StatusLabel,
+  Switch,
   Table,
   TableBody,
   TableCell,
+  TableGroupRow,
   TableHead,
   TableHeader,
-  TableLastRefreshed,
   TablePagination,
   TableRow,
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
+  useToast,
 } from "@omv-webui/react-ui-components";
-import { keepPreviousData } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Copy, Ellipsis, FolderMinus, Trash2 } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { fsState, fsUsage } from "../../filesystems/fsModel.ts";
+import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
 import { useFormat } from "../../format/useFormat.ts";
-import { useNfsShares } from "../../hooks/useNfsReads.ts";
-import {
-  useShareServices,
-  useSharesSystem,
-  useSmbSettings,
-  useSmbShares,
-} from "../../hooks/useSharesReads.ts";
-import {
-  nfsSharingCell,
-  type NfsSharingCell,
-} from "../../services/nfsModel.ts";
+import { recheckFolderServices } from "../../hooks/useFolderServiceReads.ts";
+import { useShareDeleteCheck } from "../../hooks/useShareDeleteCheck.tsx";
+import type { DeleteWay } from "../../sharedFolders/deleteRun.ts";
 import { isFolderAddress } from "../../sharedFolders/folderAddress.ts";
+import { shownFsName } from "../../sharedFolders/shownNames.ts";
+import { shareAddresses } from "../../sharedFolders/smbModel.ts";
 import {
-  folderPending,
-  sharesSession,
-  unfinishedWork,
-  type UnfinishedWork,
-} from "../../sharedFolders/sharesSession.ts";
-import {
-  sharingCell,
-  smbOn,
-  smbState,
-  type SharingCell,
-} from "../../sharedFolders/smbModel.ts";
-import {
-  ALL_ROWS,
   clampPage,
-  listRequest,
-  nextSort,
+  filterCounts,
+  matchesFilter,
+  matchesSearch,
+  middleTruncate,
+  orderRows,
   PAGE_SIZES,
   pageCount,
-  problems,
+  pageOfGroups,
   rangeOf,
-  type SortField,
+  type FolderGroup,
+  type FolderItem,
+  type QuickFilter,
+  type Reach,
+  type WhoCanOpen,
 } from "../../sharedFolders/table.ts";
 import {
   sharedFoldersTable,
   useTableState,
 } from "../../sharedFolders/tableStore.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
-import { FolderStatus } from "../atoms/FolderStatus.tsx";
+import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
+import { FsNameView } from "../atoms/FsNameView.tsx";
+import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
-import { ClampedText } from "../molecules/ClampedText.tsx";
-
-const SEARCH_DELAY_MS = 300;
-
-/** The columns in order (1.3); `field` null for Sharing, which the server cannot sort. */
-const COLUMNS = [
-  { field: "name", label: "sharedFolders.col.name" },
-  { field: "status", label: "sharedFolders.col.status" },
-  { field: "device", label: "sharedFolders.col.device" },
-  { field: null, label: "sharedFolders.col.sharing" },
-  { field: "reldirpath", label: "sharedFolders.col.path" },
-  { field: "absdirpath", label: "sharedFolders.col.fullPath" },
-  { field: "comment", label: "sharedFolders.col.description" },
-  { field: "_used", label: "sharedFolders.col.used" },
-] as const satisfies readonly {
-  field: SortField | null;
-  label: `sharedFolders.col.${string}`;
-}[];
+import { QuickFilters } from "../molecules/QuickFilters.tsx";
+import { ShareDeleteDialog } from "./ShareDeleteDialog.tsx";
 
 const store = sharedFoldersTable;
 
-function Missing() {
+/** Shown only when the table stacks: wide, the reason sits under the status word. */
+const STACKED_ONLY = "@min-[40rem]:hidden";
+
+/** Stacked, the space bar's figures go under it: beside it they need more than a phone has. */
+const SPACE_CELL =
+  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
+
+/** Full paths in the technical column are cut in their middle past this many characters. */
+const PATH_CHARS = 36;
+
+interface Props {
+  /** Every folder, as the page made them; undefined until the list is read. */
+  items: readonly FolderItem[] | undefined;
+  /** The list could not be read and there is nothing to show. */
+  failed: boolean;
+  error: unknown;
+  refreshing: boolean;
+  onRetry: () => void;
+  /** SMB.getShareList failed: the line above the table, with its own Try again. */
+  shares: {
+    failed: boolean;
+    error: unknown;
+    retrying: boolean;
+    onRetry: () => void;
+  };
+  /** The NAS's name, for the addresses; undefined until read. */
+  hostname: string | undefined;
+  /** This session changed the folder and the change is not applied (0.8). */
+  isPending: (uuid: string) => boolean;
+  /** A folder was removed or deleted here: read everything again. */
+  onChanged: () => void;
+}
+
+export function SharedFoldersTable({
+  items,
+  failed,
+  error,
+  refreshing,
+  onRetry,
+  shares,
+  hostname,
+  isPending,
+  onChanged,
+}: Props) {
   const { t } = useTranslation();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const checkDelete = useShareDeleteCheck();
+  const state = useTableState();
+  const searchRef = useRef<HTMLInputElement>(null);
+  const triggersRef = useRef(new Map<string, HTMLButtonElement>());
+  const [deleting, setDeleting] = useState<{
+    folder: SharedFolder;
+    way: DeleteWay;
+  } | null>(null);
+  const [copyShown, setCopyShown] = useState<{
+    title: string;
+    text: string;
+    label: string;
+  } | null>(null);
+
+  const all = items ?? [];
+  const counts = filterCounts(all);
+  const visible = all.filter(
+    (item) =>
+      matchesFilter(item, state.filter) && matchesSearch(item, state.search),
+  );
+  const { grouped, groups } = orderRows(visible);
+  const page = clampPage(state.page, visible.length, state.pageSize);
+  const shown = pageOfGroups(groups, page, state.pageSize);
+  const columns = 7 + (state.technical ? 2 : 0);
+  const firstLoad = items === undefined && !failed;
+  const searching = state.search.trim() !== "";
+
+  const filterLabel = (filter: QuickFilter) =>
+    t(`sharedFolders.filter.${filter}`);
+  const showAll = () => {
+    store.set({ search: "", filter: "all", page: 0 });
+    searchRef.current?.focus();
+  };
+
+  const copy = async (
+    text: string,
+    folder: string,
+    kind: "windows" | "mac",
+  ) => {
+    try {
+      const clipboard = navigator.clipboard as Clipboard | undefined;
+      if (!window.isSecureContext || !clipboard) {
+        throw new Error("no clipboard");
+      }
+      await clipboard.writeText(text);
+      toast.show({
+        title: t(`sharedFolders.copied.${kind}`, { folder: inertBidi(folder) }),
+      });
+    } catch {
+      // No clipboard here (a page over plain HTTP): the address to select, with the copy button's
+      // own way of offering it.
+      setCopyShown({
+        title: t(`sharedFolders.copyDialog.${kind}`, {
+          folder: inertBidi(folder),
+        }),
+        text,
+        label: t(
+          kind === "windows"
+            ? "sharedFolder.copyWindows"
+            : "sharedFolder.copyMac",
+          { folder: inertBidi(folder) },
+        ),
+      });
+    }
+  };
+
+  let body: ReactNode;
+  if (firstLoad) {
+    body = (
+      <TableBody>
+        <TableSkeletonRows rows={4} columns={columns} />
+      </TableBody>
+    );
+  } else if (items === undefined) {
+    body = (
+      <TableBody>
+        <TableStateRow colSpan={columns}>
+          <EmptyState
+            variant="error"
+            serverMessage={
+              isRpcError(error)
+                ? { label: t("app.serverMessage"), text: error.message }
+                : undefined
+            }
+            action={
+              <Button variant="neutral" loading={refreshing} onClick={onRetry}>
+                {t("common.tryAgain")}
+              </Button>
+            }
+          >
+            {t("sharedFolders.loadFailed")}
+          </EmptyState>
+        </TableStateRow>
+      </TableBody>
+    );
+  } else if (visible.length === 0) {
+    const filtered = state.filter !== "all";
+    const words = filtered
+      ? searching
+        ? t("sharedFolders.noMatch.both", {
+            filter: filterLabel(state.filter),
+            search: state.search.trim(),
+          })
+        : t("sharedFolders.noMatch.filter", {
+            filter: filterLabel(state.filter),
+          })
+      : t("sharedFolders.noMatch.search", { search: state.search.trim() });
+    body = (
+      <TableBody>
+        <TableStateRow colSpan={columns}>
+          <EmptyState
+            variant="filtered"
+            action={
+              <Button variant="neutral" size="sm" onClick={showAll}>
+                {t("sharedFolders.noMatch.showAll")}
+              </Button>
+            }
+          >
+            {words}
+          </EmptyState>
+        </TableStateRow>
+      </TableBody>
+    );
+  } else {
+    body = shown.map((group) => (
+      <TableBody key={group.key}>
+        {grouped ? <GroupHeading group={group} colSpan={columns} /> : null}
+        {group.items.map((item) => (
+          <FolderRow
+            key={item.folder.uuid}
+            item={item}
+            technical={state.technical}
+            pending={isPending(item.folder.uuid)}
+            menu={
+              <RowMenu
+                item={item}
+                hostname={hostname}
+                triggerRef={(el) => {
+                  if (el === null) {
+                    triggersRef.current.delete(item.folder.uuid);
+                  } else {
+                    triggersRef.current.set(item.folder.uuid, el);
+                  }
+                }}
+                onCopy={(text, kind) => void copy(text, item.folder.name, kind)}
+                onDelete={(way) => setDeleting({ folder: item.folder, way })}
+              />
+            }
+          />
+        ))}
+      </TableBody>
+    ));
+  }
+
+  const range = rangeOf(page, state.pageSize, visible.length);
+
   return (
-    <span className="text-muted-foreground">{t("common.notAvailable")}</span>
+    <PairStack>
+      <TableToolbar
+        aria-label={t("sharedFolders.toolbar")}
+        className="flex-wrap items-center gap-x-4 gap-y-2"
+      >
+        <Link
+          to="/storage/shared-folders/add"
+          className={buttonClass({ variant: "primary" })}
+        >
+          <Icon name="shared-folder" mark="create" size={16} />
+          {t("sharedFolders.add")}
+        </Link>
+        {all.length === 0 ? null : (
+          <>
+            <SearchField
+              ref={searchRef}
+              size="sm"
+              label={
+                <span className="sr-only">{t("sharedFolders.search")}</span>
+              }
+              placeholder={t("sharedFolders.searchPlaceholder")}
+              clearLabel={t("sharedFolders.clearSearch")}
+              value={state.search}
+              onValueChange={(search) => store.set({ search, page: 0 })}
+              className="max-w-xs min-w-48 flex-[1_1_12rem]"
+            />
+            <QuickFilters
+              label={t("sharedFolders.filter.label")}
+              value={state.filter}
+              onChange={(filter) => store.set({ filter, page: 0 })}
+              options={[
+                {
+                  value: "all",
+                  label: filterLabel("all"),
+                  count: counts.all,
+                },
+                {
+                  value: "unreachable",
+                  label: filterLabel("unreachable"),
+                  count: counts.unreachable,
+                  status: "critical",
+                },
+                {
+                  value: "shared",
+                  label: filterLabel("shared"),
+                  count: counts.shared,
+                },
+                {
+                  value: "notShared",
+                  label: filterLabel("notShared"),
+                  count: counts.notShared,
+                },
+              ]}
+            />
+            <label className="ms-auto inline-flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
+              <Switch
+                checked={state.technical}
+                onCheckedChange={(technical) => store.set({ technical })}
+              />
+              {t("sharedFolders.technical")}
+            </label>
+          </>
+        )}
+      </TableToolbar>
+
+      {shares.failed ? (
+        <InlineAlert
+          tone="critical"
+          title={t("sharedFolders.sharing.loadFailed")}
+        >
+          {isRpcError(shares.error) ? (
+            <ServerMessage label={t("app.serverMessage")}>
+              {shares.error.message}
+            </ServerMessage>
+          ) : null}
+          <p>
+            <Button
+              variant="neutral"
+              size="sm"
+              loading={shares.retrying}
+              onClick={shares.onRetry}
+            >
+              {t("common.tryAgain")}
+            </Button>
+          </p>
+        </InlineAlert>
+      ) : null}
+
+      <Table
+        aria-label={t("sharedFolders.tableLabel")}
+        frameLabel={t("sharedFolders.tableLabel")}
+        busy={firstLoad || (refreshing && items !== undefined)}
+        busyLabel={firstLoad ? t("sharedFolders.loading") : undefined}
+      >
+        <TableHeader>
+          <TableRow>
+            <TableHead>{t("sharedFolders.col.folder")}</TableHead>
+            <TableHead>{t("sharedFolders.col.status")}</TableHead>
+            <TableHead className={STACKED_ONLY}>
+              {t("sharedFolders.col.why")}
+            </TableHead>
+            <TableHead>{t("sharedFolders.col.reachedBy")}</TableHead>
+            <TableHead>{t("sharedFolders.col.who")}</TableHead>
+            <TableHead>{t("sharedFolders.col.storage")}</TableHead>
+            {state.technical ? (
+              <>
+                <TableHead>{t("sharedFolders.col.path")}</TableHead>
+                <TableHead>{t("sharedFolders.col.fullPath")}</TableHead>
+              </>
+            ) : null}
+            <TableHead>
+              <span className="sr-only">{t("sharedFolders.col.actions")}</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        {body}
+      </Table>
+
+      {visible.length > PAGE_SIZES[0] ? (
+        <TablePagination
+          aria-label={t("sharedFolders.pages")}
+          page={page}
+          pageCount={pageCount(visible.length, state.pageSize)}
+          onPageChange={(next) => store.set({ page: next })}
+          range={t(
+            searching || state.filter !== "all"
+              ? "table.rangeMatching"
+              : "table.range",
+            { from: range.from, to: range.to, total: range.total },
+          )}
+          pageSize={state.pageSize}
+          pageSizeOptions={PAGE_SIZES}
+          onPageSizeChange={(pageSize) => store.set({ pageSize, page: 0 })}
+          pageSizeLabel={t("table.pageSize")}
+          previous={{
+            label: t("table.previous"),
+            unavailableReason: t("table.firstPageReason"),
+          }}
+          next={{
+            label: t("table.next"),
+            unavailableReason: t("table.lastPageReason"),
+          }}
+        />
+      ) : null}
+
+      {deleting === null ? null : (
+        <ShareDeleteDialog
+          open
+          onClose={() => setDeleting(null)}
+          uuid={deleting.folder.uuid}
+          name={deleting.folder.name}
+          way={deleting.way}
+          onWayChange={(way) => setDeleting({ ...deleting, way })}
+          check={(way) =>
+            checkDelete(deleting.folder, way, {
+              recheckServices: () => recheckFolderServices(queryClient),
+              fromList: true,
+            })
+          }
+          openerRef={{
+            current: triggersRef.current.get(deleting.folder.uuid) ?? null,
+          }}
+          onDone={(outcome, way, words) => {
+            setDeleting(null);
+            onChanged();
+            if (outcome === "unknown") {
+              return;
+            }
+            toast.show({
+              title: (
+                <Trans
+                  i18nKey={
+                    way === "keep"
+                      ? "sharedFolders.deleted.keep"
+                      : "sharedFolders.deleted.files"
+                  }
+                  components={{
+                    folder: <FolderNameText value={words.folder} />,
+                    fs: <FolderNameText value={words.fs} />,
+                  }}
+                />
+              ),
+              description:
+                outcome === "pending"
+                  ? t("shareDelete.failed.saveBody")
+                  : undefined,
+            });
+          }}
+        />
+      )}
+
+      <Dialog
+        open={copyShown !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setCopyShown(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{copyShown?.title}</DialogTitle>
+            <DialogDescription>
+              {t("sharedFolders.copyDialog.body")}
+            </DialogDescription>
+          </DialogHeader>
+          {copyShown === null ? null : (
+            <p className="flex flex-wrap items-center gap-2">
+              <Identifier dir="ltr" className="[overflow-wrap:anywhere]">
+                {inertBidi(copyShown.text)}
+              </Identifier>
+              <CopyButton
+                text={copyShown.text}
+                label={copyShown.label}
+                copiedLabel={t("common.copied")}
+                selectedLabel={t("common.copySelected")}
+                size="icon-sm"
+              />
+            </p>
+          )}
+          <DialogFooter>
+            <DialogClose render={<Button variant="neutral" />}>
+              {t("sharedFolders.copyDialog.close")}
+            </DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </PairStack>
   );
 }
 
-/** The folder's file system as the list shows it: OMV's label or device; "Not available" when empty. */
-function DeviceText({ device }: { device: string }) {
-  if (device === "") {
-    return <Missing />;
-  }
-  return device.startsWith("/") ? (
-    <span className="font-mono text-sm [overflow-wrap:anywhere]">{device}</span>
-  ) : (
-    <span dir="auto" className="break-words">
-      {device}
+// ---- A storage's heading -------------------------------------------------------------------------
+
+function GroupHeading({
+  group,
+  colSpan,
+}: {
+  group: FolderGroup;
+  colSpan: number;
+}) {
+  const { t } = useTranslation();
+  const state = group.fs === undefined ? null : fsState(group.fs, []);
+  return (
+    <TableGroupRow
+      colSpan={colSpan}
+      heading={
+        <span className="inline-flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <Icon
+            name="file-system"
+            size={16}
+            className="shrink-0 text-muted-foreground"
+          />
+          {group.fs === undefined ? (
+            group.name === "" ? (
+              <span>{t("sharedFolders.storage.gone")}</span>
+            ) : (
+              <span dir="auto">{inertBidi(group.name)}</span>
+            )
+          ) : (
+            <FsNameView name={shownFsName(group.fs)} />
+          )}
+          <span className="text-sm font-normal text-muted-foreground">
+            {t("sharedFolders.group.count", { count: group.count })}
+          </span>
+          {state === null || state === "ok" ? null : (
+            <StatusLabel status="critical" className="text-sm">
+              {t(
+                state === "missing"
+                  ? "sharedFolders.group.missing"
+                  : "sharedFolders.group.notMounted",
+              )}
+            </StatusLabel>
+          )}
+        </span>
+      }
+    />
+  );
+}
+
+// ---- One row ---------------------------------------------------------------------------------------
+
+function FolderRow({
+  item,
+  technical,
+  pending,
+  menu,
+}: {
+  item: FolderItem;
+  technical: boolean;
+  pending: boolean;
+  menu: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { folder, state } = item;
+  const name = inertBidi(folder.name);
+  const full = folder.absdirpath ?? "";
+  const why = <ReasonText item={item} />;
+  return (
+    <TableRow className="group/row">
+      <TableCell narrow="title" className="@min-[40rem]:min-w-48">
+        <span className="flex items-start gap-3">
+          <IconPlate name="shared-folder" className="mt-0.5" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {isFolderAddress(folder.uuid) ? (
+                <Link
+                  to="/storage/shared-folders/$folder"
+                  params={{ folder: folder.uuid }}
+                  aria-label={t("sharedFolders.open", { folder: name })}
+                  dir="auto"
+                  className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast [overflow-wrap:anywhere] hover:text-link hover:decoration-current group-hover/row:text-link"
+                >
+                  {name}
+                </Link>
+              ) : (
+                <span
+                  dir="auto"
+                  className="font-semibold [overflow-wrap:anywhere]"
+                >
+                  {name}
+                </span>
+              )}
+              {pending ? <PendingMark /> : null}
+            </span>
+            <span className="max-w-[22rem] text-sm text-muted-foreground [overflow-wrap:anywhere]">
+              {folder.comment === "" ? (
+                <Trans
+                  i18nKey="sharedFolders.onDrive"
+                  components={{
+                    fs: <FsNameSlot fs={item.fs} fallback={folder.device} />,
+                  }}
+                />
+              ) : (
+                <span dir="auto">{inertBidi(folder.comment)}</span>
+              )}
+            </span>
+          </span>
+        </span>
+      </TableCell>
+      <TableCell narrow="aside" className="@min-[40rem]:min-w-36">
+        <span className="flex flex-col items-start gap-1">
+          <StatusWord state={state} />
+          {state.status === "ok" ? null : (
+            <span className="max-w-[16rem] text-sm @max-[40rem]:hidden">
+              {why}
+            </span>
+          )}
+        </span>
+      </TableCell>
+      <TableCell label={t("sharedFolders.col.why")} className={STACKED_ONLY}>
+        {state.status === "ok" ? null : why}
+      </TableCell>
+      <TableCell
+        label={t("sharedFolders.col.reachedBy")}
+        className="@min-[40rem]:min-w-36"
+      >
+        <ReachedBy reach={item.reach} />
+      </TableCell>
+      <TableCell
+        label={t("sharedFolders.col.who")}
+        className="@min-[40rem]:min-w-32"
+      >
+        <WhoText who={item.who} />
+      </TableCell>
+      <TableCell label={t("sharedFolders.col.storage")} className={SPACE_CELL}>
+        <StorageCell item={item} />
+      </TableCell>
+      {technical ? (
+        <>
+          <TableCell label={t("sharedFolders.col.path")} mono>
+            <span className="[overflow-wrap:anywhere]">
+              {inertBidi(folder.reldirpath)}
+            </span>
+          </TableCell>
+          <TableCell label={t("sharedFolders.col.fullPath")}>
+            {full === "" ? (
+              <Muted>{t("common.notAvailable")}</Muted>
+            ) : (
+              <span className="flex items-center gap-1">
+                <span
+                  title={inertBidi(full)}
+                  className="min-w-0 font-mono text-sm whitespace-nowrap @max-[40rem]:whitespace-normal @max-[40rem]:[overflow-wrap:anywhere]"
+                >
+                  {inertBidi(middleTruncate(full, PATH_CHARS))}
+                </span>
+                <CopyButton
+                  text={full}
+                  label={t("sharedFolders.copyPath", { name })}
+                  copiedLabel={t("common.copied")}
+                  selectedLabel={t("common.copySelected")}
+                  size="icon-sm"
+                  className="-my-1 shrink-0"
+                />
+              </span>
+            )}
+          </TableCell>
+        </>
+      ) : null}
+      <TableCell className="text-end @max-[40rem]:text-end">{menu}</TableCell>
+    </TableRow>
+  );
+}
+
+// ---- Cells -------------------------------------------------------------------------------------------
+
+/**
+ * A cell with nothing to show says what is true in a short label in secondary text (rethink 4.8);
+ * `more` is read after it by assistive technology only.
+ */
+function Muted({ children, more }: { children: ReactNode; more?: string }) {
+  return (
+    <span className="text-muted-foreground">
+      {children}
+      {more === undefined ? null : (
+        <span className="sr-only">{`, ${more}`}</span>
+      )}
     </span>
   );
 }
 
 /**
- * The Sharing column's words (1.3; services design 12.1): Windows and Mac, and "Linux and Unix (NFS)"
- * for a folder with an NFS entry; nothing when not shared. A failed read leaves its part "Not known".
+ * Status first: a problem is its icon and word in its label ink; OK is the word alone in secondary
+ * text, since a healthy row needs no mark (style guide 10, rule 10).
  */
-function SharingText({
-  cell,
-  nfs,
-}: {
-  cell: SharingCell;
-  nfs: NfsSharingCell;
-}) {
+function StatusWord({ state }: { state: FolderItem["state"] }) {
   const { t } = useTranslation();
-  let smb = null;
-  switch (cell.kind) {
-    case "none":
-      break;
-    case "unknown":
-      smb = (
-        <span className="text-muted-foreground">
-          {t("sharedFolders.sharing.unknown")}
-        </span>
-      );
-      break;
-    default:
-      smb = (
-        <>
-          <span>
-            {t(
-              cell.kind === "smb"
-                ? "sharedFolders.sharing.smb"
-                : "sharedFolders.sharing.smbOff",
-            )}
-          </span>
-          {cell.guests ? (
-            <span className="text-sm">{t("sharedFolders.sharing.guests")}</span>
-          ) : null}
-        </>
-      );
-  }
-  const linux =
-    nfs === "nfs" ? (
-      <span>{t("sharedFolders.sharing.nfs")}</span>
-    ) : nfs === "unknown" && cell.kind !== "unknown" ? (
-      <span className="text-muted-foreground">
-        {t("sharedFolders.sharing.nfsUnknown")}
-      </span>
-    ) : null;
-  if (smb === null && linux === null) {
-    return null;
+  if (state.status === "ok") {
+    return (
+      <span className="text-sm text-muted-foreground">{t("health.ok")}</span>
+    );
   }
   return (
-    <span className="flex flex-col">
-      {smb}
-      {linux}
+    <StatusLabel status={state.status} className="whitespace-nowrap">
+      {t(`health.${state.status}`)}
+    </StatusLabel>
+  );
+}
+
+function ReasonText({ item }: { item: FolderItem }) {
+  const { t } = useTranslation();
+  const { state } = item;
+  if (state.status === "ok") {
+    return null;
+  }
+  if (state.status === "unknown") {
+    return (
+      <Trans
+        i18nKey="sharedFolders.listReason.unknown"
+        components={{ code: <IdentifierText value={state.code} /> }}
+      />
+    );
+  }
+  return <>{t(`sharedFolders.listReason.${state.reason}`)}</>;
+}
+
+/** One way in: its service icon and its words, with what stops it on a line under them. */
+function Way({
+  icon,
+  words,
+  note,
+}: {
+  icon: "service-smb" | "service-nfs";
+  words: string;
+  note?: string;
+}) {
+  return (
+    <span className="flex flex-col items-start gap-0.5">
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <Icon
+          name={icon}
+          size={16}
+          motion="none"
+          className="shrink-0 text-muted-foreground"
+        />
+        {words}
+      </span>
+      {note === undefined ? null : (
+        <span className="text-sm text-muted-foreground">{note}</span>
+      )}
     </span>
   );
 }
 
-/** The folder's name: a router link to its page, when its UUID can be an address (UI-4). */
-function FolderName({ folder }: { folder: SharedFolder }) {
+function ReachedBy({ reach }: { reach: Reach }) {
   const { t } = useTranslation();
-  if (!isFolderAddress(folder.uuid)) {
+  if (reach.smb === "loading" || reach.linux === "loading") {
+    return <Skeleton className="h-4 w-28" />;
+  }
+  const lines: ReactNode[] = [];
+  if (reach.smb === "unknown") {
+    lines.push(<Muted key="smb">{t("sharedFolders.reach.unknown")}</Muted>);
+  } else if (reach.smb !== "none") {
+    lines.push(
+      <Way
+        key="smb"
+        icon="service-smb"
+        words={t("sharedFolders.reach.smb")}
+        note={
+          reach.smb === "nasOff"
+            ? t("sharedFolders.reach.nasOff")
+            : reach.smb === "folderOff"
+              ? t("sharedFolders.reach.folderOff")
+              : undefined
+        }
+      />,
+    );
+  }
+  if (reach.linux === "yes") {
+    lines.push(
+      <Way
+        key="linux"
+        icon="service-nfs"
+        words={t("sharedFolders.reach.linux")}
+      />,
+    );
+  } else if (reach.linux === "unknown" && reach.smb !== "unknown") {
+    lines.push(
+      <Muted key="linux">{t("sharedFolders.reach.linuxUnknown")}</Muted>,
+    );
+  }
+  if (reach.guests && reach.smb !== "none" && reach.smb !== "unknown") {
+    lines.push(
+      <span key="guests" className="text-sm">
+        {t("sharedFolders.reach.guests")}
+      </span>,
+    );
+  }
+  if (lines.length === 0) {
     return (
-      <span dir="auto" className="font-medium break-words">
-        {inertBidi(folder.name)}
+      <Muted more={t("sharedFolders.reach.noneMore")}>
+        {t("sharedFolders.reach.none")}
+      </Muted>
+    );
+  }
+  return <span className="flex flex-col items-start gap-1">{lines}</span>;
+}
+
+function WhoText({ who }: { who: WhoCanOpen }) {
+  const { t } = useTranslation();
+  switch (who.kind) {
+    case "loading":
+      return <Skeleton className="h-4 w-20" />;
+    case "unknown":
+      return <Muted>{t("sharedFolders.who.unknown")}</Muted>;
+    case "nobody":
+      return <Muted>{t("sharedFolders.who.nobody")}</Muted>;
+    case "network":
+    case "everyone":
+    case "people":
+      return (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <Icon
+            name={who.kind === "people" ? "person" : "group"}
+            size={16}
+            motion="none"
+            className="shrink-0 text-muted-foreground"
+          />
+          {who.kind === "people"
+            ? t("sharedFolders.who.people", { count: who.count })
+            : t(`sharedFolders.who.${who.kind}`)}
+        </span>
+      );
+  }
+}
+
+/** The storage's name, and its space bar with "1.4 TiB free"; a short label where there is none. */
+function StorageCell({ item }: { item: FolderItem }) {
+  const { t } = useTranslation();
+  const format = useFormat();
+  const { fs, folder } = item;
+  if (fs === undefined) {
+    return (
+      <span className="flex flex-col items-start gap-0.5">
+        {folder.device === "" ? null : (
+          <span dir="auto" className="text-sm [overflow-wrap:anywhere]">
+            {inertBidi(folder.device)}
+          </span>
+        )}
+        <Muted>
+          {item.state.status === "critical" && item.state.reason === "fsGone"
+            ? t("sharedFolders.storage.gone")
+            : t("sharedFolders.storage.unknown")}
+        </Muted>
       </span>
     );
   }
+  const name = <FsNameView name={shownFsName(fs)} />;
+  const usage = fsUsage(fs);
+  const size = parseByteCount(fs.size);
+  const free = parseByteCount(fs.available);
+  let space: ReactNode;
+  if (usage === "none") {
+    space = <Muted>{t("sharedFolders.storage.notMounted")}</Muted>;
+  } else if (usage === "unknown" || size === null || free === null) {
+    space = <Muted>{t("sharedFolders.storage.unknown")}</Muted>;
+  } else {
+    const level = fs.usagewarnthreshold ?? 0;
+    const mark = level > 0 ? level : null;
+    const label = shownFsName(fs);
+    space = (
+      <SegmentBar
+        aria-label={t("sharedFolders.storage.label", {
+          name: label.kind === "label" ? label.text : label.device,
+        })}
+        size="cell"
+        value={fs.percentage}
+        mark={mark}
+        markLabel={mark === null ? undefined : format.percent(mark)}
+        threshold={
+          usage === "critical"
+            ? { status: "critical", label: t("health.critical") }
+            : usage === "warning"
+              ? { status: "warning", label: t("health.warning") }
+              : undefined
+        }
+        valueText={t("sharedFolders.storage.value", {
+          percent: format.percent(fs.percentage),
+          free: formatBytes(free),
+          size: formatBytes(size),
+        })}
+        figures={t("sharedFolders.storage.free", { free: formatBytes(free) })}
+      />
+    );
+  }
   return (
-    <Link
-      to="/storage/shared-folders/$folder"
-      params={{ folder: folder.uuid }}
-      aria-label={t("sharedFolders.open", { folder: inertBidi(folder.name) })}
-      dir="auto"
-      className={`font-medium break-words ${routerLinkClass}`}
-    >
-      {inertBidi(folder.name)}
-    </Link>
+    <span className="flex min-w-0 flex-col items-start gap-1">
+      <span className="text-sm [overflow-wrap:anywhere]">{name}</span>
+      {space}
+    </span>
   );
 }
 
-function FolderRow({
-  folder,
-  sharing,
-  nfs,
-  pending,
+// ---- The row's menu ----------------------------------------------------------------------------------
+
+/**
+ * The row's menu (rethink 4.7): an always-visible plain button named for the row. Open; the two
+ * addresses to copy, while Windows and Mac computers can open it; then, apart, the two ways to delete
+ * it, each opening the delete dialog, which checks again what uses it before it shows anything.
+ */
+function RowMenu({
+  item,
+  hostname,
+  triggerRef,
+  onCopy,
+  onDelete,
 }: {
-  folder: SharedFolder;
-  sharing: SharingCell;
-  /** Whether it has an NFS entry (services design 12.1). */
-  nfs: NfsSharingCell;
-  /** This session changed it and the change is not applied (0.8). */
-  pending: boolean;
+  item: FolderItem;
+  hostname: string | undefined;
+  triggerRef: (el: HTMLButtonElement | null) => void;
+  onCopy: (text: string, kind: "windows" | "mac") => void;
+  onDelete: (way: DeleteWay) => void;
 }) {
   const { t } = useTranslation();
-  const device = folder.device;
-  const full = folder.absdirpath ?? "";
-  return (
-    <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-32">
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <FolderName folder={folder} />
-          {pending ? <PendingMark /> : null}
-        </span>
-      </TableCell>
-      {/* A line, not an aside: a status other than OK says what it means. */}
-      <TableCell
-        label={t("sharedFolders.col.status")}
-        className="@min-[40rem]:min-w-40"
-      >
-        <FolderStatus status={folder.status} />
-      </TableCell>
-      <TableCell
-        label={t("sharedFolders.col.device")}
-        className="@min-[40rem]:min-w-32"
-      >
-        <DeviceText device={device} />
-      </TableCell>
-      <TableCell
-        label={t("sharedFolders.col.sharing")}
-        className="@min-[40rem]:min-w-32"
-      >
-        <SharingText cell={sharing} nfs={nfs} />
-      </TableCell>
-      {/* Stacked, the path is said by the full path, which ends with it; it stays a line only
-          when the full path is not known. */}
-      <TableCell
-        label={t("sharedFolders.col.path")}
-        narrow={full === "" ? "line" : "hidden"}
-        mono
-        className="[overflow-wrap:anywhere] @min-[40rem]:min-w-28"
-      >
-        {folder.reldirpath}
-      </TableCell>
-      <TableCell
-        label={t("sharedFolders.col.fullPath")}
-        className="@min-[40rem]:min-w-48"
-      >
-        {full === "" ? (
-          <Missing />
-        ) : (
-          <span className="flex items-start gap-1">
-            <span className="min-w-0 font-mono text-sm [overflow-wrap:anywhere]">
-              {inertBidi(full)}
-            </span>
-            <CopyButton
-              text={full}
-              label={t("sharedFolders.copyPath", {
-                name: inertBidi(folder.name),
-              })}
-              copiedLabel={t("common.copied")}
-              selectedLabel={t("common.copySelected")}
-              className="-my-1 shrink-0"
-            />
-          </span>
-        )}
-      </TableCell>
-      <TableCell
-        label={t("sharedFolders.col.description")}
-        className="text-muted-foreground @min-[40rem]:min-w-40"
-      >
-        {folder.comment === "" ? null : (
-          <ClampedText>{inertBidi(folder.comment)}</ClampedText>
-        )}
-      </TableCell>
-      <TableCell label={t("sharedFolders.col.used")}>
-        {folder._used ? t("sharedFolders.yes") : t("sharedFolders.no")}
-      </TableCell>
-    </TableRow>
-  );
-}
-
-/** One unfinished-work line (1.5), with its action. */
-function UnfinishedLine({ work }: { work: UnfinishedWork }) {
-  const { t } = useTranslation();
-  const { folder } = work;
-  const name = <FolderNameText value={folder.name} />;
+  const navigate = useNavigate();
+  const { folder } = item;
   const linked = isFolderAddress(folder.uuid);
+  const addresses =
+    item.reach.smb === "on" && hostname !== undefined
+      ? shareAddresses(hostname, folder.name)
+      : null;
   return (
-    <InlineAlert tone="neutral">
-      <p>
-        <Trans
-          i18nKey={`sharedFolders.unfinished.${work.kind}`}
-          components={{ folder: name }}
-        />
-      </p>
-      {work.kind === "notSaved" || !linked ? null : (
-        <p>
-          <Link
-            to="/storage/shared-folders/$folder"
-            params={{ folder: folder.uuid }}
-            hash={work.kind === "notShared" ? "sharing" : undefined}
-            className={routerLinkClass}
-          >
-            {work.kind === "notShared"
-              ? t("sharedFolders.unfinished.shareIt")
-              : t("sharedFolders.unfinished.open", {
-                  folder: inertBidi(folder.name),
-                })}
-          </Link>
-        </p>
-      )}
-    </InlineAlert>
-  );
-}
-
-export function SharedFoldersTable() {
-  const { t } = useTranslation();
-  const format = useFormat();
-  const state = useTableState();
-  const searchRef = useRef<HTMLInputElement>(null);
-  const usedNoteId = useId();
-  const [announcement, setAnnouncement] = useState("");
-
-  const table = useShareMgmtGetList(listRequest(state), {
-    query: { placeholderData: keepPreviousData },
-  });
-  const all = useShareMgmtGetList(ALL_ROWS);
-  // The Sharing column's reads (1.1): with the table, on Refresh and on window focus.
-  const shares = useSmbShares({ focus: true });
-  const nfsShares = useNfsShares({ focus: true });
-  const settings = useSmbSettings({ focus: true });
-  const services = useShareServices({ focus: true });
-  const system = useSharesSystem();
-  const memory = useMemoryStore(sharesSession);
-  const pending = system.pending ?? [];
-  const on = smbOn(
-    smbState(
-      { data: settings.data, failed: settings.isError, error: settings.error },
-      {
-        data: services.data?.data,
-        failed: services.isError,
-        error: services.error,
-      },
-      pending,
-    ),
-  );
-  const sharesRead = {
-    data: shares.data?.data,
-    failed: shares.isError,
-    error: shares.error,
-  };
-
-  // The search is sent 300 ms after typing stops, and starts again from the first page.
-  useEffect(() => {
-    if (state.searchInput === state.search) {
-      return undefined;
-    }
-    const id = window.setTimeout(
-      () => store.set({ search: state.searchInput, page: 0 }),
-      SEARCH_DELAY_MS,
-    );
-    return () => window.clearTimeout(id);
-  }, [state.searchInput, state.search]);
-
-  // Folders deleted elsewhere can leave this page past the end: move to the last one that exists.
-  const total = table.isPlaceholderData ? undefined : table.data?.total;
-  useEffect(() => {
-    if (total === undefined) {
-      return;
-    }
-    const page = clampPage(state.page, total, state.pageSize);
-    if (page !== state.page) {
-      store.set({ page });
-    }
-  }, [total, state.page, state.pageSize]);
-
-  const data = table.data;
-  const searching = state.search.trim() !== "";
-  const firstLoad = data === undefined && !table.isError;
-  const failed = data === undefined && table.isError;
-  const noFolders = data !== undefined && data.total === 0 && !searching;
-  const busy = table.isPlaceholderData;
-  const refresh = () => {
-    void table.refetch();
-    void all.refetch();
-    void shares.refetch();
-    void nfsShares.refetch();
-    void settings.refetch();
-    void services.refetch();
-  };
-
-  const changeSearch = (value: string) => {
-    // Clearing applies at once; typing waits for the pause.
-    store.set(
-      value === ""
-        ? { searchInput: "", search: "", page: 0 }
-        : { searchInput: value },
-    );
-  };
-
-  const clearSearch = () => {
-    changeSearch("");
-    searchRef.current?.focus();
-  };
-
-  const sortBy = (field: SortField, label: string) => {
-    const sort = nextSort(state.sort, field);
-    store.set({ sort, page: 0 });
-    setAnnouncement(
-      t("table.sorted", {
-        column: label,
-        direction: t(
-          sort.direction === "asc" ? "table.ascending" : "table.descending",
-        ),
-      }),
-    );
-  };
-
-  const issues = all.data ? problems(all.data.data) : null;
-  const unfinished = all.data
-    ? unfinishedWork(memory, all.data.data, shares.data?.data, pending)
-    : [];
-
-  let body;
-  if (firstLoad) {
-    body = (
-      <TableSkeletonRows
-        rows={Math.min(state.pageSize, 10)}
-        columns={COLUMNS.length}
-      />
-    );
-  } else if (failed) {
-    body = (
-      <TableStateRow colSpan={COLUMNS.length}>
-        <EmptyState
-          variant="error"
-          serverMessage={
-            isRpcError(table.error)
-              ? { label: t("app.serverMessage"), text: table.error.message }
-              : undefined
-          }
-          action={
-            <Button variant="neutral" onClick={refresh}>
-              {t("common.tryAgain")}
-            </Button>
-          }
-        >
-          {t("sharedFolders.loadFailed")}
-        </EmptyState>
-      </TableStateRow>
-    );
-  } else if (data && data.total === 0) {
-    body = (
-      <TableStateRow colSpan={COLUMNS.length}>
-        {searching ? (
-          <EmptyState
-            variant="filtered"
-            action={
-              <Button variant="neutral" onClick={clearSearch}>
-                {t("sharedFolders.clearSearch")}
-              </Button>
-            }
-          >
-            {t("sharedFolders.filteredEmpty", { search: state.search.trim() })}
-          </EmptyState>
-        ) : (
-          <EmptyState
-            action={
-              <Link
-                to="/storage/shared-folders/add"
-                className={routerLinkClass}
-              >
-                {t("sharedFolders.add")}
-              </Link>
-            }
-          >
-            {t("sharedFolders.empty")}
-          </EmptyState>
-        )}
-      </TableStateRow>
-    );
-  } else {
-    body = data?.data.map((folder) => (
-      <FolderRow
-        key={folder.uuid}
-        folder={folder}
-        sharing={sharingCell(folder.uuid, sharesRead, on)}
-        nfs={nfsSharingCell(folder.uuid, {
-          data: nfsShares.data?.data,
-          failed: nfsShares.isError,
-        })}
-        pending={folderPending(memory, folder.uuid, pending)}
-      />
-    ));
-  }
-
-  const range = data ? rangeOf(state.page, state.pageSize, data.total) : null;
-
-  return (
-    <div className="flex min-w-0 flex-col gap-group">
-      {issues && issues.count > 0 && issues.worst ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <StatusPill status={issues.worst}>
-            {t(`sharedFolders.status.${issues.worst}`)}
-          </StatusPill>
-          <p>
-            {t("sharedFolders.rollUp", {
-              count: issues.count,
-              total: issues.total,
-            })}
-          </p>
+    <Menu>
+      <MenuTrigger
+        render={
           <Button
-            variant="neutral"
-            size="sm"
-            onClick={() => {
-              store.set({
-                sort: { field: "status", direction: "asc" },
-                page: 0,
-              });
-              setAnnouncement(
-                t("table.sorted", {
-                  column: t("sharedFolders.col.status"),
-                  direction: t("table.ascending"),
-                }),
-              );
-            }}
-          >
-            {t("sharedFolders.showFirst")}
-          </Button>
-        </div>
-      ) : null}
-
-      {unfinished.map((work) => (
-        <UnfinishedLine key={`${work.kind}:${work.folder.uuid}`} work={work} />
-      ))}
-
-      <PairStack>
-        <TableToolbar className="items-start">
-          {noFolders ? null : (
-            <SearchField
-              ref={searchRef}
-              size="sm"
-              label={t("sharedFolders.search")}
-              placeholder={t("sharedFolders.searchPlaceholder")}
-              hint={t("sharedFolders.searchHint")}
-              clearLabel={t("sharedFolders.clearSearch")}
-              value={state.searchInput}
-              onValueChange={changeSearch}
-              busy={busy}
-              className="max-w-md flex-1 basis-64"
-            />
-          )}
-          <div className="ms-auto flex items-center gap-3 self-center">
-            {busy ? (
-              <span className="text-sm text-muted-foreground">
-                {t("app.loading")}
-              </span>
-            ) : null}
-            <Link
-              to="/storage/shared-folders/add"
-              className={buttonClass({ variant: "primary" })}
-            >
-              {t("sharedFolders.add")}
-            </Link>
-          </div>
-        </TableToolbar>
-
-        {shares.isError ? (
-          <InlineAlert
-            tone="critical"
-            title={t("sharedFolders.sharing.loadFailed")}
-          >
-            {isRpcError(shares.error) ? (
-              <ServerMessage label={t("app.serverMessage")}>
-                {shares.error.message}
-              </ServerMessage>
-            ) : null}
-            <p>
-              <Button
-                variant="neutral"
-                size="sm"
-                loading={shares.isFetching}
-                onClick={() => void shares.refetch()}
-              >
-                {t("common.tryAgain")}
-              </Button>
-            </p>
-          </InlineAlert>
-        ) : null}
-
-        <Table
-          aria-label={t("sharedFolders.tableLabel")}
-          busy={firstLoad || busy}
-          busyLabel={t("sharedFolders.loading")}
-        >
-          <TableHeader>
-            <TableRow>
-              {COLUMNS.map(({ field, label }) => {
-                const text = t(label);
-                if (field === null) {
-                  return <TableHead key={label}>{text}</TableHead>;
-                }
-                return (
-                  <TableHead
-                    key={field}
-                    aria-describedby={
-                      field === "_used" ? usedNoteId : undefined
-                    }
-                    sort={
-                      state.sort.field === field
-                        ? state.sort.direction === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : "none"
-                    }
-                    onSort={() => sortBy(field, text)}
-                  >
-                    {text}
-                    {field === "_used" ? (
-                      <span aria-hidden="true">*</span>
-                    ) : null}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          </TableHeader>
-          <TableBody>{body}</TableBody>
-        </Table>
-        <p id={usedNoteId} className="text-sm text-muted-foreground">
-          <span aria-hidden="true">* </span>
-          {t("sharedFolders.usedNote")}
-        </p>
-        <p role="status" className="sr-only">
-          {announcement}
-        </p>
-
-        {data && data.total > 0 && range ? (
-          <TablePagination
-            aria-label={t("sharedFolders.pages")}
-            page={state.page}
-            pageCount={pageCount(data.total, state.pageSize)}
-            onPageChange={(page) => store.set({ page })}
-            range={t(searching ? "table.rangeMatching" : "table.range", {
-              from: range.from,
-              to: range.to,
-              total: range.total,
+            ref={triggerRef}
+            variant="plain"
+            size="icon-sm"
+            aria-label={t("sharedFolders.menu.label", {
+              folder: inertBidi(folder.name),
             })}
-            pageSize={state.pageSize}
-            pageSizeOptions={PAGE_SIZES}
-            onPageSizeChange={(pageSize) => store.set({ pageSize, page: 0 })}
-            pageSizeLabel={t("table.pageSize")}
-            previous={{
-              label: t("table.previous"),
-              unavailableReason: t("table.firstPageReason"),
-            }}
-            next={{
-              label: t("table.next"),
-              unavailableReason: t("table.lastPageReason"),
-            }}
           />
-        ) : null}
-        {data ? (
-          <TableLastRefreshed
-            action={
-              <Button
-                variant="ghost"
-                size="sm"
-                loading={table.isFetching && !busy}
-                onClick={refresh}
-              >
-                {t("sharedFolders.refresh")}
-              </Button>
+        }
+      >
+        <Ellipsis aria-hidden="true" />
+      </MenuTrigger>
+      <MenuContent align="end">
+        {linked ? (
+          <MenuItem
+            onClick={() =>
+              void navigate({
+                to: "/storage/shared-folders/$folder",
+                params: { folder: folder.uuid },
+              })
             }
           >
-            {t("sharedFolders.lastRefreshed", {
-              time: format.clock(table.dataUpdatedAt),
-            })}
-          </TableLastRefreshed>
+            <Icon name="shared-folder" size={16} motion="none" />
+            {t("sharedFolders.menu.open")}
+          </MenuItem>
         ) : null}
-      </PairStack>
-    </div>
+        {addresses === null ? null : (
+          <>
+            <MenuItem onClick={() => onCopy(addresses.windows, "windows")}>
+              <Copy aria-hidden="true" />
+              {t("sharedFolders.menu.copyWindows")}
+            </MenuItem>
+            <MenuItem onClick={() => onCopy(addresses.mac, "mac")}>
+              <Copy aria-hidden="true" />
+              {t("sharedFolders.menu.copyMac")}
+            </MenuItem>
+          </>
+        )}
+        <MenuSeparator />
+        <MenuItem onClick={() => onDelete("keep")}>
+          <FolderMinus aria-hidden="true" />
+          {t("sharedFolders.menu.remove")}
+        </MenuItem>
+        <MenuItem onClick={() => onDelete("files")}>
+          <Trash2 aria-hidden="true" />
+          {t("sharedFolders.menu.delete")}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

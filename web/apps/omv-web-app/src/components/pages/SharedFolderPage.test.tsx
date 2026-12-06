@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A shared folder's page through the whole app on the remembering shares mock (phase 5 shares design
-// 2, 3, 4, 7, 8; section 19): its states, the summary and what to do now, the reads it makes (none for
-// an address that failed its check), and hostile names rendered as inert text.
+// A shared folder's page through the whole app on the remembering shares mock (redesign-shares 3.1,
+// 3.2; phase 5 shares design 2, 7, 8; section 19): its states, the answer and what to do now, the
+// reads it makes (none for an address that failed its check), and hostile names as inert text.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";
 import { callNames } from "../../test/server.ts";
 import {
   BACKUPS,
+  calls,
   folderPage,
   folderUuid,
   LONG,
+  paramsOf,
   PHOTOS,
 } from "../../test/sharedFolderPage.ts";
 
@@ -21,7 +23,7 @@ describe("a shared folder's page (2)", () => {
       screen.getByRole("heading", { level: 1, name: "Photos" }),
     ).toBeVisible();
     expect(document.title).toBe("Photos – Shared folders – openmediavault");
-    expect(screen.getByText("Family photos")).toBeVisible();
+    expect(screen.getAllByText("Family photos")[0]).toBeVisible();
     // Both addresses as text with a copy button, never a link (UI-3).
     expect(
       (await screen.findAllByText("\\\\nas\\Photos", {}, LONG)).length,
@@ -35,13 +37,31 @@ describe("a shared folder's page (2)", () => {
         name: "Copy the Windows address of Photos",
       }).length,
     ).toBeGreaterThan(0);
-    // Its SMB share's options.
-    const smb = screen.getByRole("region", {
-      name: "Windows and Mac computers",
-    });
-    expect(within(smb).getByText("Shown in the network list")).toBeVisible();
-    // Guest access and, since the services slice, the recycle bin both read "Off".
-    expect(within(smb).getAllByText("Off")).toHaveLength(2);
+    // The answer of 3.1, with its status word.
+    expect(
+      screen.getByText(
+        /Windows and Mac computers can open it\. 2 people may: 1 can change files, 1 can read\./,
+      ),
+    ).toBeVisible();
+    // Its SMB share's options, as settings rows.
+    const smb = screen.getByRole("region", { name: "Windows and Mac" });
+    expect(
+      within(smb).getByRole("switch", {
+        name: "Share with Windows and Mac computers",
+      }),
+    ).toBeChecked();
+    expect(
+      within(smb).getByRole("switch", { name: "Show it in the network list" }),
+    ).toBeChecked();
+    expect(
+      within(smb).getByRole("switch", {
+        name: "Let in anyone on your network, without a password",
+      }),
+    ).not.toBeChecked();
+    // The jump links.
+    expect(
+      screen.getByRole("link", { name: "Who can open it" }),
+    ).toHaveAttribute("href", "#sf-who");
   });
 
   it("makes no call for an address that is not a folder's UUID (UI-4)", async () => {
@@ -109,7 +129,7 @@ describe("a shared folder's page (2)", () => {
   });
 });
 
-describe("what to do now (2.4)", () => {
+describe("what to do now (3.2)", () => {
   it.each([
     [folderUuid(5), "Its file system is gone", "Point it somewhere else…"],
     [folderUuid(3), "Its folder is missing", "Point it somewhere else…"],
@@ -117,17 +137,22 @@ describe("what to do now (2.4)", () => {
   ])("%s: %s", async (uuid, title, action) => {
     await folderPage("sharesBroken", uuid);
     expect(
-      screen.getByRole("heading", { level: 3, name: title }),
+      screen.getByRole("heading", { level: 2, name: title }),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: action })).toBeVisible();
+    expect(screen.getAllByText(/^No computer can open it/)[0]).toBeVisible();
   });
 
   it("sends the reader to the file system's page when it is not mounted", async () => {
     await folderPage("sharesBroken", folderUuid(2));
-    const todo = screen.getByRole("region", {
+    const heading = screen.getByRole("heading", {
+      level: 2,
       name: "Its file system is not mounted",
     });
-    expect(within(todo).getByRole("link", { name: /^Open / })).toBeVisible();
+    const todo = heading.closest("section") ?? heading.parentElement;
+    expect(
+      within(todo as HTMLElement).getByRole("link", { name: /^Open / }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Point it somewhere else…" }),
     ).not.toBeInTheDocument();
@@ -135,15 +160,62 @@ describe("what to do now (2.4)", () => {
 
   it("says nothing when the folder is fine", async () => {
     await folderPage("sharesSome");
-    expect(screen.queryByRole("heading", { level: 3 })).not.toBeInTheDocument();
+    for (const title of [
+      /not mounted/,
+      /is gone/,
+      /is missing/,
+      /points at a file/,
+      /Nobody can open it yet/,
+    ]) {
+      expect(
+        screen.queryByRole("heading", { name: title }),
+      ).not.toBeInTheDocument();
+    }
+  });
+
+  it("warns when it is shared and nobody can open it yet, and moves to Who can open it", async () => {
+    const { user } = await folderPage("sharesNobody");
+    expect(
+      screen.getByText("It is shared, but nobody can open it yet."),
+    ).toBeVisible();
+    await user.click(
+      screen.getByRole("button", { name: "Choose who can open it" }),
+    );
+    const who = screen
+      .getByRole("heading", { level: 2, name: /^Who can open it/ })
+      .closest("section");
+    await waitFor(() =>
+      expect(who).toContainElement(document.activeElement as HTMLElement),
+    );
+  });
+
+  it("says the share is set up while sharing is off for the whole NAS, and offers to turn it on", async () => {
+    const { user } = await folderPage("sharesSmbOff");
+    expect(
+      screen.getByText(
+        "It is set up for Windows and Mac computers, but sharing is off for the whole NAS.",
+      ),
+    ).toBeVisible();
+    // No address to copy: no computer can open it this way now.
+    expect(screen.queryByText("smb://nas/Photos")).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", { name: "Turn it on for the whole NAS" }),
+    );
+    expect(
+      screen.getByText(/Windows and Mac sharing turned on for the whole NAS/),
+    ).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() => expect(calls("SMB.setSettings")).toHaveLength(1), LONG);
+    expect(paramsOf("SMB.setSettings")[0]).toMatchObject({ enable: true });
+    expect(calls("SMB.setShare")).toHaveLength(0);
   });
 
   it("says Windows and Mac sharing is not running, with the service details", async () => {
     await folderPage("sharesSmbDown");
     expect(
-      await screen.findByRole(
-        "heading",
-        { level: 3, name: "Windows and Mac sharing is not running" },
+      await screen.findByText(
+        "Windows and Mac computers cannot open it: Windows and Mac sharing is not running.",
+        {},
         LONG,
       ),
     ).toBeVisible();
@@ -158,7 +230,7 @@ describe("used by (2.5)", () => {
     await folderPage("sharesUsedElsewhere", BACKUPS);
     const used = await screen.findByRole(
       "heading",
-      { level: 2, name: "Used by" },
+      { level: 3, name: "Used by" },
       LONG,
     );
     expect(used).toBeVisible();
@@ -171,7 +243,7 @@ describe("used by (2.5)", () => {
     await folderPage("sharesSome");
     await screen.findAllByText("smb://nas/Photos", {}, LONG);
     expect(
-      screen.queryByRole("heading", { level: 2, name: "Used by" }),
+      screen.queryByRole("heading", { name: "Used by" }),
     ).not.toBeInTheDocument();
   });
 });
@@ -214,14 +286,12 @@ describe("hostile names (UI-2)", () => {
       screen.getByRole("navigation", { name: /breadcrumb/i }),
     ).toHaveTextContent(/^Shared folders$/);
     expect(document.title).toBe(`${shown} – Shared folders – openmediavault`);
-    // A person's description holding an override, in the access grid.
+    // A person's description holding an override, in the access rows.
     expect(await screen.findByText("סם \uFFFDevil", {}, LONG)).toBeVisible();
     expect(document.body.textContent).not.toMatch(/[\u202A-\u202E]/u);
 
     // The typed confirmation shows the same form, and typing what it shows confirms.
-    const files = screen.getByRole("button", {
-      name: "Delete with all its files…",
-    });
+    const files = screen.getByRole("button", { name: "Delete…" });
     await waitFor(
       () => expect(files).not.toHaveAttribute("aria-disabled", "true"),
       LONG,

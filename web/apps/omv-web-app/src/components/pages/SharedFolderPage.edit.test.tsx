@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Editing on a shared folder's page, on the remembering shares mock (phase 5 shares design 2.6, 2.8,
-// 7): the description in place (Enter saves, Escape cancels, focus back to Edit), Refresh and leaving
-// asking first while the grid holds changes, and pointing a broken folder somewhere else with mode 770.
+// Editing on a shared folder's page, on the remembering shares mock (redesign-shares 3.6, 3.7; phase 5
+// shares design 2.6, 2.8, 7): the description as one of the page's changes (Edit, Done, Escape puts
+// the stored one back, the save bar writes it first with the row read just before), Refresh and leaving
+// asking first while the page holds changes, and pointing a broken folder somewhere else with mode 770.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -17,9 +18,11 @@ const row = (name: string) =>
   screen.getByRole("radiogroup", {
     name: new RegExp(`^Access for .?${name}.?$`),
   });
+const saveButton = () =>
+  screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/ });
 
-describe("the description (2.6)", () => {
-  it("saves on Enter with the row's fields, and focus goes back to Edit", async () => {
+describe("the description (3.6)", () => {
+  it("is a change the bar saves first, with the row's fields; focus goes back to Edit", async () => {
     const { user } = await folderPage("sharesSome");
     await user.click(screen.getByRole("button", { name: "Edit" }));
     const field = screen.getByRole("textbox", { name: "Description" });
@@ -27,6 +30,17 @@ describe("the description (2.6)", () => {
     expect(field).toHaveValue("Family photos");
     await user.clear(field);
     await user.type(field, "Holidays{Enter}");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+    expect(screen.getByText("Holidays")).toBeVisible();
+    expect(screen.getByText("1 change not saved")).toBeVisible();
+    expect(calls("ShareMgmt.set")).toHaveLength(0);
+
+    await user.click(
+      within(row("robin")).getByRole("radio", { name: "Read only" }),
+    );
+    await user.click(saveButton());
     await waitFor(() => expect(calls("ShareMgmt.set")).toHaveLength(1), LONG);
     expect(paramsOf("ShareMgmt.set")[0]).toEqual({
       uuid: PHOTOS,
@@ -36,16 +50,17 @@ describe("the description (2.6)", () => {
       reldirpath: "Photos/",
     });
     await waitFor(
-      () => expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus(),
+      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
       LONG,
     );
-    expect(screen.getByText("Holidays")).toBeVisible();
-    expect(
-      (await screen.findAllByText("Description saved.", {}, LONG)).length,
-    ).toBeGreaterThan(0);
+    // The description is written before access.
+    const order = calls("ShareMgmt.set")
+      .concat(calls("ShareMgmt.setPrivileges"))
+      .map((c) => c.call);
+    expect(order).toEqual(["ShareMgmt.set", "ShareMgmt.setPrivileges"]);
   });
 
-  it("cancels on Escape without a call", async () => {
+  it("puts the stored description back on Escape, with no change and no call", async () => {
     const { user } = await folderPage("sharesSome");
     await user.click(screen.getByRole("button", { name: "Edit" }));
     const field = screen.getByRole("textbox", { name: "Description" });
@@ -53,8 +68,11 @@ describe("the description (2.6)", () => {
     expect(
       screen.queryByRole("textbox", { name: "Description" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus();
-    expect(screen.getByText("Family photos")).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Edit" })).toHaveFocus(),
+    );
+    expect(screen.getAllByText("Family photos").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/not saved/)).not.toBeInTheDocument();
     expect(calls("ShareMgmt.set")).toHaveLength(0);
   });
 
@@ -65,16 +83,18 @@ describe("the description (2.6)", () => {
     await user.clear(field);
     await user.click(field);
     await user.paste("x".repeat(256));
-    await user.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByText("Use at most 255 characters.")).toBeVisible();
+    await user.click(saveButton());
+    expect(
+      await screen.findAllByText("Use at most 255 characters.", {}, LONG),
+    ).not.toHaveLength(0);
     expect(calls("ShareMgmt.set")).toHaveLength(0);
   });
 });
 
-describe("unsaved changes (2.8)", () => {
-  it("asks before Refresh loses the grid's changes", async () => {
+describe("unsaved changes (3.7, 2.8)", () => {
+  it("asks before Refresh loses the page's changes", async () => {
     const { user } = await folderPage("sharesSome");
-    await screen.findByRole("button", { name: "Save access" }, LONG);
     await user.click(
       within(row("robin")).getByRole("radio", { name: "Read only" }),
     );
@@ -115,7 +135,6 @@ describe("unsaved changes (2.8)", () => {
 
   it("asks before leaving the page with changes", async () => {
     const { user } = await folderPage("sharesSome");
-    await screen.findByRole("button", { name: "Save access" }, LONG);
     await user.click(
       within(row("robin")).getByRole("radio", { name: "Read only" }),
     );
@@ -151,7 +170,7 @@ describe("pointing a folder somewhere else (7)", () => {
     ).toBeVisible();
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the file system" },
+      { name: "Folder on the drive" },
       LONG,
     );
     expect(path).toHaveValue("Missing");
@@ -167,7 +186,7 @@ describe("pointing a folder somewhere else (7)", () => {
       () =>
         expect(
           screen.queryByRole("heading", {
-            level: 3,
+            level: 2,
             name: "Its folder is missing",
           }),
         ).not.toBeInTheDocument(),
@@ -183,7 +202,7 @@ describe("pointing a folder somewhere else (7)", () => {
     const dialog = await screen.findByRole("dialog");
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the file system" },
+      { name: "Folder on the drive" },
       LONG,
     );
     const cancel = within(dialog).getByRole("button", { name: "Cancel" });
@@ -217,7 +236,7 @@ describe("pointing a folder somewhere else (7)", () => {
     const dialog = await screen.findByRole("dialog");
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the file system" },
+      { name: "Folder on the drive" },
       LONG,
     );
     await user.clear(path);

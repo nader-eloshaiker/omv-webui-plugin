@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a shared folder": the run (phase 5 shares design 6.4 to 6.6; UX audit R3 to R10). A run starts
-// only from the reader's confirmation of the summary (R9: never on page load) and runs its steps in
-// order: check the choices again, make the shared folder (which makes its folder on the disk at once,
-// B5), give access, turn on Windows and Mac sharing, share the folder, the one checkpoint that applies
-// the changes (R10, then the apply as a task), and the check that it is ready. A failed step stops the
+// "Add a shared folder": the run (redesign-shares 4; phase 5 shares design 6.4 to 6.6; UX audit R3 to
+// R10). A run starts only from the reader's press of the form's primary (R9: never on page load) and
+// runs its steps in order: check the choices again, make the shared folder (which makes its folder on
+// the disk at once, B5), give access, turn on Windows and Mac sharing, share the folder, let the Linux
+// computers in (NFS.setShare) and turn on Linux sharing (services 2.3's order), the one checkpoint that
+// applies the changes (R10, then the apply as a task), and the check that it is ready. A failed step stops the
 // run and waits for the reader: nothing retries by itself (UI-14). Undo is offered only through the
 // band, never as a step (R6: the folder on the disk would be orphaned).
 //
@@ -29,10 +30,18 @@ import type { TaskStatus } from "@omv-webui/react-ui-components";
 import { otherModules } from "../filesystems/fsModel.ts";
 import { isCut, startTask } from "../filesystems/fsTasks.ts";
 import type { FsApi } from "../hooks/useFsApi.ts";
+import type { NfsApi } from "../hooks/useNfsApi.ts";
 import type { SharesApi } from "../hooks/useSharesApi.ts";
+import {
+  hasVersions,
+  newShareRequest as newNfsRequest,
+  entriesOf as nfsEntriesOf,
+  settingsRequest as nfsSettingsRequest,
+  type AccessChoice,
+} from "../services/nfsModel.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";
-import type { Access } from "./accessModel.ts";
 import { samePrivileges } from "./accessModel.ts";
+import type { AddShareForm } from "./addForm.ts";
 import {
   displayPath,
   nameProblem,
@@ -76,29 +85,57 @@ export interface AddChoices {
   privileges: SharedFolderPrivilegeEntry[];
   /** Shared over SMB with these choices, or null. */
   smb: ShareChoices | null;
-  /** SMB was off when the summary was made: step 4 turns it on. Step 1 reads it again. */
+  /** SMB was off when the form was pressed: step 4 turns it on. Step 1 reads it again. */
   turnOn: boolean;
+  /** Let computers in over NFS (services 0.4, 0.5): who, and how. Null when Linux is not chosen. */
+  nfs: { client: string; access: AccessChoice } | null;
+  /** NFS was off when the form was pressed: a step turns it on. Step 1 reads it again. */
+  nfsTurnOn: boolean;
+  /** The NFS versions offered, for the addresses at the end (services 0.2). */
+  nfsVersions: readonly string[];
   /** The NAS's name as the shell reads it, for the addresses (0.2). */
   hostname: string;
 }
 
 export type AddStep =
-  "check" | "make" | "access" | "smbOn" | "share" | "apply" | "verify";
+  | "check"
+  | "make"
+  | "access"
+  | "smbOn"
+  | "share"
+  | "nfs"
+  | "nfsOn"
+  | "apply"
+  | "verify";
 
 /** The steps of 6.4, those that apply to these choices, in order. */
 export function addSteps(
-  choices: Pick<AddChoices, "privileges" | "smb" | "turnOn">,
+  choices: Pick<AddChoices, "privileges" | "smb" | "turnOn"> &
+    Partial<Pick<AddChoices, "nfs" | "nfsTurnOn">>,
 ): AddStep[] {
+  const nfs = choices.nfs ?? null;
   return [
     "check",
     "make",
     ...(choices.privileges.length > 0 ? (["access"] as const) : []),
     ...(choices.smb !== null && choices.turnOn ? (["smbOn"] as const) : []),
     ...(choices.smb !== null ? (["share"] as const) : []),
+    ...(nfs !== null ? (["nfs"] as const) : []),
+    ...(nfs !== null && choices.nfsTurnOn === true ? (["nfsOn"] as const) : []),
     "apply",
     "verify",
   ];
 }
+
+/** What the NFS writes of a new folder leave pending (services 0.9, observed): its first entry. */
+export const NFS_ADD_MODULES = [
+  "nfs",
+  "avahi",
+  "fstab",
+  "collectd",
+  "monit",
+  "quota",
+] as const;
 
 export interface StepState {
   status: TaskStatus;
@@ -118,6 +155,8 @@ export type AddFlowFailure =
   | { kind: "pending"; modules: string[] }
   /** Step 1: SMB must be turned on and the NAS's name is too long (4.4). */
   | { kind: "hostTooLong"; host: string; length: number }
+  /** Step 1: NFS must be turned on and has no version chosen (services 0.10). */
+  | { kind: "nfsVersions" }
   /** Step 1: a read failed. */
   | { kind: "checkRead"; error: unknown }
   /** Step 2: OMV refused, and the list has no such folder. */
@@ -125,7 +164,7 @@ export type AddFlowFailure =
   /** Step 2: the record is there, its folder on the disk is not. */
   | { kind: "noDir"; error: unknown }
   /** Steps 3 to 5: the folder is made; this setting was not saved. */
-  | { kind: "partial"; what: "access" | "smbOn" | "share"; error: unknown }
+  | { kind: "partial"; what: PartialWhat; error: unknown }
   /** Step 6: the apply failed (R7). */
   | { kind: "apply"; error: unknown }
   /** Step 7: applied, but not ready after five reads. */
@@ -134,6 +173,9 @@ export type AddFlowFailure =
   | { kind: "unknown"; step: AddStep }
   /** "Remove it again" was refused. */
   | { kind: "removeFailed"; error: unknown };
+
+/** The settings saved after the folder was made, each its own step. */
+export type PartialWhat = "access" | "smbOn" | "share" | "nfs" | "nfsOn";
 
 export type AddPhase =
   | { kind: "running" }
@@ -163,26 +205,10 @@ export interface AddRun {
   acceptOthers: boolean;
 }
 
-/** The form as the reader left it, for "Change choices" (6.3: every choice kept). */
-export interface AddDraft {
-  /** The chosen file system's `devicefile`, or null. */
-  fs: string | null;
-  name: string;
-  /** "Use another folder" is open. */
-  custom: boolean;
-  path: string;
-  whole: boolean;
-  comment: string;
-  access: Readonly<Record<string, Access>>;
-  smb: boolean;
-  browseable: boolean;
-  readonly: boolean;
-  guest: boolean;
-}
-
 export interface AddFlowStore {
   run: AddRun | null;
-  draft: AddDraft | null;
+  /** The form as the run was started with: the questions show it while it lasts, and after. */
+  draft: AddShareForm | null;
 }
 
 export const addFlowStore = createMemoryStore<AddFlowStore>({
@@ -193,6 +219,7 @@ export const addFlowStore = createMemoryStore<AddFlowStore>({
 /** The APIs a run keeps for its whole life (a mutation started after its page went still runs). */
 export interface AddFlowApi {
   shares: SharesApi;
+  nfs: NfsApi;
   apply: FsApi["apply"];
 }
 
@@ -323,6 +350,26 @@ async function stepCheck(ctx: Context): Promise<boolean> {
     fail(ctx, "check", { kind: "path", problem: path });
     return false;
   }
+  if (choices.nfs !== null) {
+    let nfsSettings;
+    try {
+      nfsSettings = await ctx.api.nfs.settings();
+    } catch (error) {
+      fail(ctx, "check", { kind: "checkRead", error });
+      return false;
+    }
+    if (!nfsSettings.enable && !hasVersions(nfsSettings)) {
+      fail(ctx, "check", { kind: "nfsVersions" });
+      return false;
+    }
+    const nfsTurnOn = !nfsSettings.enable;
+    if (nfsTurnOn !== choices.nfsTurnOn) {
+      update(ctx, (r) => {
+        const next = { ...r.choices, nfsTurnOn };
+        return { choices: next, steps: addSteps(next) };
+      });
+    }
+  }
   if (choices.smb !== null) {
     const turnOn = !settings.enable;
     const refusal = turnOn ? smbOnRefusal(hostname) : null;
@@ -392,7 +439,7 @@ async function stepMake(ctx: Context): Promise<boolean> {
 /** Steps 3 to 5: one write each, with the folder's UUID. A cut request is "not known". */
 async function stepWrite(
   ctx: Context,
-  step: "access" | "smbOn" | "share",
+  step: PartialWhat,
   write: (run: AddRun, uuid: string) => Promise<unknown>,
 ): Promise<boolean> {
   const run = current(ctx);
@@ -443,6 +490,27 @@ const stepShare = (ctx: Context) =>
     }
   });
 
+/** Let the chosen computers in over NFS, unless an entry for the folder is there already (a cut request). */
+const stepNfs = (ctx: Context) =>
+  stepWrite(ctx, "nfs", async (run, uuid) => {
+    const nfs = run.choices.nfs;
+    if (nfs === null) {
+      return;
+    }
+    if (nfsEntriesOf(await ctx.api.nfs.shares(), uuid).length === 0) {
+      await ctx.api.nfs.setShare(newNfsRequest(uuid, nfs.client, nfs.access));
+    }
+  });
+
+/** Turn NFS on: read its settings just before (R4), and write them back with only `enable` changed. */
+const stepNfsOn = (ctx: Context) =>
+  stepWrite(ctx, "nfsOn", async () => {
+    const settings = await ctx.api.nfs.settings();
+    if (!settings.enable) {
+      await ctx.api.nfs.setSettings(nfsSettingsRequest(settings, true));
+    }
+  });
+
 /** Step 6, the checkpoint: what is pending now (R10), then the apply as a task. */
 async function stepApply(ctx: Context): Promise<boolean> {
   const run = current(ctx);
@@ -451,10 +519,10 @@ async function stepApply(ctx: Context): Promise<boolean> {
   }
   mark(ctx, "apply", { status: "running" });
   try {
-    const others = otherModules(
-      await ctx.api.shares.pending(),
-      addFlowModules(run.choices.smb !== null),
-    );
+    const others = otherModules(await ctx.api.shares.pending(), [
+      ...addFlowModules(run.choices.smb !== null),
+      ...(run.choices.nfs === null ? [] : NFS_ADD_MODULES),
+    ]);
     if (others.length > 0 && !run.acceptOthers) {
       mark(ctx, "apply", { status: "waiting" });
       update(ctx, () => ({ phase: { kind: "alsoPending", others } }));
@@ -544,6 +612,10 @@ async function runStep(ctx: Context, step: AddStep): Promise<boolean> {
       return stepSmbOn(ctx);
     case "share":
       return stepShare(ctx);
+    case "nfs":
+      return stepNfs(ctx);
+    case "nfsOn":
+      return stepNfsOn(ctx);
     case "apply":
       return stepApply(ctx);
     case "verify":
@@ -583,11 +655,15 @@ async function observe(ctx: Context): Promise<void> {
   let folders;
   let shares;
   let settings;
+  let nfsShares;
+  let nfsSettings;
   try {
-    [folders, shares, settings] = await Promise.all([
+    [folders, shares, settings, nfsShares, nfsSettings] = await Promise.all([
       ctx.api.shares.folders(),
       ctx.api.shares.shares(),
       ctx.api.shares.settings(),
+      choices.nfs === null ? Promise.resolve([]) : ctx.api.nfs.shares(),
+      choices.nfs === null ? Promise.resolve(null) : ctx.api.nfs.settings(),
     ]);
   } catch {
     const phase = current(ctx)?.phase;
@@ -615,6 +691,8 @@ async function observe(ctx: Context): Promise<void> {
     }),
     smbOn: settings.enable,
     share: shareOf(shares, row.uuid) !== undefined,
+    nfs: nfsEntriesOf(nfsShares, row.uuid).length > 0,
+    nfsOn: nfsSettings?.enable === true,
   };
   const from = steps.findIndex(
     (s) => s !== "check" && s !== "make" && seen[s] !== true,
@@ -760,7 +838,7 @@ export function clearAddFlow(): void {
   addFlowStore.set({ run: null });
 }
 
-export const saveAddDraft = (draft: AddDraft): void =>
+export const saveAddDraft = (draft: AddShareForm): void =>
   addFlowStore.set({ draft });
 
 export const clearAddDraft = (): void => addFlowStore.set({ draft: null });

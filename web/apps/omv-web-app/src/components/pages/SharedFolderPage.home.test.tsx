@@ -15,14 +15,13 @@ const holdsMedia = {
     },
   },
 };
-const keepButton = () =>
-  screen.getByRole("button", { name: "Remove, keep the files…" });
+const keepButton = () => screen.getByRole("button", { name: "Remove…" });
 
 describe("a shared folder that holds the home folders (13.1)", () => {
   it("names them under Used by, with a link to the setting", async () => {
     await folderPage("sharesWholeFs", MEDIA, holdsMedia);
     const panel = (
-      await screen.findByRole("heading", { level: 2, name: "Used by" }, LONG)
+      await screen.findByRole("heading", { level: 3, name: "Used by" }, LONG)
     ).closest("section") as HTMLElement;
     expect(within(panel).getByText("Home folders")).toBeVisible();
     expect(
@@ -36,9 +35,7 @@ describe("a shared folder that holds the home folders (13.1)", () => {
       () => expect(keepButton()).toHaveAttribute("aria-disabled", "true"),
       LONG,
     );
-    const section = screen.getByRole("region", {
-      name: "Delete this shared folder",
-    });
+    const section = screen.getByRole("region", { name: "Remove or delete" });
     expect(
       within(section).getByText(
         "It holds every person's home folder. Turn home folders off first.",

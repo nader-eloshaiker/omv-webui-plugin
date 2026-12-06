@@ -1,8 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Prototype: the reach picture in every way the path can run or break (redesign-shares 1), each on the
 // plate it stands on in a folder's page. Development only (UI-11).
-import { Page, PageHeader, panelClass } from "@omv-webui/react-ui-components";
-import { ReachPicture, type ReachPictureProps } from "./ReachPicture.tsx";
+import {
+  Page,
+  PageHeader,
+  panelClass,
+  ReachPicture,
+} from "@omv-webui/react-ui-components";
+import { type ReachModel, reachProps } from "./reach.ts";
 
 const DATA = { name: "Data drive", free: "1.4 TiB" };
 const MEDIA = { name: "Media drive", free: null };
@@ -12,7 +17,7 @@ const CASES: readonly {
   id: string;
   title: string;
   line: string;
-  props: ReachPictureProps;
+  props: ReachModel;
 }[] = [
   {
     id: "both",
@@ -143,7 +148,7 @@ export function SharesPictures() {
             key={c.id}
             className={panelClass({ ground: "plate", className: "lzs-figure" })}
           >
-            <ReachPicture {...c.props} />
+            <ReachPicture {...reachProps(c.props)} />
             <figcaption>
               <strong>{c.title}.</strong> {c.line}
             </figcaption>

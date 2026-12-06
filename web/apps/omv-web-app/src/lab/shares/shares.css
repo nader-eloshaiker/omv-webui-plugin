@@ -1,48 +1,17 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The shared folder prototypes (docs/design/redesign-shares.md). Development only (UI-11). */
 
-/* ─── The reach picture ───────────────────────────────────────────────────────────────────────── */
-.sh-reach-box {
-  container-type: inline-size;
-  width: 100%;
-}
-.sh-reach-row {
-  display: none;
-}
-.sh-reach-column {
-  display: flex;
-  justify-content: center;
-}
-@container (min-width: 25rem) {
-  .sh-reach-row {
-    display: block;
-  }
-  .sh-reach-column {
-    display: none;
-  }
-}
+/* ─── The Remove dialog's kept picture and its cut ─────────────────────────────────────────────── */
+/* The reach picture itself is the library's ReachPicture. */
 .lf-picture.sh-reach {
   max-width: 30rem;
   margin-inline: auto;
-}
-.lf-picture.sh-reach[data-orient="column"] {
-  max-width: 21rem;
 }
 .sh-reach .lf-pic-label {
   font-size: 12px;
 }
 .sh-reach .lf-pic-fact {
   font-size: 11px;
-}
-.sh-reach .sh-pic-folder {
-  font-size: 13px;
-}
-.sh-reach .lf-avatar text {
-  font-size: 10px;
-}
-/* Everything after a cut is the part no computer reaches. */
-.sh-after-cut {
-  opacity: 0.4;
 }
 .sh-cut-gap {
   fill: var(--ground, var(--theme-page));
@@ -73,21 +42,6 @@
 }
 .sh-cut[data-tone="muted"] .sh-cut-word {
   fill: var(--theme-muted-foreground);
-}
-[data-pending] > .lf-line .lf-line-draw,
-.lf-people[data-pending] ~ .lf-line .lf-line-draw {
-  stroke: var(--theme-pending-stroke);
-}
-.sh-reach .lf-pic-fact[data-pending] {
-  fill: var(--theme-pending-label);
-  font-weight: 600;
-}
-.lf-avatar-ghost[data-nobody] {
-  stroke: var(--theme-warning-stroke);
-  stroke-width: 1.5;
-}
-.sh-reach .lf-pic-label[data-nobody] {
-  fill: var(--theme-warning-label);
 }
 
 /* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
@@ -171,9 +125,6 @@
   flex-direction: column;
   gap: var(--space-group);
   max-width: 44rem;
-}
-.lzs-who[data-flagged] .lf-rows {
-  border-block-color: var(--theme-critical-stroke);
 }
 .lzs-flag {
   display: flex;

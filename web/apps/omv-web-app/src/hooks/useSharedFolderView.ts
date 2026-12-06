@@ -4,9 +4,16 @@
 // an exact match (every later call uses the row's fields, never the address, UI-4); its file system;
 // its SMB share; the state of Windows and Mac sharing; the people and groups for the access grid.
 //
+// Since the redesign (redesign-shares 3) it also reads the folder's NFS entries and NFS's settings,
+// which the one save bar plans its Linux writes on, and the NAS's own network, which "Computers on my
+// home network" names (7.4).
+//
 // Read on opening, on Refresh, after an action this page started, and on window focus, but never on
 // focus while the page holds unsaved changes (`focus` false): the reader's work is not overwritten.
 import { useState } from "react";
+import { entriesOf } from "../services/nfsModel.ts";
+import { accessModel } from "../sharedFolders/accessModel.ts";
+import { homeNetwork } from "../sharedFolders/homeNetwork.ts";
 import {
   folderFs,
   folderState,
@@ -15,6 +22,8 @@ import {
 import { shareOf, smbOn, smbState } from "../sharedFolders/smbModel.ts";
 import { useFolderServiceReads } from "./useFolderServiceReads.ts";
 import { useHomeSettings } from "./useGroupsApi.ts";
+import { useConnection } from "./useNetworkReads.ts";
+import { useNfsSettings, useNfsShares } from "./useNfsReads.ts";
 import {
   useSharedFoldersAll,
   useShareFileSystems,
@@ -39,6 +48,9 @@ export function useSharedFolderView(address: string, focus: boolean) {
   const home = useHomeSettings(options);
   // What else uses it: NFS entries, rsync server folders, copy jobs (phase 5 services design 2.7).
   const serviceReads = useFolderServiceReads(options);
+  const nfsShares = useNfsShares(options);
+  const nfsSettings = useNfsSettings(options);
+  const network = useConnection({ focus });
   const system = useSharesSystem();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -66,6 +78,15 @@ export function useSharedFolderView(address: string, focus: boolean) {
     pending,
   );
   const state = row === undefined ? undefined : folderState(row, fs, pending);
+  const model =
+    row === undefined || users.data === undefined || groups.data === undefined
+      ? undefined
+      : accessModel(users.data.data, groups.data.data, row.privileges);
+  const entries =
+    row === undefined || nfsShares.data === undefined
+      ? undefined
+      : entriesOf(nfsShares.data.data, row.uuid);
+  const ownNetwork = homeNetwork(network.connection, network.devices);
   const todo =
     row === undefined
       ? null
@@ -92,6 +113,8 @@ export function useSharedFolderView(address: string, focus: boolean) {
         fileSystems.refetch(),
         home.refetch(),
         serviceReads.refetch(),
+        nfsShares.refetch(),
+        nfsSettings.refetch(),
       ]);
     } finally {
       setRefreshing(false);
@@ -109,8 +132,13 @@ export function useSharedFolderView(address: string, focus: boolean) {
     home,
     serviceReads,
     system,
+    nfsShares,
+    nfsSettings,
     pending,
     row,
+    model,
+    entries,
+    homeNetwork: ownNetwork,
     fs,
     share,
     smb,

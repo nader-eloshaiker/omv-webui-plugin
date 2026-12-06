@@ -15,6 +15,7 @@ import {
   ImpactLine,
   LeavingItem,
   popElement,
+  ReachPicture,
   useDrawPath,
   useLeavingItems,
 } from "@omv-webui/react-ui-components";
@@ -23,7 +24,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useFirstTime } from "../../../hooks/useFirstTime.ts";
 import { useReducedMotion } from "../../../hooks/useMotionPreference.ts";
-import { FolderPicture, PersonPicture } from "../../forms/LineageStrip.tsx";
+import { folderPictureProps } from "../../forms/lineage.ts";
+import { PersonPicture } from "../../forms/LineageStrip.tsx";
 import type { Access } from "../../forms/model.ts";
 import { DrawnCheck, RollingNumber, StageNote } from "../parts.tsx";
 import { useStill } from "../stage.ts";
@@ -46,14 +48,16 @@ export interface PathState {
 export function PathStage({ state }: StageProps<PathState>) {
   return (
     <div className="rl-picture">
-      <FolderPicture
-        drive={state.drive ? { name: "Data drive", free: "7.8 GiB" } : null}
-        name={state.name}
-        smb={state.smb}
-        nfs={false}
-        people={["alex", "sam"]}
-        guest={false}
-        live={false}
+      <ReachPicture
+        {...folderPictureProps({
+          drive: state.drive ? { name: "Data drive", free: "7.8 GiB" } : null,
+          name: state.name,
+          smb: state.smb,
+          nfs: false,
+          people: ["alex", "sam"],
+          guest: false,
+          live: false,
+        })}
       />
     </div>
   );
@@ -664,15 +668,17 @@ export function LiveStage({ state }: StageProps<{ live: number }>) {
   return (
     <div className="rl-live">
       <div className="rl-picture">
-        <FolderPicture
+        <ReachPicture
           key={state.live}
-          drive={{ name: "Data drive", free: "7.8 GiB" }}
-          name="Photos"
-          smb
-          nfs={false}
-          people={["alex", "sam"]}
-          guest={false}
-          live={state.live > 0}
+          {...folderPictureProps({
+            drive: { name: "Data drive", free: "7.8 GiB" },
+            name: "Photos",
+            smb: true,
+            nfs: false,
+            people: ["alex", "sam"],
+            guest: false,
+            live: state.live > 0,
+          })}
         />
       </div>
       {state.live > 0 ? (

@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The add flow's plan and how it finds the folder it made (phase 5 shares design 6.4, 6.6): the steps
-// that apply to the choices, in order, and the folder found by its UUID once known, else by name,
-// mount entry and path (the stored path has a trailing "/", observed).
+// The add flow's plan and how it finds the folder it made (phase 5 shares design 6.4, 6.6;
+// redesign-shares 4): the steps that apply to the choices, in order, Linux sharing's after Windows and
+// Mac's, and the folder found by its UUID once known, else by name, mount entry and path (the stored
+// path has a trailing "/", observed).
 import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { addSteps, findMade } from "./addFlow.ts";
 
 const SMB = { browseable: true, readonly: false, guest: "no" } as const;
 const ALEX = [{ type: "user", name: "alex", perms: 7 }] as const;
+const NFS = { client: "192.0.2.0/24", access: "ro" } as const;
 
 describe("addSteps (6.4)", () => {
   it.each([
@@ -38,6 +40,49 @@ describe("addSteps (6.4)", () => {
     {
       name: "turnOn without sharing is ignored",
       choices: { privileges: [], smb: null, turnOn: true },
+      want: ["check", "make", "apply", "verify"],
+    },
+    {
+      name: "both ways, both off",
+      choices: {
+        privileges: [...ALEX],
+        smb: SMB,
+        turnOn: true,
+        nfs: NFS,
+        nfsTurnOn: true,
+      },
+      want: [
+        "check",
+        "make",
+        "access",
+        "smbOn",
+        "share",
+        "nfs",
+        "nfsOn",
+        "apply",
+        "verify",
+      ],
+    },
+    {
+      name: "Linux only, NFS on",
+      choices: {
+        privileges: [...ALEX],
+        smb: null,
+        turnOn: false,
+        nfs: NFS,
+        nfsTurnOn: false,
+      },
+      want: ["check", "make", "access", "nfs", "apply", "verify"],
+    },
+    {
+      name: "nfsTurnOn without Linux sharing is ignored",
+      choices: {
+        privileges: [],
+        smb: null,
+        turnOn: false,
+        nfs: null,
+        nfsTurnOn: true,
+      },
       want: ["check", "make", "apply", "verify"],
     },
   ] as const)("$name", ({ choices, want }) => {

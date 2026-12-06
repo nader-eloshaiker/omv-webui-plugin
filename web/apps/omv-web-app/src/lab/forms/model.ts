@@ -7,6 +7,13 @@
 
 export type Access = "rw" | "ro" | "none";
 
+/** The people picker's three levels, in the order its keys 1, 2 and 3 choose them. */
+export const ACCESS_OPTIONS = [
+  { value: "rw", label: "Read and change" },
+  { value: "ro", label: "Read only" },
+  { value: "none", label: "No access" },
+] as const satisfies readonly { value: Access; label: string }[];
+
 export interface Drive {
   id: string;
   /** The plain name the person gave it (or the label OMV shows). */

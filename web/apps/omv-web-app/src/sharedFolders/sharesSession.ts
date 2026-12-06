@@ -32,6 +32,8 @@ export type SharesAction =
   | "share"
   | "stopShare"
   | "description"
+  /** A folder's page saving its changes (redesign-shares 3.7). */
+  | "save"
   | "repoint"
   | "remove"
   | "delete";

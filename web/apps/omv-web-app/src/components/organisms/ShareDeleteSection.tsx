@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Delete this shared folder", last on its page (phase 5 shares design 8.1, 8.2; 0.7, 0.9; P13, P15):
-// two neutral buttons, "Remove, keep the files…" and "Delete with all its files…" (the destructive
-// form is only on the dialog's confirm button), each unavailable (aria-disabled, still focusable) with
+// "Remove or delete", last on its page after a rule (redesign-shares 3.8; phase 5 shares design 8.1,
+// 8.2; 0.7, 0.9; P13, P15): two rows, each an icon, a title, one sentence and its neutral button,
+// "Remove…" and "Delete…" (the destructive form is only on the dialog's confirm button), each unavailable (aria-disabled, still focusable) with
 // its blockers in words beside it, from the page's reads, failing closed. Pressing one opens the dialog,
 // which reads ShareMgmt.getList, SMB.getShareList, FileSystemMgmt.getList and the pending modules again
 // before it shows anything (8.2), and the home-folder setting (phase 5 users design 13.1): the folder
@@ -14,11 +14,10 @@ import type {
   SmbShareRow,
 } from "@omv-webui/react-api-omv/generated";
 import { Button, PageSection } from "@omv-webui/react-ui-components";
-import { useId, useRef, useState } from "react";
+import { Trash2, Unlink } from "lucide-react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { holdsHomeFolders } from "../../homeFolders/homeModel.ts";
-import { useGroupsRereads } from "../../hooks/useGroupsApi.ts";
-import { useSharesApi } from "../../hooks/useSharesApi.ts";
+import { useShareDeleteCheck } from "../../hooks/useShareDeleteCheck.tsx";
 import type { ServiceReads } from "../../services/folderUses.ts";
 import {
   isShareDeleting,
@@ -29,13 +28,12 @@ import {
 } from "../../sharedFolders/deleteRun.ts";
 import {
   deleteBlockers,
-  folderChanged,
-  folderFs,
   type ListRead,
 } from "../../sharedFolders/shareActions.ts";
 import { runningOn, sharesSession } from "../../sharedFolders/sharesSession.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
+import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { ShareDeleteBlockers } from "./ShareDeleteBlockers.tsx";
 import {
   ShareDeleteDialog,
@@ -43,14 +41,10 @@ import {
   type ShareDeleteOutcome,
 } from "./ShareDeleteDialog.tsx";
 
-const settle = <T,>(read: Promise<T[]>): Promise<ListRead<T>> =>
-  read.then(
-    (data) => ({ data, failed: false }),
-    (error: unknown) => ({ data: undefined, failed: true, error }),
-  );
-
 export function ShareDeleteSection({
+  id,
   folder,
+  fs,
   folders,
   shares,
   fileSystems,
@@ -62,7 +56,10 @@ export function ShareDeleteSection({
   onStopSharing,
   onDone,
 }: {
+  id?: string;
   folder: SharedFolder;
+  /** The folder's file system, for the rows' sentences. */
+  fs: ConfiguredFilesystem | undefined;
   folders: ListRead<SharedFolder>;
   shares: ListRead<SmbShareRow>;
   fileSystems: ListRead<ConfiguredFilesystem>;
@@ -74,7 +71,7 @@ export function ShareDeleteSection({
   /** Reads those three again, for the check before the dialog. */
   recheckServices?: () => Promise<ServiceReads>;
   onRetry: () => void;
-  /** Opens "Stop sharing…" in the section above (4.5). */
+  /** Turns the Windows and Mac switch off in the section above (redesign-shares 3.8, 7.5). */
   onStopSharing: () => void;
   onDone: (
     outcome: ShareDeleteOutcome,
@@ -83,8 +80,7 @@ export function ShareDeleteSection({
   ) => void;
 }) {
   const { t } = useTranslation();
-  const api = useSharesApi();
-  const rereads = useGroupsRereads();
+  const checkDelete = useShareDeleteCheck();
   useMemoryStore(shareDeletes);
   useMemoryStore(sharesSession);
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -114,158 +110,108 @@ export function ShareDeleteSection({
   const keepBlocked = !deleting && blockers.keep.length > 0;
   const filesBlocked = !deleting && blockers.files.length > 0;
 
-  const check = async (forWay: DeleteWay): Promise<ShareDeleteCheck> => {
-    const [list, sharesNow, fsNow, pendingNow, homeNow, servicesNow] =
-      await Promise.all([
-        settle(api.folders()),
-        settle(api.shares()),
-        settle(api.fileSystems()),
-        api.pending().then(
-          (p) => p,
-          () => null,
-        ),
-        // Not read: `_used` still refuses the folder that holds them (0.7's "other").
-        rereads.homeSettings().catch(() => undefined),
-        recheckServices === undefined
-          ? Promise.resolve(undefined)
-          : recheckServices(),
-      ]);
-    if (list.failed || list.data === undefined) {
-      return {
-        kind: "refused",
-        body: (
-          <ShareDeleteBlockers
-            blockers={[{ kind: "unread", error: list.error }]}
-            folder={folder}
-          />
-        ),
-      };
-    }
-    const now = list.data.find((f) => f.uuid === folder.uuid);
-    if (now === undefined) {
-      return { kind: "gone" };
-    }
-    if (folderChanged(folder, now)) {
-      return {
-        kind: "refused",
-        body: (
-          <Trans
-            i18nKey="sharedFolder.changedElsewhere"
-            components={{ folder: <FolderNameText value={folder.name} /> }}
-          />
-        ),
-      };
-    }
-    const found = deleteBlockers({
-      folder: now,
-      folders: list,
-      shares: sharesNow,
-      fileSystems: fsNow,
-      running: runningOn(folder.uuid),
-      pending: pendingNow ?? [],
-      homeFolders: holdsHomeFolders(homeNow, folder.uuid),
-      services: servicesNow,
+  const check = (forWay: DeleteWay): Promise<ShareDeleteCheck> =>
+    checkDelete(folder, forWay, {
+      recheckServices,
+      onStopSharing: () => {
+        setOpen(false);
+        onStopSharing();
+      },
     });
-    const refusing = forWay === "keep" ? found.keep : found.files;
-    if (refusing.length > 0) {
-      return {
-        kind: "refused",
-        body: (
-          <ShareDeleteBlockers
-            blockers={refusing}
-            folder={now}
-            onStopSharing={() => {
-              setOpen(false);
-              onStopSharing();
-            }}
-          />
-        ),
-      };
-    }
-    if (pendingNow === null) {
-      return {
-        kind: "refused",
-        body: t("shareDelete.blocked.unread"),
-      };
-    }
-    if (pendingNow.length > 0) {
-      return { kind: "preflight", modules: pendingNow };
-    }
-    return {
-      kind: "confirm",
-      folder: now,
-      fs: fsNow.data === undefined ? undefined : folderFs(now, fsNow.data),
-    };
-  };
 
   const openWith = (next: DeleteWay) => {
     setWay(next);
     setOpen(true);
   };
 
+  const fsSlot = { fs: <FsNameSlot fs={fs} fallback={folder.device} /> };
+  const folderSlot = { folder: <FolderNameText value={folder.name} /> };
   return (
     <PageSection
-      heading={t("shareDelete.title")}
+      id={id}
+      heading={t("sharedFolder.page.gone.title")}
       className="border-t border-border pt-6"
     >
-      <p className="max-w-prose text-sm">{t("shareDelete.intro")}</p>
-      <div className="flex flex-col gap-group">
-        <div className="flex flex-col items-start gap-pair">
-          <Button
-            ref={keepRef}
-            variant="neutral"
-            disabled={keepBlocked}
-            focusableWhenDisabled
-            aria-describedby={keepBlocked ? keepId : undefined}
-            onClick={
-              keepBlocked ? undefined : () => openWith(run?.way ?? "keep")
-            }
-          >
-            {t("shareDelete.keep.open")}
-          </Button>
-          {keepBlocked ? (
-            <div id={keepId} className="text-sm">
+      <div className="flex max-w-[44rem] flex-col">
+        <GoneRow
+          icon={<Unlink aria-hidden="true" className="size-5" />}
+          title={t("sharedFolder.page.gone.keepTitle")}
+          line={
+            <Trans
+              i18nKey="sharedFolder.page.gone.keepLine"
+              components={fsSlot}
+            />
+          }
+          blockedId={keepId}
+          blocked={
+            keepBlocked ? (
               <ShareDeleteBlockers
                 blockers={blockers.keep}
                 folder={folder}
                 onRetry={onRetry}
                 onStopSharing={onStopSharing}
               />
-            </div>
-          ) : null}
-        </div>
-        <div className="flex flex-col items-start gap-pair">
-          <Button
-            ref={filesRef}
-            variant="neutral"
-            disabled={filesBlocked}
-            focusableWhenDisabled
-            aria-describedby={
-              filesBlocked
-                ? [
-                    keepBlocked ? keepId : null,
-                    filesOnly.length > 0 ? filesId : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" ") || undefined
-                : undefined
-            }
-            onClick={
-              filesBlocked ? undefined : () => openWith(run?.way ?? "files")
-            }
-          >
-            {t("shareDelete.files.open")}
-          </Button>
-          {filesBlocked && filesOnly.length > 0 ? (
-            <div id={filesId} className="text-sm">
+            ) : null
+          }
+          button={
+            <Button
+              ref={keepRef}
+              variant="neutral"
+              disabled={keepBlocked}
+              focusableWhenDisabled
+              aria-describedby={keepBlocked ? keepId : undefined}
+              onClick={
+                keepBlocked ? undefined : () => openWith(run?.way ?? "keep")
+              }
+            >
+              {t("sharedFolder.page.gone.keepButton")}
+            </Button>
+          }
+        />
+        <GoneRow
+          warn
+          icon={<Trash2 aria-hidden="true" className="size-5" />}
+          title={t("sharedFolder.page.gone.filesTitle")}
+          line={
+            <Trans
+              i18nKey="sharedFolder.page.gone.filesLine"
+              components={{ ...fsSlot, ...folderSlot }}
+            />
+          }
+          blockedId={filesId}
+          blocked={
+            filesBlocked && filesOnly.length > 0 ? (
               <ShareDeleteBlockers
                 blockers={filesOnly}
                 folder={folder}
                 onRetry={onRetry}
               />
-            </div>
-          ) : null}
-        </div>
+            ) : null
+          }
+          button={
+            <Button
+              ref={filesRef}
+              variant="neutral"
+              disabled={filesBlocked}
+              focusableWhenDisabled
+              aria-describedby={
+                filesBlocked
+                  ? [
+                      keepBlocked ? keepId : null,
+                      filesOnly.length > 0 ? filesId : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  : undefined
+              }
+              onClick={
+                filesBlocked ? undefined : () => openWith(run?.way ?? "files")
+              }
+            >
+              {t("sharedFolder.page.gone.filesButton")}
+            </Button>
+          }
+        />
       </div>
       <ShareDeleteDialog
         open={open}
@@ -282,5 +228,44 @@ export function ShareDeleteSection({
         }}
       />
     </PageSection>
+  );
+}
+
+/** One way to delete it (redesign-shares 3.8): an icon, a title, one sentence, its button. */
+function GoneRow({
+  icon,
+  title,
+  line,
+  blocked,
+  blockedId,
+  button,
+  warn = false,
+}: {
+  icon: ReactNode;
+  title: string;
+  line: ReactNode;
+  blocked: ReactNode;
+  blockedId: string;
+  button: ReactNode;
+  warn?: boolean;
+}) {
+  return (
+    <div className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 border-t border-border py-3.5 first:border-t-0 first:pt-0 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
+      <span
+        className={`grid size-9 place-items-center rounded-md bg-muted-strong ${warn ? "text-warning-stroke" : "text-muted-foreground"}`}
+      >
+        {icon}
+      </span>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-semibold text-foreground">{title}</span>
+        <p className="text-sm text-muted-foreground">{line}</p>
+        {blocked === null ? null : (
+          <div id={blockedId} className="mt-1 text-sm text-foreground">
+            {blocked}
+          </div>
+        )}
+      </div>
+      <div className="col-start-2 sm:col-start-3">{button}</div>
+    </div>
   );
 }

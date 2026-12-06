@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Deleting a shared folder from its page, both ways, on the remembering shares mock (phase 5 shares
-// design 8; 0.8, 0.9; P13, P14; section 19): the blockers in words beside the buttons, the dialog's
+// Deleting a shared folder from its page, both ways, on the remembering shares mock (redesign-shares
+// 3.8, 7.5; phase 5 shares design 8; 0.8, 0.9; P13, P14; section 19): the blockers in words beside the
+// buttons, turning sharing off as a change in the page's save bar (no dialog), the dialog's
 // check, the pre-flight while other changes are pending, the plain confirmation that keeps the files,
 // the destructive one with the name typed, the step list ending in the apply of exactly what the
 // deletion left pending, the result in place of the page, and a cut request checked again.
@@ -15,10 +16,8 @@ import {
 } from "../../test/sharedFolderPage.ts";
 
 const RUN = { timeout: 30000 };
-const keepButton = () =>
-  screen.getByRole("button", { name: "Remove, keep the files…" });
-const filesButton = () =>
-  screen.getByRole("button", { name: "Delete with all its files…" });
+const keepButton = () => screen.getByRole("button", { name: "Remove…" });
+const filesButton = () => screen.getByRole("button", { name: "Delete…" });
 
 describe("the delete section (8.1)", () => {
   it("is refused while the folder is shared, with Stop sharing in place", async () => {
@@ -28,22 +27,31 @@ describe("the delete section (8.1)", () => {
       LONG,
     );
     expect(filesButton()).toHaveAttribute("aria-disabled", "true");
-    const section = screen.getByRole("region", {
-      name: "Delete this shared folder",
-    });
+    const section = screen.getByRole("region", { name: "Remove or delete" });
     expect(
       within(section).getByText("It is shared with Windows and Mac computers."),
     ).toBeVisible();
     await user.click(keepButton());
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    // Turning sharing off is a change of the page, said in the bar, with no dialog (7.5).
     await user.click(
-      within(section).getByRole("button", { name: "Stop sharing…" }),
+      within(section).getByRole("button", { name: "Turn off sharing" }),
     );
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    const share = screen.getByRole("switch", {
+      name: "Share with Windows and Mac computers",
+    });
+    expect(share).not.toBeChecked();
+    await waitFor(() => expect(share).toHaveFocus());
     expect(
-      within(await screen.findByRole("alertdialog")).getByText(
-        /Stop sharing .Photos. with Windows and Mac computers\?/,
-      ),
-    ).toBeVisible();
+      screen.getAllByText(
+        /Stops sharing .?Photos.? with Windows and Mac computers\. The files stay\./,
+      ).length,
+    ).toBeGreaterThan(0);
+    // The delete section is not counted.
+    expect(screen.getByText("1 change not saved")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
+    await waitFor(() => expect(calls("SMB.deleteShare")).toHaveLength(1), LONG);
   });
 
   it("refuses deleting the files of the whole file system, but not removing it", async () => {
@@ -119,6 +127,12 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
     expect(within(dialog).getByText(/The files stay on/)).toBeVisible();
+    // The picture of what stays, said in words for a screen reader.
+    expect(
+      within(dialog).getByText(
+        /Its files stay on .+Computers no longer reach them/,
+      ),
+    ).toBeInTheDocument();
     await user.click(confirm);
     await waitFor(() => expect(calls("ShareMgmt.delete")).toHaveLength(1), RUN);
     expect(paramsOf("ShareMgmt.delete")[0]).toEqual({
@@ -143,6 +157,7 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
       screen.getByRole("textbox", { name: "Description" }),
       "Old{Enter}",
     );
+    await user.click(screen.getByRole("button", { name: "Save the change" }));
     await waitFor(() => expect(calls("ShareMgmt.set")).toHaveLength(1), LONG);
     await waitFor(
       () => expect(keepButton()).not.toHaveAttribute("aria-disabled", "true"),

@@ -19,9 +19,12 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 export function FolderUsedBy({
   use,
   onRetry,
+  headingLevel = 2,
 }: {
   use: FolderUse;
   onRetry: () => void;
+  /** 3 inside the page's Details (redesign-shares 3.6). */
+  headingLevel?: 2 | 3;
 }) {
   const { t } = useTranslation();
   const { rowName } = useJobWords();
@@ -78,7 +81,7 @@ export function FolderUsedBy({
   return (
     <UsedByPanel
       title={t("sharedFolder.usedBy.title")}
-      headingLevel={2}
+      headingLevel={headingLevel}
       referrers={referrers}
       error={
         use.kind === "unread"

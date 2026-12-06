@@ -11,7 +11,10 @@ import {
   type StaticServer,
 } from "./storybookStatic.ts";
 
-/** The dashboard's pieces in react-ui-components/src/components (the composed stories are in nas-map). */
+/**
+ * The dashboard's, the form pattern's and the shared folders' pieces in
+ * react-ui-components/src/components (the composed stories are in nas-map).
+ */
 const FOLDERS = [
   "nas-map",
   "nas-answer",
@@ -36,6 +39,8 @@ const FOLDERS = [
   "action-bar",
   "run-steps",
   "erase-picture",
+  "reach-picture",
+  "people-picker",
 ] as const;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

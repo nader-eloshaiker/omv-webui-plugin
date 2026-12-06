@@ -14,16 +14,17 @@ import {
   FieldHint,
   FieldLabel,
   IconButton,
+  PeoplePicker,
+  type PeoplePickerRow,
   useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
 import type { CSSProperties, RefObject } from "react";
 import { useId, useRef, useState } from "react";
-import type { AccessRow } from "./AccessRows.tsx";
-import { AccessRows } from "./AccessRows.tsx";
 import { FormIcon } from "./FormIcon.tsx";
 import { PersonPicture } from "./LineageStrip.tsx";
-import type { PersonField, PersonForm, Role } from "./model.ts";
+import type { Access, PersonField, PersonForm, Role } from "./model.ts";
 import {
+  ACCESS_OPTIONS,
   GROUPS,
   initialPerson,
   levelWords,
@@ -225,13 +226,13 @@ export function AddPerson({
     />
   );
 
-  const rows: AccessRow[] = access.map((a) => {
+  const rows: PeoplePickerRow<Access>[] = access.map((a) => {
     const givers = GROUPS.filter((g) =>
       g.opens.some((o) => o.folder === a.folder),
     ).map((g) => g.name);
     return {
-      key: a.folder,
-      kind: "folder",
+      id: a.folder,
+      mark: { icon: "shared-folder" },
       name: a.folder,
       line:
         a.through !== null
@@ -366,9 +367,13 @@ export function AddPerson({
           })}
         </fieldset>
         <p className="lf-sub">Shared folders</p>
-        <AccessRows
-          label="Shared folders"
+        <PeoplePicker<Access>
+          aria-label="Shared folders"
+          options={ACCESS_OPTIONS}
+          accessValues={["rw", "ro"]}
           rows={rows}
+          rowLabel={(folder) => `Access to ${folder}`}
+          changedLabel="Changed"
           onChange={(folder, value) => {
             set({ own: { ...form.own, [folder]: value } });
           }}

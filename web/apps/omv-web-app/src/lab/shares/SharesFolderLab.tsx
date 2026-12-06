@@ -26,6 +26,9 @@ import {
   PageHeader,
   PageSection,
   panelClass,
+  PeoplePicker,
+  type PeoplePickerRow,
+  ReachPicture,
   SegmentedChoice,
   StatusIcon,
   TypeToConfirmDialog,
@@ -38,16 +41,15 @@ import {
   NowSteps,
 } from "../../components/molecules/NowNotice.tsx";
 import { routerLinkClass } from "../../shell/linkClass.ts";
-import { type AccessRow, AccessRows } from "../forms/AccessRows.tsx";
-import { Line, Node } from "../forms/LineageStrip.tsx";
-import type { Access } from "../forms/model.ts";
+import { Cut, Line, Node } from "../forms/LineageStrip.tsx";
+import { type Access, ACCESS_OPTIONS } from "../forms/model.ts";
 import { ChoiceCards, SettingRow } from "../forms/parts.tsx";
 import {
-  Cut,
   type FolderBreak,
-  ReachPicture,
+  initials,
+  reachProps,
   type WayState,
-} from "./ReachPicture.tsx";
+} from "./reach.ts";
 
 type Note = (text: string) => void;
 
@@ -386,16 +388,18 @@ export function SharesFolderLab({
             className={panelClass({ ground: "plate", className: "lzs-plate" })}
           >
             <ReachPicture
-              storage={{ name: f.storage.name, free: f.storage.free }}
-              folder={f.folder}
-              smb={smbWay}
-              nfs={nfsWay}
-              nfsWho={saved.nfs[0]?.who}
-              people={who.names}
-              peopleLine={who.line}
-              guest={saved.smb && saved.guest}
-              broken={f.broken ?? null}
-              accessPending={pending.includes("who")}
+              {...reachProps({
+                storage: { name: f.storage.name, free: f.storage.free },
+                folder: f.folder,
+                smb: smbWay,
+                nfs: nfsWay,
+                nfsWho: saved.nfs[0]?.who,
+                people: who.names,
+                peopleLine: who.line,
+                guest: saved.smb && saved.guest,
+                broken: f.broken ?? null,
+                accessPending: pending.includes("who"),
+              })}
             />
           </div>
         }
@@ -444,6 +448,7 @@ export function SharesFolderLab({
 
       <Who
         f={f}
+        saved={saved}
         now={now}
         set={set}
         flagged={refusal}
@@ -684,39 +689,43 @@ function PendingMark() {
 
 function Who({
   f,
+  saved,
   now,
   set,
   flagged,
   pending,
 }: {
   f: Fixture;
+  saved: Settings;
   now: Settings;
   set: (patch: Partial<Settings>) => void;
   flagged: boolean;
   pending: boolean;
 }) {
   const eff = effective(now.access);
-  const rows: AccessRow[] = [
+  const rows: PeoplePickerRow<Access>[] = [
     ...GROUPS.map((g) => ({
-      key: g.name,
-      kind: "group" as const,
+      id: g.name,
+      mark: { icon: "group" as const },
       name: g.name,
-      line: `Group: ${listWords(g.members)}`,
+      line: `${g.name}: ${listWords(g.members)}`,
       value: now.access[g.name] ?? "none",
+      initialValue: saved.access[g.name] ?? "none",
     })),
     ...PEOPLE.map((p) => {
       const own = now.access[p.name] ?? "none";
       const through = eff[p.name] ?? "none";
       const group = GROUPS.find((g) => g.members.includes(p.name));
       return {
-        key: p.name,
-        kind: "person" as const,
+        id: p.name,
+        mark: { initials: initials(p.name) },
         name: p.name,
         line:
           RANK[through] > RANK[own] && group
             ? `Also gets ${through === "rw" ? "Read and change" : "Read only"} through ${group.name}`
             : p.line,
         value: own,
+        initialValue: saved.access[p.name] ?? "none",
       };
     }),
   ];
@@ -773,10 +782,14 @@ function Who({
               {count} of {PEOPLE.length} people can open it
             </span>
           </p>
-          <AccessRows
-            label="People and groups"
+          <PeoplePicker<Access>
+            aria-label="People and groups"
+            options={ACCESS_OPTIONS}
+            accessValues={["rw", "ro"]}
             rows={rows}
-            flagged={flagged}
+            invalid={flagged}
+            rowLabel={(name) => `Access for ${name}`}
+            changedLabel="Changed"
             onChange={(key, value) => {
               set({ access: { ...now.access, [key]: value } });
             }}

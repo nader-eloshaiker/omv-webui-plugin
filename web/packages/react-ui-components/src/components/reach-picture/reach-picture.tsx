@@ -1,0 +1,923 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+import { cva } from "class-variance-authority";
+import * as React from "react";
+import { cn } from "../../utils";
+import { Icon } from "../icon/icon";
+import type { IconName } from "../icon/icon-drawings";
+import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
+import { reducedMotionAt, useReducedMotion } from "../motion/reduced-motion";
+import { useDrawPath } from "../motion/use-draw-path";
+
+/**
+ * How a way in stands:
+ * - `used`: shared this way, and it works.
+ * - `notUsed`: not shared this way. Its node is dashed and faint, its lines are tracks only.
+ * - `pending`: saved and not applied yet. Its lines are drawn in the pending stroke.
+ * - `offForNas`: set up, but the service is off for the whole NAS. The line is cut with the muted
+ *   mark, and `breakWords` are set over the cut.
+ * - `notRunning`: the service is on and not running. The line is cut with the critical mark.
+ */
+type ReachWayState =
+  "used" | "notUsed" | "pending" | "offForNas" | "notRunning";
+
+/** The storage or the folder. */
+interface ReachPictureNode {
+  /** Under (or beside) the node: "Data drive", "Photos". Cut short to fit; the page says it in full. */
+  name: string;
+  /** Under the name: "1.4 TiB free", "No computer can open it". */
+  line?: string;
+  /**
+   * `present` (the default) is drawn solid. `new` is dashed with the name in the placeholder ink,
+   * until there is one ("Its name", "A drive"): the line to it is a track. `gone` (storage only) is
+   * dashed and faint: the drive is not there.
+   */
+  state?: "present" | "new" | "gone";
+}
+
+/** One way in: Windows and Mac (`smb`) or Linux and media players (`nfs`). */
+interface ReachPictureWay {
+  /** Under its node: "Windows and Mac", "Linux, players". */
+  label: string;
+  state: ReachWayState;
+  /** Under the label, at `size="large"`: "Not shared", "Not applied yet", "192.0.2.0/24". */
+  line?: string;
+  /** For `offForNas` and `notRunning`: the words over the cut, one or two lines: ["Not", "running"]. */
+  breakWords?: readonly string[];
+}
+
+/** One person drawn in the people slot. */
+interface ReachPictureAvatar {
+  /** Stable for the person: "alex". */
+  id: string;
+  /** Drawn in the avatar: "al". */
+  initials: string;
+}
+
+/** Who may open the folder. */
+interface ReachPicturePeople {
+  /** Up to three are drawn, in this order. None: an empty dashed ring. */
+  avatars: readonly ReachPictureAvatar[];
+  /** Under them: "3 people", "Nobody yet", "Anyone". */
+  label: string;
+  /** Under the label: "2 change, 1 reads", "and anyone on your network", "Not applied yet". */
+  line?: string;
+  /** Guest access is on: a dashed ring in the warning stroke round them. A choice, not a fault. */
+  guest?: boolean;
+  /**
+   * Shared, and nobody may open it: the empty ring in the warning stroke and `label` in the warning
+   * label. The lines to the people stay tracks.
+   */
+  nobody?: boolean;
+  /** Access saved and not applied: the lines to the people in the pending stroke, `line` in the pending label. */
+  pending?: boolean;
+}
+
+const reachPictureVariants = cva("w-full min-w-0", {
+  variants: {
+    size: {
+      // A row from 25rem of its own width, a column below it, so the words keep their size.
+      large: "@container",
+      small: "",
+    },
+  },
+  defaultVariants: { size: "large" },
+});
+
+interface ReachPictureProps extends Omit<
+  React.ComponentProps<"div">,
+  "children" | "aria-hidden"
+> {
+  /** The storage the files are kept on, drawn with the file system icon. */
+  storage: ReachPictureNode;
+  /** The folder, drawn with the shared folder icon. `gone` does not apply. */
+  folder: ReachPictureNode & { state?: "present" | "new" };
+  /** Windows and Mac, drawn with the SMB service icon. */
+  smb: ReachPictureWay;
+  /** Linux and media players, drawn with the NFS service icon. */
+  nfs: ReachPictureWay;
+  people: ReachPicturePeople;
+  /**
+   * The path breaks between the storage and the folder (the drive is not mounted, is gone, the folder
+   * is missing or is a file): the words over the cut, one or two lines: ["Not", "mounted"]. The line
+   * is cut with the critical mark and everything after it is faded.
+   */
+  folderBreak?: readonly string[];
+  /**
+   * `large` (the default): a folder's page, beside its answer; a row from 25rem of its width and a
+   * column below. `small`: the add form's rail, one compact row.
+   */
+  size?: "large" | "small";
+  /**
+   * Turn it true after a save that applies, or when the add form's run has made the folder: one
+   * light runs once from the storage to the people. Turn it false before the next. Not under reduced
+   * motion.
+   */
+  live?: boolean;
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface Box extends Point {
+  w: number;
+  h: number;
+}
+
+interface Layout {
+  w: number;
+  h: number;
+  storage: Box;
+  folder: Box;
+  smb: Box;
+  nfs: Box;
+  people: Point;
+  orient: "row" | "column";
+  /** The avatar's radius, the distance between avatars and the guest ring's radius. */
+  avatar: number;
+  spread: number;
+  ring: number;
+  /** Space between the line's end and the first avatar. */
+  reachGap: number;
+  /** The words: their sizes, where they stand and how much of a name fits. */
+  type: { label: string; fact: string; folder: string; avatar: string };
+  nameGap: number;
+  step: number;
+  wayGap: number;
+  /** The way's label as a label with its line under it (`large`), or as a fact alone (`small`). */
+  wayLine: boolean;
+  peopleGap: (guest: boolean) => number;
+  fit: { storage: number; folder: number };
+  svgClass: string;
+}
+
+const LARGE_TYPE = {
+  label: "text-[12px]",
+  fact: "text-[11px]",
+  folder: "text-[13px]",
+  avatar: "text-[10px]",
+} as const;
+
+const ROW: Layout = {
+  w: 470,
+  h: 222,
+  storage: { x: 44, y: 110, w: 64, h: 52 },
+  folder: { x: 150, y: 110, w: 68, h: 56 },
+  smb: { x: 284, y: 58, w: 52, h: 40 },
+  nfs: { x: 284, y: 158, w: 52, h: 40 },
+  people: { x: 410, y: 110 },
+  orient: "row",
+  avatar: 13,
+  spread: 23,
+  ring: 40,
+  reachGap: 6,
+  type: LARGE_TYPE,
+  nameGap: 16,
+  step: 13,
+  wayGap: 15,
+  wayLine: true,
+  peopleGap: (guest) => (guest ? 60 : 34),
+  fit: { storage: 16, folder: 16 },
+  svgClass: "max-w-[30rem]",
+};
+
+const COLUMN: Layout = {
+  ...ROW,
+  w: 300,
+  h: 440,
+  storage: { x: 150, y: 36, w: 64, h: 52 },
+  folder: { x: 150, y: 140, w: 68, h: 56 },
+  smb: { x: 74, y: 250, w: 52, h: 40 },
+  nfs: { x: 226, y: 250, w: 52, h: 40 },
+  people: { x: 150, y: 352 },
+  orient: "column",
+  svgClass: "max-w-[21rem]",
+};
+
+/** The add form's rail: the approved add-folder prototype's geometry. */
+const SMALL: Layout = {
+  w: 340,
+  h: 150,
+  storage: { x: 34, y: 75, w: 52, h: 44 },
+  folder: { x: 122, y: 75, w: 52, h: 44 },
+  smb: { x: 214, y: 42, w: 44, h: 34 },
+  nfs: { x: 214, y: 108, w: 44, h: 34 },
+  people: { x: 300, y: 75 },
+  orient: "row",
+  avatar: 13,
+  spread: 23,
+  ring: 42,
+  reachGap: 2,
+  type: {
+    label: "text-[11px]",
+    fact: "text-[10px]",
+    folder: "text-[11px]",
+    avatar: "text-[9px]",
+  },
+  nameGap: 15,
+  step: 14,
+  wayGap: 13,
+  wayLine: false,
+  peopleGap: () => 37,
+  fit: { storage: 12, folder: 14 },
+  svgClass: "max-w-[26.25rem]",
+};
+
+/** One stroke: from `start`, the segment `seg`; its middle and a point near its end, for a cut. */
+interface Path {
+  start: Point;
+  seg: string;
+  mid: Point;
+  near: Point;
+}
+
+const draw = (p: Path) =>
+  `M ${String(p.start.x)} ${String(p.start.y)} ${p.seg}`;
+
+/** The cubic's coordinate at t. */
+function at(t: number, p0: number, p1: number, p2: number, p3: number): number {
+  const u = 1 - t;
+  return (
+    u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3
+  );
+}
+
+/** A cubic from a to b, leaving and arriving along the layout's direction. */
+function curve(a: Point, b: Point, orient: "row" | "column"): Path {
+  if (orient === "row") {
+    const m = (a.x + b.x) / 2;
+    return {
+      start: a,
+      seg: `C ${String(m)} ${String(a.y)} ${String(m)} ${String(b.y)} ${String(b.x)} ${String(b.y)}`,
+      mid: { x: m, y: (a.y + b.y) / 2 },
+      near: { x: at(0.85, a.x, m, m, b.x), y: at(0.85, a.y, a.y, b.y, b.y) },
+    };
+  }
+  const m = (a.y + b.y) / 2;
+  return {
+    start: a,
+    seg: `C ${String(a.x)} ${String(m)} ${String(b.x)} ${String(m)} ${String(b.x)} ${String(b.y)}`,
+    mid: { x: (a.x + b.x) / 2, y: m },
+    near: { x: at(0.85, a.x, a.x, b.x, b.x), y: at(0.85, a.y, m, m, b.y) },
+  };
+}
+
+function paths(l: Layout) {
+  const { storage: s, folder: f, smb, nfs, people: p } = l;
+  if (l.orient === "row") {
+    const reach = p.x - l.spread - l.avatar - l.reachGap;
+    return {
+      fs: curve(
+        { x: s.x + s.w / 2, y: s.y },
+        { x: f.x - f.w / 2, y: f.y },
+        "row",
+      ),
+      smb: curve(
+        { x: f.x + f.w / 2, y: f.y },
+        { x: smb.x - smb.w / 2, y: smb.y },
+        "row",
+      ),
+      nfs: curve(
+        { x: f.x + f.w / 2, y: f.y },
+        { x: nfs.x - nfs.w / 2, y: nfs.y },
+        "row",
+      ),
+      smbPeople: curve(
+        { x: smb.x + smb.w / 2, y: smb.y },
+        { x: reach, y: p.y },
+        "row",
+      ),
+      nfsPeople: curve(
+        { x: nfs.x + nfs.w / 2, y: nfs.y },
+        { x: reach, y: p.y },
+        "row",
+      ),
+    };
+  }
+  // In the column the ways leave toward the people from their inner sides, so their words stay clear.
+  const top = p.y - l.avatar - 6;
+  const inward = (from: Point): Path => ({
+    start: from,
+    seg: `C ${String(p.x)} ${String(from.y)} ${String(p.x)} ${String(from.y)} ${String(p.x)} ${String(top)}`,
+    mid: { x: p.x, y: from.y },
+    near: { x: p.x, y: from.y },
+  });
+  return {
+    fs: curve(
+      { x: s.x, y: s.y + s.h / 2 },
+      { x: f.x, y: f.y - f.h / 2 },
+      "column",
+    ),
+    smb: curve(
+      { x: f.x, y: f.y + f.h / 2 },
+      { x: smb.x, y: smb.y - smb.h / 2 },
+      "column",
+    ),
+    nfs: curve(
+      { x: f.x, y: f.y + f.h / 2 },
+      { x: nfs.x, y: nfs.y - nfs.h / 2 },
+      "column",
+    ),
+    smbPeople: inward({ x: smb.x + smb.w / 2, y: smb.y }),
+    nfsPeople: inward({ x: nfs.x - nfs.w / 2, y: nfs.y }),
+  };
+}
+
+/** Text cut to fit a node's label: the picture is a sketch, the page's words say it in full. */
+function fit(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/** The lines of a fan start one stagger step apart (`--motion-stagger`, 45ms). */
+const STAGGER_MS = 45;
+
+/**
+ * A line: a faint dashed track that is always there, and the stroke drawn along its length when its
+ * cause turns it on, retracted on the exit curve when it turns off; on the first render it is simply
+ * there. Reduced motion: it crossfades (`useDrawPath`).
+ */
+function Line({
+  d,
+  on,
+  pending = false,
+  index = 0,
+}: {
+  d: string;
+  on: boolean;
+  pending?: boolean;
+  index?: number;
+}) {
+  const stroke = useDrawPath<SVGPathElement>(on, {
+    delay: on ? index * STAGGER_MS : 0,
+  });
+  return (
+    <g data-part="line" data-on={on || undefined}>
+      <path
+        d={d}
+        className="fill-none stroke-art-faint stroke-[1.5] [stroke-dasharray:2_4]"
+      />
+      <path
+        ref={stroke}
+        d={d}
+        pathLength={1}
+        // The first frame, before the effect sets the same through the CSSOM.
+        strokeDasharray={1}
+        strokeDashoffset={on ? 0 : 1}
+        data-pending={pending || undefined}
+        className={cn(
+          "fill-none stroke-2 transition-[stroke] duration-base",
+          // Round ends only while on: retracted, the dash left at the path's end has no length,
+          // and a round cap would draw it as a dot.
+          on && "[stroke-linecap:round]",
+          pending ? "stroke-pending-stroke" : "stroke-art-path",
+        )}
+      />
+    </g>
+  );
+}
+
+/** A node: its plate and its icon. `new` dashed until named; `off` dashed and faint. */
+function Node({
+  box,
+  icon,
+  state,
+}: {
+  box: Box;
+  icon: IconName;
+  state: "on" | "new" | "off";
+}) {
+  return (
+    <g data-part="node" data-state={state}>
+      <rect
+        x={box.x - box.w / 2}
+        y={box.y - box.h / 2}
+        width={box.w}
+        height={box.h}
+        rx={10}
+        className={cn(
+          "stroke-[1.5] transition-[fill,stroke,opacity] duration-base",
+          state === "on" && "fill-art-surface stroke-art-line",
+          state === "new" &&
+            "fill-transparent stroke-tertiary-foreground [stroke-dasharray:5_4]",
+          state === "off" &&
+            "fill-transparent stroke-art-faint [stroke-dasharray:3_3]",
+        )}
+      />
+      <g
+        transform={`translate(${String(box.x - 10)} ${String(box.y - 10)})`}
+        className={cn(
+          "transition-colors duration-base",
+          state === "on" ? "text-foreground" : "text-tertiary-foreground",
+        )}
+      >
+        <Icon name={icon} size={20} motion="none" />
+      </g>
+    </g>
+  );
+}
+
+type Tone = "plain" | "muted" | "pending" | "warning" | "placeholder";
+
+const TONE: Record<Tone, string> = {
+  plain: "fill-foreground",
+  muted: "fill-muted-foreground",
+  pending: "fill-pending-label font-semibold",
+  warning: "fill-warning-label",
+  placeholder: "fill-tertiary-foreground font-medium",
+};
+
+/** One line of words in the drawing. */
+function Words({
+  at: point,
+  anchor = "middle",
+  className,
+  tone,
+  children,
+}: {
+  at: Point;
+  anchor?: "start" | "middle" | "end";
+  className: string;
+  tone: Tone;
+  children: React.ReactNode;
+}) {
+  return (
+    <text
+      x={point.x}
+      y={point.y}
+      textAnchor={anchor}
+      className={cn(className, TONE[tone])}
+    >
+      {children}
+    </text>
+  );
+}
+
+/** The cut: a gap in the line with a mark in its status's stroke, and its words beside it. */
+function Cut({
+  at: point,
+  tone,
+  words,
+  place,
+}: {
+  at: Point;
+  tone: "critical" | "muted";
+  words: readonly string[];
+  place: "above" | "right" | "left";
+}) {
+  const r = 7;
+  const tx =
+    place === "right"
+      ? point.x + 14
+      : place === "left"
+        ? point.x - 14
+        : point.x;
+  const anchor =
+    place === "right" ? "start" : place === "left" ? "end" : "middle";
+  const first =
+    place === "above"
+      ? point.y - r - 22 - (words.length - 1) * 12
+      : point.y - 14;
+  const stroke =
+    tone === "critical" ? "stroke-critical-stroke" : "stroke-muted-foreground";
+  const { x, y } = point;
+  return (
+    <g data-part="cut" data-tone={tone}>
+      {/* The gap: the ground the picture stands on (a `Panel` names it in --ground). */}
+      <circle
+        cx={x}
+        cy={y}
+        r={r + 3}
+        className="fill-[var(--ground,var(--theme-page))]"
+      />
+      <circle
+        cx={x}
+        cy={y}
+        r={r}
+        className={cn(
+          "fill-[var(--ground,var(--theme-page))] stroke-[1.75]",
+          stroke,
+        )}
+      />
+      <path
+        d={`M ${String(x - 3)} ${String(y - 3)} L ${String(x + 3)} ${String(y + 3)} M ${String(x + 3)} ${String(y - 3)} L ${String(x - 3)} ${String(y + 3)}`}
+        className={cn("fill-none stroke-[1.75] [stroke-linecap:round]", stroke)}
+      />
+      {words.map((word, i) => (
+        <text
+          key={`${String(i)}-${word}`}
+          x={tx}
+          y={first + i * 12}
+          textAnchor={anchor}
+          className={cn(
+            "text-[11px] font-semibold",
+            tone === "critical"
+              ? "fill-critical-label"
+              : "fill-muted-foreground",
+          )}
+        >
+          {word}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+/**
+ * The one light (foundation 7.4, "It is live"): when `go` turns true it runs once along `path`, over
+ * one glide. Nothing under reduced motion: the system's, the preference or a reduced scope.
+ */
+function useLight(go: boolean) {
+  const ref = React.useRef<SVGPathElement>(null);
+  const reduced = useReducedMotion();
+  const reducedRef = React.useRef(reduced);
+  React.useEffect(() => {
+    reducedRef.current = reduced;
+  });
+  React.useEffect(() => {
+    const node = ref.current;
+    if (!go || !node || reducedRef.current || reducedMotionAt(node)) {
+      return undefined;
+    }
+    const duration = durationAt(node, "--duration-glide");
+    if (duration <= 0) {
+      return undefined;
+    }
+    const animation = animateElement(
+      node,
+      [
+        { strokeDashoffset: 0.14, opacity: 1 },
+        { strokeDashoffset: -0.9, opacity: 1, offset: 0.92 },
+        { strokeDashoffset: -1, opacity: 0 },
+      ],
+      { duration, easing: curveAt(node, "--ease-standard") },
+    );
+    return () => {
+      animation?.cancel();
+    };
+  }, [go]);
+  return ref;
+}
+
+type DrawingModel = Pick<
+  ReachPictureProps,
+  "storage" | "folder" | "smb" | "nfs" | "people" | "folderBreak" | "live"
+>;
+
+const reaches = (way: ReachPictureWay) =>
+  way.state === "used" || way.state === "pending";
+
+function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
+  const {
+    storage,
+    folder,
+    smb,
+    nfs,
+    people,
+    folderBreak,
+    live = false,
+  } = model;
+  const p = paths(l);
+  const row = l.orient === "row";
+  const cut = folderBreak !== undefined;
+  const storageState = storage.state ?? "present";
+  const anyone =
+    people.nobody !== true &&
+    (people.avatars.length > 0 || people.guest === true);
+  const shown = people.avatars.slice(0, 3);
+  const { storage: sb, folder: fb, smb: smbBox, nfs: nfsBox, people: pp } = l;
+  const lightWay = reaches(smb) ? "smb" : reaches(nfs) ? "nfs" : null;
+  const light = useLight(live);
+  // Avatars there when the picture opens are simply there; one added by an answer pops in.
+  const [opened] = React.useState(
+    () => new Set(people.avatars.map((a) => a.id)),
+  );
+
+  // Storage and folder: their words under the node in a row, beside it in the column.
+  const nameAt = (b: Box) =>
+    row
+      ? { x: b.x, y: b.y + b.h / 2 + l.nameGap, anchor: "middle" as const }
+      : { x: b.x + b.w / 2 + 12, y: b.y - 2, anchor: "start" as const };
+  const sName = nameAt(sb);
+  const fName = nameAt(fb);
+  const after = cut ? "opacity-40" : undefined;
+
+  const way = (
+    w: ReachPictureWay,
+    box: Box,
+    icon: IconName,
+    key: "smb" | "nfs",
+  ) => (
+    <g key={key} data-part={`way-${key}`}>
+      <Node box={box} icon={icon} state={reaches(w) ? "on" : "off"} />
+      {l.wayLine ? (
+        <>
+          <Words
+            at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap }}
+            className={cn(l.type.label, "font-semibold")}
+            tone="plain"
+          >
+            {w.label}
+          </Words>
+          {w.line ? (
+            <Words
+              at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap + l.step }}
+              className={l.type.fact}
+              tone={w.state === "pending" ? "pending" : "muted"}
+            >
+              {w.line}
+            </Words>
+          ) : null}
+        </>
+      ) : (
+        <Words
+          at={{ x: box.x, y: box.y + box.h / 2 + l.wayGap }}
+          className={l.type.fact}
+          tone="muted"
+        >
+          {w.label}
+        </Words>
+      )}
+    </g>
+  );
+
+  const wayCut = (w: ReachPictureWay, path: Path, side: "left" | "right") =>
+    !cut && (w.state === "offForNas" || w.state === "notRunning") ? (
+      <Cut
+        at={row ? path.near : path.mid}
+        tone={w.state === "notRunning" ? "critical" : "muted"}
+        words={w.breakWords ?? []}
+        place={row ? "left" : side}
+      />
+    ) : null;
+
+  // One stroke from the storage to the people through the way that reaches them; it crosses each
+  // node under its plate, so the light seems to pass through.
+  const join = (path: Path) =>
+    `L ${String(path.start.x)} ${String(path.start.y)} ${path.seg}`;
+  const lightPath =
+    lightWay === null || cut
+      ? null
+      : lightWay === "smb"
+        ? `${draw(p.fs)} ${join(p.smb)} ${join(p.smbPeople)}`
+        : `${draw(p.fs)} ${join(p.nfs)} ${join(p.nfsPeople)}`;
+
+  const peopleLabelY = pp.y + l.peopleGap(people.guest === true);
+
+  return (
+    <svg
+      viewBox={`0 0 ${String(l.w)} ${String(l.h)}`}
+      data-orient={l.orient}
+      focusable="false"
+      className={cn(
+        "mx-auto block h-auto w-full overflow-visible font-sans",
+        l.svgClass,
+      )}
+    >
+      <g className={after}>
+        <Line
+          d={draw(p.smb)}
+          on={!cut && smb.state !== "notUsed" && smb.state !== "offForNas"}
+          pending={smb.state === "pending"}
+        />
+        <Line
+          d={draw(p.smbPeople)}
+          on={!cut && reaches(smb) && anyone}
+          pending={smb.state === "pending" || people.pending === true}
+        />
+        <Line
+          d={draw(p.nfs)}
+          on={!cut && nfs.state !== "notUsed" && nfs.state !== "offForNas"}
+          pending={nfs.state === "pending"}
+          index={1}
+        />
+        <Line
+          d={draw(p.nfsPeople)}
+          on={!cut && reaches(nfs) && anyone}
+          pending={nfs.state === "pending" || people.pending === true}
+          index={1}
+        />
+      </g>
+      <Line d={draw(p.fs)} on={!cut && storageState === "present"} />
+      {lightPath === null ? null : (
+        <path
+          ref={light}
+          data-part="light"
+          d={lightPath}
+          pathLength={1}
+          className="fill-none stroke-trace stroke-4 opacity-0 [stroke-dasharray:0.14_1] [stroke-dashoffset:0.14] [stroke-linecap:round]"
+        />
+      )}
+
+      <Node
+        box={sb}
+        icon="file-system"
+        state={
+          storageState === "present"
+            ? "on"
+            : storageState === "new"
+              ? "new"
+              : "off"
+        }
+      />
+      <Words
+        at={sName}
+        anchor={sName.anchor}
+        className={cn(l.type.label, "font-semibold")}
+        tone={storageState === "new" ? "placeholder" : "plain"}
+      >
+        {fit(storage.name, l.fit.storage)}
+      </Words>
+      {storage.line ? (
+        <Words
+          at={{ x: sName.x, y: sName.y + l.step }}
+          anchor={sName.anchor}
+          className={l.type.fact}
+          tone="muted"
+        >
+          {storage.line}
+        </Words>
+      ) : null}
+
+      <g className={after}>
+        <Node
+          box={fb}
+          icon="shared-folder"
+          state={folder.state === "new" ? "new" : "on"}
+        />
+        <Words
+          at={fName}
+          anchor={fName.anchor}
+          className={cn(l.type.folder, "font-semibold")}
+          tone={folder.state === "new" ? "placeholder" : "plain"}
+        >
+          {fit(folder.name, l.fit.folder)}
+        </Words>
+        {folder.line ? (
+          <Words
+            at={{ x: fName.x, y: fName.y + l.step }}
+            anchor={fName.anchor}
+            className={l.type.fact}
+            tone="muted"
+          >
+            {folder.line}
+          </Words>
+        ) : null}
+
+        {way(smb, smbBox, "service-smb", "smb")}
+        {way(nfs, nfsBox, "service-nfs", "nfs")}
+
+        <g
+          data-part="people"
+          data-guest={people.guest || undefined}
+          data-nobody={people.nobody || undefined}
+          data-pending={people.pending || undefined}
+        >
+          {people.guest ? (
+            <circle
+              cx={pp.x}
+              cy={pp.y}
+              r={l.ring}
+              className="fill-none stroke-warning-stroke stroke-[1.5] [stroke-dasharray:4_3]"
+            />
+          ) : null}
+          {shown.length === 0 ? (
+            <circle
+              cx={pp.x}
+              cy={pp.y}
+              r={l.avatar}
+              className={cn(
+                "fill-none [stroke-dasharray:3_3]",
+                people.nobody
+                  ? "stroke-warning-stroke stroke-[1.5]"
+                  : "stroke-art-faint stroke-1",
+              )}
+            />
+          ) : null}
+          {shown.map((avatar, i) => (
+            <g
+              key={avatar.id}
+              transform={`translate(${String(pp.x + (i - (shown.length - 1) / 2) * l.spread)} ${String(pp.y)})`}
+            >
+              <g
+                data-part="avatar"
+                className={
+                  opened.has(avatar.id)
+                    ? undefined
+                    : "origin-center animate-pop-in grow-box [animation-delay:calc(var(--i,0)*var(--motion-stagger))]"
+                }
+                // The avatar's place in the stagger, through the CSSOM (UI-1).
+                style={{ "--i": i } as React.CSSProperties}
+              >
+                <circle
+                  r={l.avatar}
+                  className="fill-muted-strong stroke-page stroke-2"
+                />
+                <text
+                  y={3.8}
+                  textAnchor="middle"
+                  className={cn(l.type.avatar, "fill-foreground font-semibold")}
+                >
+                  {avatar.initials}
+                </text>
+              </g>
+            </g>
+          ))}
+          <Words
+            at={{ x: pp.x, y: peopleLabelY }}
+            className={cn(l.type.label, "font-semibold")}
+            tone={people.nobody ? "warning" : "plain"}
+          >
+            {people.label}
+          </Words>
+          {people.line ? (
+            <Words
+              at={{ x: pp.x, y: peopleLabelY + l.step }}
+              className={l.type.fact}
+              tone={people.pending ? "pending" : "muted"}
+            >
+              {people.line}
+            </Words>
+          ) : null}
+        </g>
+      </g>
+
+      {cut ? (
+        <Cut
+          at={p.fs.mid}
+          tone="critical"
+          words={folderBreak}
+          place={row ? "above" : "right"}
+        />
+      ) : null}
+      {wayCut(smb, p.smb, "left")}
+      {wayCut(nfs, p.nfs, "right")}
+    </svg>
+  );
+}
+
+/**
+ * Can my computers open it (redesign-shares 1): the storage the files are kept on, the folder, the two
+ * ways in and the people who may open it, left to right, joined by lines. Where the path stops, the
+ * line is cut at that place and the break is named over the cut; everything a computer cannot reach
+ * is faded. Lines draw along their length when a switch or a save turns them on, and after a save
+ * that applies one light runs once from the storage to the people (`live`); under reduced motion the
+ * lines crossfade and the light does not run.
+ *
+ * Decorative (`aria-hidden`): the answer and the sections say everything it shows. Every word comes
+ * in through props. JSX from props, never an SVG string (UI-2).
+ */
+function ReachPicture({
+  storage,
+  folder,
+  smb,
+  nfs,
+  people,
+  folderBreak,
+  size = "large",
+  live = false,
+  className,
+  ...props
+}: ReachPictureProps) {
+  const model: DrawingModel = {
+    storage,
+    folder,
+    smb,
+    nfs,
+    people,
+    folderBreak,
+    live,
+  };
+  return (
+    <div
+      data-slot="reach-picture"
+      data-size={size}
+      className={cn(reachPictureVariants({ size }), className)}
+      {...props}
+      aria-hidden="true"
+    >
+      {size === "small" ? (
+        <Drawing l={SMALL} model={model} />
+      ) : (
+        <>
+          <div className="hidden @min-[25rem]:block">
+            <Drawing l={ROW} model={model} />
+          </div>
+          <div className="flex justify-center @min-[25rem]:hidden">
+            <Drawing l={COLUMN} model={model} />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+export { ReachPicture };
+export type {
+  ReachPictureAvatar,
+  ReachPictureNode,
+  ReachPicturePeople,
+  ReachPictureProps,
+  ReachPictureWay,
+  ReachWayState,
+};

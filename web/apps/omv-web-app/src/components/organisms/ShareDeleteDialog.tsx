@@ -22,6 +22,7 @@ import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
   Button,
+  DeletePicture,
   Dialog,
   DialogClose,
   DialogContent,
@@ -74,6 +75,7 @@ import { followTabSequence } from "../../shell/tabSequence.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
+import { FolderKeptPicture } from "../molecules/FolderKeptPicture.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 import { ApplyChangesDialog, UndoChangesDialog } from "./PendingChanges.tsx";
@@ -491,24 +493,52 @@ export function ShareDeleteDialog({
         const fsSlot = (
           <FsNameSlot fs={shown.fs} fallback={shown.folder.device} />
         );
+        // The delete picture (redesign-shares 3.8): what goes, struck through; what stays.
+        const fsName =
+          shown.fs === undefined
+            ? inertBidi(shown.folder.device)
+            : fsWords.nameText(shown.fs);
+        const folderName = inertBidi(shown.folder.name);
         if (way === "keep") {
+          // One paragraph: the description's box stacks its children.
           description = (
-            <Trans
-              i18nKey="shareDelete.keep.body"
-              components={{ fs: fsSlot, path: fullPath, folder: folderSlot }}
-            />
-          );
-          body = <p>{t("shareDelete.keep.later")}</p>;
-        } else {
-          destructive = true;
-          description = (
-            <Trans
-              i18nKey="shareDelete.files.consequence"
-              components={{ path: fullPath }}
-            />
+            <p className="[overflow-wrap:anywhere]">
+              <Trans
+                i18nKey="shareDelete.keep.body"
+                components={{ fs: fsSlot, path: fullPath, folder: folderSlot }}
+              />
+            </p>
           );
           body = (
             <div className="flex flex-col gap-3">
+              <div className="rounded-md bg-muted p-3">
+                <FolderKeptPicture folder={folderName} fs={fsName} />
+              </div>
+              <p>{t("shareDelete.keep.later")}</p>
+            </div>
+          );
+        } else {
+          destructive = true;
+          description = (
+            <p className="[overflow-wrap:anywhere]">
+              <Trans
+                i18nKey="shareDelete.files.consequence"
+                components={{ path: fullPath }}
+              />
+            </p>
+          );
+          body = (
+            <div className="flex flex-col gap-3">
+              <div className="flex justify-center rounded-md bg-muted p-3">
+                <DeletePicture
+                  item={folderName}
+                  dependents={[]}
+                  caption={t("sharedFolder.page.gone.filesCaption", {
+                    folder: folderName,
+                    fs: fsName,
+                  })}
+                />
+              </div>
               <FactList>
                 <FactListItem>
                   <FactListLabel>{t("sharedFolder.fact.fs")}</FactListLabel>
