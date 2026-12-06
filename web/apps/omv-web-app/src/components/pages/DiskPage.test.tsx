@@ -151,7 +151,7 @@ describe("a disk's page", () => {
     await diskPage("sdz");
     expect(
       await screen.findByText(
-        "No disk called sdz is connected. Its name may have changed when the NAS restarted.",
+        "No disk sdz is connected. A restart can change disk names.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -164,7 +164,7 @@ describe("a disk's page", () => {
   it("shows the server's message when the disks cannot be read, and reads again on Try again", async () => {
     const { user } = await diskPage("sdb", { scenario: "disksReadFails" });
     expect(
-      await screen.findByText("Could not read this disk."),
+      await screen.findByText("Cannot read this disk."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -190,7 +190,7 @@ describe("a disk's page", () => {
     answer({ diskMgmtGetList: { status: 200, value: without } });
     await act(() => app.queryClient.invalidateQueries());
     expect(
-      await screen.findByText(/^No disk called sdd is connected\./),
+      await screen.findByText(/^No disk sdd is connected\./),
     ).toBeInTheDocument();
   });
 
@@ -220,7 +220,7 @@ describe("what the page says about the disk", () => {
       ),
     );
     expect(healthAnswer()).toHaveTextContent(
-      /^This disk's health has not been checked yet\..*Check disk health$/,
+      /^Not checked\. The check wakes sleeping disks\.Check disk health$/,
     );
     expect(
       within(healthAnswer()).getByRole("link", { name: "Check disk health" }),
@@ -241,16 +241,16 @@ describe("what the page says about the disk", () => {
     ).toBeInTheDocument();
     expect(fact("Size")).toHaveTextContent("8.0 GiB (8.6 GB on the label)");
     expect(fact("Connection")).toHaveTextContent(
-      "Removable while running (USB or a hot-swap bay)",
+      "Removable (USB or hot-swap bay)",
     );
 
     const names = screen.getByRole("button", {
-      name: "Other names for this disk",
+      name: "Show other names",
     });
     await user.click(names);
     expect(
       screen.getByText(
-        "The device name (/dev/sda) can change when the NAS restarts. These names stay the same.",
+        "The name /dev/sda can change after a restart. These names do not.",
       ),
     ).toBeVisible();
     expect(fact("Stable name")).toHaveTextContent(
@@ -270,9 +270,7 @@ describe("what the page says about the disk", () => {
     // An NVMe disk is known by its name.
     expect(fact("Kind")).toHaveTextContent(/^NVMe SSD$/);
     await waitFor(() =>
-      expect(section("What it holds")).toHaveTextContent(
-        /System disk \(openmediavault runs from it\)/,
-      ),
+      expect(section("What it holds")).toHaveTextContent(/System disk/),
     );
   });
 
@@ -280,14 +278,12 @@ describe("what the page says about the disk", () => {
     await diskPage("sdb", { scenario: "disksAsleep" });
     await screen.findByRole("heading", { level: 1, name: "Disk /dev/sdb" });
     expect(fact("Power")).toHaveTextContent("Asleep (spun down)");
-    expect(fact("Temperature")).toHaveTextContent(
-      /^It is asleep, so its temperature was not read\.$/,
-    );
+    expect(fact("Temperature")).toHaveTextContent(/^Not read \(asleep\)$/);
   });
 
   it.each([
     [40, "Warning", "At or above its limit of 40 °C"],
-    [35, "Critical", "At or above its alert level of 40 °C"],
+    [35, "Critical", "At or over its alert level of 40 °C"],
   ])(
     "gives a temperature at the NAS-wide limit of %d a status",
     async (tempmax, status, words) => {
@@ -404,7 +400,7 @@ describe("what the page says about the disk", () => {
     expect(fact("Model")).toHaveTextContent(/^WDC WD40EFRX$/);
     expect(
       screen.getByText(
-        "This is a set of disks made by a hardware RAID controller, which the NAS sees as one disk.",
+        "Several disks behind a hardware RAID controller, seen as one disk.",
       ),
     ).toBeInTheDocument();
   });

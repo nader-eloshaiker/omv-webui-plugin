@@ -54,9 +54,7 @@ const wipeButton = (section: HTMLElement) =>
 /** Wait until the page has read what the disks hold: the button is available, or a blocker shows. */
 async function settled(section: HTMLElement) {
   await waitFor(() =>
-    expect(
-      within(section).queryByText("Checking what is on this disk…"),
-    ).toBeNull(),
+    expect(within(section).queryByText("Checking the disk…")).toBeNull(),
   );
 }
 
@@ -94,12 +92,8 @@ const SECURE_RUNNING: FixedAnswer = ok({
 
 describe("the wipe section", () => {
   it.each([
-    [
-      "admin",
-      "nvme0n1",
-      "This is the system disk: openmediavault runs from it, so it cannot be wiped.",
-    ],
-    ["admin", "sr0", "This disk is read-only, so it cannot be wiped."],
+    ["admin", "nvme0n1", "This is the system disk."],
+    ["admin", "sr0", "It is read-only."],
     [
       "disksNas",
       "sda",
@@ -109,29 +103,25 @@ describe("the wipe section", () => {
     [
       "disksNas",
       "sde",
-      "It is part of the RAID array /dev/md0. Wiping it would damage the array.",
+      "It is part of RAID /dev/md0. Wiping it damages the array.",
     ],
-    [
-      "disksSwap",
-      "sdb",
-      "It holds swap space, disk space the NAS can use as extra memory.",
-    ],
-    ["disksSwap", "sdc", "A file system is being created on it now."],
+    ["disksSwap", "sdb", "It holds swap space (extra memory for the NAS)."],
+    ["disksSwap", "sdc", "A file system is being created on it."],
     // The captured ZFS mirror: both its disks, though nothing of the pool is a file system on them.
     [
       "fsZfs",
       "sdb",
-      "It is part of the ZFS pool tank. Wiping it would damage the pool.",
+      "It is part of ZFS pool tank. Wiping it damages the pool.",
     ],
     [
       "fsZfs",
       "sdc",
-      "It is part of the ZFS pool tank. Wiping it would damage the pool.",
+      "It is part of ZFS pool tank. Wiping it damages the pool.",
     ],
     [
       "disksSwap",
       "sda",
-      "It holds the file system archive, which is set up on this NAS.",
+      "It holds the file system archive, set up on this NAS.",
     ],
   ] as const)(
     "%s %s: refuses with the blocker in words (P1, P5)",
@@ -175,9 +165,7 @@ describe("the wipe section", () => {
       }),
     );
     const { section } = await diskPage("sdd");
-    expect(
-      within(section).getByText("Checking what is on this disk…"),
-    ).toBeInTheDocument();
+    expect(within(section).getByText("Checking the disk…")).toBeInTheDocument();
     expect(within(section).queryByText(/^Could not check/)).toBeNull();
     expect(wipeButton(section)).toHaveAttribute("aria-disabled", "true");
     release();
@@ -193,17 +181,16 @@ describe("the wipe section", () => {
     const dialog = await openConfirmation(user, section, "/dev/sdd");
     expect(dialog).toHaveTextContent("crypto_LUKS");
     expect(dialog).toHaveTextContent(
-      "This NAS also has storage that this page cannot trace to a disk, such as encrypted disks, LVM or ZFS.",
+      "This page cannot trace encrypted, LVM or ZFS storage.",
     );
     expect(wipeCalls()).toHaveLength(0);
   });
 
   it("says what to do, with the page where it can be done", async () => {
     const { section } = await diskPage("sda", { scenario: "disksNas" });
-    await within(section).findByText(
-      "Stop using it and unmount it under File systems first.",
-      { exact: false },
-    );
+    await within(section).findByText("Unmount it under File systems first.", {
+      exact: false,
+    });
     expect(
       within(section).getByRole("link", { name: "Open file system data" }),
     ).toHaveAttribute(
@@ -219,7 +206,7 @@ describe("the wipe section", () => {
     });
     await waitFor(() =>
       expect(section).toHaveTextContent(
-        "It holds the file system EXT4 on /dev/sda1, which is set up on this NAS.",
+        "It holds the file system EXT4 on /dev/sda1, set up on this NAS.",
       ),
     );
     expect(wipeButton(section)).toHaveAttribute("aria-disabled", "true");
@@ -230,9 +217,7 @@ describe("the wipe section", () => {
     async (scenario) => {
       const { section, user } = await diskPage("sdc", { scenario });
       expect(
-        await within(section).findByText(
-          "Could not check what this disk holds, so it cannot be wiped now.",
-        ),
+        await within(section).findByText("Cannot read what this disk holds."),
       ).toBeInTheDocument();
       expect(within(section).getByText(/exit|backend/)).toBeInTheDocument();
       expect(within(section).queryByText(/mock trace/)).toBeNull();
@@ -279,18 +264,16 @@ describe("the wipe dialog", () => {
       ]),
     );
     expect(dialog).toHaveAccessibleDescription(
-      "Everything on this disk is erased: its partitions, file systems and files. This cannot be undone.",
+      "Deletes all partitions, file systems and files on it. This cannot be undone.",
     );
     expect(within(dialog).getAllByText("/dev/sdb")[0]?.tagName).toBe("CODE");
     expect(dialog).toHaveTextContent("VMware Virtual SATA Hard Drive");
     expect(dialog).toHaveTextContent("Serial number EXAMPLE-SERIAL-0003");
     expect(dialog).toHaveTextContent("8.0 GiB (8.6 GB on the label)");
     expect(dialog).toHaveTextContent(
-      "No file system was found. Anything else on it, such as data from another computer, is erased too.",
+      "No file system found. Any other data on it is lost.",
     );
-    expect(dialog).toHaveTextContent(
-      "Its monitoring and power settings are kept.",
-    );
+    expect(dialog).toHaveTextContent("Its monitoring and power settings stay.");
     expect(
       within(dialog).getByRole("radio", { name: "Quick wipe (recommended)" }),
     ).toBeChecked();
@@ -300,7 +283,7 @@ describe("the wipe dialog", () => {
     const confirm = within(dialog).getByRole("button", { name: "Wipe disk" });
     expect(confirm).toHaveAttribute("aria-disabled", "true");
     expect(confirm).toHaveAccessibleDescription(
-      "The Wipe disk button is available once the name matches.",
+      "Wipe disk works when the name matches.",
     );
     const field = within(dialog).getByRole("textbox", {
       name: "Type /dev/sdb to confirm.",
@@ -322,7 +305,7 @@ describe("the wipe dialog", () => {
     );
     expect(field).toHaveValue("/dev/sdb ");
     expect(dialog).toHaveTextContent(
-      "A secure wipe keeps running on the NAS if you reload this page or sign out",
+      "If you reload or sign out, you cannot stop the wipe here.",
     );
   });
 
@@ -424,7 +407,7 @@ describe("the wipe dialog", () => {
     });
     await user.click(wipeButton(section));
     const dialog = await screen.findByRole("alertdialog", {
-      name: "This disk cannot be wiped now",
+      name: "Cannot wipe this disk",
     });
     expect(dialog).toHaveTextContent(
       "It holds the file system usb-copy, which is in use.",
@@ -470,7 +453,7 @@ describe("the wipe dialog", () => {
     });
     await user.click(within(dialog).getByRole("button", { name: "Wipe disk" }));
     const refused = await screen.findByRole("alertdialog", {
-      name: "This disk cannot be wiped now",
+      name: "Cannot wipe this disk",
     });
     expect(refused).toHaveTextContent(
       "It holds the file system new-data, which is in use.",
@@ -507,7 +490,7 @@ describe("the wipe dialog", () => {
       name: "This disk changed",
     });
     expect(changed).toHaveTextContent(
-      "The disk now called /dev/sdb is not the one this page showed. Its details have been read again; check them before you wipe it.",
+      "/dev/sdb is now a different disk. Check it before you wipe it.",
     );
     expect(wipeCalls()).toHaveLength(0);
   });
@@ -532,7 +515,7 @@ describe("the wipe dialog", () => {
     // not the dialog's own "no longer connected" is still on screen.
     expect(
       await screen.findByText(
-        /^(No disk called sdb is connected\.|This disk is no longer connected\.)/,
+        /^(No disk sdb is connected\.|This disk is not connected\.)/,
       ),
     ).toBeInTheDocument();
     expect(wipeCalls()).toHaveLength(0);
@@ -603,14 +586,14 @@ describe("a running wipe", () => {
     await waitFor(() => expect(bar).toHaveAttribute("aria-valuenow", "32"));
     expect(within(section).getAllByText("32% done")).not.toHaveLength(0);
     expect(section).toHaveTextContent(
-      "Secure wipe. This takes many hours. You can leave this page or sign out",
+      "Secure wipe. It takes hours; you can leave this page.",
     );
     expect(
       within(section).queryByRole("button", { name: "Wipe disk…" }),
     ).toBeNull();
     // A disk being wiped is refused (P1): no "Wipe disk…" while it runs, and it says so where the
     // page lists what the disk is used for.
-    expect(screen.getAllByText("Being wiped")).not.toHaveLength(0);
+    expect(screen.getAllByText("Wiping")).not.toHaveLength(0);
     // The task is in the Tasks menu by its name.
     expect(
       screen.getByRole("button", { name: /^Tasks: 1 running/ }),
@@ -623,7 +606,7 @@ describe("a running wipe", () => {
       name: named("Stop wiping /dev/sdb?"),
     });
     expect(stop).toHaveAccessibleDescription(
-      "The part already overwritten stays erased; the rest of the disk is not wiped. Run a quick wipe afterwards so the NAS sees the disk as empty.",
+      "The disk stays partly wiped. Run a quick wipe afterwards.",
     );
     await waitFor(() =>
       expect(
@@ -633,7 +616,7 @@ describe("a running wipe", () => {
     await user.click(within(stop).getByRole("button", { name: "Stop wiping" }));
     await waitFor(() => expect(callNames()).toContain("Exec.stop"));
     expect(
-      await within(section).findByText("Wiping /dev/sdb was stopped."),
+      await within(section).findByText("Wiping /dev/sdb stopped."),
     ).toBeInTheDocument();
     expect(wipeButton(section)).toBeInTheDocument();
   });
@@ -656,7 +639,7 @@ describe("a running wipe", () => {
     );
     await user.click(within(dialog).getByRole("button", { name: "Wipe disk" }));
     expect(
-      await within(section).findByText("Quick wipe. This takes a few seconds."),
+      await within(section).findByText("Quick wipe. It takes seconds."),
     ).toBeInTheDocument();
     expect(
       within(section).queryByRole("button", { name: "Stop wiping" }),
@@ -707,16 +690,16 @@ describe("a running wipe", () => {
     );
     await user.click(within(dialog).getByRole("button", { name: "Wipe disk" }));
     const failure = await within(section).findByRole("alert");
-    expect(failure).toHaveTextContent("The wipe of /dev/sdc did not finish.");
+    expect(failure).toHaveTextContent("Wiping /dev/sdc did not finish.");
     expect(failure).toHaveTextContent(
-      "Part of the disk may already be erased. Read the output for the reason.",
+      "The disk is possibly partly wiped. The output shows why.",
     );
     expect(failure).toHaveTextContent("Device or resource busy");
     expect(failure).not.toHaveTextContent("mock trace");
     // OMV answered the first poll with the failure, so no output was read: the open output says so,
     // and does not claim the wipe wrote nothing.
     const output = within(section).getByRole("region", {
-      name: "Output of the wipe of /dev/sdc",
+      name: "Wipe output of /dev/sdc",
     });
     expect(output).toHaveTextContent("Cannot read the output.");
     expect(output).not.toHaveTextContent("No output.");

@@ -235,7 +235,7 @@ describe("used by (2.5)", () => {
     );
     expect(used).toBeVisible();
     expect(
-      screen.getAllByText(/Used by an add-on's setting/).length,
+      screen.getAllByText(/Used by an add-on\. See/).length,
     ).toBeGreaterThan(0);
   });
 

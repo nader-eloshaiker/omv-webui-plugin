@@ -121,11 +121,9 @@ describe("Add a shared folder", () => {
   it("does not start while other changes are pending, and reads nothing for the form (R1)", async () => {
     await flow("pendingChanges");
     expect(
-      await screen.findByText("Some changes are not applied yet", {}, LONG),
+      await screen.findByText("Some changes are not applied", {}, LONG),
     ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Apply them now" }),
-    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Apply them" })).toBeVisible();
     expect(callNames()).not.toContain("ShareMgmt.getCandidates");
   });
 
@@ -353,7 +351,7 @@ describe("Add a shared folder", () => {
     });
     const handover = await screen.findByRole(
       "region",
-      { name: "Next: share a folder on it" },
+      { name: "Next: share a folder" },
       LONG,
     );
     const button = within(handover).getByRole("link", {
@@ -493,9 +491,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     expect(
       await screen.findByRole("heading", { name: "Photos was not finished" }),
     ).toBeVisible();
-    expect(
-      screen.getByText("Stopped here. The steps after this one did not run."),
-    ).toBeVisible();
+    expect(screen.getByText("Stopped. Later steps did not run.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Open Photos" })).toBeVisible();
     expect(callNames()).not.toContain("Config.applyChangesBg");
   }, 40_000);

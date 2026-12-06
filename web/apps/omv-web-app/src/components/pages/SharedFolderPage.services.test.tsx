@@ -166,7 +166,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     const panel = await usedByPanel();
     expect(
       await within(panel).findByText(
-        "Used by an add-on's setting. Look in the classic interface.",
+        "Used by an add-on. See the classic interface.",
         {},
         LONG,
       ),

@@ -26,11 +26,7 @@ async function checkDisks(user: Awaited<ReturnType<typeof setUp>>["user"]) {
   await user.click(
     await screen.findByRole("button", { name: "Check disk health" }),
   );
-  await screen.findByText(
-    /^Using the disk health checked at /,
-    {},
-    { timeout: 5000 },
-  );
+  await screen.findByText(/^Using the check at /, {}, { timeout: 5000 });
 }
 
 const calls = (call: string) => seenCalls.filter((c) => c.call === call);
@@ -39,7 +35,7 @@ const paramsOf = (call: string) => calls(call).map((c) => c.params);
 /** The run's last word: the result, or a failure that waits for the reader. */
 const ended = () =>
   screen.findByText(
-    /^(Disk monitoring is set up\.|Monitoring is not shown as set up yet\.)$/,
+    /^(Disk monitoring is set up\.|Monitoring does not show as set up\.)$/,
     {},
     { timeout: 8000 },
   );
@@ -143,7 +139,7 @@ describe("Set up disk monitoring", () => {
 
     // The sentence that says it wakes the disks comes before the button.
     const sentence = await screen.findByText(
-      /^To list the disks that can report/,
+      /^This reads every disk and wakes sleeping ones/,
     );
     const button = screen.getByRole("button", { name: "Check disk health" });
     expect(
@@ -155,11 +151,7 @@ describe("Set up disk monitoring", () => {
       "aria-disabled",
       "true",
     );
-    expect(
-      screen.getByText(
-        "Check disk health first; the choices below wait for it.",
-      ),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Check disk health first.")).toBeInTheDocument();
     expect(callNames()).not.toContain("Smart.getListBg");
     expect(
       callNames().filter((c) =>
@@ -176,10 +168,10 @@ describe("Set up disk monitoring", () => {
   it("does not start while changes from elsewhere are pending, and continues once they are applied", async () => {
     const { user } = await setUp({ scenario: "pendingChanges" });
     expect(
-      await screen.findByText("Some changes are not applied yet"),
+      await screen.findByText("Some changes are not applied"),
     ).toBeInTheDocument();
     const notice = screen
-      .getByText("Some changes are not applied yet")
+      .getByText("Some changes are not applied")
       .closest<HTMLElement>('[data-slot="preflight-notice"]');
     expect(notice).not.toBeNull();
     expect(notice).toHaveTextContent(
@@ -189,7 +181,7 @@ describe("Set up disk monitoring", () => {
       screen.queryByRole("button", { name: "Check disk health" }),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Apply them now" }));
+    await user.click(screen.getByRole("button", { name: "Apply them" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: "Apply 2 changes?",
     });
@@ -226,14 +218,10 @@ describe("Set up disk monitoring", () => {
     ).toBeInTheDocument();
     // The USB disk reports no health readings: not offered.
     expect(
-      screen.getByText(
-        "Not listed because they report no health readings: /dev/sdd.",
-      ),
+      screen.getByText("No health readings, so not listed: /dev/sdd."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "/dev/sdc already has 1 scheduled self-test and keeps it.",
-      ),
+      screen.getByText("/dev/sdc keeps its scheduled self-test."),
     ).toBeInTheDocument();
 
     expect(
@@ -257,18 +245,16 @@ describe("Set up disk monitoring", () => {
     ).toBeChecked();
     expect(
       screen.getByRole("checkbox", {
-        name: "Warn me when a disk gets too hot",
+        name: "Warn about hot disks",
       }),
     ).toBeChecked();
     expect(screen.getByRole("textbox", { name: /^Warn at/ })).toHaveValue("50");
-    expect(screen.getByText(/emails you at 55\s°C/)).toBeInTheDocument();
+    expect(screen.getByText(/emailed at 55\s°C/)).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Email is not set up, so problems are only recorded in the NAS's log.",
-      ),
+      screen.getByText("Email is not set up, so problems go only to the log."),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/^You can run this now and set up email afterwards/),
+      screen.getByText(/^You can set up email later\./),
     ).toBeInTheDocument();
   });
 
@@ -281,7 +267,7 @@ describe("Set up disk monitoring", () => {
     const sda = screen.getByRole("checkbox", { name: /\/dev\/sda/ });
     expect(sda).not.toBeChecked();
     expect(sda).toHaveAccessibleDescription(
-      /Its health could not be read, so watching it may not work\./,
+      /Cannot read its health, so watching can fail\./,
     );
     // The read-only CD drive is not named as missing health readings.
     expect(screen.queryByText(/^Not listed because/)).not.toBeInTheDocument();
@@ -350,26 +336,26 @@ describe("Set up disk monitoring", () => {
       screen.getByText("Enter a whole number from 1 to 100."),
     ).toBeInTheDocument();
     expect(field).toHaveFocus();
-    expect(screen.queryByText("Ready to set up disk monitoring")).toBeNull();
+    expect(screen.queryByText("Ready to set up monitoring")).toBeNull();
   });
 
   it("sums up every choice in plain words, then goes back to change them", async () => {
     const { user } = await setUp({ scenario: "disksNas" });
     await checkDisks(user);
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    const title = await screen.findByText("Ready to set up disk monitoring");
+    const title = await screen.findByText("Ready to set up monitoring");
     const items = within(title.parentElement!)
       .getAllByRole("listitem")
       .map((li) => li.textContent ?? "");
     expect(items).toEqual([
       "Watch 2 disks: /dev/nvme0n1, /dev/sdc.",
       `Run a short self-test on 1 disk every Sunday at ${hourName(3)}.`,
-      "/dev/sda, /dev/sdb, /dev/sdc, /dev/sde, /dev/sdf already have scheduled self-tests and keep them.",
-      "Skip checks while a disk is asleep, so it stays asleep.",
-      "Record a disk that reaches 50 °C, and email you when it reaches 55 °C.",
-      "Email is not set up, so problems are only recorded in the NAS's log for now.",
-      "The NAS checks each watched disk every 30 minutes. You can change this in the settings.",
-      "Then the changes are applied, which restarts disk monitoring. Nothing on your disks is changed.",
+      "/dev/sda, /dev/sdb, /dev/sdc, /dev/sde, /dev/sdf keep their scheduled self-tests.",
+      "Skip checks while a disk is asleep.",
+      "Record a disk at 50 °C and email you at 55 °C.",
+      "Email is not set up, so problems go only to the log.",
+      "Check each watched disk every 30 minutes.",
+      "Apply the changes. Nothing on your disks changes.",
     ]);
     // Nothing was written yet.
     expect(callNames().filter((c) => /\.set/.test(c))).toEqual([]);
@@ -475,7 +461,7 @@ describe("Set up disk monitoring", () => {
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     expect(
       screen.getByRole("link", {
-        name: "Set up email in the classic interface (opens in a new tab)",
+        name: "Set up email (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/system/notification/settings");
   });
@@ -545,7 +531,7 @@ describe("Set up disk monitoring", () => {
     );
     const failure = (
       await screen.findByText(
-        "1 of 2 disks could not be set.",
+        "1 of 2 disks were not set.",
         {},
         { timeout: 8000 },
       )
@@ -598,7 +584,7 @@ describe("Set up disk monitoring", () => {
       await screen.findByRole("button", { name: "Set up monitoring" }),
     );
     await screen.findByText(
-      "2 of 2 disks could not be set.",
+      "2 of 2 disks were not set.",
       {},
       { timeout: 8000 },
     );
@@ -608,7 +594,7 @@ describe("Set up disk monitoring", () => {
     await user.click(screen.getByRole("button", { name: "Undo the changes" }));
     expect(
       await screen.findByText(
-        "The changes were undone. Nothing was set up.",
+        "The changes were undone.",
         {},
         { timeout: 5000 },
       ),
@@ -627,21 +613,19 @@ describe("Set up disk monitoring", () => {
     });
     await checkDisks(user);
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(
-      screen.getByText("Turn on disk monitoring for the NAS."),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Turn on disk monitoring.")).toBeInTheDocument();
     await user.click(
       await screen.findByRole("button", { name: "Set up monitoring" }),
     );
     const failure = (
       await screen.findByText(
-        "The monitoring settings could not be saved.",
+        "The monitoring settings were not saved.",
         {},
         { timeout: 5000 },
       )
     ).closest<HTMLElement>('[role="alert"]')!;
     expect(failure).toHaveTextContent(
-      "The monitoring settings could not be saved.",
+      "The monitoring settings were not saved.",
     );
     expect(failure).toHaveTextContent("Invalid configuration.");
     expect(callNames()).not.toContain("Smart.setDeviceSettings");
@@ -664,15 +648,13 @@ describe("Set up disk monitoring", () => {
     );
     expect(
       await screen.findByText(
-        "Other changes are pending too",
+        "Other changes are pending",
         {},
         { timeout: 8000 },
       ),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/^Also pending from elsewhere: /),
-    ).toHaveTextContent(
-      "Also pending from elsewhere: Linux and Unix sharing (NFS). Applying applies them too.",
+    expect(screen.getByText(/^Applying also applies /)).toHaveTextContent(
+      "Applying also applies Linux and Unix sharing (NFS).",
     );
     expect(callNames()).not.toContain("Config.applyChangesBg");
     await user.click(screen.getByRole("button", { name: "Apply them too" }));
@@ -726,13 +708,13 @@ describe("Set up disk monitoring", () => {
     // The mock holds no state: the disks still read back as not watched.
     const failure = (
       await screen.findByText(
-        "Monitoring is not shown as set up yet.",
+        "Monitoring does not show as set up.",
         {},
         { timeout: 8000 },
       )
     ).closest<HTMLElement>('[role="alert"]')!;
     expect(failure).toHaveTextContent(
-      "Saved and applied, but /dev/nvme0n1 is not shown as watched yet.",
+      "Applied, but /dev/nvme0n1 does not show as watched.",
     );
     const reads = calls("Smart.getScheduleList").length;
     await user.click(screen.getByRole("button", { name: "Check again" }));

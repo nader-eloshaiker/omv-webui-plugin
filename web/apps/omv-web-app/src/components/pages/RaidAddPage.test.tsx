@@ -61,12 +61,12 @@ describe("adding a disk", () => {
       ),
     ).toBeVisible();
     await user.click(await card("/dev/sdb"));
-    expect(summary()).toHaveTextContent(/^Erases sdb/);
+    expect(summary()).toHaveTextContent(/^Wipes sdb/);
     expect(summary()).toHaveTextContent(/md0 rebuilds onto sdb\./);
     expect(summary()).toHaveTextContent("Then it can lose 1 disk again.");
     await user.click(primary("Erase sdb and replace the missing disk"));
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveAccessibleName("Erase sdb?");
+    expect(dialog).toHaveAccessibleName("Wipe sdb?");
     await waitFor(() =>
       expect(
         within(dialog).getByRole("button", { name: "Cancel" }),

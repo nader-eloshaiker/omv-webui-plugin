@@ -193,7 +193,7 @@ describe("creating a pool", () => {
     // Read again: the disks the refused create touched are now offered only to erase.
     const reuse = await screen.findByRole(
       "group",
-      { name: "Holds something: erased if you choose it" },
+      { name: "Holds something: wiped if chosen" },
       LONG,
     );
     expect(within(reuse).getAllByRole("checkbox").length).toBeGreaterThan(0);

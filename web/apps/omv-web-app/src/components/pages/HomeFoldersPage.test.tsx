@@ -152,7 +152,7 @@ describe("the home folders page: states (12.7)", () => {
       fileSystemMgmtGetList: { status: 500, message: "Disks unreadable." },
     });
     expect(
-      await screen.findByText("Could not read the file systems.", {}, LONG),
+      await screen.findByText("Cannot read the file systems.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Disks unreadable.")).toBeVisible();
     expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
