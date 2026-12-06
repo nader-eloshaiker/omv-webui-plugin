@@ -60,7 +60,7 @@ describe("the address (2, UI-4)", () => {
       await screen.findByRole("link", { name: "Go to Users" }, LONG),
     ).toBeVisible();
     expect(document.body).toHaveTextContent(
-      /There is nobody called .?casey.? on this NAS\. They may have been deleted\./,
+      /There is nobody called .?casey.? on this NAS\./,
     );
     expect(screen.getByRole("link", { name: "Go to Users" })).toHaveAttribute(
       "href",
@@ -101,7 +101,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /They are an administrator: they can change every setting/,
+        /They are an administrator, with full control of the NAS/,
       ),
     ).toBeVisible();
     expect(screen.getByText("Home folders are off.")).toBeVisible();
@@ -116,7 +116,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     await personPage("usersHomeGone", "alex");
     expect(
       await screen.findByText(
-        "Home folders are on, but their shared folder no longer exists.",
+        "Home folders are on, but their shared folder does not exist.",
         {},
         LONG,
       ),
@@ -131,12 +131,12 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: /sam.? cannot open any shared folder yet/ },
+        { name: /sam.? cannot open any folder/ },
         LONG,
       ),
     ).toBeVisible();
     expect(
-      screen.getByText(/sam.? cannot open any shared folder yet\./),
+      screen.getByText(/sam.? cannot open any shared folder\./),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Choose shared folders" }),
@@ -151,7 +151,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { name: /alex.? has control over the NAS/ },
+        { name: /alex.? controls the NAS/ },
         LONG,
       ),
     ).toBeVisible();
@@ -161,11 +161,7 @@ describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
   it("says when SSH is allowed but the account opens no command line", async () => {
     await personPage("usersSshStates", "casey");
     expect(
-      await screen.findByText(
-        /their account is set not to open a command line/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/their account has no command line/, {}, LONG),
     ).toBeVisible();
   });
 
@@ -221,7 +217,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     expect(
       (await screen.findAllByText(/^.?alex.? saved\.$/, {}, LONG)).length,
     ).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Saved, and already in effect/).length).toBe(1);
+    expect(screen.getAllByText(/Saved and in effect/).length).toBe(1);
     expect(
       screen.queryByRole("region", { name: "Changes not saved" }),
     ).not.toBeInTheDocument();
@@ -273,11 +269,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     );
     await user.click(saveButton());
     expect(
-      await screen.findByText(
-        /was changed elsewhere since you opened this page/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Someone else changed/, {}, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.setUser")).toHaveLength(0);
     expect(
@@ -294,21 +286,21 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
       LONG,
     );
     await user.click(within(backups).getByRole("radio", { name: "Read only" }));
-    const can = section(/What .?sam.? may change/);
+    const can = section(/What .?sam.? can change/);
     const ssh = within(can).getByRole("switch", {
-      name: "May sign in over SSH",
+      name: "Can sign in over SSH",
     });
     await waitFor(() => expect(ssh).toBeEnabled(), LONG);
     await user.click(ssh);
-    expect(within(can).getByText(/can run programs on the NAS/)).toBeVisible();
+    expect(
+      within(can).getByText(/can run programs and open every file/),
+    ).toBeVisible();
     expect(within(bar()).getByText("2 changes not saved")).toBeVisible();
     await user.click(saveButton());
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(/Change what .?sam.? can do\?/);
-    expect(dialog).toHaveTextContent(
-      /may sign in over SSH and use the NAS's command line/,
-    );
-    expect(dialog).toHaveTextContent("It does not wait for Apply.");
+    expect(dialog).toHaveTextContent(/can use the NAS's command line over SSH/);
+    expect(dialog).toHaveTextContent("without Apply.");
     expect(dialog).toHaveTextContent(/Also saves: access to .?Backups.?\./);
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -407,7 +399,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
 
   it("says when taking rights away leaves only the built-in admin", async () => {
     const { user } = await personPage("usersSome", "alex");
-    const can = section(/What .?alex.? may change/);
+    const can = section(/What .?alex.? can change/);
     const plain = await within(can).findByRole(
       "radio",
       { name: /Uses shared folders/ },
@@ -420,13 +412,13 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     await user.click(plain);
     await user.click(saveButton());
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveTextContent(/is no longer an administrator/);
+    expect(dialog).toHaveTextContent(/stops being an administrator/);
     expect(dialog).toHaveTextContent(
       "After this, the built-in admin account is the only administrator.",
     );
     // Administrator rights apply from the next sign-in (owner, 2026-11-22).
     expect(dialog).toHaveTextContent(
-      "Applies from their next sign-in. If they are signed in now, ask them to sign out and in again.",
+      "This works from their next sign-in. Ask them to sign out and in again.",
     );
     expect(dialog).not.toHaveTextContent("takes effect as soon as you save");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
@@ -444,7 +436,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByRole("switch", { name: "May sign in over SSH" }),
+      screen.getByRole("switch", { name: "Can sign in over SSH" }),
     ).toHaveAttribute("aria-disabled", "true");
   });
 
@@ -467,7 +459,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     );
     expect(
       await screen.findByText(
-        "Computers that are connected now may need to connect again to use the new groups.",
+        "Connect again from a computer to use the new groups.",
         {},
         LONG,
       ),
@@ -478,9 +470,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
 describe("the signed-in person (0.8)", () => {
   it("cannot take away their own rights, delete themselves, or set their password here", async () => {
     await personPage("usersSelf", "example-admin");
-    expect(
-      screen.getByText("This is the account you are signed in with."),
-    ).toBeVisible();
+    expect(screen.getByText("You are signed in as this person.")).toBeVisible();
     expect(
       await screen.findByRole(
         "radio",
@@ -513,7 +503,7 @@ describe("the signed-in person (0.8)", () => {
     await personPage("usersSelfUnknown", "alex");
     await screen.findByRole("radio", { name: /Uses shared folders/ }, LONG);
     expect(
-      screen.getAllByText(/Could not tell which account you are signed in with/)
+      screen.getAllByText(/Cannot find which account you are signed in with/)
         .length,
     ).toBe(2);
     expect(

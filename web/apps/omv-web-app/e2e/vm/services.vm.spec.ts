@@ -299,7 +299,7 @@ async function deleteFolder(page: Page, name: string) {
   await dialog
     .getByRole("button", { name: copy.shareDelete.files.confirm })
     .click();
-  await expect(page.getByText(/ and its files were deleted\.$/)).toBeVisible({
+  await expect(page.getByText(/ and its files are deleted\.$/)).toBeVisible({
     timeout: 120_000,
   });
 }

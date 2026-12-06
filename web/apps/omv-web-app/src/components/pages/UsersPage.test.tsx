@@ -62,7 +62,7 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersSome");
     const line = await summary(/cannot open any shared folder/);
     expect(line).toHaveTextContent(
-      "3 people. 1 is an administrator, and 1 may sign in over SSH. 1 person cannot open any shared folder yet: Cannot open anything.",
+      "3 people. 1 is an administrator, and 1 can sign in over SSH. 1 person cannot open any shared folder: Cannot open anything.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
@@ -88,14 +88,16 @@ describe("the Users list (redesign-users 2)", () => {
     expect(within(robin).getByText("Yes")).toBeVisible();
     const sam = await rowOf("sam");
     expect(sam).toHaveTextContent("None");
-    expect(sam).toHaveTextContent("Nothing yet");
+    expect(sam).toHaveTextContent("Nothing");
     expect(within(sam).queryByText("Yes")).not.toBeInTheDocument();
 
     const headings = within(table())
       .getAllByRole("rowheader")
       .map((h) => h.textContent);
     expect(headings[0]).toMatch(/^Administrators1/);
-    expect(headings[0]).toMatch(/So can the built-in admin account\./);
+    expect(headings[0]).toMatch(
+      /They and the built-in admin account can change every setting\./,
+    );
     expect(headings[1]).toMatch(/^People2/);
     expect(shownNames()).toEqual(["alex", "robin", "sam"]);
 
@@ -107,7 +109,7 @@ describe("the Users list (redesign-users 2)", () => {
       "/ui/usermgmt/users/add",
     );
     expect(
-      screen.getByText(/The built-in admin account is not on this list/),
+      screen.getByText(/The built-in admin account is not listed/),
     ).toBeVisible();
     expect(
       screen.getByRole("link", { name: /Users in the classic interface/ }),
@@ -180,17 +182,15 @@ describe("the Users list (redesign-users 2)", () => {
 
   it("names first, in the warning label, each person whose system groups give control of the NAS", async () => {
     await usersPage("usersListStates");
-    const line = await summary(/has control over the NAS/);
+    const line = await summary(/controls the NAS/);
     expect(line).toHaveTextContent(
-      /^.?jo.? has control over the NAS through the system group .?sudo.?\. 4 people\./,
+      /^.?jo.? controls the NAS through the system group .?sudo.?\. 4 people\./,
     );
     expect(within(line).getByRole("link", { name: "Open jo" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/jo",
     );
-    expect(line).toHaveTextContent(
-      "2 people cannot open any shared folder yet",
-    );
+    expect(line).toHaveTextContent("2 people cannot open any shared folder");
     const jo = await rowOf("jo");
     expect(jo).toHaveTextContent(
       /System group .?sudo.?: can run anything as the NAS's superuser/,
@@ -212,7 +212,7 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersNone");
     expect(
       await screen.findByText(
-        "Nobody uses this NAS yet apart from the built-in admin account.",
+        "This NAS has only the built-in admin account.",
         {},
         LONG,
       ),
@@ -232,11 +232,7 @@ describe("the Users list (redesign-users 2)", () => {
   it("says when the list could not be read, with the server's words and a retry", async () => {
     await usersPage("usersReadsFailUserList");
     expect(
-      await screen.findByText(
-        "Could not read the people on this NAS.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read the people on this NAS.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(screen.queryByText(/^Read at /)).not.toBeInTheDocument();
@@ -245,20 +241,16 @@ describe("the Users list (redesign-users 2)", () => {
   it("keeps the list when the groups could not be read, and says so", async () => {
     await usersPage("usersReadsFailGroupList");
     const alex = await rowOf("alex");
-    expect(screen.getByText("Could not read the groups.")).toBeVisible();
+    expect(screen.getByText("Cannot read the groups.")).toBeVisible();
     expect(within(alex).getAllByText("Not known").length).toBeGreaterThan(0);
   });
 
   it("keeps the list when the shared folders could not be read, and says what is not known", async () => {
     await usersPage("usersReadsFailFolders");
     const sam = await rowOf("sam");
-    expect(
-      screen.getByText(
-        "Could not read the shared folders, so what each person can open is not known.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("Cannot read the shared folders.")).toBeVisible();
     expect(sam).toHaveTextContent("Not known");
-    expect(sam).not.toHaveTextContent("Nothing yet");
+    expect(sam).not.toHaveTextContent("Nothing");
     expect(
       screen.queryByText(/cannot open any shared folder/),
     ).not.toBeInTheDocument();
@@ -277,7 +269,7 @@ describe("the Users list (redesign-users 2)", () => {
       within(table()).queryByRole("link", { name: "Open add" }),
     ).not.toBeInTheDocument();
     expect(
-      within(table()).getAllByText(/This person's page cannot open here/)
+      within(table()).getAllByText(/This page cannot open: the name matches/)
         .length,
     ).toBeGreaterThan(0);
     expect(

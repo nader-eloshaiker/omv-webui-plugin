@@ -75,7 +75,7 @@ describe("the pre-flight (6.1, R1)", () => {
     });
     expect(
       await screen.findByText(
-        "Could not read what this NAS needs to add a person.",
+        "Cannot read what this NAS needs to add a person.",
         {},
         LONG,
       ),
@@ -109,9 +109,9 @@ describe("the form's checks (6.2, 0.6, 0.7)", () => {
       "Alex",
       "Use small letters a to z, digits, and . _ or -, starting with a letter.",
     ],
-    ["admin", /is a name the NAS or Windows keeps for itself/],
+    ["admin", /The NAS or Windows keeps .?admin.? for itself/],
     ["robin", /There is already a person called/],
-    ["family", /There is already a group called/],
+    ["family", /A group is called .?family/],
   ])("refuses the name %s", async (name, words) => {
     const { user } = await addPage("usersSome");
     await fill(user, { name });
@@ -197,9 +197,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     expect(summary()).toHaveTextContent(
       "Adds a person who can sign in to this NAS.",
     );
-    expect(summary()).toHaveTextContent(
-      "Cannot open any shared folder yet. You can give access later.",
-    );
+    expect(summary()).toHaveTextContent("Cannot open any shared folder.");
     await fill(user, { name: "casey" });
     await user.click(
       screen.getByRole("button", { name: /More options: email address/ }),
@@ -217,7 +215,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     await user.click(
       screen.getByRole("button", { name: /More options: SSH sign-in/ }),
     );
-    const ssh = screen.getByRole("switch", { name: "May sign in over SSH" });
+    const ssh = screen.getByRole("switch", { name: "Can sign in over SSH" });
     await waitFor(() => expect(ssh).toBeEnabled(), LONG);
     await user.click(ssh);
 
@@ -231,7 +229,7 @@ describe("adding a person (6.3 to 6.5)", () => {
       /Can also open .?Backups.? \(read only\), given to .?casey.? alone\./,
     );
     expect(summary()).toHaveTextContent(
-      "May sign in over SSH and use the NAS's command line.",
+      "Can use the NAS's command line over SSH.",
     );
     expect(summary()).toHaveTextContent(
       /Takes effect when you press .?Add casey.?\./,
@@ -277,7 +275,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     ]);
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(document.body).toHaveTextContent(
-      /They can open .?Backups.?, .?Documents.?,? and .?Photos.? from a Windows computer or a Mac/,
+      /They can open .?Backups.?, .?Documents.?,? and .?Photos.?, signed in as/,
     );
     expect(screen.getByRole("link", { name: "Open casey" })).toHaveAttribute(
       "href",
@@ -296,9 +294,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     await fill(user, { name: "add" });
     await user.click(primary("Add add"));
     expect(
-      await screen.findAllByText(
-        /is the address of “Add a person” in this interface/,
-      ),
+      await screen.findAllByText(/is the address of “Add a person” here/),
     ).not.toHaveLength(0);
     expect(callNames()).not.toContain("UserMgmt.setUser");
   });
@@ -353,7 +349,7 @@ describe("failures (6.6)", () => {
     await user.click(primary("Add casey"));
     expect(
       await screen.findByText(
-        /casey.? was added, but not everything was set up\./,
+        /casey.? is added, but not fully set up\./,
         {},
         LONG,
       ),
