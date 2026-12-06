@@ -10,6 +10,7 @@ import type {
   SharedFolder,
 } from "@omv-webui/react-api-omv/generated";
 import { fsState } from "../filesystems/fsModel.ts";
+import { parseByteCount } from "../format/format.ts";
 import { isWholeFs } from "../sharedFolders/nameRules.ts";
 import {
   folderFs,
@@ -147,4 +148,44 @@ export function offeredOrder(
 ): SharedFolder[] {
   const first = offered.filter((f) => f.uuid === kept);
   return [...first, ...offered.filter((f) => f.uuid !== kept)];
+}
+
+/** One drive of the choice (redesign-users 8): its file system, and the offered folders on it. */
+export interface HomeDrive {
+  /** Stable: the file system's device file, or the folder's device when it is not listed. */
+  key: string;
+  fs: ConfiguredFilesystem | undefined;
+  folders: SharedFolder[];
+}
+
+const freeBytes = (fs: ConfiguredFilesystem | undefined): number =>
+  fs === undefined ? -1 : (parseByteCount(fs.available) ?? -1);
+
+/**
+ * The offered folders grouped by the drive they are on, so each drive's free space and bar is said
+ * once (redesign-users 8, 10): the drive with the folder kept from last time first (12.6), then the
+ * most free first; in each drive the kept folder first, then the folders in natural order.
+ */
+export function offeredByDrive(
+  offered: readonly SharedFolder[],
+  fsRows: readonly ConfiguredFilesystem[],
+  kept: string,
+): HomeDrive[] {
+  const drives = new Map<string, HomeDrive>();
+  for (const folder of offeredOrder(offered, kept)) {
+    const fs = folderFs(folder, fsRows);
+    const key = fs?.devicefile ?? folder.device;
+    const drive = drives.get(key);
+    if (drive === undefined) {
+      drives.set(key, { key, fs, folders: [folder] });
+    } else {
+      drive.folders.push(folder);
+    }
+  }
+  const holdsKept = (d: HomeDrive) => d.folders.some((f) => f.uuid === kept);
+  return [...drives.values()].sort(
+    (a, b) =>
+      Number(holdsKept(b)) - Number(holdsKept(a)) ||
+      freeBytes(b.fs) - freeBytes(a.fs),
+  );
 }

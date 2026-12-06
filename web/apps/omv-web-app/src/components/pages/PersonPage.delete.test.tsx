@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A person's Shared folders and "Delete this person" on the remembering users mock (phase 5 users
-// design 4.2, 7, 13.1): access saved per changed folder with the whole list, the last-access refusal
-// in its row; the delete's check, its typed confirmation with what goes and what stays, taking them
+// A person's shared folders and Delete on the remembering users mock (redesign-users 3.3, 3.9; phase 5
+// users design 7, 13.1): each folder linked to its page; the delete's check, its typed confirmation with what goes and what stays, taking them
 // off the access lists by default, the steps, the result, a failed step, the pre-flight, and the
 // shared folder's stale-entry line naming the account this session deleted.
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
 import { USERS_FOLDERS } from "../../mocks/usersScenarios.ts";
@@ -23,74 +22,26 @@ async function personPage(scenario: ScenarioName, name: string) {
 
 const accessSection = () =>
   screen
-    .getByRole("heading", { level: 2, name: "Shared folders" })
+    .getByRole("heading", { level: 2, name: /What .?sam.? can open/ })
     .closest("section") as HTMLElement;
 
-const rowOf = (folder: string) =>
-  within(accessSection()).getByRole("radiogroup", {
-    name: new RegExp(`^Access for .?${folder}.?$`),
-  });
-
-describe("shared folders (4.2)", () => {
-  it("links each folder to its page and saves a changed folder's whole list", async () => {
-    const { user } = await personPage("usersSome", "sam");
+describe("shared folders (redesign-users 3.3)", () => {
+  it("links each folder to its page, and says the route a group gives", async () => {
+    await personPage("usersSome", "sam");
     await within(accessSection()).findByRole(
       "radiogroup",
-      { name: /Access for .?Backups.?/ },
+      { name: /Access to .?Backups.?/ },
       LONG,
     );
     expect(
-      within(accessSection()).getByRole("link", {
-        name: "Open shared folder Backups",
-      }),
+      within(accessSection()).getByRole("link", { name: /Backups/ }),
     ).toHaveAttribute(
       "href",
-      `/ui/storage/shared-folders/${USERS_FOLDERS.backups}#folder-access`,
-    );
-    await user.click(
-      within(rowOf("Backups")).getByRole("radio", { name: "Read only" }),
-    );
-    await user.click(
-      within(accessSection()).getByRole("button", { name: "Save access" }),
-    );
-    await waitFor(
-      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
-      LONG,
-    );
-    expect(paramsOf("ShareMgmt.setPrivileges")[0]).toEqual({
-      uuid: USERS_FOLDERS.backups,
-      privileges: [
-        { type: "user", name: "alex", perms: 7 },
-        { type: "user", name: "sam", perms: 5 },
-      ],
-    });
-    expect(
-      (await screen.findAllByText(/Access of .?sam.? saved\./, {}, LONG))
-        .length,
-    ).toBeGreaterThan(0);
-  });
-
-  it("refuses, in the row, to leave a shared folder with nobody", async () => {
-    const { user } = await personPage("usersOnlyAccess", "sam");
-    await within(accessSection()).findByRole(
-      "radiogroup",
-      { name: /Access for .?Private.?/ },
-      LONG,
-    );
-    await user.click(
-      within(rowOf("Private")).getByRole("radio", { name: "No access" }),
-    );
-    await user.click(
-      within(accessSection()).getByRole("button", { name: "Save access" }),
+      `/ui/storage/shared-folders/${USERS_FOLDERS.backups}#sf-who`,
     );
     expect(
-      await within(accessSection()).findByText(
-        /is the only one with access to/,
-        {},
-        LONG,
-      ),
+      within(accessSection()).getByRole("button", { name: "Show as a table" }),
     ).toBeVisible();
-    expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
   });
 });
 

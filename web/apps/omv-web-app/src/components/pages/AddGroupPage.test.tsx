@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a group" through the whole app on the remembering users mock (phase 5 users design 10): the
-// pre-flight, failing closed, the name rules on blur and on Continue with focus and the count, the
-// summary, a full run with and without access (the checkpoint only when access was given), a name
-// taken before the run, the failures of step 2, a cut request, and hostile text rendered as text.
+// "Add a group" through the whole app on the remembering users mock (redesign-users 7; phase 5 users
+// design 10), in the form pattern: the pre-flight, failing closed, the name rules on blur and on the
+// primary with focus and the count, the rail's summary as the answers change, a full run in the rail
+// with and without access (the checkpoint only when access was given), a name taken before the run,
+// the failures of step 2 with Change choices back to the answers, a cut request, and hostile text
+// rendered as text.
 import type { Answers } from "@omv-webui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -22,7 +24,7 @@ async function flow(
     path: "/usermgmt/groups/add",
     answers,
   });
-  await screen.findByRole("heading", { level: 2, name: "Add a group" }, LONG);
+  await screen.findByRole("heading", { level: 1, name: "Add a group" }, LONG);
   return app;
 }
 
@@ -37,6 +39,9 @@ const nameField = () => screen.findByRole("textbox", { name: /^Name/ }, LONG);
 async function fill(user: User, name: string, description = "") {
   await user.type(await nameField(), name);
   if (description !== "") {
+    await user.click(
+      screen.getByRole("button", { name: "More options: description" }),
+    );
     await user.type(
       screen.getByRole("textbox", { name: /^Description/ }),
       description,
@@ -45,58 +50,55 @@ async function fill(user: User, name: string, description = "") {
 }
 
 const tick = (user: User, person: string) =>
-  user.click(screen.getByRole("checkbox", { name: new RegExp(person) }));
+  user.click(
+    screen.getByRole("switch", { name: new RegExp(`: .?${person}.?$`) }),
+  );
 
 async function giveAccess(
   user: User,
   folder: string,
-  access = "Read and write",
+  access = "Read and change",
 ) {
   const group = await screen.findByRole(
     "radiogroup",
-    { name: new RegExp(`^Access for .?${folder}.?$`) },
+    { name: new RegExp(`may do in .?${folder}.?$`) },
     LONG,
   );
   await user.click(within(group).getByRole("radio", { name: access }));
 }
 
-async function toSummary(user: User, group: string) {
-  await user.click(screen.getByRole("button", { name: "Continue" }));
-  return screen.findByRole("heading", {
-    level: 3,
-    name: new RegExp(`^Ready to add the group .?${group}.?$`),
-  });
-}
+const summary = () =>
+  screen.getByRole("list", { name: "What pressing the button does" });
 
-const confirm = (user: User) =>
-  user.click(screen.getByRole("button", { name: "Add group" }));
+/** The primary: "Add friends" once there is a name, "Add group" before. */
+const press = (user: User) =>
+  user.click(screen.getByRole("button", { name: /^Add (group|.?\w+.?)$/ }));
 
 describe("Add a group", () => {
   it("adds a group with members and no access, and applies nothing", async () => {
     const { user } = await flow();
+    expect(await nameField()).toHaveFocus();
+    expect(summary()).toHaveTextContent("Adds a new group.");
     await fill(user, "friends", "Friends of the house");
     await tick(user, "alex");
     await tick(user, "sam");
-    const heading = await toSummary(user, "friends");
-    await waitFor(() => expect(heading).toHaveFocus());
-    const summary = heading.parentElement as HTMLElement;
-    expect(summary).toHaveTextContent("Add the group friends.");
-    expect(summary).toHaveTextContent('Described as "Friends of the house".');
-    expect(summary).toHaveTextContent(/Members: .?alex.? and .?sam.?\./);
-    expect(summary).toHaveTextContent("No access to any shared folder yet.");
+    expect(summary()).toHaveTextContent(/Adds the group .?friends.?\./);
+    expect(summary()).toHaveTextContent(/alex.? and .?sam.? are in it\./);
+    expect(summary()).toHaveTextContent("It opens no shared folder yet.");
+    expect(summary()).toHaveTextContent(
+      /Takes effect when you press Add .?friends/,
+    );
     expect(callNames()).not.toContain("UserMgmt.setGroup");
-    await confirm(user);
+    await press(user);
 
-    expect(
-      await screen.findByText(/friends.? is ready\./, {}, LONG),
-    ).toBeInTheDocument();
+    const done = await screen.findByRole(
+      "heading",
+      { name: /friends.? is ready\./ },
+      LONG,
+    );
     expect(
       screen.getByText("It has no access to any shared folder yet."),
     ).toBeInTheDocument();
-    const steps = screen.getByRole("list", { name: "Steps" });
-    expect(steps).toHaveTextContent("Check the choices");
-    expect(steps).toHaveTextContent("Add the group");
-    expect(steps).not.toHaveTextContent("Save and finish");
     expect(params("UserMgmt.setGroup")).toEqual([
       {
         name: "friends",
@@ -113,12 +115,10 @@ describe("Add a group", () => {
       screen.getByRole("link", { name: /Open .?friends/ }),
     ).toHaveAttribute("href", "/ui/usermgmt/groups/friends");
     expect(
-      screen.getByRole("link", { name: "Add another group" }),
+      screen.getByRole("button", { name: "Add another group" }),
     ).toBeInTheDocument();
     // Focus is not lost when the result replaces the pressed button.
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { level: 1 })).toHaveFocus(),
-    );
+    await waitFor(() => expect(done).toHaveFocus());
   });
 
   it("gives access with the whole list kept, then applies once", async () => {
@@ -127,14 +127,13 @@ describe("Add a group", () => {
     await tick(user, "robin");
     await giveAccess(user, "Backups");
     await giveAccess(user, "Photos", "Read only");
-    const heading = await toSummary(user, "friends");
-    const summary = heading.parentElement as HTMLElement;
-    expect(summary).toHaveTextContent(/Read and write: .?Backups.?\./);
-    expect(summary).toHaveTextContent(/Read only: .?Photos.?\./);
-    await confirm(user);
+    expect(summary()).toHaveTextContent(
+      /can open .?Backups.? \(read and change\) and .?Photos.? \(read only\)\./,
+    );
+    await press(user);
     expect(
       await screen.findByText(/Its members can open/, {}, LONG),
-    ).toHaveTextContent(/Backups.?, .?Photos/);
+    ).toHaveTextContent(/Backups.? and .?Photos/);
     const lists = params("ShareMgmt.setPrivileges");
     expect(lists).toHaveLength(2);
     expect(lists[0]?.privileges).toEqual(
@@ -151,12 +150,9 @@ describe("Add a group", () => {
       ]),
     );
     expect(params("Config.applyChangesBg")).toHaveLength(1);
-    expect(screen.getByRole("list", { name: "Steps" })).toHaveTextContent(
-      "Save and finish",
-    );
   });
 
-  it("checks the name on blur and on Continue, and moves focus to it", async () => {
+  it("checks the name on blur and on the primary, and leads to it", async () => {
     const { user } = await flow();
     const name = await nameField();
     expect(name).toHaveAttribute("autocomplete", "off");
@@ -165,59 +161,63 @@ describe("Add a group", () => {
     await user.type(name, "Family");
     await user.tab();
     expect(
-      await screen.findByText(
-        "Use small letters a to z, digits, and . _ or -, starting with a letter.",
-      ),
-    ).toBeInTheDocument();
+      (
+        await screen.findAllByText(
+          "Use small letters a to z, digits, and . _ or -, starting with a letter.",
+        )
+      ).length,
+    ).toBeGreaterThan(0);
     await user.clear(name);
     await user.type(name, "wheel");
     await user.tab();
-    // The reserved names wait for Continue.
+    // The reserved names wait for the primary.
     expect(screen.queryByText(/keeps for itself/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await press(user);
     expect(
-      await screen.findByText(/wheel.? is a name the NAS keeps for itself/),
-    ).toBeInTheDocument();
+      (await screen.findAllByText(/wheel.? is a name the NAS keeps for itself/))
+        .length,
+    ).toBeGreaterThan(0);
+    // The error summary takes focus; its line moves it to the name.
+    const alert = screen.getByRole("alert");
+    expect(alert).toHaveFocus();
+    expect(alert).toHaveTextContent("There is 1 thing to fix.");
+    await user.click(within(alert).getByRole("button"));
     expect(name).toHaveFocus();
-    expect(screen.getByText("1 thing to fix")).toBeInTheDocument();
     await user.clear(name);
     await user.type(name, "family");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await press(user);
     expect(
-      await screen.findByText(/There is already a group called .?family/),
-    ).toBeInTheDocument();
+      (await screen.findAllByText(/There is already a group called .?family/))
+        .length,
+    ).toBeGreaterThan(0);
     await user.clear(name);
     await user.type(name, "robin");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await press(user);
     expect(
-      await screen.findByText(/There is already a person called .?robin/),
-    ).toBeInTheDocument();
+      (await screen.findAllByText(/There is already a person called .?robin/))
+        .length,
+    ).toBeGreaterThan(0);
     expect(callNames()).not.toContain("UserMgmt.setGroup");
   });
 
   it("refuses a description with a colon", async () => {
     const { user } = await flow();
     await fill(user, "friends", "a: b");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await press(user);
     expect(
-      await screen.findByText(
-        "A description cannot contain a colon or a line break.",
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: /^Description/ })).toHaveFocus();
-  });
-
-  it("Change choices keeps every choice", async () => {
-    const { user } = await flow();
-    await fill(user, "friends", "Pals");
-    await tick(user, "alex");
-    await toSummary(user, "friends");
-    await user.click(screen.getByRole("button", { name: "Change choices" }));
-    expect(await nameField()).toHaveValue("friends");
-    expect(screen.getByRole("textbox", { name: /^Description/ })).toHaveValue(
-      "Pals",
+      (
+        await screen.findAllByText(
+          "A description cannot contain a colon or a line break.",
+        )
+      ).length,
+    ).toBeGreaterThan(0);
+    await user.click(within(screen.getByRole("alert")).getByRole("button"));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("textbox", { name: /^Description/ }),
+      ).toHaveFocus(),
     );
-    expect(screen.getByRole("checkbox", { name: /alex/ })).toBeChecked();
+    expect(callNames()).not.toContain("UserMgmt.setGroup");
   });
 
   it("does not start while other changes are pending (R1)", async () => {
@@ -246,8 +246,7 @@ describe("Add a group", () => {
   it("stops at step 1 when someone took the name, and writes nothing", async () => {
     const { user } = await flow("usersAddFailsCheck");
     await fill(user, "friends");
-    await toSummary(user, "friends");
-    await confirm(user);
+    await press(user);
     expect(
       await screen.findByText(
         /There is now (a group|an account) called/,
@@ -266,8 +265,7 @@ describe("Add a group", () => {
       userMgmtGetGroup: { status: 500, message: "Something else." },
     });
     await fill(user, "friends");
-    await toSummary(user, "friends");
-    await confirm(user);
+    await press(user);
     expect(
       await screen.findByText(
         "Could not check whether the name is free.",
@@ -282,8 +280,8 @@ describe("Add a group", () => {
   it("says when the group was not added, with Try again and Change choices", async () => {
     const { user } = await flow("usersAddFailsNotAdded");
     await fill(user, "friends");
-    await toSummary(user, "friends");
-    await confirm(user);
+    await tick(user, "alex");
+    await press(user);
     expect(
       await screen.findByText(/friends.? was not added\./, {}, LONG),
     ).toBeInTheDocument();
@@ -291,7 +289,12 @@ describe("Add a group", () => {
     expect(
       screen.getByRole("button", { name: "Change choices" }),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await user.click(screen.getByRole("button", { name: "Change choices" }));
+    // Change choices goes back to the answers, every one kept.
+    expect(await nameField()).toHaveValue("friends");
+    expect(screen.getByRole("switch", { name: /: .?alex.?$/ })).toBeChecked();
+    // The mock refuses every other group, so pressing again adds it.
+    await press(user);
     expect(
       await screen.findByText(/friends.? is ready\./, {}, LONG),
     ).toBeInTheDocument();
@@ -301,8 +304,7 @@ describe("Add a group", () => {
     const { user } = await flow("usersAddFailsPartly");
     await fill(user, "friends");
     await tick(user, "alex");
-    await toSummary(user, "friends");
-    await confirm(user);
+    await press(user);
     expect(
       await screen.findByText(
         /friends.? was added, but not everything was set up\./,
@@ -332,8 +334,7 @@ describe("Add a group", () => {
   it("says a cut request is not known, and Check again goes on", async () => {
     const { user } = await flow("usersAddFailsCut");
     await fill(user, "friends");
-    await toSummary(user, "friends");
-    await confirm(user);
+    await press(user);
     expect(
       await screen.findByText(
         /Could not tell whether “Add the group” finished\./,
@@ -364,7 +365,7 @@ describe("Add a group", () => {
   it("refuses the name add, which is this interface's own address (owner, P6)", async () => {
     const { user } = await flow();
     await fill(user, "add");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await press(user);
     expect(
       (
         await screen.findAllByText(
@@ -374,6 +375,7 @@ describe("Add a group", () => {
         )
       ).length,
     ).toBeGreaterThan(0);
-    expect(screen.queryByRole("button", { name: "Add group" })).toBeNull();
+    expect(callNames()).not.toContain("UserMgmt.setGroup");
+    expect(screen.queryByRole("list", { name: "Steps" })).toBeNull();
   });
 });

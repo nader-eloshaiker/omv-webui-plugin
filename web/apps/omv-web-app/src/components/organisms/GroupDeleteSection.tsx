@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Delete this group", last on its page (phase 5 users design 11.1, 11.2; 0.10; P10, P16): one neutral
-// button, "Delete {{group}}…" (the destructive form is only on the dialog's confirm button),
+// Delete, last on a group's page (redesign-users 6.4, 3.9; phase 5 users design 11.1, 11.2; 0.10; P10,
+// P16): one row, as a shared folder's ways to go: the bin on its plate, "Delete family", users 11's
+// sentence, and one neutral button, "Delete…" (heard as "Delete family…"; the destructive form is only
+// on the dialog's confirm button),
 // unavailable (aria-disabled, still focusable) with its reason beside it when a read it rests on
 // failed, an action on the group is running in this session, or someone has it as their main group
 // (set outside this interface: said with no link, P16). Pressing it opens the dialog, which reads
@@ -13,6 +15,7 @@ import {
   PageSection,
   ServerMessage,
 } from "@omv-webui/react-ui-components";
+import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
@@ -107,11 +110,13 @@ function Blocker({
 }
 
 export function GroupDeleteSection({
+  id,
   name,
   blockers,
   onRetry,
   onDone,
 }: {
+  id: string;
   name: string;
   /** From the page's reads (failing closed): the button is unavailable while any applies. */
   blockers: readonly GroupDeleteBlocker[];
@@ -188,39 +193,53 @@ export function GroupDeleteSection({
   };
 
   return (
-    <PageSection
-      heading={t("groupDelete.title")}
-      className="border-t border-border pt-6"
-    >
-      <p className="max-w-prose text-sm">
-        <Trans
-          i18nKey="groupDelete.intro"
-          components={{ group: <GroupNameText value={name} /> }}
-        />
-      </p>
-      <div className="flex flex-col items-start gap-pair">
-        <Button
-          ref={openRef}
-          variant="neutral"
-          disabled={blocked}
-          focusableWhenDisabled
-          aria-describedby={blocked ? reasonId : undefined}
-          onClick={blocked ? undefined : () => setOpen(true)}
+    <PageSection id={id} heading={t("group.page.delete.title")}>
+      <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
+        <span
+          aria-hidden="true"
+          className="grid size-9 place-items-center rounded-md bg-muted-strong text-warning-stroke"
         >
-          {t("groupDelete.open", { group: isolateName(name) })}
-        </Button>
-        {blocked ? (
-          <div id={reasonId} className="flex flex-col gap-2 text-sm">
-            {shown.map((b) => (
-              <Blocker
-                key={b.kind}
-                blocker={b}
-                group={name}
-                onRetry={onRetry}
-              />
-            ))}
-          </div>
-        ) : null}
+          <Trash2 className="size-5" />
+        </span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-semibold text-foreground">
+            {t("group.page.delete.row", { group: isolateName(name) })}
+          </span>
+          <p className="text-sm text-muted-foreground">
+            <Trans
+              i18nKey="groupDelete.intro"
+              components={{ group: <GroupNameText value={name} /> }}
+            />
+          </p>
+          {blocked ? (
+            <div
+              id={reasonId}
+              className="mt-1 flex flex-col gap-2 text-sm text-foreground"
+            >
+              {shown.map((b) => (
+                <Blocker
+                  key={b.kind}
+                  blocker={b}
+                  group={name}
+                  onRetry={onRetry}
+                />
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <div className="col-start-2 sm:col-start-3">
+          <Button
+            ref={openRef}
+            variant="neutral"
+            disabled={blocked}
+            focusableWhenDisabled
+            aria-label={t("groupDelete.open", { group: isolateName(name) })}
+            aria-describedby={blocked ? reasonId : undefined}
+            onClick={blocked ? undefined : () => setOpen(true)}
+          >
+            {t("group.page.delete.button")}
+          </Button>
+        </div>
       </div>
       <GroupDeleteDialog
         open={open}

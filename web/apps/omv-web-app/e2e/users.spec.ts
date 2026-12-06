@@ -155,47 +155,73 @@ test("adds a person to their result, and leaves no password on the page", async 
   ]) {
     await expect(field).toHaveAttribute("autocomplete", "new-password");
   }
-  await page.getByRole("button", { name: copy.addPerson.continue }).click();
+  // The rail says what pressing the button does; the press starts the run (redesign-users 4).
   await expect(
-    page.getByRole("heading", { name: named("Ready to add ", "alex") }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: copy.addPerson.confirm }).click();
+    page.getByRole("list", { name: copy.addShare.summaryLabel }),
+  ).toContainText(/Adds .?alex.?, who signs in as .?alex.?\./);
+  await page
+    .getByRole("button", { name: /^Add .?alex/ })
+    .first()
+    .click();
   await expect(
     page.getByText(named("", "alex", " is ready\\.")).first(),
   ).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByRole("link", { name: named("Open ", "alex") }),
+  ).toBeVisible();
   expect(calls).toContain("UserMgmt.setUser");
   await expect(page.locator("body")).not.toContainText(NEW_PASSWORD);
   const markup = await page.content();
   expect(markup).not.toContain(NEW_PASSWORD);
 });
 
-test("allows SSH after a confirmation in words", async ({ page, rpc }) => {
+test("saves SSH from the page's one save bar, after a confirmation in words", async ({
+  page,
+  rpc,
+}) => {
   const calls = await signInWith(page, rpc, "usersSome");
   await page.goto("/ui/usermgmt/users/sam");
-  const box = page.getByRole("checkbox", { name: copy.personCan.ssh });
-  await expect(box).toBeVisible();
-  await box.click();
-  await page
-    .getByRole("region", { name: named("What ", "sam", " can do") })
-    .or(
-      page.locator("section", {
-        has: page.getByRole("heading", {
-          name: named("What ", "sam", " can do"),
-        }),
-      }),
-    )
-    .first()
-    .getByRole("button", { name: copy.personCan.save, exact: true })
+  const ssh = page.getByRole("switch", { name: copy.personCan.ssh });
+  await expect(ssh).toBeEnabled();
+  await ssh.click();
+  const bar = page.getByRole("region", {
+    name: copy.sharedFolder.page.save.region,
+  });
+  await bar
+    .getByRole("button", {
+      name: copy.sharedFolder.page.save.save_one,
+      exact: true,
+    })
     .click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(copy.personCan.confirm.now);
+  // Nothing is written before the confirmation.
+  expect(calls).not.toContain("UserMgmt.setUser");
   await dialog
     .getByRole("button", { name: copy.personCan.confirm.save })
     .click();
   await expect(
-    page.getByText(named("", "sam", " may now sign in over SSH\\.")).first(),
+    page.getByText(named("", "sam", " saved\\.")).first(),
   ).toBeVisible({ timeout: 30_000 });
   expect(calls).toContain("UserMgmt.setUser");
+});
+
+test("the Users list's menu opens a person's page at the password", async ({
+  page,
+  rpc,
+}) => {
+  await signInWith(page, rpc, "usersSome");
+  await page.goto("/ui/usermgmt/users");
+  await page
+    .getByRole("button", { name: named("Actions for ", "sam") })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: copy.users.menu.password }).click();
+  await expect(
+    page.getByRole("button", { name: copy.password.open }),
+  ).toBeFocused();
+  // The address only chooses where focus goes: no dialog opens by itself (UI-4).
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("deletes a person only after their name is typed", async ({
@@ -222,61 +248,4 @@ test("deletes a person only after their name is typed", async ({
     page.getByRole("link", { name: copy.personDelete.toList }),
   ).toBeVisible({ timeout: 30_000 });
   expect(calls).toContain("UserMgmt.deleteUser");
-});
-
-test("adds a group, and deletes another after taking everyone out", async ({
-  page,
-  rpc,
-}) => {
-  const calls = await signInWith(page, rpc, "usersSome");
-  await page.goto("/ui/usermgmt/groups/add");
-  await page.getByRole("textbox", { name: /^Name/ }).fill("example-team");
-  await page.getByRole("button", { name: copy.addPerson.continue }).click();
-  await page.getByRole("button", { name: copy.addGroup.confirm }).click();
-  await expect(
-    page.getByText(named("", "example-team", " is ready\\.")).first(),
-  ).toBeVisible({ timeout: 30_000 });
-  expect(calls).toContain("UserMgmt.setGroup");
-
-  await page.goto("/ui/usermgmt/groups/kids");
-  await page
-    .getByRole("button", { name: named("Delete ", "kids", "…") })
-    .click();
-  const dialog = page.getByRole("alertdialog", {
-    name: named("Delete the group ", "kids", "\\?"),
-  });
-  await dialog.getByRole("button", { name: copy.groupDelete.confirm }).click();
-  await expect(
-    page.getByRole("link", { name: copy.groupDelete.toList }),
-  ).toBeVisible({ timeout: 30_000 });
-  expect(calls).toContain("UserMgmt.deleteGroup");
-});
-
-test("turns home folders on in a shared folder, and off again", async ({
-  page,
-  rpc,
-}) => {
-  const calls = await signInWith(page, rpc, "usersSome");
-  await page.goto("/ui/usermgmt/settings");
-  await expect(page.getByText(copy.homeFolders.state.off)).toBeVisible();
-  // A whole file system is never offered (P12, settled on the VM).
-  await expect(page.getByRole("radio", { name: /Archive/ })).toHaveCount(0);
-  await page.getByRole("radio", { name: /Homes/ }).click();
-  await page.getByRole("button", { name: copy.homeFolders.turnOn }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: copy.homeFolders.on.confirm })
-    .click();
-  await expect(
-    page.getByText(/^Each person has a private home folder in /),
-  ).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: copy.homeFolders.turnOff }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: copy.homeFolders.off.confirm })
-    .click();
-  await expect(page.getByText(copy.homeFolders.state.off)).toBeVisible({
-    timeout: 30_000,
-  });
-  expect(calls.filter((c) => c === "UserMgmt.setSettings")).toHaveLength(2);
 });

@@ -1,23 +1,28 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A person's page (phase 5 users design 2 to 5 and 7), for administrators: who is this, what can they
-// open, and can they control the NAS? `address` is the account name from the route, already checked
-// against OMV's pattern (null when it failed): a null address makes no call at all (UI-4). Otherwise
-// the page reads, in parallel, the whole-list reads of 2.1 and finds the row whose `name` matches
-// exactly; every later call uses that row's name, never the address. A built-in account is not in the
-// list, so it is not found here. A normal user gets the "only administrators" page, and nothing is
-// called first.
+// A person's page (redesign-users 3; phase 5 users design 2 to 5 and 7), for administrators: what can
+// they open, and can they control the NAS? `address` is the account name from the route, already
+// checked against OMV's pattern (null when it failed): a null address makes no call at all (UI-4).
+// Otherwise the page reads, in parallel, the whole-list reads of 2.1 and finds the row whose `name`
+// matches exactly; every later call uses that row's name, never the address. A built-in account is
+// not in the list, so it is not found here. A normal user gets the "only administrators" page, and
+// nothing is called first.
 //
-// The reader's unsaved work (the details being edited, what they can do, the groups ticked, the
-// access grid's choices) is held here: while it exists the page does not read again on window focus,
-// Refresh asks first, and leaving asks through the router's block (2.1, 2.7). A password typed in its
-// dialog is never part of that: closing the dialog clears it (0.7). After a deletion its result takes
-// the place of the page's content. The name is shown with its bidirectional controls as "�" in the
-// breadcrumb, the title and the document title (format/isolate.ts).
+// Composed as the shared folder's page: the header with the breadcrumb, the avatar and the name, the
+// answer, the access picture on its plate to the right at 1024px and wider, "Read at" with Refresh and
+// the jump links; "What to do now" when users 2.4 says so; What they can open, Groups, What they may
+// change, Password, Details and Delete. Every change on the page (folder rows, groups, the role, SSH,
+// the description and the email address) is one draft (personDraft), counted and saved by one save bar
+// (3.8): while it holds anything the page does not read again on window focus, Refresh asks first, and
+// leaving asks through the router's block. A change of role or SSH is confirmed first (users 3.5).
+// Password and Delete are dialogs outside the bar: a password typed in its dialog is never part of the
+// draft, and closing the dialog clears it (UI-6). The address's `#person-password` and
+// `#person-delete` (the Users list's row menu) move focus to that section's button; they never open
+// a dialog (UI-4). After a deletion its result takes the place of the page's content. The name is shown
+// with its bidirectional controls as "�" in the breadcrumb, the title and the document title.
 import type { UserAccount } from "@omv-webui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
-  Button,
   ConfirmDialog,
   EmptyState,
   FactListSkeleton,
@@ -27,15 +32,20 @@ import {
   PageSection,
   Skeleton,
 } from "@omv-webui/react-ui-components";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useRouterState,
+} from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
-import { useFormat } from "../../format/useFormat.ts";
 import { homeState } from "../../homeFolders/homeModel.ts";
+import { usePersonSaveFlow } from "../../hooks/usePersonSaveFlow.ts";
 import {
-  useShareFileSystems,
   useSharedFoldersAll,
+  useShareFileSystems,
   useSharesSystem,
   useSmbShares,
   useUserAccounts,
@@ -50,18 +60,49 @@ import {
 import { useSession } from "../../session/sessionContext.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
-import {
-  accessByAccount,
-  type FolderChoices,
-} from "../../users/accessByAccount.ts";
+import { accessByAccount } from "../../users/accessByAccount.ts";
 import {
   personDeleteOf,
   personDeletes,
   type DeleteStep,
 } from "../../users/deletePersonFlow.ts";
-import { personTodo, sshLineOf, type Powers } from "../../users/personPage.ts";
+import {
+  opensOf,
+  personFolders,
+  pictureRoutes,
+  type AccessState,
+} from "../../users/personAccess.ts";
+import {
+  draftDescription,
+  draftEmail,
+  draftGroups,
+  draftPowers,
+  EMPTY_PERSON_DRAFT,
+  personChanges,
+  storedOwn,
+  withAccess,
+  withDescription,
+  withEmail,
+  withGroups,
+  withPowers,
+  type GroupKnown,
+  type PersonBase,
+  type PersonDraft,
+} from "../../users/personDraft.ts";
+import {
+  PERSON_SECTIONS,
+  personTodo,
+  sshLineOf,
+  type GroupCheck,
+} from "../../users/personPage.ts";
 import { ADMIN_GROUP, SSH_GROUP } from "../../users/systemGroups.ts";
-import { selfReading, sshReading } from "../../users/userModel.ts";
+import {
+  isAdministrator,
+  mayUseSsh,
+  omvGroupsOf,
+  selfReading,
+  sshReading,
+} from "../../users/userModel.ts";
 import { warnedGroupsOf } from "../../users/usersList.ts";
 import {
   accountId,
@@ -73,17 +114,24 @@ import { PersonNameText } from "../atoms/PersonNameText.tsx";
 import { Slotted } from "../atoms/Slotted.tsx";
 import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { AccountAccessSection } from "../organisms/AccountAccessSection.tsx";
+import { PersonAccessSection } from "../organisms/PersonAccessSection.tsx";
 import type { PersonDeleteOutcome } from "../organisms/PersonDeleteDialog.tsx";
 import { PersonDeleteSection } from "../organisms/PersonDeleteSection.tsx";
+import { PersonDetails, type HomeFact } from "../organisms/PersonDetails.tsx";
 import { PersonGroupsSection } from "../organisms/PersonGroupsSection.tsx";
 import { PersonPasswordSection } from "../organisms/PersonPasswordSection.tsx";
 import { PersonPowersSection } from "../organisms/PersonPowersSection.tsx";
 import {
-  PersonSummaryCard,
-  type DetailsDraft,
-  type HomeFact,
-} from "../organisms/PersonSummaryCard.tsx";
+  PersonPowersDialog,
+  PersonSaveBar,
+} from "../organisms/PersonSaveBar.tsx";
+import {
+  PersonAnswer,
+  PersonAside,
+  PersonOnThisPage,
+  PersonSubtitle,
+  PersonTitle,
+} from "../organisms/PersonSummary.tsx";
 import { PersonTodoCard } from "../organisms/PersonTodoCard.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -234,25 +282,32 @@ function DeletedResult({ deleted }: { deleted: Deleted }) {
   );
 }
 
-interface Drafts {
-  details: DetailsDraft | null;
-  powers: Powers | null;
-  groups: string[] | null;
-  access: FolderChoices;
+const known = (check: GroupCheck): GroupKnown =>
+  check.kind === "ok" ? "ok" : check.kind === "missing" ? "missing" : "unknown";
+
+/** The sections the address's hash may name, and the control in each that takes focus. */
+const FOCUSED_BY_HASH: readonly string[] = [
+  PERSON_SECTIONS.password,
+  PERSON_SECTIONS.delete,
+];
+
+/**
+ * `#person-password` and `#person-delete` (the Users list's row menu): the section is scrolled to and
+ * its first button or link takes focus, once per hash. Nothing is opened (UI-4).
+ */
+function useFocusFromHash(ready: boolean) {
+  const hash = useRouterState({ select: (s) => s.location.hash });
+  const doneRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ready || !FOCUSED_BY_HASH.includes(hash) || doneRef.current === hash) {
+      return;
+    }
+    doneRef.current = hash;
+    const section = document.getElementById(hash);
+    section?.scrollIntoView?.({ block: "center" });
+    section?.querySelector<HTMLElement>("button, a[href]")?.focus();
+  }, [hash, ready]);
 }
-
-const NO_DRAFTS: Drafts = {
-  details: null,
-  powers: null,
-  groups: null,
-  access: {},
-};
-
-const holdsUnsaved = (d: Drafts) =>
-  d.details !== null ||
-  d.powers !== null ||
-  d.groups !== null ||
-  Object.keys(d.access).length > 0;
 
 function Found({
   address,
@@ -262,12 +317,12 @@ function Found({
   sessionName: string | null;
 }) {
   const { t } = useTranslation();
-  const [drafts, setDrafts] = useState<Drafts>(NO_DRAFTS);
+  const [draft, setDraft] = useState<PersonDraft>(EMPTY_PERSON_DRAFT);
   const [deleted, setDeleted] = useState<Deleted | null>(null);
   const lastRowRef = useRef<UserAccount | undefined>(undefined);
   useMemoryStore(personDeletes);
-  const unsaved = holdsUnsaved(drafts);
-  // While a section holds changes, nothing reads again on focus (2.1).
+  const unsaved = personHasChanges(draft);
+  // While the page holds changes, nothing reads again on focus (2.1).
   const people = useUserAccounts({ focus: !unsaved });
 
   if (deleted !== null) {
@@ -310,14 +365,22 @@ function Found({
       users={people.data.data}
       readAt={people.dataUpdatedAt}
       refreshing={people.isFetching}
-      refetchPeople={() => void people.refetch()}
+      refetchPeople={() => people.refetch().then(() => undefined)}
       sessionName={sessionName}
-      drafts={drafts}
-      onDraftsChange={setDrafts}
+      draft={draft}
+      setDraft={setDraft}
       onDeleted={setDeleted}
     />
   );
 }
+
+const personHasChanges = (d: PersonDraft) =>
+  Object.keys(d.access).length > 0 ||
+  d.groups !== null ||
+  d.admin !== null ||
+  d.ssh !== null ||
+  d.description !== null ||
+  d.email !== null;
 
 function Sections({
   person,
@@ -326,26 +389,25 @@ function Sections({
   refreshing,
   refetchPeople,
   sessionName,
-  drafts,
-  onDraftsChange,
+  draft,
+  setDraft,
   onDeleted,
 }: {
   person: UserAccount;
   users: readonly UserAccount[];
   readAt: number;
   refreshing: boolean;
-  refetchPeople: () => void;
+  refetchPeople: () => Promise<void>;
   sessionName: string | null;
-  drafts: Drafts;
-  onDraftsChange: (next: Drafts) => void;
+  draft: PersonDraft;
+  setDraft: React.Dispatch<React.SetStateAction<PersonDraft>>;
   onDeleted: (deleted: Deleted) => void;
 }) {
   const { t } = useTranslation();
-  const format = useFormat();
   const memory = useMemoryStore(usersSession);
-  const accessRef = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [askRefresh, setAskRefresh] = useState(false);
-  const unsaved = holdsUnsaved(drafts);
+  const unsaved = personHasChanges(draft);
   const focus = { focus: !unsaved };
   const groups = useUserGroups(focus);
   const folders = useSharedFoldersAll(focus);
@@ -357,34 +419,88 @@ function Sections({
   const system = useSharesSystem();
   const adminGroup = useGroupCheck(ADMIN_GROUP);
   const sshGroup = useGroupCheck(SSH_GROUP);
-  const pendingRead = system.pending;
 
   const name = person.name;
-  const pending = pendingRead ?? [];
+  const pending = system.pending ?? [];
   const self = selfReading(sessionName, name);
   const id = accountId("user", name);
-  const edit = (change: Partial<Drafts>) =>
-    onDraftsChange({ ...drafts, ...change });
+  const omvGroups = groups.data?.data;
 
-  const refreshAll = () => {
-    refetchPeople();
-    void groups.refetch();
-    void folders.refetch();
-    void shares.refetch();
-    void fileSystems.refetch();
-    void ssh.refetch();
-    void services.refetch();
-    void home.refetch();
+  const rows =
+    folders.data === undefined || omvGroups === undefined
+      ? undefined
+      : personFolders(
+          accessByAccount(
+            "user",
+            name,
+            folders.data.data,
+            users,
+            omvGroups,
+            shares.data?.data ?? [],
+          ),
+        );
+  const base: PersonBase = {
+    person,
+    groups: omvGroups === undefined ? [] : omvGroupsOf(person, omvGroups),
+    folders: rows ?? [],
+  };
+
+  const refreshAll = async () => {
+    await Promise.all([
+      refetchPeople(),
+      groups.refetch(),
+      folders.refetch(),
+      shares.refetch(),
+      fileSystems.refetch(),
+      ssh.refetch(),
+      services.refetch(),
+      home.refetch(),
+    ]);
+  };
+  const flow = usePersonSaveFlow({
+    base,
+    draft,
+    setDraft,
+    self,
+    adminGroup: known(adminGroup),
+    sshGroup: known(sshGroup),
+    omvGroups,
+    reread: refreshAll,
+  });
+  useFocusFromHash(true);
+
+  const changes = personChanges(base, draft);
+  const edit = (next: (d: PersonDraft) => PersonDraft) => {
+    if (flow.flow.kind !== "failed") {
+      flow.reset();
+    }
+    flow.clearNote();
+    setDraft(next);
   };
   const refresh = () => {
     if (unsaved) {
       setAskRefresh(true);
       return;
     }
-    refreshAll();
+    void refreshAll();
   };
-  // "Show the current details": read again; every section keeps the reader's changes.
-  const showCurrent = () => refreshAll();
+  // "Show the current details": read again; the reader's changes stay, on what is stored now.
+  const showCurrent = () => {
+    const refusal = flow.flow.kind === "refused" ? flow.flow.refusal : null;
+    if (refusal?.kind === "folderChanged") {
+      setDraft((d) => ({
+        ...d,
+        openedOn: {
+          ...d.openedOn,
+          ...Object.fromEntries(
+            refusal.folders.map((f) => [f.uuid, f.privileges]),
+          ),
+        },
+      }));
+    }
+    flow.reset();
+    void refreshAll();
+  };
 
   const sshService = services.data?.data.find((s) => s.name === "ssh");
   const reading = sshReading(person, {
@@ -392,18 +508,31 @@ function Sections({
     running: sshService?.running,
     pending: pending.includes("ssh"),
   });
-  const omvGroups = groups.data?.data;
-  const rows =
-    folders.data === undefined || omvGroups === undefined
-      ? undefined
-      : accessByAccount(
-          "user",
-          name,
-          folders.data.data,
-          users,
-          omvGroups,
-          shares.data?.data ?? [],
-        );
+  const sshLine = sshLineOf(
+    ssh.data,
+    ssh.isError,
+    (person.sshpubkeys ?? []).length,
+  );
+
+  const stored: AccessState = { choices: {}, groups: base.groups };
+  const now: AccessState = {
+    choices: draft.access,
+    groups: draftGroups(base, draft),
+  };
+  const storedOpens =
+    rows === undefined ? undefined : opensOf(rows, name, stored);
+  const readFailed =
+    rows === undefined && (folders.isError || groups.isError)
+      ? {
+          error: folders.isError ? folders.error : groups.error,
+          onRetry: () => {
+            void folders.refetch();
+            void groups.refetch();
+          },
+          retrying: folders.isFetching || groups.isFetching,
+        }
+      : null;
+
   const homeRead =
     home.data === undefined || folders.data === undefined
       ? undefined
@@ -425,7 +554,13 @@ function Sections({
     warnedGroups:
       omvGroups === undefined ? [] : warnedGroupsOf(person, omvGroups),
     ssh: reading,
-    rows,
+    opens:
+      storedOpens === undefined || rows === undefined
+        ? undefined
+        : {
+            folders: rows.length,
+            open: storedOpens.rw.length + storedOpens.ro.length,
+          },
     home: homeRead,
   });
   const unreadForDelete = folders.isError
@@ -436,29 +571,48 @@ function Sections({
         ? { error: home.error }
         : null;
 
+  const powers = draftPowers(base, draft);
+  const storedPowers = {
+    admin: isAdministrator(person),
+    ssh: mayUseSsh(person),
+  };
+  const accessPending = accountSectionPending(memory, id, "access", pending);
+  const problems = flow.flow.kind === "problems" ? flow.flow.problems : [];
+  const flagged = [
+    ...problems.flatMap((p) => (p.kind === "lastAccess" ? [p.uuid] : [])),
+    ...(flow.flow.kind === "refused" && flow.flow.refusal.kind === "lastAccess"
+      ? flow.flow.refusal.uuids
+      : []),
+  ];
+  const descriptionProblemKey =
+    problems.find((p) => p.kind === "description")?.key ?? null;
+  const folderName = (uuid: string) =>
+    rows?.find((f) => f.folder.uuid === uuid)?.folder.name ?? uuid;
+
   return (
-    <Page aria-busy={refreshing || undefined}>
+    <Page aria-busy={refreshing || undefined} className="pb-section">
       <PageHeader
         before={<Crumbs current={name} />}
         title={
           <PageTitle
             documentTitle={t("person.docTitle", { name: inertBidi(name) })}
           >
-            <bdi dir="auto" className="[overflow-wrap:anywhere]">
-              {inertBidi(name)}
-            </bdi>
+            <PersonTitle name={name} />
           </PageTitle>
         }
-        subtitle={
-          <p>
-            {(person.comment ?? "") === "" ? (
-              t("person.subtitleNone")
-            ) : (
-              <bdi dir="auto" className="[overflow-wrap:anywhere]">
-                {inertBidi(person.comment ?? "")}
-              </bdi>
-            )}
-          </p>
+        subtitle={<PersonSubtitle person={person} />}
+        aside={
+          <PersonAside
+            name={name}
+            admin={powers.admin}
+            ssh={powers.ssh}
+            adminPending={changes.admin !== null}
+            sshPending={changes.ssh !== null}
+            routes={
+              rows === undefined ? [] : pictureRoutes(rows, name, now, stored)
+            }
+            routesRead={rows !== undefined}
+          />
         }
       >
         {self === "self" ? (
@@ -469,105 +623,154 @@ function Sections({
             </Link>
           </p>
         ) : null}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p
-            role="status"
-            className="text-xs text-muted-foreground tabular-nums"
-          >
-            {readAt === 0 || refreshing
-              ? ""
-              : t("sharedFolder.readAt", { time: format.clock(readAt) })}
-          </p>
-          <Button
-            variant="neutral"
-            size="sm"
-            loading={refreshing}
-            onClick={refresh}
-          >
-            {t("sharedFolders.refresh")}
-          </Button>
-        </div>
-
-        {todo === null ? null : (
-          <PersonTodoCard
-            todo={todo}
-            name={name}
-            onChooseFolders={() => accessRef.current?.focus()}
-          />
-        )}
-
-        <PersonSummaryCard
-          person={person}
-          home={homeFact}
-          emailPending={accountSectionPending(memory, id, "email", pending)}
-          draft={drafts.details}
-          onDraftChange={(details) => edit({ details })}
-          onShowCurrent={showCurrent}
+        <PersonAnswer
+          name={name}
+          opens={readFailed === null ? storedOpens : null}
+          admin={storedPowers.admin}
+          ssh={storedPowers.ssh}
+          pending={accessPending}
+          readAt={readAt}
+          onRefresh={refresh}
+          refreshing={refreshing}
         />
+        <PersonOnThisPage name={name} />
       </PageHeader>
 
-      <PersonPowersSection
-        person={person}
-        users={users}
-        groups={omvGroups}
-        self={self}
-        adminGroup={adminGroup}
-        sshGroup={sshGroup}
-        sshLine={sshLineOf(
-          ssh.data,
-          ssh.isError,
-          (person.sshpubkeys ?? []).length,
-        )}
-        draft={drafts.powers}
-        onDraftChange={(powers) => edit({ powers })}
-        onSaved={() => undefined}
-        onShowCurrent={showCurrent}
+      {todo === null ? null : (
+        <PersonTodoCard
+          todo={todo}
+          name={name}
+          onChooseFolders={() => {
+            const list = listRef.current;
+            list?.scrollIntoView?.({ block: "center" });
+            (
+              list?.querySelector<HTMLElement>("[role=radio][tabindex='0']") ??
+              list?.querySelector<HTMLElement>("[role=radio], button") ??
+              list
+            )?.focus();
+          }}
+        />
+      )}
+
+      <PersonAccessSection
+        id={PERSON_SECTIONS.open}
+        name={name}
+        folders={rows}
+        failed={readFailed}
+        fileSystems={fileSystems.data?.data}
+        state={now}
+        initialOf={(f) => storedOwn(f, name)}
+        onChange={(uuid, value) =>
+          edit((d) => withAccess(base, d, uuid, value))
+        }
+        onChangeMany={(uuids, value) =>
+          edit((d) =>
+            uuids.reduce((acc, uuid) => withAccess(base, acc, uuid, value), d),
+          )
+        }
+        flagged={flagged}
+        pending={accessPending}
+        saving={flow.running}
+        listRef={listRef}
       />
 
       <PersonGroupsSection
-        person={person}
+        id={PERSON_SECTIONS.groups}
+        name={name}
         groups={{
           data: omvGroups,
           failed: groups.isError && groups.data === undefined,
           error: groups.error,
           retry: () => void groups.refetch(),
         }}
-        draft={drafts.groups}
-        onDraftChange={(next) => edit({ groups: next })}
-        onSaved={() => void folders.refetch()}
-        onShowCurrent={showCurrent}
+        folders={rows}
+        value={now.groups}
+        initialValue={base.groups}
+        onChange={(next) => edit((d) => withGroups(base, d, next))}
+        saving={flow.running}
       />
 
-      <AccountAccessSection
-        kind="user"
-        name={name}
-        mode="save"
-        sectionId="person-access"
-        headingRef={accessRef}
-        choices={drafts.access}
-        onChoicesChange={(access) => edit({ access })}
+      <PersonPowersSection
+        id={PERSON_SECTIONS.powers}
+        person={person}
+        groups={omvGroups}
+        self={self}
+        adminGroup={adminGroup}
+        sshGroup={sshGroup}
+        sshLine={sshLine}
+        admin={powers.admin}
+        ssh={powers.ssh}
+        initial={storedPowers}
+        onChange={(next) => edit((d) => withPowers(base, d, next))}
+        saving={flow.running}
       />
 
       <PersonPasswordSection
+        id={PERSON_SECTIONS.password}
         person={person}
         self={self}
-        onShowCurrent={showCurrent}
+        onShowCurrent={() => void refreshAll()}
+      />
+
+      <PersonDetails
+        id={PERSON_SECTIONS.details}
+        person={person}
+        home={homeFact}
+        description={draftDescription(base, draft)}
+        email={draftEmail(base, draft)}
+        onDescriptionChange={(value) =>
+          edit((d) => withDescription(base, d, value))
+        }
+        onEmailChange={(value) => edit((d) => withEmail(base, d, value))}
+        descriptionChanged={changes.description}
+        emailChanged={changes.email}
+        problems={{
+          description: descriptionProblemKey,
+          email: problems.some((p) => p.kind === "email"),
+        }}
+        emailPending={accountSectionPending(memory, id, "email", pending)}
+        saving={flow.running}
       />
 
       <PersonDeleteSection
+        id={PERSON_SECTIONS.delete}
         person={person}
         self={self}
         unread={unreadForDelete}
-        onRetry={refreshAll}
-        onShowCurrent={showCurrent}
+        onRetry={() => void refreshAll()}
+        onShowCurrent={() => void refreshAll()}
         onDone={(outcome: PersonDeleteOutcome, at?: DeleteStep) => {
           if (outcome === "unknown") {
-            refreshAll();
+            void refreshAll();
             return;
           }
-          onDraftsChange(NO_DRAFTS);
+          setDraft(EMPTY_PERSON_DRAFT);
           onDeleted({ name, stoppedAt: at });
         }}
+      />
+
+      <PersonSaveBar
+        name={name}
+        changes={changes}
+        flow={flow.flow}
+        savedNote={flow.savedNote}
+        folderName={folderName}
+        onSave={flow.save}
+        onDiscard={() => {
+          flow.reset();
+          setDraft(EMPTY_PERSON_DRAFT);
+        }}
+        onShowCurrent={showCurrent}
+      />
+
+      <PersonPowersDialog
+        open={flow.flow.kind === "confirm"}
+        name={name}
+        changes={changes}
+        users={users}
+        sshLine={sshLine}
+        onCancel={flow.reset}
+        onConfirm={flow.confirm}
       />
 
       <ConfirmDialog
@@ -579,8 +782,9 @@ function Sections({
         confirmLabel={t("sharedFolder.unsaved.refresh")}
         onConfirm={() => {
           setAskRefresh(false);
-          onDraftsChange(NO_DRAFTS);
-          refreshAll();
+          flow.reset();
+          setDraft(EMPTY_PERSON_DRAFT);
+          void refreshAll();
         }}
       />
 

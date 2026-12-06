@@ -1,40 +1,60 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a person": the decisions in one form and the one summary (phase 5 users design 6.1 to 6.3,
-// 6.7, 6.8; Flow B; P6, P7, P8; Q5). The reads the rules need come first; when the people, the groups
-// or the shared folders cannot be read nothing is offered (fail closed), and the other reads only take
-// away what they feed (the SSH line, the home-folder line, the Sharing column, the two privilege
-// checkboxes). The form: the name (0.6), the password typed twice (0.7), the email address, the
-// description, the groups (nothing ticked), the shared folders (every row at No access, A5) and the two
-// privilege choices (unticked). Continue checks every field in order, moves focus to the first problem
-// and announces how many there are. The summary has no typed confirmation: nothing is erased (UI-8).
+// "Add a person" (redesign-users 4; phase 5 users design 6.1 to 6.3, 6.7, 6.8; Flow B; P6, P7, P8;
+// Q5): the questions on the left (AddPersonQuestions), the rail on the right with the access picture
+// of the person as the answers make them, what pressing the button does, and the button. The reads the
+// rules need come first; when the people, the groups or the shared folders cannot be read nothing is
+// offered (fail closed), and the other reads only take away what they feed (the SSH line, the home
+// folder sentence, the Sharing marks, the SSH and administrator choices).
 //
-// The password lives only in this form's state, while it is typed and while the summary is open; it
-// is handed to the run when the reader confirms, and cleared here at once. Going back from the summary
-// ("Change choices") clears it, so the form asks for it again. It is never in the draft, the summary,
-// an announcement or storage (0.7, UI-6).
+// The press checks every field (0.6, 0.7) and, when one is refused, the error summary takes focus and
+// names each problem. With none it starts the run at once: the rail's summary is the summary, so there
+// is no second page to confirm on. The summary has no typed confirmation: nothing is erased (UI-8).
+//
+// The password lives only in this form's state while it is typed; it is handed to the run as it starts
+// and cleared here at once, and it goes when the form is left. It is never in the draft, the summary,
+// the run, an announcement or storage (0.7, UI-6). Nothing that gives access or power is preselected.
 import type {
+  ConfiguredFilesystem,
   HomeFolderSettings,
   SharedFolder,
+  SmbShareRow,
   UserAccount,
   UserGroup,
 } from "@omv-webui/react-api-omv/generated";
 import {
-  Button,
-  Field,
-  FieldControl,
-  FieldError,
-  FieldHint,
-  FieldLabel,
-  JobSummary,
-  NewPasswordFields,
-  type JobSummaryItem,
+  ActionBar,
+  ConsequenceList,
+  ErrorSummary,
+  FormLayout,
+  FormReviewSheet,
+  useFormLayoutWide,
+  type AccessPictureRoute,
 } from "@omv-webui/react-ui-components";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  FolderOpen,
+  House,
+  Info,
+  ShieldUser,
+  SquareTerminal,
+  UserPlus,
+  Users,
+} from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { useFsApi } from "../../hooks/useFsApi.ts";
 import {
   useSharedFoldersAll,
+  useShareFileSystems,
+  useSmbShares,
   useUserAccounts,
   useUserGroups,
 } from "../../hooks/useSharesReads.ts";
@@ -44,14 +64,12 @@ import {
   useHomeSettings,
   useSshSettings,
 } from "../../hooks/useUsersReads.ts";
-import {
-  accessByAccount,
-  folderValue,
-  personLine,
-  type FolderChoices,
-} from "../../users/accessByAccount.ts";
+import { useMemoryStore } from "../../shell/memoryStore.ts";
+import { accessByAccount } from "../../users/accessByAccount.ts";
 import {
   addPersonStore,
+  clearAddPerson,
+  clearAddPersonDraft,
   passwordProblem,
   saveAddPersonDraft,
   startAddPerson,
@@ -60,17 +78,33 @@ import {
 } from "../../users/addPersonFlow.ts";
 import { encryptedConnection } from "../../users/connection.ts";
 import { descriptionProblem, newNameProblem } from "../../users/nameRules.ts";
+import {
+  decideFolder,
+  listWords,
+  opensOf,
+  personFolders,
+  pictureRoutes,
+  type AccessState,
+  type PersonFolder,
+} from "../../users/personAccess.ts";
 import { emailProblem, sshLineOf } from "../../users/personPage.ts";
 import { ADMIN_GROUP, SSH_GROUP } from "../../users/systemGroups.ts";
 import { byName } from "../../users/usersList.ts";
-import { FolderNameText } from "../atoms/FolderNameText.tsx";
-import { IdentifierText } from "../atoms/IdentifierText.tsx";
-import { PersonNameText } from "../atoms/PersonNameText.tsx";
+import { Slotted } from "../atoms/Slotted.tsx";
 import { PasswordHttpNotice } from "../molecules/PasswordHttpNotice.tsx";
-import { PersonGroupPicker } from "../molecules/PersonGroupPicker.tsx";
-import { PersonPowerFields } from "../molecules/PersonPowerFields.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { AccountAccessSection } from "./AccountAccessSection.tsx";
+import {
+  AddPersonQuestions,
+  type AddPersonField,
+  type MoreOpen,
+} from "./AddPersonQuestions.tsx";
+import { AddPersonRun } from "./AddPersonRun.tsx";
+import { PersonAside } from "./PersonSummary.tsx";
+
+const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" } as const;
+const ICON_16 = "size-4";
+/** The row key while no name is typed: no OMV name has a space, so it matches no stored entry. */
+const NO_NAME = " new person";
 
 /** The reads of 6.1; the first three are needed, the rest only feed what they show. */
 export function AddPersonDecisions() {
@@ -78,6 +112,8 @@ export function AddPersonDecisions() {
   const users = useUserAccounts();
   const groups = useUserGroups();
   const folders = useSharedFoldersAll();
+  const shares = useSmbShares();
+  const fileSystems = useShareFileSystems();
   const ssh = useSshSettings();
   const home = useHomeSettings();
 
@@ -89,7 +125,7 @@ export function AddPersonDecisions() {
   const failed = needed.find((r) => r.q.isError && r.q.data === undefined);
   if (failed !== undefined) {
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex max-w-160 flex-col gap-2">
         <p className="font-medium">{t("addPerson.readsFailed")}</p>
         <ReadFailed
           error={failed.q.error}
@@ -123,13 +159,13 @@ export function AddPersonDecisions() {
       users={users.data.data}
       groups={groups.data.data}
       folders={folders.data.data}
+      shares={shares.data?.data ?? []}
+      fileSystems={fileSystems.data?.data}
       ssh={{ data: ssh.data, failed: ssh.isError }}
       home={home.data}
     />
   );
 }
-
-type Problem = "name" | "password" | "again" | "email" | "comment";
 
 const newDraft = (): AddPersonDraft => ({
   name: "",
@@ -141,16 +177,77 @@ const newDraft = (): AddPersonDraft => ({
   access: {},
 });
 
+const closedMore = (): MoreOpen => ({ email: false, ssh: false });
+
+/** A plain part of a sentence, or one shown in bold: its text, and how it is drawn. */
+interface Part {
+  text: string;
+  node?: ReactNode;
+}
+
+const sentence = <K extends string>(
+  build: (values: Record<K, string>) => string,
+  parts: Record<K, Part>,
+): { words: string; content: ReactNode } => {
+  const entries = Object.entries(parts) as [K, Part][];
+  const plain = Object.fromEntries(
+    entries.map(([k, v]) => [k, v.text]),
+  ) as Record<K, string>;
+  const nodes = Object.fromEntries(
+    entries.map(([k, v]) => [k, v.node ?? v.text]),
+  ) as Record<K, ReactNode>;
+  return {
+    words: build(plain),
+    content: <Slotted sentence={build} values={nodes} />,
+  };
+};
+
+const bold = (text: string): Part => ({ text, node: <strong>{text}</strong> });
+const plain = (text: string): Part => ({ text });
+
+/**
+ * The folder rows for a name that is not stored yet: the person's own stored entries are left out, so
+ * a name that is taken (a refusal the press shows) never shows another account's access as theirs.
+ */
+function newPersonFolders(
+  key: string,
+  folders: readonly SharedFolder[],
+  users: readonly UserAccount[],
+  groups: readonly UserGroup[],
+  shares: readonly SmbShareRow[],
+): PersonFolder[] {
+  return personFolders(
+    accessByAccount(
+      "user",
+      key,
+      folders,
+      [...users.filter((u) => u.name !== key), { name: key, groups: [] }],
+      groups,
+      shares,
+    ),
+  ).map((f) => ({
+    ...f,
+    stored: {
+      own: new Map([...f.stored.own].filter(([n]) => n !== key)),
+      viaGroup: f.stored.viaGroup,
+    },
+  }));
+}
+
 function AddPersonForm({
   users,
   groups,
   folders,
+  shares,
+  fileSystems,
   ssh,
   home,
 }: {
   users: readonly UserAccount[];
   groups: readonly UserGroup[];
   folders: readonly SharedFolder[];
+  shares: readonly SmbShareRow[];
+  fileSystems: readonly ConfiguredFilesystem[] | undefined;
   ssh: {
     data:
       | {
@@ -164,48 +261,63 @@ function AddPersonForm({
   home: HomeFolderSettings | undefined;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const usersApi = useUsersApi();
   const fsApi = useFsApi();
   const adminGroup = useGroupCheck(ADMIN_GROUP);
   const sshGroup = useGroupCheck(SSH_GROUP);
+  const { run } = useMemoryStore(addPersonStore);
   const notice = encryptedConnection() ? undefined : <PasswordHttpNotice />;
-  const summaryOf = useAddPersonSummary();
   const [draft, setDraft] = useState<AddPersonDraft>(
     () => addPersonStore.getState().draft ?? newDraft(),
   );
-  // The password, only here, only while typed and while the summary is open (0.7).
+  // The password, only here and only while typed (0.7, UI-6).
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
-  const [stage, setStage] = useState<"form" | "summary">("form");
-  const [fixed, setFixed] = useState<AddPersonChoices | null>(null);
-  const [submitted, setSubmitted] = useState(false);
-  const [nameTouched, setNameTouched] = useState(false);
-  const [againTouched, setAgainTouched] = useState(false);
-  const [count, setCount] = useState("");
-  const summaryRef = useRef<HTMLHeadingElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [review, setReview] = useState(false);
+  const [more, setMore] = useState<MoreOpen>(closedMore);
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const wide = useFormLayoutWide(layoutRef);
   const nameRef = useRef<HTMLInputElement>(null);
+  const commentRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const againRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const commentRef = useRef<HTMLInputElement>(null);
-  const groupsId = useId();
+  const foldersRef = useRef<HTMLDivElement>(null);
+  const refs = {
+    name: nameRef,
+    comment: commentRef,
+    email: emailRef,
+    password: passwordRef,
+    again: againRef,
+  };
+  const railHeadingId = useId();
 
+  // The form opens at its first question; a run shown again keeps focus where the rail puts it.
   useEffect(() => {
-    if (stage === "summary") {
-      summaryRef.current?.focus();
+    if (addPersonStore.getState().run === null) {
+      nameRef.current?.focus();
     }
-  }, [stage]);
+  }, []);
 
-  const edit = (change: Partial<AddPersonDraft>) =>
-    setDraft((d) => ({ ...d, ...change }));
-  const name = draft.name;
+  // While a run lasts, the questions show what it was started with, read only.
+  const shown: AddPersonDraft = run === null ? draft : run.choices;
+  const name = shown.name;
+  const key = name === "" ? NO_NAME : name;
+  const rows = useMemo(
+    () => newPersonFolders(key, folders, users, groups, shares),
+    [key, folders, users, groups, shares],
+  );
+  const state: AccessState = { choices: shown.access, groups: shown.groups };
   const homeFolder =
     home?.enable === true
       ? (folders.find((f) => f.uuid === home.sharedfolderref) ?? null)
       : null;
 
-  // The name (0.6): on blur the length and characters, on Continue the reserved names and the lists.
-  const nameIssue = (withAll: boolean): string | null => {
+  // The name (0.6): its length and characters as it is typed; the reserved names and the lists too
+  // after a press.
+  const nameIssue = (withAll: boolean): string | undefined => {
     const problem = newNameProblem(name, "person", withAll);
     if (problem !== null) {
       return problem.key === "reserved" || problem.key === "reservedHere"
@@ -218,409 +330,391 @@ function AddPersonForm({
     if (withAll && groups.some((g) => g.name === name)) {
       return t("addPerson.name.takenGroup", { name: isolateName(name) });
     }
-    return null;
-  };
-  const nameError = submitted
-    ? nameIssue(true)
-    : nameTouched
-      ? nameIssue(false)
-      : null;
-  const passwordIssue = passwordProblem(password, again);
-  const commentIssue = descriptionProblem(draft.comment);
-  const emailIssue = emailProblem(draft.email.trim());
-  const problems: Problem[] = [
-    ...(nameIssue(true) !== null ? (["name"] as const) : []),
-    ...(passwordIssue === "empty" || passwordIssue === "lineBreak"
-      ? (["password"] as const)
-      : []),
-    ...(passwordIssue === "mismatch" ? (["again"] as const) : []),
-    ...(emailIssue ? (["email"] as const) : []),
-    ...(commentIssue !== null ? (["comment"] as const) : []),
-  ];
-  const shows = (p: Problem) => submitted && problems.includes(p);
-
-  const focusProblem = (p: Problem) => {
-    const ref = {
-      name: nameRef,
-      password: passwordRef,
-      again: againRef,
-      email: emailRef,
-      comment: commentRef,
-    }[p];
-    ref.current?.focus();
+    return undefined;
   };
 
-  const onContinue = () => {
-    setSubmitted(true);
-    const first = problems[0];
-    if (first !== undefined) {
-      setCount(t("addPerson.check.count", { count: problems.length }));
-      focusProblem(first);
-      return;
+  /** Every refusal, in the order of the form. */
+  const found = (): { id: AddPersonField; message: string }[] => {
+    const out: { id: AddPersonField; message: string }[] = [];
+    const nameWords = nameIssue(true);
+    if (nameWords !== undefined) {
+      out.push({ id: "name", message: nameWords });
     }
-    setCount("");
-    const clean: AddPersonDraft = { ...draft, email: draft.email.trim() };
-    saveAddPersonDraft(clean);
-    setFixed({
-      ...clean,
-      folderNames: Object.fromEntries(folders.map((f) => [f.uuid, f.name])),
-      homeFolder: homeFolder?.name ?? null,
-    });
-    setStage("summary");
+    const comment = descriptionProblem(draft.comment);
+    if (comment !== null) {
+      out.push({
+        id: "comment",
+        message:
+          comment.key === "tooLong"
+            ? t("person.details.descriptionTooLong")
+            : t("person.details.descriptionChars"),
+      });
+    }
+    if (emailProblem(draft.email.trim())) {
+      out.push({ id: "email", message: t("person.details.emailInvalid") });
+    }
+    const typed = passwordProblem(password, again);
+    if (typed === "empty") {
+      out.push({ id: "password", message: t("addPerson.password.empty") });
+    } else if (typed === "lineBreak") {
+      out.push({ id: "password", message: t("password.lineBreak") });
+    } else if (typed === "mismatch") {
+      out.push({ id: "again", message: t("password.mismatch") });
+    }
+    return out;
   };
-
-  const back = () => {
-    // Going back clears the passwords: the form asks for them again (6.3).
-    setPassword("");
-    setAgain("");
-    setAgainTouched(false);
-    setSubmitted(false);
-    setStage("form");
-  };
-
-  if (stage === "summary" && fixed !== null) {
-    return (
-      <JobSummary
-        title={t("addPerson.sum.title", { name: isolateName(fixed.name) })}
-        titleLevel={3}
-        titleRef={summaryRef}
-        items={summaryOf(fixed, folders, users, groups, ssh)}
-        confirmLabel={t("addPerson.confirm")}
-        backLabel={t("addPerson.changeChoices")}
-        onBack={back}
-        onConfirm={() => {
-          const typed = password;
-          setPassword("");
-          setAgain("");
-          startAddPerson(
-            {
-              users: usersApi,
-              apply: fsApi.apply,
-            },
-            { apply: t("addPerson.task.apply", { name: fixed.name }) },
-            fixed,
-            typed,
-          );
-        }}
-      />
-    );
+  const problems = attempt > 0 && run === null ? found() : [];
+  const errors: Partial<Record<AddPersonField, string>> = Object.fromEntries(
+    problems.map((p) => [p.id, p.message]),
+  );
+  if (errors.name === undefined && run === null && name !== "") {
+    const live = nameIssue(false);
+    if (live !== undefined) {
+      errors.name = live;
+    }
   }
 
-  const shownName = name === "" ? t("addPerson.thisPerson") : name;
-  return (
-    <div className="flex flex-col gap-5">
-      <Field
-        invalid={nameError === null ? undefined : true}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("addPerson.name.label")}</FieldLabel>
-        <FieldControl
-          ref={nameRef}
-          autoComplete="off"
-          spellCheck={false}
-          autoCapitalize="none"
-          required
-          placeholder={t("addPerson.name.placeholder")}
-          value={name}
-          onChange={(event) => edit({ name: event.target.value })}
-          onBlur={() => setNameTouched(name !== "")}
-        />
-        <FieldHint>
-          {name === "" ? (
-            t("addPerson.name.hintEmpty")
-          ) : (
-            <span>{t("addPerson.name.hint", { name: isolateName(name) })}</span>
-          )}
-        </FieldHint>
-        {nameError === null ? null : <FieldError match>{nameError}</FieldError>}
-      </Field>
+  const primary =
+    name.trim() === ""
+      ? t("addPerson.confirm")
+      : t("addPersonForm.add", { name: inertBidi(name) });
 
-      <NewPasswordFields
-        className="max-w-[40rem]"
-        password={{
-          label: t("addPerson.password.label"),
-          hint: t("addPerson.password.hint"),
-          error: shows("password")
-            ? passwordIssue === "lineBreak"
-              ? t("password.lineBreak")
-              : t("addPerson.password.empty")
-            : undefined,
-          value: password,
-          onValueChange: setPassword,
-          inputRef: passwordRef,
-        }}
-        confirmation={{
-          label: t("addPerson.password.again"),
-          error:
-            (shows("again") || againTouched) && passwordIssue === "mismatch"
-              ? t("password.mismatch")
-              : undefined,
-          value: again,
-          onValueChange: setAgain,
-          onBlur: () => setAgainTouched(again !== ""),
-          inputRef: againRef,
-        }}
-        revealLabels={{ show: t("password.show"), hide: t("password.hide") }}
-        notice={notice}
-      />
+  // ---- What pressing the button does (redesign-users 4) ----------------------------------------
+  const items = (() => {
+    const out: {
+      id: string;
+      words: string;
+      content?: ReactNode;
+      tone?: "default" | "warning";
+      icon?: ReactNode;
+    }[] = [];
+    const shownName = inertBidi(name);
+    const comment = inertBidi(shown.comment.trim());
+    out.push({
+      id: "adds",
+      icon: <UserPlus aria-hidden="true" className={ICON_16} />,
+      ...(name === ""
+        ? { words: t("addPersonForm.sum.addsNoName") }
+        : sentence((v) => t("addPersonForm.sum.adds", v), {
+            who: bold(comment === "" ? shownName : comment),
+            name: bold(shownName),
+          })),
+    });
 
-      <Field
-        invalid={shows("email") ? true : undefined}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("person.details.email")}</FieldLabel>
-        <FieldControl
-          ref={emailRef}
-          type="email"
-          autoComplete="off"
-          spellCheck={false}
-          value={draft.email}
-          onChange={(event) => edit({ email: event.target.value })}
-        />
-        <FieldHint>{t("users.term.email")}</FieldHint>
-        {shows("email") ? (
-          <FieldError match>{t("person.details.emailInvalid")}</FieldError>
-        ) : null}
-      </Field>
-
-      <Field
-        invalid={shows("comment") ? true : undefined}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("person.details.description")}</FieldLabel>
-        <FieldControl
-          ref={commentRef}
-          autoComplete="off"
-          dir="auto"
-          value={draft.comment}
-          onChange={(event) => edit({ comment: event.target.value })}
-        />
-        <FieldHint>{t("person.details.descriptionHint")}</FieldHint>
-        {shows("comment") && commentIssue !== null ? (
-          <FieldError match>
-            {commentIssue.key === "tooLong"
-              ? t("person.details.descriptionTooLong")
-              : t("person.details.descriptionChars")}
-          </FieldError>
-        ) : null}
-      </Field>
-
-      <section aria-labelledby={groupsId} className="flex flex-col gap-2">
-        <h3 id={groupsId} className="text-base font-semibold">
-          {t("personGroups.title")}
-        </h3>
-        {groups.length === 0 ? (
-          <p className="max-w-prose text-sm">
-            {t("addPerson.groups.none", { name: isolateName(shownName) })}
-          </p>
-        ) : (
-          <>
-            <p className="max-w-prose text-sm">
-              {t("shares.term.group")} {t("personGroups.noPowers")}
-            </p>
-            <PersonGroupPicker
-              aria-labelledby={groupsId}
-              name={shownName}
-              groups={groups}
-              value={draft.groups}
-              initialValue={[]}
-              onChange={(next) => edit({ groups: next })}
-            />
-          </>
-        )}
-      </section>
-
-      <AccountAccessSection
-        kind="user"
-        name={name}
-        mode="choose"
-        headingLevel={3}
-        draft={{ groups: draft.groups }}
-        choices={draft.access}
-        onChoicesChange={(access: FolderChoices) => edit({ access })}
-      />
-
-      <section className="flex flex-col gap-3">
-        <h3 className="text-base font-semibold">
-          {t("personCan.title", { name: isolateName(shownName) })}
-        </h3>
-        <p className="max-w-prose text-sm">{t("personCan.intro")}</p>
-        <PersonPowerFields
-          name={shownName}
-          value={{ admin: draft.admin, ssh: draft.ssh }}
-          initial={{ admin: false, ssh: false }}
-          onChange={(next) => edit(next)}
-          adminGroup={adminGroup}
-          sshGroup={sshGroup}
-          self="other"
-          sshLine={sshLineOf(ssh.data, ssh.failed, 0)}
-          inRoot={false}
-        />
-      </section>
-
-      <div className="flex max-w-prose flex-col gap-1 text-sm">
-        <p>{t("addPerson.accountNote")}</p>
-        {homeFolder === null ? null : (
-          <p>
-            <Trans
-              i18nKey="addPerson.homeNote"
-              components={{
-                folder: <FolderNameText value={homeFolder.name} />,
-              }}
-            />
-          </p>
-        )}
-      </div>
-
-      <p role="status" aria-live="polite" className="text-sm font-medium">
-        {count}
-      </p>
-      <div>
-        <Button onClick={onContinue}>{t("addPerson.continue")}</Button>
-      </div>
-    </div>
-  );
-}
-
-/** A description in a `<Trans>` slot: as text, in its own direction, controls shown as "�". */
-function DescriptionText({ value }: { value: string }) {
-  return (
-    <bdi dir="auto" className="[overflow-wrap:anywhere]">
-      {inertBidi(value)}
-    </bdi>
-  );
-}
-
-/** 6.3: one item per thing that happens, in the order it happens. */
-function useAddPersonSummary() {
-  const { t } = useTranslation();
-  return (
-    fixed: AddPersonChoices,
-    folders: readonly SharedFolder[],
-    users: readonly UserAccount[],
-    groups: readonly UserGroup[],
-    ssh: { data: { enable: boolean } | undefined; failed: boolean },
-  ): JobSummaryItem[] => {
-    const name = <PersonNameText value={fixed.name} />;
-    const listOf = (names: readonly string[]) =>
-      new Intl.ListFormat(undefined, { type: "conjunction" }).format(
-        [...names].sort(byName).map(isolateName),
-      );
-    const items: JobSummaryItem[] = [
-      <Trans key="add" i18nKey="addPerson.sum.add" components={{ name }} />,
-    ];
-    if (fixed.email !== "") {
-      items.push(
-        <Trans
-          key="email"
-          i18nKey="addPerson.sum.email"
-          components={{ name, email: <IdentifierText value={fixed.email} /> }}
-        />,
-      );
-    }
-    if (fixed.comment !== "") {
-      items.push(
-        <Trans
-          key="description"
-          i18nKey="addPerson.sum.description"
-          components={{
-            description: <DescriptionText value={fixed.comment} />,
-          }}
-        />,
-      );
-    }
-    items.push(
-      <>
-        {fixed.groups.length === 0
-          ? t("addPerson.sum.noGroups")
-          : t("addPerson.sum.groups", { list: listOf(fixed.groups) })}
-      </>,
-    );
-
-    // Access, grouped: their own choices, then what the chosen groups give.
-    const rows = accessByAccount(
-      "user",
-      fixed.name,
-      folders,
-      [
-        ...users.filter((u) => u.name !== fixed.name),
-        { name: fixed.name, groups: ["users", ...fixed.groups] },
-      ],
-      groups,
-    );
-    const rw: string[] = [];
-    const ro: string[] = [];
+    const level = (access: "rw" | "ro") => t(`accessPicture.${access}`);
     const via = new Map<string, string[]>();
-    for (const r of rows) {
-      const value = folderValue(r, fixed.access);
-      if (value === "rw") {
-        rw.push(r.folder.name);
-      } else if (value === "ro") {
-        ro.push(r.folder.name);
-      } else if (value === "none") {
-        const line = personLine(r, fixed.access);
-        if (line?.kind === "viaGroup") {
-          via.set(line.group, [...(via.get(line.group) ?? []), r.folder.name]);
-        }
+    const own: string[] = [];
+    for (const f of rows) {
+      const decided = decideFolder(f, key, state);
+      if (decided === null || decided.access === "blocked") {
+        continue;
+      }
+      const words = t("addPersonForm.sum.folder", {
+        folder: inertBidi(f.folder.name),
+        level: level(decided.access),
+      });
+      if (decided.via.kind === "group") {
+        via.set(decided.via.group, [
+          ...(via.get(decided.via.group) ?? []),
+          words,
+        ]);
+      } else {
+        own.push(words);
       }
     }
-    if (rw.length > 0) {
-      items.push(<>{t("addPerson.sum.rw", { list: listOf(rw) })}</>);
-    }
-    if (ro.length > 0) {
-      items.push(<>{t("addPerson.sum.ro", { list: listOf(ro) })}</>);
-    }
+    const people = <Users aria-hidden="true" className={ICON_16} />;
     for (const [group, list] of [...via.entries()].sort((a, b) =>
       byName(a[0], b[0]),
     )) {
-      items.push(
-        <Trans
-          key={`via:${group}`}
-          i18nKey="addPerson.sum.viaGroup"
-          values={{ list: listOf(list) }}
-          components={{ group: <PersonNameText value={group} /> }}
-        />,
-      );
-    }
-    if (rw.length === 0 && ro.length === 0 && via.size === 0) {
-      items.push(<>{t("addPerson.sum.noAccess")}</>);
-    }
-    if (fixed.admin) {
-      items.push({
-        tone: "warning",
-        content: <Trans i18nKey="addPerson.sum.admin" components={{ name }} />,
+      out.push({
+        id: `via:${group}`,
+        icon: people,
+        ...sentence((v) => t("addPersonForm.sum.through", v), {
+          list: plain(listWords(list)),
+          group: bold(inertBidi(group)),
+        }),
       });
     }
-    if (fixed.ssh) {
-      const off: ReactNode =
-        ssh.data !== undefined && !ssh.data.enable ? (
-          <span className="block">{t("personCan.sshOff")}</span>
-        ) : null;
-      items.push({
-        tone: "warning",
-        content: (
-          <>
-            <span className="block">
-              <Trans i18nKey="addPerson.sum.ssh" components={{ name }} />
-            </span>
-            {off}
-          </>
-        ),
+    if (own.length > 0) {
+      const also = via.size > 0;
+      out.push({
+        id: "own",
+        icon: <FolderOpen aria-hidden="true" className={ICON_16} />,
+        ...(name === ""
+          ? {
+              words: t(
+                also
+                  ? "addPersonForm.sum.ownAlsoThem"
+                  : "addPersonForm.sum.ownThem",
+                { list: listWords(own) },
+              ),
+            }
+          : sentence(
+              (v) =>
+                t(
+                  also ? "addPersonForm.sum.ownAlso" : "addPersonForm.sum.own",
+                  v,
+                ),
+              { list: plain(listWords(own)), name: bold(shownName) },
+            )),
       });
     }
-    if (fixed.homeFolder !== null) {
-      items.push(
-        <Trans
-          key="home"
-          i18nKey="addPerson.sum.home"
-          components={{
-            name,
-            folder: <FolderNameText value={fixed.homeFolder} />,
-          }}
-        />,
-      );
+    if (via.size === 0 && own.length === 0) {
+      out.push({
+        id: "opens",
+        icon: people,
+        words: t("addPersonForm.sum.none"),
+      });
     }
-    items.push(<>{t("addPerson.sum.order")}</>);
-    return items;
+    out.push(
+      shown.admin
+        ? {
+            id: "role",
+            tone: "warning",
+            icon: <ShieldUser aria-hidden="true" className={ICON_16} />,
+            words: t("addPersonForm.sum.admin"),
+          }
+        : {
+            id: "role",
+            icon: <Info aria-hidden="true" className={ICON_16} />,
+            words: t("addPersonForm.sum.noAdmin"),
+          },
+    );
+    if (shown.ssh) {
+      out.push({
+        id: "ssh",
+        icon: <SquareTerminal aria-hidden="true" className={ICON_16} />,
+        words: t("addPersonForm.sum.ssh"),
+      });
+    }
+    if (homeFolder !== null) {
+      out.push({
+        id: "home",
+        icon: <House aria-hidden="true" className={ICON_16} />,
+        ...sentence((v) => t("addPersonForm.sum.home", v), {
+          folder: bold(inertBidi(homeFolder.name)),
+        }),
+      });
+    }
+    out.push({
+      id: "effect",
+      icon: <Info aria-hidden="true" className={ICON_16} />,
+      ...sentence((v) => t("addPersonForm.sum.effect", v), {
+        action: bold(primary),
+      }),
+    });
+    return out;
+  })();
+
+  const change = (patch: Partial<AddPersonDraft>) => {
+    setDraft((d) => ({ ...d, ...patch }));
   };
+
+  const press = () => {
+    if (run !== null) {
+      return;
+    }
+    const refused = found();
+    if (refused.length > 0) {
+      if (refused.some((p) => p.id === "email")) {
+        setMore((m) => ({ ...m, email: true }));
+      }
+      setAttempt((a) => a + 1);
+      return;
+    }
+    const clean: AddPersonDraft = { ...draft, email: draft.email.trim() };
+    saveAddPersonDraft(clean);
+    const fixed: AddPersonChoices = {
+      ...clean,
+      folderNames: Object.fromEntries(folders.map((f) => [f.uuid, f.name])),
+      homeFolder: homeFolder?.name ?? null,
+    };
+    // The password leaves the form as the run starts (0.7, UI-6).
+    const typed = password;
+    setPassword("");
+    setAgain("");
+    setReview(false);
+    startAddPerson(
+      { users: usersApi, apply: fsApi.apply },
+      { apply: t("addPerson.task.apply", { name: fixed.name }) },
+      fixed,
+      typed,
+    );
+  };
+
+  /** "Add another person", "Start again": a fresh form. */
+  const another = () => {
+    clearAddPerson();
+    clearAddPersonDraft();
+    setDraft(newDraft());
+    setPassword("");
+    setAgain("");
+    setAttempt(0);
+    setMore(closedMore());
+    requestAnimationFrame(() => {
+      nameRef.current?.focus();
+    });
+  };
+
+  const goTo = (id: string) => {
+    const field = id as AddPersonField;
+    const focus = () => {
+      const el = refs[field].current;
+      el?.focus();
+      el?.scrollIntoView?.({ block: "nearest" });
+    };
+    if (field === "email" && !more.email) {
+      setMore((m) => ({ ...m, email: true }));
+      requestAnimationFrame(focus);
+      return;
+    }
+    focus();
+  };
+
+  const routes: AccessPictureRoute[] = pictureRoutes(rows, key, state);
+  const picture = (
+    <PersonAside
+      name={name}
+      admin={shown.admin}
+      ssh={shown.ssh}
+      routes={routes}
+      routesRead
+      state="new"
+    />
+  );
+  const errorSummary = (
+    <ErrorSummary
+      title={t("addShare.problems", { count: problems.length })}
+      problems={problems}
+      attempt={problems.length > 0 ? attempt : 0}
+      onGo={goTo}
+    />
+  );
+  const summary = (
+    <ConsequenceList aria-label={t("addShare.summaryLabel")} items={items} />
+  );
+  const cancel = () => {
+    void navigate({ to: "/usermgmt/users" });
+  };
+  const actionBar = (placement: "rail" | "bar") => (
+    <ActionBar
+      placement={placement}
+      primaryLabel={primary}
+      onPrimary={press}
+      cancelLabel={t("addShare.cancel")}
+      onCancel={cancel}
+      shortcut={SHORTCUT}
+      summary={placement === "bar" ? items[0]?.words : undefined}
+      reviewLabel={placement === "bar" ? t("addShare.review") : undefined}
+      onReview={
+        placement === "bar"
+          ? () => {
+              setReview(true);
+            }
+          : undefined
+      }
+    />
+  );
+
+  let rail: ReactNode;
+  if (run === null) {
+    rail = (
+      <>
+        {picture}
+        {wide ? errorSummary : null}
+        <h2
+          id={railHeadingId}
+          tabIndex={-1}
+          className="text-section text-foreground outline-hidden"
+        >
+          {t("addShare.whatThisDoes")}
+        </h2>
+        {summary}
+        {wide ? actionBar("rail") : null}
+      </>
+    );
+  } else {
+    rail = (
+      <>
+        {picture}
+        <AddPersonRun
+          run={run}
+          headingId={railHeadingId}
+          opens={opensOf(rows, key, {
+            choices: run.choices.access,
+            groups: run.choices.groups,
+          })}
+          onAgain={another}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <FormLayout
+        ref={layoutRef}
+        wide={wide}
+        busy={run !== null}
+        railLabel={t("addShare.whatThisDoes")}
+        questions={
+          <div className="flex flex-col">
+            <a
+              href={`#${railHeadingId}`}
+              className="sr-only rounded-control focus:not-sr-only focus:mb-4 focus:self-start focus:px-2 focus:py-1 focus:underline"
+            >
+              {t("addShare.skipToSummary")}
+            </a>
+            {wide ? null : errorSummary}
+            <AddPersonQuestions
+              draft={shown}
+              onChange={change}
+              password={password}
+              again={again}
+              onPassword={setPassword}
+              onAgain={setAgain}
+              errors={errors}
+              attempt={attempt}
+              more={more}
+              onMore={(patch) => {
+                setMore((m) => ({ ...m, ...patch }));
+              }}
+              groups={groups}
+              folders={rows}
+              fileSystems={fileSystems}
+              adminGroup={adminGroup}
+              sshGroup={sshGroup}
+              sshLine={sshLineOf(ssh.data, ssh.failed, 0)}
+              notice={notice}
+              busy={run !== null}
+              saving={run !== null && run.phase.kind === "running"}
+              refs={refs}
+              foldersRef={foldersRef}
+            />
+          </div>
+        }
+        rail={rail}
+        bar={run === null ? actionBar("bar") : undefined}
+      />
+      <FormReviewSheet
+        open={review && run === null}
+        onOpenChange={setReview}
+        title={t("addShare.whatThisDoes")}
+      >
+        {picture}
+        {summary}
+        <ActionBar
+          primaryLabel={primary}
+          onPrimary={() => {
+            setReview(false);
+            press();
+          }}
+          cancelLabel={t("addShare.cancel")}
+          onCancel={() => {
+            setReview(false);
+          }}
+        />
+      </FormReviewSheet>
+    </>
+  );
 }

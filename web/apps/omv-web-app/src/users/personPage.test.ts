@@ -2,7 +2,6 @@
 import type { UserAccount } from "@omv-webui/react-api-omv/generated";
 import { RpcError } from "@omv-webui/react-api-omv/transport";
 import { describe, expect, it, vi } from "vitest";
-import { accessByAccount } from "./accessByAccount.ts";
 import {
   emailProblem,
   isMissing,
@@ -49,19 +48,14 @@ describe("does not exist (0.11, the VM's change 1)", () => {
 });
 
 describe("what to do now (2.4)", () => {
-  const folder = {
-    uuid: "f",
-    name: "Photos",
-    privileges: { privilege: [] },
-  } as never;
-  const rows = accessByAccount("user", "sam", [folder], [SAM], []);
+  const rows = { folders: 1, open: 0 };
 
   it("takes the first case that applies, in the design's order", () => {
     expect(
       personTodo({
         warnedGroups: ["sudo"],
         ssh: { kind: "sshOff" },
-        rows,
+        opens: rows,
         home: undefined,
       }),
     ).toEqual({ kind: "power", groups: ["sudo"] });
@@ -69,7 +63,7 @@ describe("what to do now (2.4)", () => {
       personTodo({
         warnedGroups: [],
         ssh: { kind: "sshOff" },
-        rows,
+        opens: rows,
         home: undefined,
       }),
     ).toEqual({ kind: "ssh", reading: { kind: "sshOff" } });
@@ -77,7 +71,7 @@ describe("what to do now (2.4)", () => {
       personTodo({
         warnedGroups: [],
         ssh: { kind: "yes" },
-        rows,
+        opens: rows,
         home: undefined,
       }),
     ).toEqual({ kind: "noAccess" });
@@ -85,7 +79,7 @@ describe("what to do now (2.4)", () => {
       personTodo({
         warnedGroups: [],
         ssh: { kind: "no" },
-        rows: [],
+        opens: { folders: 0, open: 0 },
         home: undefined,
       }),
     ).toBeNull();
@@ -96,7 +90,7 @@ describe("what to do now (2.4)", () => {
       personTodo({
         warnedGroups: [],
         ssh: { kind: "unread" },
-        rows: undefined,
+        opens: undefined,
         home: undefined,
       }),
     ).toBeNull();

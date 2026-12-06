@@ -1,55 +1,71 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a group": the decisions in one form and the one summary (phase 5 users design 10; 0.6, 9.3,
-// 9.4, 9.5, 6.3). The reads the rules need come first: the people, the groups and the shared folders;
-// when any of them fails nothing is offered (fail closed, 6.1). The form: the name (0.6's group rules,
-// on blur its length and characters, on Continue also the reserved names and the names already used
-// by a group or a person), the description (9.3: at most 65 characters, no colon or line break),
-// the members (the library's MemberPicker, nobody ticked) and the shared folders (P's
-// AccountAccessSection in its reporting mode, every folder at No access). Continue checks every field,
-// moves focus to the first problem and announces how many there are. The summary has no typed
-// confirmation: nothing is erased (UI-8). Nothing here is chosen from the address.
+// "Add a group" as one form (redesign-users 7; phase 5 users design 10; 0.6, 9.3, 9.4, 9.5, 6.1), as
+// "Add a shared folder" is built: the three questions on the left, the rail on the right with the
+// group picture, "What this does" and the action bar, and on a narrow page the bar with Review. The
+// reads the rules need come first: the people, the groups and the shared folders; when any of them
+// fails nothing is offered (fail closed, 6.1). The primary, "Add family" ("Add group" before a name),
+// checks every answer (0.6's group rules, the names already used by a group or a person, the
+// description's rules), shows the error summary when something is refused, and otherwise starts users
+// 10's run at once: nothing is erased, so no confirmation (UI-8). The run then happens in place: the
+// questions stay, read only, and the rail shows its steps, its decisions and its end (AddGroupRun).
+// Nothing here is chosen from the address.
 import type {
   SharedFolder,
   UserAccount,
   UserGroup,
 } from "@omv-webui/react-api-omv/generated";
 import {
-  Button,
-  Field,
-  FieldControl,
-  FieldError,
-  FieldHint,
-  FieldLabel,
-  JobSummary,
-  MemberPicker,
-  type JobSummaryItem,
+  ActionBar,
+  ConsequenceList,
+  ErrorSummary,
+  FormLayout,
+  FormReviewSheet,
+  useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useTranslation } from "react-i18next";
+import { isolateName } from "../../format/isolate.ts";
 import {
   addGroupStore,
+  clearAddGroup,
+  clearAddGroupDraft,
   saveAddGroupDraft,
   startAddGroup,
   type AddGroupChoices,
   type AddGroupDraft,
 } from "../../groups/addGroupFlow.ts";
+import { groupOpensNow, withFolderChoice } from "../../groups/groupDraft.ts";
 import { naturalCompare } from "../../groups/groupsTable.ts";
+import { useAddGroupWords } from "../../hooks/useAddGroupWords.tsx";
+import { useGroupPicture } from "../../hooks/useGroupPicture.ts";
 import { useGroupsApi } from "../../hooks/useGroupsApi.ts";
-import { useNamesText } from "../../hooks/useNamesText.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
 import {
+  useShareFileSystems,
   useSharedFoldersAll,
+  useSmbShares,
   useUserAccounts,
   useUserGroups,
 } from "../../hooks/useSharesReads.ts";
+import { useSession } from "../../session/sessionContext.ts";
 import type { Access } from "../../sharedFolders/accessModel.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
+import { useMemoryStore } from "../../shell/memoryStore.ts";
+import { accessByAccount } from "../../users/accessByAccount.ts";
 import { descriptionProblem, newNameProblem } from "../../users/nameRules.ts";
-import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { AccountAccessSection } from "./AccountAccessSection.tsx";
+import { AddGroupQuestions } from "./AddGroupQuestions.tsx";
+import { AddGroupRun } from "./AddGroupRun.tsx";
+import { GroupAside } from "./GroupSummary.tsx";
+
+const SHORTCUT = { apple: "⌘ Enter", other: "Ctrl Enter" } as const;
 
 /** The reads of 10 (6.1's rule: the people, the groups and the folders, or nothing is offered). */
 export function AddGroupDecisions() {
@@ -57,23 +73,27 @@ export function AddGroupDecisions() {
   const users = useUserAccounts();
   const groups = useUserGroups();
   const folders = useSharedFoldersAll();
+  const { run } = useMemoryStore(addGroupStore);
   const reads = [users, groups, folders];
   const failed = reads.find((q) => q.isError);
-  if (failed !== undefined) {
+  // A run shows what it was started with, whatever a read says now.
+  if (failed !== undefined && run === null) {
     return (
-      <ReadFailed
-        error={failed.error}
-        onRetry={() => {
-          for (const q of reads) {
-            if (q.isError) {
-              void q.refetch();
+      <div className="max-w-160">
+        <ReadFailed
+          error={failed.error}
+          onRetry={() => {
+            for (const q of reads) {
+              if (q.isError) {
+                void q.refetch();
+              }
             }
-          }
-        }}
-        retrying={reads.some((q) => q.isFetching)}
-      >
-        {t("addGroup.readsFailed")}
-      </ReadFailed>
+          }}
+          retrying={reads.some((q) => q.isFetching)}
+        >
+          {t("addGroup.readsFailed")}
+        </ReadFailed>
+      </div>
     );
   }
   if (
@@ -95,8 +115,6 @@ export function AddGroupDecisions() {
     />
   );
 }
-
-type Problem = "name" | "comment";
 
 const NEW_DRAFT: AddGroupDraft = {
   name: "",
@@ -166,6 +184,18 @@ function givenAccess(
   return given;
 }
 
+/** The lists with the group not made yet, with the members chosen (its rows, 9.5's line). */
+function withDraftGroup(
+  groups: readonly UserGroup[],
+  name: string,
+  members: readonly string[],
+): UserGroup[] {
+  return [
+    ...groups.filter((g) => g.name !== name),
+    { name, members: [...members] },
+  ];
+}
+
 function AddGroupForm({
   users,
   groups,
@@ -176,268 +206,308 @@ function AddGroupForm({
   folders: readonly SharedFolder[];
 }) {
   const { t } = useTranslation();
+  const words = useAddGroupWords();
+  const picture = useGroupPicture();
+  const navigate = useNavigate();
+  const session = useSession();
   const groupsApi = useGroupsApi();
   const sharesApi = useSharesApi();
-  const namesText = useNamesText();
-  const [draft, setDraft] = useState<AddGroupDraft>(
+  const shares = useSmbShares();
+  const fileSystems = useShareFileSystems();
+  const { run, draft: kept } = useMemoryStore(addGroupStore);
+  const [form, setForm] = useState<AddGroupDraft>(
     () => addGroupStore.getState().draft ?? NEW_DRAFT,
   );
-  const [stage, setStage] = useState<"form" | "summary">("form");
-  const [fixed, setFixed] = useState<AddGroupChoices | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [nameTouched, setNameTouched] = useState(false);
-  const [count, setCount] = useState("");
-  const summaryRef = useRef<HTMLHeadingElement>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [review, setReview] = useState(false);
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const wide = useFormLayoutWide(layoutRef);
   const nameRef = useRef<HTMLInputElement>(null);
   const commentRef = useRef<HTMLInputElement>(null);
-  const membersId = useId();
+  const railHeadingId = useId();
 
+  // The form opens at its first question (redesign-users 7: "Name, focused"), once its reads are in;
+  // a run shown again keeps focus where the rail puts it.
   useEffect(() => {
-    if (stage === "summary") {
-      summaryRef.current?.focus();
+    if (addGroupStore.getState().run === null) {
+      nameRef.current?.focus({ preventScroll: true });
     }
-  }, [stage]);
+  }, []);
 
+  // While a run lasts, the questions show what it was started with.
+  const shown = run !== null && kept !== null ? kept : form;
   const people = useMemo(
     () => [...users].sort((a, b) => naturalCompare(a.name, b.name)),
     [users],
   );
-  const edit = (change: Partial<AddGroupDraft>) =>
-    setDraft((d) => ({ ...d, ...change }));
+  const listed = new Set(people.map((p) => p.name));
+  const members = people
+    .map((p) => p.name)
+    .filter((n) => listed.has(n) && shown.members.includes(n));
+  const rows = accessByAccount(
+    "group",
+    shown.name,
+    folders,
+    users,
+    withDraftGroup(groups, shown.name, members),
+    shares.data?.data ?? [],
+  );
+  const opens = groupOpensNow(rows, shown.access);
 
-  const nameFull = nameMessage(draft.name, users, groups, true);
-  const nameBlur = nameMessage(draft.name, users, groups, false);
-  const commentIssue = descriptionProblem(draft.comment);
-  const problems: Problem[] = [
-    ...(nameFull !== null ? (["name"] as const) : []),
-    ...(commentIssue !== null ? (["comment"] as const) : []),
-  ];
-  const nameShown = submitted ? nameFull : nameTouched ? nameBlur : null;
+  const nameFull = nameMessage(form.name, users, groups, true);
+  const nameBlur = nameMessage(form.name, users, groups, false);
+  const commentIssue = descriptionProblem(form.comment);
+  const checked = attempt > 0 && run === null;
+  const nameShown = checked ? nameFull : nameTouched ? nameBlur : null;
+  const nameError =
+    nameShown === null ? null : t(nameShown.key, nameShown.values);
   const commentError =
-    commentIssue === null
+    !checked || commentIssue === null
       ? null
       : commentIssue.key === "tooLong"
         ? t("person.details.descriptionTooLong")
         : t("person.details.descriptionChars");
+  const problems = [
+    ...(checked && nameFull !== null
+      ? [{ id: "name", message: t(nameFull.key, nameFull.values) }]
+      : []),
+    ...(commentError === null
+      ? []
+      : [{ id: "comment", message: commentError }]),
+  ];
 
-  const onContinue = () => {
-    setSubmitted(true);
-    const first = problems[0];
-    if (first !== undefined) {
-      setCount(t("addPerson.check.count", { count: problems.length }));
-      (first === "name" ? nameRef : commentRef).current?.focus();
+  const edit = (patch: Partial<AddGroupDraft>) =>
+    setForm((f) => ({ ...f, ...patch }));
+
+  const press = () => {
+    if (run !== null) {
       return;
     }
-    setCount("");
-    saveAddGroupDraft(draft);
-    const listed = new Set(people.map((p) => p.name));
-    setFixed({
-      name: draft.name,
-      comment: draft.comment,
-      members: people
-        .map((p) => p.name)
-        .filter((n) => listed.has(n) && draft.members.includes(n)),
-      access: givenAccess(draft.access),
-    });
-    setStage("summary");
+    if (nameFull !== null || commentIssue !== null) {
+      if (commentIssue !== null) {
+        setMoreOpen(true);
+      }
+      setAttempt((a) => a + 1);
+      return;
+    }
+    setReview(false);
+    saveAddGroupDraft(form);
+    startAddGroup(
+      {
+        group: groupsApi.group,
+        user: groupsApi.user,
+        users: groupsApi.users,
+        groups: groupsApi.groups,
+        folders: groupsApi.folders,
+        shares: groupsApi.shares,
+        pending: groupsApi.pending,
+        setGroup: groupsApi.setGroup,
+        deleteGroup: groupsApi.deleteGroup,
+        setPrivileges: sharesApi.setPrivileges,
+        apply: groupsApi.apply,
+      },
+      { apply: t("addGroup.task.apply", { group: form.name }) },
+      {
+        name: form.name,
+        comment: form.comment,
+        members,
+        access: givenAccess(form.access),
+      },
+    );
   };
 
-  if (stage === "summary" && fixed !== null) {
-    const group = <IdentifierText value={inertBidi(fixed.name)} />;
-    const shown = (uuids: string[]) =>
-      folders
-        .filter((f) => uuids.includes(f.uuid))
-        .sort((a, b) => naturalCompare(a.name, b.name))
-        .map((f) => isolateName(f.name))
-        .join(", ");
-    const rw = Object.keys(fixed.access).filter(
-      (u) => fixed.access[u] === "rw",
+  /** "Change choices": back to the form with every answer kept. */
+  const back = () => {
+    clearAddGroup();
+  };
+
+  /** "Add another group": a fresh form. */
+  const again = () => {
+    clearAddGroup();
+    clearAddGroupDraft();
+    setForm(NEW_DRAFT);
+    setAttempt(0);
+    setNameTouched(false);
+    setMoreOpen(false);
+    requestAnimationFrame(() => {
+      nameRef.current?.focus();
+    });
+  };
+
+  const goTo = (id: string) => {
+    if (id === "comment") {
+      setMoreOpen(true);
+      requestAnimationFrame(() => commentRef.current?.focus());
+      return;
+    }
+    nameRef.current?.focus();
+    nameRef.current?.scrollIntoView?.({ block: "nearest" });
+  };
+
+  const primary = words.primaryLabel(shown.name);
+  const items = words.consequences({ name: shown.name, members, opens });
+  const errorSummary = (
+    <ErrorSummary
+      title={t("addShare.problems", { count: problems.length })}
+      problems={problems}
+      attempt={problems.length > 0 ? attempt : 0}
+      onGo={goTo}
+    />
+  );
+  const named = shown.name.trim() !== "";
+  const drawing = (
+    <GroupAside
+      layout="column"
+      picture={picture({
+        name: named ? shown.name : "",
+        description: shown.comment.trim(),
+        members,
+        added: [],
+        folders: opens.map((o) => ({ ...o, pending: false })),
+        ...(named ? {} : { state: "new" as const }),
+      })}
+    />
+  );
+  const summary = (
+    <ConsequenceList aria-label={t("addShare.summaryLabel")} items={items} />
+  );
+  const cancel = () => {
+    void navigate({ to: "/usermgmt/groups" });
+  };
+  const actionBar = (placement: "rail" | "bar") => (
+    <ActionBar
+      placement={placement}
+      primaryLabel={primary}
+      onPrimary={press}
+      cancelLabel={t("addShare.cancel")}
+      onCancel={cancel}
+      shortcut={SHORTCUT}
+      summary={placement === "bar" ? items[0]?.words : undefined}
+      reviewLabel={placement === "bar" ? t("addShare.review") : undefined}
+      onReview={
+        placement === "bar"
+          ? () => {
+              setReview(true);
+            }
+          : undefined
+      }
+    />
+  );
+
+  let rail: ReactNode;
+  if (run === null) {
+    rail = (
+      <>
+        {drawing}
+        {wide ? errorSummary : null}
+        <h2
+          id={railHeadingId}
+          tabIndex={-1}
+          className="text-section text-foreground outline-hidden"
+        >
+          {t("addShare.whatThisDoes")}
+        </h2>
+        {summary}
+        {wide ? actionBar("rail") : null}
+      </>
     );
-    const ro = Object.keys(fixed.access).filter(
-      (u) => fixed.access[u] === "ro",
-    );
-    const items: JobSummaryItem[] = [
-      <Trans key="add" i18nKey="addGroup.sum.add" components={{ group }} />,
-    ];
-    if (fixed.comment !== "") {
-      items.push(
-        <Trans
-          key="description"
-          i18nKey="addPerson.sum.description"
-          components={{
-            description: <IdentifierText value={inertBidi(fixed.comment)} />,
-          }}
-        />,
-      );
-    }
-    items.push(
-      fixed.members.length > 0
-        ? t("addGroup.sum.members", {
-            list: namesText(fixed.members, 5),
-          })
-        : t("addGroup.sum.nobody"),
-    );
-    if (rw.length > 0) {
-      items.push(t("addPerson.sum.rw", { list: shown(rw) }));
-    }
-    if (ro.length > 0) {
-      items.push(t("addPerson.sum.ro", { list: shown(ro) }));
-    }
-    if (rw.length === 0 && ro.length === 0) {
-      items.push(t("addPerson.sum.noAccess"));
-    }
-    items.push(t("addGroup.sum.order"));
-    return (
-      <JobSummary
-        title={t("addGroup.sum.title", { group: isolateName(fixed.name) })}
-        titleLevel={3}
-        titleRef={summaryRef}
-        items={items}
-        confirmLabel={t("addGroup.confirm")}
-        backLabel={t("addPerson.changeChoices")}
-        onBack={() => setStage("form")}
-        onConfirm={() => {
-          startAddGroup(
-            {
-              group: groupsApi.group,
-              user: groupsApi.user,
-              users: groupsApi.users,
-              groups: groupsApi.groups,
-              folders: groupsApi.folders,
-              shares: groupsApi.shares,
-              pending: groupsApi.pending,
-              setGroup: groupsApi.setGroup,
-              deleteGroup: groupsApi.deleteGroup,
-              setPrivileges: sharesApi.setPrivileges,
-              apply: groupsApi.apply,
-            },
-            { apply: t("addGroup.task.apply", { group: fixed.name }) },
-            fixed,
-          );
-        }}
-      />
+  } else {
+    rail = (
+      <>
+        {drawing}
+        <AddGroupRun
+          run={run}
+          headingId={railHeadingId}
+          onBack={back}
+          onAgain={again}
+        />
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <Field
-        invalid={nameShown === null ? undefined : true}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("addPerson.name.label")}</FieldLabel>
-        <FieldControl
-          ref={nameRef}
-          autoComplete="off"
-          spellCheck={false}
-          autoCapitalize="none"
-          dir="auto"
-          required
-          placeholder={t("addGroup.name.placeholder")}
-          value={draft.name}
-          onChange={(event) => edit({ name: event.target.value })}
-          onBlur={() => setNameTouched(draft.name !== "")}
-        />
-        <FieldHint>{t("addGroup.name.hint")}</FieldHint>
-        {nameShown === null ? null : (
-          <FieldError match>{t(nameShown.key, nameShown.values)}</FieldError>
-        )}
-      </Field>
-
-      <Field
-        invalid={submitted && commentError !== null ? true : undefined}
-        className="max-w-[40rem]"
-      >
-        <FieldLabel>{t("person.details.description")}</FieldLabel>
-        <FieldControl
-          ref={commentRef}
-          autoComplete="off"
-          dir="auto"
-          value={draft.comment}
-          onChange={(event) => edit({ comment: event.target.value })}
-        />
-        <FieldHint>{t("group.description.hint")}</FieldHint>
-        {submitted && commentError !== null ? (
-          <FieldError match>{commentError}</FieldError>
-        ) : null}
-      </Field>
-
-      <section aria-labelledby={membersId} className="flex flex-col gap-2">
-        <h3 id={membersId} className="text-base font-semibold">
-          {t("group.members.title")}
-        </h3>
-        <p className="max-w-prose text-sm">{t("addGroup.members.intro")}</p>
-        <MemberPicker
-          aria-labelledby={membersId}
-          rows={people.map((p) => ({
-            id: p.name,
-            name: inertBidi(p.name),
-            description:
-              p.comment === undefined || p.comment === ""
-                ? undefined
-                : inertBidi(p.comment),
-          }))}
-          value={draft.members}
-          onChange={(members) => edit({ members })}
-          changedLabel={t("access.changed")}
-          search={{
-            label: t("group.members.search"),
-            clearLabel: t("users.clearSearch"),
-          }}
-          show={{
-            label: t("users.show.label"),
-            all: t("group.members.show.all"),
-            ticked: t("group.members.show.members"),
-          }}
-          countText={(ticked, total) =>
-            t("group.members.count", { count: ticked, total })
-          }
-          filteredEmpty={{
-            message: (search) => t("users.filtered", { search }),
-            clearLabel: t("users.clearSearch"),
-          }}
-          pagination={{
-            "aria-label": t("group.members.title"),
-            pageSizeLabel: t("table.pageSize"),
-            previous: {
-              label: t("table.previous"),
-              unavailableReason: t("table.firstPageReason"),
-            },
-            next: {
-              label: t("table.next"),
-              unavailableReason: t("table.lastPageReason"),
-            },
-            range: (first, last, shown) =>
-              t("table.range", { from: first, to: last, total: shown }),
-          }}
-          empty={{
-            message: t("group.members.empty"),
-            action: (
-              <Link to="/usermgmt/users/add" className={routerLinkClass}>
-                {t("group.members.emptyLink")}
-              </Link>
-            ),
-          }}
-        />
-      </section>
-
-      <AccountAccessSection
-        kind="group"
-        name={draft.name}
-        mode="choose"
-        draft={{ members: draft.members }}
-        headingLevel={3}
-        intro={t("addGroup.access.intro")}
-        choices={draft.access}
-        onChoicesChange={(access) => edit({ access })}
+    <>
+      <FormLayout
+        ref={layoutRef}
+        wide={wide}
+        busy={run !== null}
+        railLabel={t("addShare.whatThisDoes")}
+        questions={
+          <div className="flex flex-col">
+            <a
+              href={`#${railHeadingId}`}
+              className="sr-only rounded-control focus:not-sr-only focus:mb-4 focus:self-start focus:px-2 focus:py-1 focus:underline"
+            >
+              {t("addShare.skipToSummary")}
+            </a>
+            {wide ? null : errorSummary}
+            <div
+              className="flex flex-col"
+              onBlur={(event) => {
+                if (event.target === nameRef.current) {
+                  setNameTouched(form.name !== "");
+                }
+              }}
+            >
+              <AddGroupQuestions
+                draft={shown}
+                onChange={edit}
+                onMemberChange={(person, on) =>
+                  setForm((f) => ({
+                    ...f,
+                    members: on
+                      ? [...new Set([...f.members, person])]
+                      : f.members.filter((m) => m !== person),
+                  }))
+                }
+                onAccessChange={(ids, value) =>
+                  setForm((f) => ({
+                    ...f,
+                    access: withFolderChoice(rows, f.access, ids, value),
+                  }))
+                }
+                users={users}
+                access={{
+                  rows,
+                  failed: null,
+                  fileSystems: fileSystems.data?.data,
+                }}
+                nameError={nameError}
+                commentError={commentError}
+                attempt={attempt}
+                moreOpen={moreOpen}
+                onMoreOpen={setMoreOpen}
+                running={run !== null}
+                you={session.status === "signedIn" ? session.username : null}
+                refs={{ name: nameRef, comment: commentRef }}
+              />
+            </div>
+          </div>
+        }
+        rail={rail}
+        bar={run === null ? actionBar("bar") : undefined}
       />
-
-      <p role="status" aria-live="polite" className="text-sm font-medium">
-        {count}
-      </p>
-      <div>
-        <Button onClick={onContinue}>{t("addPerson.continue")}</Button>
-      </div>
-    </div>
+      <FormReviewSheet
+        open={review && run === null}
+        onOpenChange={setReview}
+        title={t("addShare.whatThisDoes")}
+      >
+        {drawing}
+        {summary}
+        <ActionBar
+          primaryLabel={primary}
+          onPrimary={() => {
+            setReview(false);
+            press();
+          }}
+          cancelLabel={t("addShare.cancel")}
+          onCancel={() => {
+            setReview(false);
+          }}
+        />
+      </FormReviewSheet>
+    </>
   );
 }

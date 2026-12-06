@@ -176,7 +176,7 @@ test.describe("users and groups on the VM", () => {
       page.getByRole("link", { name: named("Open ", "admin") }),
     ).toHaveCount(0);
 
-    // The signed-in administrator's own page: no delete, the box locked (0.8).
+    // The signed-in administrator's own page: no delete, the role locked (0.8).
     await page
       .getByRole("link", {
         name: named("Open ", vm.admin.username),
@@ -263,8 +263,7 @@ test.describe("users and groups on the VM", () => {
     // 1. Add the group, with nobody in it and no access.
     await page.goto("/ui/usermgmt/groups/add");
     await page.getByRole("textbox", { name: /^Name/ }).fill(GROUP);
-    await page.getByRole("button", { name: copy.addPerson.continue }).click();
-    await page.getByRole("button", { name: copy.addGroup.confirm }).click();
+    await page.getByRole("button", { name: named("Add ", GROUP) }).click();
     await expect(
       page.getByText(named("", GROUP, " is ready\\.")).first(),
     ).toBeVisible({ timeout: 180_000 });
@@ -275,15 +274,13 @@ test.describe("users and groups on the VM", () => {
     await page.getByRole("textbox", { name: /^Name/ }).fill(PERSON);
     await page.getByLabel("Password", { exact: true }).fill(password);
     await page.getByLabel("Type it again", { exact: true }).fill(password);
+    const group = page.getByRole("switch", { name: new RegExp(GROUP) }).first();
+    await group.click();
+    await expect(group).toBeChecked();
     await page
-      .getByRole("checkbox", { name: new RegExp(GROUP) })
+      .getByRole("button", { name: new RegExp(`^Add .?${PERSON}`) })
       .first()
-      .check();
-    await page.getByRole("button", { name: copy.addPerson.continue }).click();
-    await expect(
-      page.getByRole("heading", { name: named("Ready to add ", PERSON) }),
-    ).toBeVisible();
-    await page.getByRole("button", { name: copy.addPerson.confirm }).click();
+      .click();
     await expect(
       page.getByText(named("", PERSON, " is ready\\.")).first(),
     ).toBeVisible({ timeout: 180_000 });
@@ -291,18 +288,25 @@ test.describe("users and groups on the VM", () => {
     // No password reaches the page (UI-6).
     expect(await page.content()).not.toContain(password);
 
-    // 3. The person's page: a description, a new password, SSH given and taken away.
+    // 3. The person's page: a description through the save bar, a new password in its dialog, SSH
+    // given and taken away.
     await page.getByRole("link", { name: named("Open ", PERSON) }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: PERSON }),
     ).toBeVisible({ timeout: 30_000 });
-    await page.getByRole("button", { name: copy.person.editDetails }).click();
+    const bar = page.getByRole("region", {
+      name: copy.sharedFolder.page.save.region,
+    });
+    const saveOne = bar.getByRole("button", {
+      name: copy.sharedFolder.page.save.save_one,
+      exact: true,
+    });
     await page
       .getByRole("textbox", { name: /^Description/ })
       .fill("Test person");
-    await page.getByRole("button", { name: copy.person.details.save }).click();
+    await saveOne.click();
     await expect(
-      page.getByText(named("Details of ", PERSON, " saved\\.")).first(),
+      page.getByText(named("", PERSON, " saved\\.")).first(),
     ).toBeVisible({ timeout: 30_000 });
 
     const next = randomBytes(18).toString("base64url");
@@ -320,30 +324,18 @@ test.describe("users and groups on the VM", () => {
     ).toBeVisible({ timeout: 30_000 });
     expect(await page.content()).not.toContain(next);
 
-    const powers = page.locator("section", {
-      has: page.getByRole("heading", {
-        name: named("What ", PERSON, " can do"),
-      }),
-    });
+    // SSH given, then taken away: each through the save bar, confirmed in users 3.5's words first.
     for (const allow of [true, false]) {
-      const box = powers.getByRole("checkbox", { name: copy.personCan.ssh });
-      await (allow ? box.check() : box.uncheck());
-      await powers
-        .getByRole("button", { name: copy.personCan.save, exact: true })
-        .click();
+      const ssh = page.getByRole("switch", { name: copy.personCan.ssh });
+      await expect(ssh).toHaveAttribute("aria-checked", String(!allow));
+      await ssh.click();
+      await saveOne.click();
       await page
         .getByRole("alertdialog")
         .getByRole("button", { name: copy.personCan.confirm.save })
         .click();
-      await expect(
-        page
-          .getByText(
-            allow
-              ? named("", PERSON, " may now sign in over SSH\\.")
-              : named("", PERSON, " can no longer sign in over SSH\\."),
-          )
-          .first(),
-      ).toBeVisible({ timeout: 30_000 });
+      await expect(bar).toHaveCount(0, { timeout: 30_000 });
+      await expect(ssh).toHaveAttribute("aria-checked", String(allow));
     }
 
     // 4. Out of the group, then apply what the saves left (Email and SSH).
@@ -353,10 +345,10 @@ test.describe("users and groups on the VM", () => {
         name: copy.personGroups.title,
       }),
     });
-    await groups.getByRole("checkbox", { name: new RegExp(GROUP) }).uncheck();
-    await groups.getByRole("button", { name: copy.personGroups.save }).click();
+    await groups.getByRole("switch", { name: new RegExp(GROUP) }).click();
+    await saveOne.click();
     await expect(
-      page.getByText(named("Groups of ", PERSON, " saved\\.")).first(),
+      page.getByText(copy.personGroups.reconnect).first(),
     ).toBeVisible({ timeout: 30_000 });
     await applyPending(page);
 

@@ -13,12 +13,6 @@ import type {
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import type { HomeState } from "../homeFolders/homeModel.ts";
 import {
-  folderValue,
-  personLine,
-  type FolderChoices,
-  type FolderRow,
-} from "./accessByAccount.ts";
-import {
   changedSince,
   isAdministrator,
   sshBlocked,
@@ -54,29 +48,15 @@ export type PersonTodo =
   | { kind: "noAccess" }
   | { kind: "home"; state: Extract<HomeState, { kind: "on" }> };
 
-/** Whether a person can open a folder, directly or through a group, as the grid now shows it. */
-export function opensAny(
-  rows: readonly FolderRow[],
-  choices: FolderChoices,
-): boolean {
-  return rows.some((r) => {
-    const value = folderValue(r, choices);
-    if (value === "blocked") {
-      return false;
-    }
-    if (value === "rw" || value === "ro") {
-      return true;
-    }
-    return personLine(r, choices)?.kind === "viaGroup";
-  });
-}
-
 /** The first case of 2.4 that applies, or null. A case whose reads failed is left out. */
 export function personTodo(input: {
   warnedGroups: readonly string[];
   ssh: SshReading;
-  /** The access rows, when the folders and lists were read. */
-  rows: readonly FolderRow[] | undefined;
+  /**
+   * How many shared folders there are and how many the person can open (personAccess.ts), when the
+   * folders and lists were read.
+   */
+  opens: { folders: number; open: number } | undefined;
   home: HomeState | undefined;
 }): PersonTodo | null {
   if (input.warnedGroups.length > 0) {
@@ -86,9 +66,9 @@ export function personTodo(input: {
     return { kind: "ssh", reading: input.ssh };
   }
   if (
-    input.rows !== undefined &&
-    input.rows.length > 0 &&
-    !opensAny(input.rows, {})
+    input.opens !== undefined &&
+    input.opens.folders > 0 &&
+    input.opens.open === 0
   ) {
     return { kind: "noAccess" };
   }
@@ -228,3 +208,19 @@ export function sshLineOf(
   }
   return null;
 }
+
+/** The sections of a person's page, for the jump links and the Users list's menu (redesign-users 3). */
+export const PERSON_SECTIONS = {
+  open: "person-access",
+  groups: "person-groups",
+  powers: "person-powers",
+  password: "person-password",
+  details: "person-details",
+  delete: "person-delete",
+} as const;
+
+/** The fields of a person's Details, for the save bar's error summary. */
+export const DETAILS_FIELDS = {
+  description: "person-description",
+  email: "person-email",
+} as const;

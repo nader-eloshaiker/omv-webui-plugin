@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a person" as it runs (phase 5 users design 6.4 to 6.7): the step list with each state in words
-// (announced politely by the list), the apply's running time and output, the decision a failure needs
-// with focus moved to it (assertive), the pause when other changes became pending (R10), and the
-// result. The run lives in memory for the session (addPersonFlow.ts), so this view shows it again when
+// "Add a person" as it runs, in the form's rail (redesign-users 4; phase 5 users design 6.4 to 6.7):
+// the steps with each state in words, the apply's running time and output, the decision a failure
+// needs with focus moved to it, the pause when other changes became pending (R10), and the end:
+// "alex is ready" with what they can open, "Open alex" and "Add another person", or where the run
+// stopped. The run lives in memory for the session (addPersonFlow.ts), so the rail shows it again when
 // the reader comes back. Nothing retries by itself (UI-14); Undo is never offered once the person
-// exists (V4): "Delete {{name}} again" is the way back, behind a plain confirmation.
+// exists (V4): "Delete {{name}} again" is the way back, behind a plain confirmation. The password is
+// never shown here, in the steps or at the end (UI-6).
 //
 // A decision that runs step 2 again ("Try again", "Finish setting up {{name}}", "Check again" after a
 // cut request) asks for the password again, here, in two masked fields; it is handed to that one
@@ -13,12 +15,15 @@ import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
+  Button,
+  buttonClass,
   ConfirmDialog,
+  Icon,
   JobFailure,
-  JobResult,
-  JobStepList,
   NewPasswordFields,
-  type JobStep,
+  RunSteps,
+  type RunStep,
+  type RunStepState,
   type TaskStatus,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -38,6 +43,7 @@ import {
   type AddPersonRun as Run,
 } from "../../users/addPersonFlow.ts";
 import { encryptedConnection } from "../../users/connection.ts";
+import { hasOwnPage } from "../../users/nameRules.ts";
 import { byName } from "../../users/usersList.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { PersonLink } from "../atoms/PersonLink.tsx";
@@ -46,22 +52,38 @@ import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { PasswordHttpNotice } from "../molecules/PasswordHttpNotice.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 
-const STATES: readonly TaskStatus[] = [
-  "waiting",
-  "running",
-  "succeeded",
-  "failed",
-  "cancelled",
-];
+const STEP_STATE: Record<TaskStatus, RunStepState> = {
+  waiting: "waiting",
+  running: "running",
+  succeeded: "done",
+  failed: "failed",
+  cancelled: "waiting",
+};
+
+const HEADING = "text-section text-foreground outline-hidden";
 
 const listOf = (names: readonly string[]) =>
   new Intl.ListFormat(undefined, { type: "conjunction" }).format(
     [...names].sort(byName).map(isolateName),
   );
 
-export function AddPersonRun({ run }: { run: Run }) {
+export function AddPersonRun({
+  run,
+  headingId,
+  opens,
+  onAgain,
+}: {
+  run: Run;
+  /** The rail's heading, the target of the form's skip link. */
+  headingId: string;
+  /** The folders the person can open with the choices of this run, by level, for the end. */
+  opens: { rw: readonly string[]; ro: readonly string[] };
+  /** "Add another person", "Start again": the run and the draft are forgotten, the form opens fresh. */
+  onAgain: () => void;
+}) {
   const { t } = useTranslation();
   const notice = encryptedConnection() ? undefined : <PasswordHttpNotice />;
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const decisionRef = useRef<HTMLDivElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [password, setPassword] = useState("");
@@ -73,9 +95,13 @@ export function AddPersonRun({ run }: { run: Run }) {
   const slot = { name: <PersonNameText value={name} /> };
   const shown = isolateName(name);
 
+  // Focus follows the run: the decision a failure needs, or the rail's heading as the run starts
+  // and when it ends.
   useEffect(() => {
     if (phase.kind === "failed" || phase.kind === "alsoPending") {
       decisionRef.current?.focus();
+    } else {
+      headingRef.current?.focus();
     }
   }, [phase.kind]);
 
@@ -106,25 +132,28 @@ export function AddPersonRun({ run }: { run: Run }) {
     step === "verify"
       ? t("addPerson.step.verify", { name: shown })
       : t(`addPerson.step.${step}`);
-  const statusLabels = Object.fromEntries(
-    STATES.map((s) => [s, t(`addStorage.state.${s}`)]),
-  ) as Record<TaskStatus, string>;
-  const steps: JobStep[] = run.steps.map((step) => {
-    const state = run.state[step] ?? { status: "waiting" as const };
-    return {
-      id: step,
-      label: stepLabel(step),
-      status: state.status,
-      detail:
-        state.taskId === undefined ? undefined : (
-          <StepTask
-            taskId={state.taskId}
-            label={stepLabel(step)}
-            failed={false}
-          />
-        ),
-    };
+  const stateWords: Record<RunStepState, string> = {
+    waiting: t("addStorage.state.waiting"),
+    running: t("addStorage.state.running"),
+    done: t("addStorage.state.succeeded"),
+    failed: t("addStorage.state.failed"),
+  };
+  const failedAt = phase.kind === "failed" ? phase.at : null;
+  const steps: RunStep[] = run.steps.map((step) => ({
+    id: step,
+    label: stepLabel(step),
+    state: STEP_STATE[run.state[step]?.status ?? "waiting"],
+  }));
+  // The task of the step that runs, or that failed: the apply's running time and its output.
+  const shownStep = run.steps.find((step) => {
+    const state = run.state[step];
+    return (
+      state?.taskId !== undefined &&
+      (state.status === "running" || failedAt === step)
+    );
   });
+  const shownTaskId =
+    shownStep === undefined ? undefined : run.state[shownStep]?.taskId;
 
   const serverMessage = (error: unknown) =>
     isRpcError(error)
@@ -317,7 +346,7 @@ export function AddPersonRun({ run }: { run: Run }) {
     decision = (
       <div className="flex flex-col gap-3">
         {asking ? (
-          <div className="flex max-w-[40rem] flex-col gap-2">
+          <div className="flex flex-col gap-2">
             <p className="text-sm">{t("addPerson.fail.passwordAgain")}</p>
             <NewPasswordFields
               password={{
@@ -373,135 +402,160 @@ export function AddPersonRun({ run }: { run: Run }) {
     );
   }
 
-  const accessNames = Object.entries(choices.access)
-    .filter(([, access]) => access === "rw" || access === "ro")
-    .map(([uuid]) => choices.folderNames[uuid] ?? uuid);
-  let result;
-  let links: ReactNode = null;
-  if (phase.kind === "done") {
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
+  const deleteDialog = (
+    <ConfirmDialog
+      open={confirmDelete}
+      onOpenChange={setConfirmDelete}
+      title={t("addPerson.fail.deleteAgainTitle", { name: shown })}
+      description={
         <>
-          <span className="block font-semibold">
-            {t("addPerson.done.title", { name: shown })}
-          </span>
-          <span className="block">
-            {accessNames.length > 0 ? (
+          <span className="block">{t("addPerson.fail.deleteAgainBody")}</span>
+          {choices.homeFolder === null ? null : (
+            <span className="mt-2 block">
               <Trans
-                i18nKey="addPerson.done.access"
-                values={{ list: listOf(accessNames) }}
-                components={slot}
+                i18nKey="personDelete.stays.home"
+                components={{
+                  folder: <FolderNameText value={choices.homeFolder} />,
+                  ...slot,
+                }}
               />
-            ) : (
-              t("addPerson.done.noAccess")
-            )}
-          </span>
-          <span className="block">{t("addPerson.done.account")}</span>
-        </>
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        <PersonLink
-          name={name}
-          label={t("addPerson.done.open", { name: inertBidi(name) })}
-        />
-        <Link
-          to="/usermgmt/users/add"
-          className={routerLinkClass}
-          onClick={() => {
-            clearAddPersonDraft();
-            clearAddPerson();
-          }}
-        >
-          {t("addPerson.done.another")}
-        </Link>
-      </p>
-    );
-  } else if (phase.kind === "stopped" || phase.kind === "deleted") {
-    result = {
-      status: "cancelled" as const,
-      statusLabel: t("addStorage.state.cancelled"),
-      message:
-        phase.kind === "deleted" ? (
-          <>
-            <span className="block">
-              {t("addPerson.fail.deletedAgain", { name: shown })}
             </span>
-            <span className="block">{t("addPerson.fail.deleteAgainBody")}</span>
-          </>
-        ) : (
-          <>
-            <span className="block">{t("addStorage.stopped")}</span>
-            {run.made ? <span className="block">{stopBody}</span> : null}
-          </>
-        ),
+          )}
+        </>
+      }
+      cancelLabel={t("personDelete.cancel")}
+      confirmLabel={t("addPerson.fail.deleteAgain", { name: shown })}
+      onConfirm={() => {
+        setConfirmDelete(false);
+        addPersonAction("deleteAgain");
+      }}
+    />
+  );
+
+  if (phase.kind === "done") {
+    const names = [...opens.rw, ...opens.ro];
+    const forget = () => {
+      clearAddPersonDraft();
+      clearAddPerson();
     };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {phase.kind === "stopped" && run.made ? (
-          <PersonLink
-            name={name}
-            label={t("addPerson.done.open", { name: inertBidi(name) })}
-          />
-        ) : null}
-        <Link to="/usermgmt/users" className={routerLinkClass}>
-          {t("person.toList")}
-        </Link>
-      </p>
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        <h2
+          ref={headingRef}
+          id={headingId}
+          tabIndex={-1}
+          className={`${HEADING} flex items-center gap-2.5`}
+        >
+          <span aria-hidden="true" className="flex shrink-0 text-ok-label">
+            <Icon name="person" size={24} mark="create" state="done" />
+          </span>
+          {t("addPerson.done.title", { name: inertBidi(name) })}
+        </h2>
+        <p className="max-w-prose">
+          {names.length > 0 ? (
+            <Trans
+              i18nKey="addPerson.done.access"
+              values={{ list: listOf(names) }}
+              components={slot}
+            />
+          ) : (
+            t("addPerson.done.noAccess")
+          )}
+        </p>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t("addPerson.done.account")}
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          {hasOwnPage(name) ? (
+            <Link
+              to="/usermgmt/users/$name"
+              params={{ name }}
+              className={buttonClass({ variant: "primary", size: "lg" })}
+              onClick={forget}
+            >
+              {t("addPerson.done.open", { name: inertBidi(name) })}
+            </Link>
+          ) : (
+            <PersonLink name={name} />
+          )}
+        </div>
+        <div>
+          <Button variant="plain" size="sm" onClick={onAgain}>
+            {t("addPerson.done.another")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase.kind === "stopped" || phase.kind === "deleted") {
+    const made = phase.kind === "stopped" && run.made;
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+          {phase.kind === "deleted"
+            ? t("addPerson.fail.deletedAgain", { name: inertBidi(name) })
+            : t("addPersonForm.run.endedTitle", { name: inertBidi(name) })}
+        </h2>
+        <RunSteps
+          aria-label={t("addStorage.steps")}
+          stateWords={stateWords}
+          steps={steps}
+        />
+        {phase.kind === "deleted" ? (
+          <p className="max-w-prose">{t("addPerson.fail.deleteAgainBody")}</p>
+        ) : (
+          <p className="max-w-prose">
+            <span className="block">{t("addStorage.stopped")}</span>
+            {made ? <span className="block">{stopBody}</span> : null}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="neutral" onClick={onAgain}>
+            {t("addShare.run.startAgain")}
+          </Button>
+          {made ? (
+            <PersonLink
+              name={name}
+              label={t("addPerson.done.open", { name: inertBidi(name) })}
+            />
+          ) : null}
+          <Link to="/usermgmt/users" className={routerLinkClass}>
+            {t("person.toList")}
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <JobStepList
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+        {t("addPersonForm.run.heading", { name: inertBidi(name) })}
+      </h2>
+      <RunSteps
+        aria-label={t("addStorage.steps")}
+        stateWords={stateWords}
         steps={steps}
-        statusLabels={statusLabels}
-        label={t("addStorage.steps")}
+        ring="accent"
       />
+      {shownStep !== undefined && shownTaskId !== undefined ? (
+        <StepTask
+          taskId={shownTaskId}
+          label={stepLabel(shownStep)}
+          failed={failedAt === shownStep}
+        />
+      ) : null}
       {decision ? (
         <div ref={decisionRef} tabIndex={-1} className="outline-hidden">
           {decision}
         </div>
-      ) : null}
-      <JobResult
-        result={result}
-        dismissLabel={t("addStorage.dismiss")}
-        onDismiss={() => {
-          clearAddPersonDraft();
-          clearAddPerson();
-        }}
-      />
-      {links}
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={t("addPerson.fail.deleteAgainTitle", { name: shown })}
-        description={
-          <>
-            <span className="block">{t("addPerson.fail.deleteAgainBody")}</span>
-            {choices.homeFolder === null ? null : (
-              <span className="mt-2 block">
-                <Trans
-                  i18nKey="personDelete.stays.home"
-                  components={{
-                    folder: <FolderNameText value={choices.homeFolder} />,
-                    ...slot,
-                  }}
-                />
-              </span>
-            )}
-          </>
-        }
-        cancelLabel={t("personDelete.cancel")}
-        confirmLabel={t("addPerson.fail.deleteAgain", { name: shown })}
-        onConfirm={() => {
-          setConfirmDelete(false);
-          addPersonAction("deleteAgain");
-        }}
-      />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t("addShare.run.canLeave")}
+        </p>
+      )}
+      {deleteDialog}
     </div>
   );
 }

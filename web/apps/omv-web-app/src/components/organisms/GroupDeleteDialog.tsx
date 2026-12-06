@@ -5,8 +5,9 @@
 // them first: the deletion applies its own change straight after, R1), or the confirmation:
 // destructive, no typed name (no file is touched and nobody loses their account, P10): who is taken
 // out and the access they lose through it, and the box, ticked by default, that takes the group off the
-// folders' access lists (D12), with the "nobody can open" line when that applies. Focus starts on
-// Cancel; Enter never confirms.
+// folders' access lists (D12), with the "nobody can open" line when that applies. Above the box, the
+// group picture with the group struck and its folders faded, the people kept ("They stay on the NAS",
+// redesign-users 6.4). Focus starts on Cancel; Enter never confirms.
 //
 // Confirming checks once more ("Checking again…"), then the step list runs here (deleteGroupFlow.ts).
 // Nothing closes the dialog while a step runs.
@@ -24,6 +25,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogTitle,
+  GroupPicture,
   JobFailure,
   JobStepList,
   PreflightNotice,
@@ -49,6 +51,7 @@ import {
   startGroupDelete,
   type GroupDeleteStep,
 } from "../../groups/deleteGroupFlow.ts";
+import { useGroupPicture } from "../../hooks/useGroupPicture.ts";
 import { useGroupsApi } from "../../hooks/useGroupsApi.ts";
 import { useNamesText } from "../../hooks/useNamesText.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
@@ -119,6 +122,7 @@ export function GroupDeleteDialog({
   const sharesApi = useSharesApi();
   const tasks = useTasks();
   const namesText = useNamesText();
+  const picture = useGroupPicture();
   useMemoryStore(groupDeletes);
   const run = groupDeleteOf(name);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -508,46 +512,75 @@ export function GroupDeleteDialog({
                   ),
                 });
         const nobody = shown.listing.filter((l) => l.leavesNobody);
+        // Users 6.4: the group struck, its folders faded, the people kept.
+        const struck = picture({
+          name: shown.group.name,
+          description: shown.group.comment ?? "",
+          members: shown.members,
+          added: [],
+          folders: access.map((l) => ({
+            id: l.folder.uuid,
+            name: l.folder.name,
+            level: l.access === "rw" ? "rw" : "ro",
+            pending: false,
+          })),
+          state: "struck",
+        });
+        const drawing = (
+          <div className="rounded-md bg-muted px-3 pt-4 pb-2">
+            <GroupPicture
+              {...struck}
+              {...(count === 0
+                ? {}
+                : { membersLine: t("group.page.picture.stay") })}
+            />
+          </div>
+        );
         body =
-          shown.listing.length === 0 ? null : (
-            <CheckboxField
-              label={
-                <Trans
-                  i18nKey="groupDelete.access"
-                  count={shown.listing.length}
-                  values={{
-                    count: shown.listing.length,
-                    list: namesText(
-                      shown.listing.map((l) => l.folder.name),
-                      5,
-                    ),
-                  }}
-                  components={{ group: groupSlot }}
-                />
-              }
-              hint={
-                <Trans
-                  i18nKey="groupDelete.accessHint"
-                  components={{ group: groupSlot }}
-                />
-              }
-              warning={
-                offLists && nobody.length > 0 ? (
+          shown.listing.length === 0 ? (
+            drawing
+          ) : (
+            <>
+              {drawing}
+              <CheckboxField
+                label={
                   <Trans
-                    i18nKey="groupDelete.leavesNobody"
+                    i18nKey="groupDelete.access"
+                    count={shown.listing.length}
                     values={{
-                      folders: namesText(
-                        nobody.map((l) => l.folder.name),
+                      count: shown.listing.length,
+                      list: namesText(
+                        shown.listing.map((l) => l.folder.name),
                         5,
                       ),
                     }}
                     components={{ group: groupSlot }}
                   />
-                ) : undefined
-              }
-              checked={offLists}
-              onCheckedChange={(checked) => setOffLists(checked === true)}
-            />
+                }
+                hint={
+                  <Trans
+                    i18nKey="groupDelete.accessHint"
+                    components={{ group: groupSlot }}
+                  />
+                }
+                warning={
+                  offLists && nobody.length > 0 ? (
+                    <Trans
+                      i18nKey="groupDelete.leavesNobody"
+                      values={{
+                        folders: namesText(
+                          nobody.map((l) => l.folder.name),
+                          5,
+                        ),
+                      }}
+                      components={{ group: groupSlot }}
+                    />
+                  ) : undefined
+                }
+                checked={offLists}
+                onCheckedChange={(checked) => setOffLists(checked === true)}
+              />
+            </>
           );
         break;
       }

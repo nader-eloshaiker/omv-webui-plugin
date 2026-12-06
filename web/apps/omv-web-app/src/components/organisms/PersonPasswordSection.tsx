@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Password" on a person's page (phase 5 users design 5; 0.7; UI-6, P7): the password is never read,
+// "Password" on a person's page (redesign-users 3.6; phase 5 users design 5; 0.7; UI-6, P7): one
+// settings row (the key icon, "Password", one line, "Set a new password…"), outside the page's save
+// bar: the password is never part of the page's draft. The password is never read,
 // shown or claimed to be set. "Set a new password…" opens a dialog with the two masked fields
 // (NewPasswordFields: autocomplete="new-password", each with its own reveal toggle, kept exactly as
 // typed). Checked on "Set password": not empty, no line break, the two the same. Then getUser re-read
@@ -25,6 +27,7 @@ import {
   useToast,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
+import { KeyRound } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";
@@ -43,6 +46,7 @@ import {
   type AccountAction,
 } from "../../users/usersSession.ts";
 import { PersonNameText } from "../atoms/PersonNameText.tsx";
+import { ActionRow } from "../molecules/ActionRow.tsx";
 import { PasswordHttpNotice } from "../molecules/PasswordHttpNotice.tsx";
 
 type Failure =
@@ -53,10 +57,13 @@ type Failure =
   | { kind: "running"; action: AccountAction };
 
 export function PersonPasswordSection({
+  id,
   person,
   self,
   onShowCurrent,
 }: {
+  /** The section's id: the page's jump link and the Users list's "Set a new password…" go here. */
+  id: string;
   person: UserAccount;
   self: SelfReading;
   onShowCurrent: () => void;
@@ -201,28 +208,38 @@ export function PersonPasswordSection({
   }
 
   return (
-    <PageSection heading={t("password.title")}>
-      <p className="max-w-prose text-sm">{t("password.intro")}</p>
+    <PageSection id={id} heading={t("password.title")}>
       {self === "self" ? (
-        <p className="text-sm">
-          {t("password.self")}{" "}
-          <Link to="/account/password" className={routerLinkClass}>
-            {t("password.selfLink")}
-          </Link>
-        </p>
+        <ActionRow
+          icon={<KeyRound aria-hidden="true" className="size-5" />}
+          title={t("password.title")}
+          line={
+            <>
+              {t("password.self")}{" "}
+              <Link to="/account/password" className={routerLinkClass}>
+                {t("password.selfLink")}
+              </Link>
+            </>
+          }
+        />
       ) : (
-        <div>
-          <Button
-            ref={openRef}
-            variant="neutral"
-            onClick={() => {
-              setSavedNote(false);
-              setOpen(true);
-            }}
-          >
-            {t("password.open")}
-          </Button>
-        </div>
+        <ActionRow
+          icon={<KeyRound aria-hidden="true" className="size-5" />}
+          title={t("password.title")}
+          line={t("personPage.password.line", { name: isolateName(name) })}
+          action={
+            <Button
+              ref={openRef}
+              variant="neutral"
+              onClick={() => {
+                setSavedNote(false);
+                setOpen(true);
+              }}
+            >
+              {t("password.open")}
+            </Button>
+          }
+        />
       )}
       {savedNote ? (
         <p role="status" className="max-w-prose text-sm">

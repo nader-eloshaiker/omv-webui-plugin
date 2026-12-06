@@ -46,6 +46,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useNamesText } from "../../hooks/useNamesText.ts";
 import { hasOwnPage } from "../../users/nameRules.ts";
+import { PERSON_SECTIONS } from "../../users/personPage.ts";
 import { systemGroupInfo } from "../../users/systemGroups.ts";
 import {
   clampPage,
@@ -544,15 +545,20 @@ function CanOpenCell({ item }: { item: PersonItem }) {
 
 /**
  * The row's menu (rethink 4.7): an always-visible plain button named for the person. Each item opens
- * the person's page, where the password and the delete each have their section and their dialog: the
- * page checks first (the signed-in person, a run in progress, the reads it needs) and says why when it
- * cannot, so none of it is repeated here.
+ * the person's page; "Set a new password…" and "Delete…" open it at that section
+ * (`#person-password`, `#person-delete`), whose button takes focus. The dialog itself is never opened
+ * from the address (UI-4): the page checks first (the signed-in person, a run in progress, the reads
+ * it needs) and says why beside the button when it cannot, so none of it is repeated here.
  */
 function RowMenu({ name }: { name: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const open = () =>
-    void navigate({ to: "/usermgmt/users/$name", params: { name } });
+  const open = (section?: string) =>
+    void navigate({
+      to: "/usermgmt/users/$name",
+      params: { name },
+      ...(section === undefined ? {} : { hash: section }),
+    });
   return (
     <Menu>
       <MenuTrigger
@@ -567,16 +573,16 @@ function RowMenu({ name }: { name: string }) {
         <Ellipsis aria-hidden="true" />
       </MenuTrigger>
       <MenuContent align="end">
-        <MenuItem onClick={open}>
+        <MenuItem onClick={() => open()}>
           <Icon name="person" size={16} motion="none" />
           {t("users.menu.open")}
         </MenuItem>
-        <MenuItem onClick={open}>
+        <MenuItem onClick={() => open(PERSON_SECTIONS.password)}>
           <KeyRound aria-hidden="true" />
           {t("users.menu.password")}
         </MenuItem>
         <MenuSeparator />
-        <MenuItem onClick={open}>
+        <MenuItem onClick={() => open(PERSON_SECTIONS.delete)}>
           <Trash2 aria-hidden="true" />
           {t("users.menu.delete")}
         </MenuItem>
