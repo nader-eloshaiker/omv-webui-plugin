@@ -136,7 +136,7 @@ describe("NetworkImpactLine and the Save button it describes", () => {
           { class: "mayCut", effect: "netChange.effect.mtu", size: 9000 },
         ],
       },
-      "A wrong setting cuts this page off from the NAS.If anything on this network refuses packets of 9000 bytes, computers lose the NAS.",
+      "A wrong setting cuts this page off from the NAS.Computers lose the NAS if anything on this network refuses packets of 9000 bytes.",
       "Review the change…",
     ],
   ];

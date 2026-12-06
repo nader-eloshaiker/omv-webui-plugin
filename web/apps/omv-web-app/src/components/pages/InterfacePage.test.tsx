@@ -236,7 +236,7 @@ describe("10.2: removing an interface's settings", () => {
       "Remove the settings of br0?",
     );
     expect(dialog).toHaveTextContent(
-      "After you apply the changes, br0 has no address. It uses 192.0.2.140/24 now.",
+      "br0 has no address after you apply the changes. It uses 192.0.2.140/24 now.",
     );
     expect(dialog).toHaveTextContent(
       "Its interfaces enp4s0 become free. Virtual machines and containers on it lose their network.",

@@ -979,8 +979,12 @@ These come first. A string that passes every other rule and fails one of these i
 1. **Write a sentence a person would say.** Read it aloud. If it sounds clipped or you must read it
    twice, rewrite it. Join two short sentences when one is the reason for the other ("It is turned
    on but has stopped, so computers cannot connect to it.").
-2. **Lead with the action or the thing the user cares about.** "Checking the disk health will wake
-   any disk that is sleeping", not "Disk health is read only when you ask".
+2. **Lead with the intent: the action or the thing the user cares about.** The main clause comes
+   first; a condition, a place or a time comes after it. "Checking the disk health will wake any disk
+   that is sleeping", not "Disk health is read only when you ask". "Computers can only read the
+   files over NFS", not "Over NFS, computers can only read the files". "All files are lost if one
+   disk fails", not "If one disk fails, all files are lost". "Use the classic interface to import a
+   pool", not "To import a pool, use the classic interface".
 3. **Leave out what is implied or does not change what the user does.** No "this is read-only", no
    "which takes a few seconds", no repeat of the title, the picture or the save bar.
 4. **No word that reads two ways.** "Read only when you ask" reads as "read-only". Pick another word.
@@ -1049,9 +1053,10 @@ The limits are guides that catch rambling text. Never cut a sentence into fragme
 | ------ | ----- |
 | Disk health is read only when you ask. It wakes sleeping disks, which takes a few seconds. | Checking the disk health will wake any disk that is sleeping. |
 | Welcome to nas. / No problems found so far. / Right now | nas / No problems found. / Live usage |
+| Over NFS, computers can only read the files. | Computers can only read the files over NFS. |
 | It is on, but stopped. Computers cannot use it. | It is turned on but has stopped, so computers cannot connect to it. |
 | Updates finish when the NAS restarts. Restart it from the power menu of the classic interface. | Restart the NAS to finish installing updates. Use the power menu in the classic interface. |
-| After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | After you apply the changes, Windows and Mac computers cannot open Films, Music and Photos. The files and settings stay. |
+| After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | Windows and Mac computers cannot open Films, Music and Photos after you apply the changes. The files and settings stay. |
 
 ### 11.6 How to check
 

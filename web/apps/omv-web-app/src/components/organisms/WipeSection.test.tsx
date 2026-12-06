@@ -305,7 +305,7 @@ describe("the wipe dialog", () => {
     );
     expect(field).toHaveValue("/dev/sdb ");
     expect(dialog).toHaveTextContent(
-      "If you reload or sign out, you cannot stop the wipe here.",
+      "You cannot stop the wipe here if you reload or sign out.",
     );
   });
 

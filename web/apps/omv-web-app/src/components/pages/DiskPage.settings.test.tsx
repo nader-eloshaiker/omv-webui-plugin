@@ -126,7 +126,7 @@ describe("a disk's monitoring", () => {
     expect(watch()).toHaveAttribute("aria-disabled", "true");
     await waitFor(() =>
       expect(watch()).toHaveAccessibleDescription(
-        /To stop watching, delete its self-test below first\./,
+        /Delete its self-test below before you stop watching it\./,
       ),
     );
     // Unavailable but reachable, so the reason can be read.
@@ -275,7 +275,7 @@ describe("a disk's power settings", () => {
     ).toBeInTheDocument();
     expect(
       within(section).getByText(
-        "Once saved, these settings cannot be removed, only changed.",
+        "These settings cannot be removed once saved, only changed.",
       ),
     ).toBeInTheDocument();
     await user.click(

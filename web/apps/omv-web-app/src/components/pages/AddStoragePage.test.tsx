@@ -771,7 +771,7 @@ describe("Add storage: several disks, combined", () => {
     expect(summary()).toHaveTextContent("Keeps working if 1 disk fails.");
     await user.click(stripe);
     expect(summary()).toHaveTextContent(
-      "If any disk fails, everything on all of them is lost.",
+      "Everything on all the disks is lost if any disk fails.",
     );
     expect(callNames()).not.toContain("FileSystemMgmt.createBtrfs");
   });

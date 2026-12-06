@@ -150,7 +150,7 @@ describe("creating an array", () => {
     await tick(user, "/dev/sdb", "/dev/sdc");
     await user.click(level("Stripe, no protection RAID0"));
     expect(summary()).toHaveTextContent(
-      "If one disk fails, all files are lost.",
+      "All files are lost if one disk fails.",
     );
     // A stripe has nothing to synchronise (the line leaves with its exit motion).
     await waitFor(() =>

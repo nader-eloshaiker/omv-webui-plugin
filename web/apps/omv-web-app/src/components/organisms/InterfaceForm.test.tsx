@@ -209,7 +209,9 @@ describe("5.5 and 5.7: another interface", () => {
     await user.click(
       within(group("IPv6")).getByRole("radio", { name: /^Off/u }),
     );
-    expect(sentence("With both off, enp2s0 has no connection.")).toBeVisible();
+    expect(
+      sentence("enp2s0 has no connection when both are off."),
+    ).toBeVisible();
     expect(save()).toHaveAccessibleName("Save");
     expect(described(save())).toBe("This page keeps working.");
     const before = seenCalls.length;

@@ -318,7 +318,7 @@ describe("Block everything else (11.6)", () => {
       LONG,
     );
     expect(block).toHaveTextContent(
-      "If this computer is on 192.0.2.0/24, it is one.",
+      "This computer is one if it is on 192.0.2.0/24.",
     );
     await user.click(
       within(block).getByRole("button", { name: "Review the change…" }),
@@ -429,7 +429,7 @@ describe("deleting a rule (11.8)", () => {
       "Coming in, TCP to port 445 (Windows and Mac sharing)",
     );
     expect(dialog).toHaveTextContent(
-      "After you apply the changes, computers on 203.0.113.0/24 (256 addresses) can send this traffic again: Coming in, TCP to port 445 (Windows and Mac sharing). A rule below can still refuse it.",
+      "Deleting it lets computers on 203.0.113.0/24 (256 addresses) send this traffic again: Coming in, TCP to port 445 (Windows and Mac sharing). A rule below can still refuse it.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -487,7 +487,7 @@ describe("deleting a rule (11.8)", () => {
       LONG,
     );
     expect(dialog).toHaveTextContent(
-      "After you apply the changes, the rules below decide this traffic.",
+      "Deleting it leaves this traffic to the rules below.",
     );
     expect(dialog).toHaveTextContent(
       "These rules block this page for every computer.",

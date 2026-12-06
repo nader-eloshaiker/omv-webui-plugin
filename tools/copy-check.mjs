@@ -41,6 +41,9 @@ const BANNED = [
   [/\bactivate/i, "turn on, apply"],
 ];
 
+const FRONTED =
+  /^(Over|After|Before|If|When|Until|With|Without|For|Once|To|Unless|While|Since)\b[^.,:]{0,60},\s/;
+
 const flatten = (node, path, out) => {
   if (typeof node === "string") out.push([path, node]);
   else for (const [key, value] of Object.entries(node)) flatten(value, path ? `${path}.${key}` : key, out);
@@ -86,6 +89,9 @@ const check = (key, text) => {
   for (const s of sentences) {
     const n = words(s).length;
     if (n > LIMIT.sentence) found.push(`sentence of ${n} words`);
+    // 11.1 rule 2: the main clause first, the condition, place or time after it.
+    const opener = s.match(FRONTED);
+    if (opener && !/^For example\b/.test(s)) found.push(`starts with "${opener[1]} ...,": put the main clause first`);
   }
   if (sentences.length > LIMIT.sentences) found.push(`${sentences.length} sentences`);
   if (/hint$/i.test(leaf)) {

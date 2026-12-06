@@ -189,7 +189,7 @@ describe("changing a job (6)", () => {
       "Makes Backup an exact copy of photos on backup.example.org.",
     );
     expect(form).toHaveTextContent(
-      "Without one, the name is photos on backup.example.org to Backup.",
+      "The name is photos on backup.example.org to Backup when this is empty.",
     );
     const field = screen.getByLabelText("Password");
     expect(field).toHaveValue("");

@@ -293,7 +293,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     await waitFor(() => expect(ssh).toBeEnabled(), LONG);
     await user.click(ssh);
     expect(
-      within(can).getByText(/can run programs and open every file/),
+      within(can).getByText(/can run programs over SSH and open every file/),
     ).toBeVisible();
     expect(within(bar()).getByText("2 changes not saved")).toBeVisible();
     await user.click(saveButton());
@@ -414,7 +414,7 @@ describe("one save bar (redesign-users 3.8, users 0.11)", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(/stops being an administrator/);
     expect(dialog).toHaveTextContent(
-      "After this, the built-in admin account is the only administrator.",
+      "The built-in admin account becomes the only administrator.",
     );
     // Administrator rights apply from the next sign-in (owner, 2026-11-22).
     expect(dialog).toHaveTextContent(

@@ -283,7 +283,7 @@ describe("Add a shared folder", () => {
       "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
     );
     expect(summary()).toHaveTextContent(
-      "Over NFS, computers can only read the files.",
+      "Computers can only read the files over NFS.",
     );
     expect(summary()).toHaveTextContent(
       "Turns on Linux sharing for the whole NAS.",

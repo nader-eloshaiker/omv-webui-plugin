@@ -75,7 +75,7 @@ describe("what the rules do to this page (11.5)", () => {
       "Only computers on 192.0.2.0/24 (256 addresses) can open this page.",
     );
     expect(line).toHaveTextContent(
-      "If this computer is on 192.0.2.0/24, it is one.",
+      "This computer is one if it is on 192.0.2.0/24.",
     );
     const rows = await ruleRows();
     expect(rows[1]).toHaveTextContent("This NAS talking to itself");

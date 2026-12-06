@@ -189,11 +189,11 @@
       "warning": "Warning",
       "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
       "restartLink": "Restart from the classic interface",
-      "clock": "Until the clock is fixed, schedules run at the wrong time and logs show the wrong time.",
+      "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
       "clockLink": "Check Date and time in the classic interface",
       "critical": "Critical",
       "fsFull": "Delete or move files to make space.",
-      "fsMissing": "Check that its disk is connected. Until then, computers cannot open its shared folders.",
+      "fsMissing": "Check that its disk is connected. Computers cannot open its shared folders until then.",
       "fsWarning": "It is {{percent}} full and has reached its warning level of {{threshold}}.",
       "diskUnmonitored": "Monitoring is off, so the NAS does not email you about this disk.",
       "diskReadAt": "Read at {{time}}.",
@@ -940,7 +940,7 @@
     "applyTitleAll": "Apply the pending changes?",
     "applyBody": "The services below get the new settings and can restart.",
     "applyAffects": "What is applied",
-    "connectionWarning": "This page can lose its connection while the network or web server restarts. If it does, wait a minute, then reload the page.",
+    "connectionWarning": "This page can lose its connection while the network or web server restarts. Wait a minute and reload the page if it does.",
     "undoTitle_one": "Undo {{count}} change?",
     "undoTitle_other": "Undo {{count}} changes?",
     "undoTitleAll": "Undo the pending changes?",
@@ -1060,7 +1060,7 @@
     "password": {
       "title": "Change the factory password",
       "body": "Anyone can find the factory password. Change it if you have not.",
-      "bodyOtherAdmin": "Anyone can find the factory password of the admin account. To change it, sign in as admin and open Account.",
+      "bodyOtherAdmin": "Anyone can find the factory password of the admin account. Sign in as admin and open Account to change it.",
       "link": "Change your password",
       "short": "The NAS cannot tell if it was changed."
     },
@@ -1079,7 +1079,7 @@
       "title": "Get email alerts",
       "done": "Alerts go to {{address}}.",
       "incomplete": "Alerts are on, but details are missing, so none are sent.",
-      "applyHint": "After saving there, apply the changes, then send a test email.",
+      "applyHint": "Apply the changes after saving there, then send a test email.",
       "link": "Open Notifications in the classic interface",
       "readFailed": "Cannot read the email alert settings.",
       "offShort": "Alerts are off.",
@@ -1148,7 +1148,7 @@
     "advancedSet_other": "Advanced ({{count}} lines set)",
     "extra": "Extra configuration lines",
     "extraHint": "SSH adds these lines to its configuration as they are. A mistake can stop SSH.",
-    "warnNoMethod": "Nobody can sign in over SSH. To stop SSH, turn it off at the top.",
+    "warnNoMethod": "Nobody can sign in over SSH. Turn SSH off at the top to stop it.",
     "warnTurningOff": "SSH refuses new connections. Backups and other jobs that use SSH stop.",
     "warnRootPassword": "Anyone who guesses the root password controls the NAS. Allow keys only, or turn off root sign-in.",
     "warnKeysOnly": "Only people with a key can sign in. Add your key before you apply.",
@@ -1362,7 +1362,7 @@
       "address": "Network address",
       "addressWindows": "From Windows",
       "addressMac": "From a Mac",
-      "addressHint": "If a computer cannot find {{host}}, use the NAS's network address.",
+      "addressHint": "Use the NAS's network address if a computer cannot find {{host}}.",
       "description": "Description",
       "descriptionNone": "None"
     },
@@ -1520,8 +1520,8 @@
         },
         "fsGone": {
           "why": "It is not set up on this NAS.",
-          "step1": "If the disk is connected, set up its file system again under File systems.",
-          "step2": "If not, point this shared folder at another file system, or delete it."
+          "step1": "Set up its file system again under File systems if the disk is connected.",
+          "step2": "Point this shared folder at another file system, or delete it, if the disk is not connected."
         },
         "missing": {
           "why": "<path></path> is not on <fs></fs>.",
@@ -1548,7 +1548,7 @@
         "shareHint": "It opens in File Explorer and Finder.",
         "shareHintOff": "Saving turns on Windows and Mac sharing for the NAS.",
         "disabled": "Turned off in the classic interface.",
-        "stopWarn": "After you apply, Windows and Mac computers cannot open it. The files stay.",
+        "stopWarn": "Windows and Mac computers cannot open it after you apply. The files stay.",
         "notRunning": "Windows and Mac sharing is not running, so computers cannot open it.",
         "readonlyHint": "Nobody can change files from Windows or Mac computers.",
         "guest": "Let in anyone on your network without a password",
@@ -1721,7 +1721,7 @@
     "saving": "Saving…",
     "nothing": "Nothing to save.",
     "saved": "Access to {{folder}} saved.",
-    "lastAccess": "A shared folder needs at least one person or group. To close it to everyone, stop sharing it first.",
+    "lastAccess": "A shared folder needs at least one person or group. Stop sharing it first to close it to everyone.",
     "changedElsewhere": "Someone else changed access to <folder></folder>.",
     "showCurrent": "Show the current access",
     "network": "File permissions on the NAS can also keep people out. Folders made here let in everyone given access.",
@@ -1793,7 +1793,7 @@
     "stop": {
       "open": "Stop sharing…",
       "title": "Stop sharing {{folder}} with Windows and Mac computers?",
-      "body": "After you apply, computers cannot open <address></address>. The files and access settings stay.",
+      "body": "Computers cannot open <address></address> after you apply. The files and access settings stay.",
       "options": "Options set in the classic interface are removed.",
       "optionsKept": "Its options stay for when you turn it on again.",
       "cancel": "Cancel",
@@ -1804,13 +1804,13 @@
       "titleNew": "Share with Windows and Mac computers",
       "titleChange": "Change how it is shared",
       "browseable": "Show it in the network list",
-      "browseableHint": "When off, computers can still open it by its address.",
+      "browseableHint": "Computers can still open it by its address when this is off.",
       "readonly": "Read only for everyone",
       "readonlyHint": "Nobody can change files, even with Read and write access.",
       "guest": "Let in anyone on the network without a password",
       "guestHint": "Use this only for files any visitor can see.",
       "guestWarn": "Anyone on your network can open <folder></folder> without a password, even with No access.",
-      "guestMode": "Guests can see this folder but not open it. To let them in, change its file permissions in the classic interface.",
+      "guestMode": "Guests can see this folder but not open it. Change its file permissions in the classic interface to let them in.",
       "guestOnly": "Guests only is set in the classic interface. Saving also lets in people who sign in.",
       "smbOff": "Sharing this folder turns on Windows and Mac sharing for the NAS.",
       "hostTooLong": "Windows and Mac sharing needs a NAS name of 15 characters or fewer, not <host></host> ({{count}} characters). Change it under Network in the classic interface.",
@@ -2008,7 +2008,7 @@
     "letAnother": "Let another computer in…",
     "cannot": "NFS cannot share a name or folder with a space in it. Add a shared folder without spaces for these files.",
     "noPassword": "NFS asks for no password: the NAS trusts each computer you let in. Let in only computers you trust.",
-    "accessNotUsed": "Over NFS, the file permissions decide, not Who can open it.",
+    "accessNotUsed": "The file permissions decide access over NFS, not the Access setting.",
     "entry": {
       "one": "The computer at <client></client>",
       "network": "Computers on <client></client>",
@@ -2039,7 +2039,7 @@
     "stop": {
       "open": "Stop letting them in…",
       "title": "Stop letting {{client}} use {{folder}}?",
-      "body": "After you apply, {{clientSentence}} cannot open <folder></folder> over NFS. The files stay.",
+      "body": "Applying stops {{clientSentence}} from opening <folder></folder> over NFS. The files stay.",
       "last": "<folder></folder> is then not shared over NFS.",
       "options": "Its NFS options from the classic interface are removed too.",
       "cancel": "Cancel",
@@ -2145,7 +2145,7 @@
       "taken": "{{other}} already uses this folder.",
       "placeholder": "{{name}}/",
       "placeholderEmpty": "The same as the name",
-      "hint": "If the folder does not exist, the NAS makes it. An existing folder keeps its files and permissions.",
+      "hint": "The NAS makes the folder if it does not exist. An existing folder keeps its files and permissions.",
       "addHint": "Leave it empty to use the name. An existing folder keeps its files and permissions."
     },
     "sum": {
@@ -2171,7 +2171,7 @@
       "nfsOne": "The computer at {{client}} can open it over NFS, without a password.",
       "nfsOneEmpty": "The computer you name can open it over NFS, without a password.",
       "nfsAny": "Any computer can open it over NFS, without a password.",
-      "nfsReadOnly": "Over NFS, computers can only read the files.",
+      "nfsReadOnly": "Computers can only read the files over NFS.",
       "nfsOn": "Turns on Linux sharing for the whole NAS.",
       "notShared": "No computer can open it. Share it later from its page.",
       "when": "Takes effect when you press {{button}}.",
@@ -2233,7 +2233,7 @@
     "checkAgain": "Check again",
     "done": {
       "title": "{{name}} is ready",
-      "notShared": "To let computers open it, share it from its page.",
+      "notShared": "Share it from its page to let computers open it.",
       "guest": "Anyone on your network can open it without a password.",
       "another": "Add another shared folder",
       "reach": "Open it from any computer on the network:",
@@ -2335,7 +2335,7 @@
       "open": "Remove, keep the files…",
       "title": "Remove the shared folder {{folder}}?",
       "body": "The files stay in <path></path> on <fs></fs>. Computers cannot open them through <folder></folder>, and its access settings are lost.",
-      "later": "To share them again, add a shared folder for the same folder.",
+      "later": "Add a shared folder for the same folder to share them again.",
       "confirm": "Remove shared folder"
     },
     "files": {
@@ -2358,7 +2358,7 @@
       "notOk": "Its folder is not found.",
       "fsNotMounted": "Its file system <fs></fs> is not mounted.",
       "whole": "It is the whole file system <fs></fs>.",
-      "wholeDo": "To delete everything on it, use the file system's page.",
+      "wholeDo": "Use the file system's page to delete everything on it.",
       "inside": "<other></other> uses <path></path>, inside this folder.",
       "insideDo": "Delete or move {{other}} first.",
       "system": "It is on the system disk.",
@@ -2520,7 +2520,7 @@
       "rsync": "Empty until an rsync job runs."
     },
     "filteredEmpty": "No entries match \"{{search}}\".",
-    "classicNote": "To download or clear a log, use the classic interface.",
+    "classicNote": "Use the classic interface to download or clear a log.",
     "classicLink": "System logs in the classic interface",
     "remoteNote": "To send logs to another server:",
     "remoteLink": "Remote logging in the classic interface"
@@ -2848,8 +2848,8 @@
       "watchHint": "The NAS checks it regularly and emails you about problems.",
       "globalOff": "Monitoring is off for the NAS.",
       "settingsLink": "Open the disk health settings",
-      "hasTests_one": "To stop watching, delete its self-test below first.",
-      "hasTests_other": "To stop watching, delete its {{count}} self-tests below first.",
+      "hasTests_one": "Delete its self-test below before you stop watching it.",
+      "hasTests_other": "Delete its {{count}} self-tests below before you stop watching it.",
       "notInCheck": "No health in the last check. Saving tests if monitoring works.",
       "tempShow": "Temperature limit",
       "tempSame": "Same as all disks ({{limit}})",
@@ -2872,9 +2872,9 @@
       "intro": "Solid-state disks usually ignore these settings.",
       "notSet": "The disk uses its own power settings.",
       "choose": "Choose power settings",
-      "noRemove": "Once saved, these settings cannot be removed, only changed.",
+      "noRemove": "These settings cannot be removed once saved, only changed.",
       "spindown": "Spin down after",
-      "spindownHint": "The disk stops spinning after this idle time. If it ignores this, use openmediavault-spindown.",
+      "spindownHint": "The disk stops spinning after this idle time. Use openmediavault-spindown if it ignores this.",
       "never": "Never",
       "groupMinutes": "Minutes",
       "groupHours": "Hours",
@@ -2960,8 +2960,8 @@
     "holds": {
       "fsUnused": "File system {{name}} ({{type}}, {{size}}), not used on this NAS. Its files are lost.",
       "none": "No file system found. Any other data on it is lost.",
-      "untraceable": "This page cannot trace encrypted, LVM or ZFS storage. If this disk is in it, that storage is lost.",
-      "untraceableNoZfs": "This page cannot trace encrypted or LVM storage. If this disk is in it, that storage is lost.",
+      "untraceable": "This page cannot trace encrypted, LVM or ZFS storage. That storage is lost if this disk is in it.",
+      "untraceableNoZfs": "This page cannot trace encrypted or LVM storage. That storage is lost if this disk is in it.",
       "settingsKept": "Its monitoring and power settings stay.",
       "fsUnusedNoSize": "File system {{name}} ({{type}}), not used on this NAS. Its files are lost."
     },
@@ -2970,7 +2970,7 @@
     "quickHint": "Takes seconds. Recovery tools can still find the old files.",
     "secure": "Secure wipe",
     "secureHint": "Overwrites the whole disk, about 2 hours per TB. SSDs can keep some old data.",
-    "secureReload": "If you reload or sign out, you cannot stop the wipe here.",
+    "secureReload": "You cannot stop the wipe here if you reload or sign out.",
     "runningPill": "Running",
     "succeeded": "Succeeded",
     "failedPill": "Failed",
@@ -3528,7 +3528,7 @@
       "level": "Warn when it is this full",
       "levelOff": "Off",
       "levelElsewhere": "{{value}}% (set elsewhere)",
-      "levelHint": "Over this, the NAS emails you and the dashboard shows Warning.",
+      "levelHint": "The NAS emails you and the dashboard shows Warning when the file system is fuller than this.",
       "tags": "Tags",
       "tagsHint": "Words such as Media or Backups, separated by commas.",
       "tagsTooLong": "Use at most 200 characters.",
@@ -3610,7 +3610,7 @@
     "title": "Unmount this file system",
     "intro": "The NAS stops using it until you mount it again.",
     "open": "Unmount…",
-    "pendingOnly": "This mount is not applied. To cancel it, undo the changes.",
+    "pendingOnly": "This mount is not applied. Undo the changes to cancel it.",
     "blocked": {
       "shared": "Shared folders use it: {{list}}.",
       "sharedDo": "First delete or move those shared folders.",
@@ -3675,7 +3675,7 @@
     "refusedTitle": "Cannot remove this file system",
     "dialogTitle": "Remove {{name}} from the NAS?",
     "body": "Its setting, warning level and tags are removed. Nothing on any disk changes.",
-    "comesBack": "If the disk comes back, mount it again under File systems.",
+    "comesBack": "Mount it again under File systems if the disk comes back.",
     "confirm": "Remove from the NAS",
     "preflightBody": "Removing applies changes at once. Apply or undo them first.",
     "started": "Removing {{name}} started.",
@@ -3715,11 +3715,11 @@
       "ext4": "Standard (EXT4), recommended",
       "ext4Hint": "Works well for almost everything.",
       "xfs": "XFS",
-      "xfsHint": "For very large files, such as video. It can grow, not shrink.",
+      "xfsHint": "Best for very large files, such as video. It can grow but not shrink.",
       "btrfs": "BTRFS",
       "btrfsHint": "Keeps snapshots of earlier file versions.",
       "f2fs": "F2FS",
-      "f2fsHint": "For flash cards and USB sticks, not hard disks.",
+      "f2fsHint": "Made for flash cards and USB sticks, not hard disks.",
       "standard": "Standard",
       "change": "Change",
       "statement": "<strong>Standard</strong> <term>EXT4</term>. Works well for almost everything.",
@@ -3915,8 +3915,8 @@
       "madeLater": "Makes new storage on the disk you choose.",
       "madeLaterSeveral": "Makes new storage from the disks you choose.",
       "survives": "Keeps working if 1 disk fails.",
-      "losesAll": "If any disk fails, everything on all of them is lost.",
-      "losesSome": "If any disk fails, its files are lost, and possibly the rest.",
+      "losesAll": "Everything on all the disks is lost if any disk fails.",
+      "losesSome": "The files of a failed disk are lost, and possibly the rest.",
       "level": "Warns you at {{level}} full.",
       "noLevel": "Never warns you when full.",
       "tags": "Tagged {{tags}}.",
@@ -3983,7 +3983,7 @@
     "loadFailed": "Cannot read the RAID arrays.",
     "empty": "There are no RAID arrays.",
     "emptyBody": "An array needs two or more disks.",
-    "emptyOther": "To combine disks without RAID, use {{link}}.",
+    "emptyOther": "Use {{link}} to combine disks without RAID.",
     "emptyOtherLink": "Add storage",
     "usedUnknown": "Cannot read what the arrays hold, so no array can be deleted.",
     "tableLabel": "RAID arrays",
@@ -4101,7 +4101,7 @@
       "addStorage": "Add storage on it",
       "notWritten": "Apply the changes so RAID {{device}} starts the same way after a restart."
     },
-    "footerLine": "To repair an array after a check, use the classic interface.",
+    "footerLine": "Use the classic interface to repair an array after a check.",
     "classicLink": "RAID in the classic interface",
     "notInstalled": {
       "title": "RAID needs the openmediavault-md plugin.",
@@ -4115,10 +4115,10 @@
     "unread": "Cannot read its state.",
     "inactive": "Not running. Disks are missing, so its files cannot be opened.",
     "failed": "Failed. Too many disks are missing or failed, so its files cannot be opened.",
-    "rebuilding": "Rebuilding onto {{disk}}. Until this ends, it cannot lose another disk.",
-    "rebuildingOneLeft": "Rebuilding onto {{disk}}. Until this ends, it can lose one more disk.",
-    "rebuildingNoDisk": "Rebuilding. Until this ends, it cannot lose another disk.",
-    "degraded": "A disk is missing or failed. If one more fails, the files are lost.",
+    "rebuilding": "Rebuilding onto {{disk}}. It cannot lose another disk until this ends.",
+    "rebuildingOneLeft": "Rebuilding onto {{disk}}. It can lose one more disk until this ends.",
+    "rebuildingNoDisk": "Rebuilding. It cannot lose another disk until this ends.",
+    "degraded": "A disk is missing or failed. The files are lost if one more fails.",
     "degradedOneLeft": "A disk is missing or failed. It can lose one more disk.",
     "reshaping": "Growing onto the added disks. Do not turn off the NAS until this ends.",
     "resyncPending": "Waiting to synchronise its disks. This starts at the first write.",
@@ -4155,7 +4155,7 @@
     "one": "It can lose 1 disk.",
     "two": "It can lose 2 disks.",
     "raid10": "It can lose 1 disk, sometimes more.",
-    "none": "If one disk fails, all files are lost.",
+    "none": "All files are lost if one disk fails.",
     "noMore": "It cannot lose another disk.",
     "disks_one": "{{count}} disk",
     "disks_other": "{{count}} disks",
@@ -4163,7 +4163,7 @@
     "keeps_other": "Keeps working if {{disks}} fail.",
     "keepsMore": "Keeps working if {{disks}} fails, and sometimes more.",
     "losesAll": "One failing disk loses everything.",
-    "losesAllSummary": "If one disk fails, all files are lost."
+    "losesAllSummary": "All files are lost if one disk fails."
   },
   "raidRole": {
     "working": "Working",
@@ -4256,7 +4256,7 @@
       "stepTakeOut": "Take the failed disk out of the array.",
       "stepSwap": "Turn off the NAS, swap the disks, and turn it on again.",
       "stepAdd": "Add the new disk to the array.",
-      "freePlace": "If the NAS has a free disk slot, skip steps 1 and 2: connect the new disk there.",
+      "freePlace": "Skip steps 1 and 2 if the NAS has a free disk slot: connect the new disk there.",
       "addNew": "Add the new disk…",
       "takeOut": "Take {{device}} out…",
       "missingTitle": "Replace the missing disk",
@@ -4384,7 +4384,7 @@
         "band": "as a stripe"
       }
     },
-    "combineAlt": "To lose only the files of a failed disk, use <go>Add storage</go>.",
+    "combineAlt": "Use <go>Add storage</go> to lose only the files of a failed disk.",
     "hold": {
       "label": "What it holds",
       "statement": "Storage for shared folders, formatted as <strong>Standard</strong> (EXT4).",
@@ -4595,12 +4595,12 @@
     "confirmPlain": "Take out",
     "workingTitle": "Take working disk {{device}} out of RAID {{array}}?",
     "consequence": "The array loses protection. {{protection}}",
-    "ifAnother": "No file is lost now. If another disk fails before a new one rebuilds, {{loss}}",
+    "ifAnother": "No file is lost now. {{loss}}",
     "loss": {
-      "all": "everything on the array is lost.",
-      "oneMore": "it can still lose one more."
+      "all": "Everything on the array is lost if another disk fails before a new one rebuilds.",
+      "oneMore": "The array survives one more failed disk before a new one rebuilds."
     },
-    "spareFirst": "To replace a working disk, add a spare first, then take this one out.",
+    "spareFirst": "Add a spare first to replace a working disk, then take this one out.",
     "spareFirstLink": "Add a spare instead",
     "notErasedShort": "The disk keeps the array's marks.",
     "typePrompt": "Type {{device}} to confirm.",
@@ -4612,7 +4612,7 @@
     "doneTitle": "{{device}} was taken out of RAID {{array}}.",
     "doneBody": "You can disconnect it (serial number {{serial}}). Wipe it before other use.",
     "doneApply": "Apply the changes so the array starts without it after a restart.",
-    "undo": "To undo this, add the disk again. It is wiped first.",
+    "undo": "Add the disk again to undo this. It is wiped first.",
     "openDisk": "Open disk {{device}}",
     "failedTitle": "{{device}} was not taken out.",
     "again": "Try again…",
@@ -4684,7 +4684,7 @@
     "doneBody": "Its disks are free: {{list}}. Apply the changes so the NAS forgets the array.",
     "toList": "Go to RAID",
     "failedTitle": "RAID {{array}} was not deleted.",
-    "maybeStopped": "If the array was stopped but not deleted, it shows as not running after a refresh.",
+    "maybeStopped": "The array shows as not running after a refresh if it was stopped but not deleted.",
     "unknown": "Cannot tell if the array was deleted.",
     "refresh": "Refresh",
     "disk": "{{device}}: {{model}}, serial number {{serial}}, {{size}}.",
@@ -4704,7 +4704,7 @@
     "loading": "Loading the ZFS pools…",
     "loadFailed": "Cannot read the ZFS pools.",
     "empty": "There are no ZFS pools.",
-    "emptyImport": "To import a pool from another NAS, use the classic interface.",
+    "emptyImport": "Use the classic interface to import a pool from another NAS.",
     "rollUp_one": "{{number}} of {{count}} pool: {{status}}",
     "rollUp_other": "{{number}} of {{count}} pools: {{status}}",
     "tableLabel": "ZFS pools",
@@ -4747,7 +4747,7 @@
     "otherRunLink": "Show that change",
     "term": {
       "pool": "A pool joins disks into one space and decides how files survive a failed disk.",
-      "group": "Each group of disks protects itself. If one group loses too many disks, the whole pool is lost.",
+      "group": "Each group of disks protects itself. The whole pool is lost if one group loses too many disks.",
       "fileSystem": "A ZFS file system is a folder on a pool with its own size limit and snapshots. It shares the pool's free space.",
       "poolFolder": "Each pool is also a file system, in a folder with its name. Keep files in file systems on the pool instead.",
       "volume": "A volume is part of a pool that acts as a disk, for virtual machines or iSCSI. Manage it in the classic interface.",
@@ -4857,7 +4857,7 @@
       "empty": {
         "title": "There are no ZFS pools.",
         "body": "A pool needs one or more disks.",
-        "import": "To import a pool from another NAS, use the classic interface."
+        "import": "Use the classic interface to import a pool from another NAS."
       },
       "picture": {
         "layouts": {
@@ -4939,14 +4939,14 @@
             "model": "The disk <device></device> has failed: {{model}}.",
             "none": "The disk <device></device> has failed."
           },
-          "stepConnect": "Connect a disk at least {{size}} large. If no slot is free, turn off the NAS and swap the disks first.",
-          "stepConnectNoSize": "Connect a disk no smaller than the others in its group. If no slot is free, turn off the NAS and swap the disks first.",
+          "stepConnect": "Connect a disk at least {{size}} large. Turn off the NAS and swap the disks first if no slot is free.",
+          "stepConnectNoSize": "Connect a disk no smaller than the others in its group. Turn off the NAS and swap the disks first if no slot is free.",
           "stepReplaceFailed": "Put the new disk in the failed one's place. ZFS then rebuilds onto it.",
           "stepReplaceMissing": "Put the new disk in the missing one's place. ZFS then rebuilds onto it.",
           "errorsBody": "ZFS repaired errors on <device></device> ({{model}}, serial number <serial></serial>). The cause can be a loose cable or a failing disk.",
           "stepCheck": "Check the pool, so ZFS repairs every file.",
           "stepClear": "Fix the cause, then clear the error counts so new errors show.",
-          "errorsAfter": "If the errors come back, replace <device></device>."
+          "errorsAfter": "Replace <device></device> if the errors come back."
         },
         "holds": {
           "title": "What it holds",
@@ -5092,10 +5092,10 @@
     "mirror_other": "It can lose {{count}} disks and keep every file.",
     "parity_one": "It can lose {{count}} disk.",
     "parity_other": "It can lose {{count}} disks.",
-    "none": "If one disk fails, all files are lost.",
+    "none": "All files are lost if one disk fails.",
     "noMore": "It cannot lose another disk.",
-    "groups_one": "It can lose {{count}} disk in each group. If one group loses more, the whole pool is lost.",
-    "groups_other": "It can lose {{count}} disks in each group. If one group loses more, the whole pool is lost.",
+    "groups_one": "It can lose {{count}} disk in each group. The whole pool is lost if one group loses more.",
+    "groups_other": "It can lose {{count}} disks in each group. The whole pool is lost if one group loses more.",
     "unknown": "What it can lose is not known."
   },
   "zfsBlock": {
@@ -5304,10 +5304,10 @@
     "raidz3HintNoSize": "It can lose 3 disks; best for many large disks.",
     "needs": "Needs at least {{count}} disks.",
     "stripe": "No protection (stripe)",
-    "stripeHintOne": "If the disk fails, all files are lost, and protection cannot be added later. About {{usable}}.",
-    "stripeHintMany": "If one disk fails, all files are lost, and protection cannot be added later. About {{usable}}.",
-    "stripeHintNoSize": "If one disk fails, all files are lost, and protection cannot be added later.",
-    "oneDiskAlt": "For one disk, Add storage makes a simpler file system.",
+    "stripeHintOne": "All files are lost if the disk fails, and protection cannot be added later. About {{usable}}.",
+    "stripeHintMany": "All files are lost if one disk fails, and protection cannot be added later. About {{usable}}.",
+    "stripeHintNoSize": "All files are lost if one disk fails, and protection cannot be added later.",
+    "oneDiskAlt": "Add storage makes a simpler file system for one disk.",
     "oneDiskAltLink": "Add storage",
     "checksums": "ZFS checks every file it reads, and a protected layout repairs damage.",
     "chooseLayout": "Choose how to protect your files.",
@@ -5337,8 +5337,8 @@
       "save": "Then save and apply the pool's settings.",
       "sharing": "Then share a folder on it in the classic interface.",
       "noProtectTitle": "This pool has no protection",
-      "noProtectMany": "If one disk fails, every file on all {{count}} disks is lost. Keep a backup.",
-      "noProtectOne": "If the disk fails, every file is lost. Keep a backup."
+      "noProtectMany": "Every file on all {{count}} disks is lost if one disk fails. Keep a backup.",
+      "noProtectOne": "Every file is lost if the disk fails. Keep a backup."
     },
     "typePrompt": "Type {{devices}} to confirm.",
     "typeHint": "The button works when the names match.",
@@ -5384,7 +5384,7 @@
     "addFs": "Add a file system",
     "toList": "Go to ZFS",
     "stopped": "Stopped. Nothing else was done.",
-    "backingOut": "To remove the pool, delete its file system and then the pool on its page.",
+    "backingOut": "Delete its file system and then the pool on its page to remove the pool.",
     "runnerTitle": "Disks, layout and name",
     "line": "Join disks into one space that checks every file.",
     "question": {
@@ -5429,7 +5429,7 @@
     },
     "sizesDiffer": "These disks differ in size. Each counts as the smallest, {{size}}.",
     "oneDisk": "One disk cannot be protected. Choose <strong>Stripe</strong> to use it alone, or add a disk.",
-    "oneDiskStorage": "For one disk, <go>Add storage</go> makes a simpler file system that needs no plugin.",
+    "oneDiskStorage": "<go>Add storage</go> makes a simpler file system for one disk, with no plugin needed.",
     "folderHint": "Its folder on the NAS is <folder></folder>.",
     "hold": {
       "label": "What the pool holds",
@@ -5446,8 +5446,8 @@
       "madeOne": "Makes the pool {{name}} on one disk, with about {{size}} you can use.",
       "madeLater": "Makes a pool from the disks you choose.",
       "madeChoose": "Makes a pool when you choose its protection.",
-      "losesAll": "If one disk fails, all files are lost.",
-      "losesAllOne": "If the disk fails, all files are lost.",
+      "losesAll": "All files are lost if one disk fails.",
+      "losesAllOne": "All files are lost if the disk fails.",
       "fs": "Makes the file system {{path}} for shared folders.",
       "empty": "Leaves it empty for use in the classic interface.",
       "checks": "Compression is on. ZFS checks every file it reads."
@@ -5646,7 +5646,7 @@
   },
   "zfsSnap": {
     "title": "Snapshots",
-    "singleFile": "To get back one file, open the hidden folder .zfs/snapshot in this file system's folder.",
+    "singleFile": "Open the hidden folder .zfs/snapshot in this file system's folder to get back one file.",
     "summary_one": "{{count}} snapshot, holding {{total}}.",
     "summary_other": "{{count}} snapshots, holding {{total}}.",
     "take": "Take a snapshot now",
@@ -5671,7 +5671,7 @@
     },
     "holdsValue": "{{size}}",
     "newest": "Newest",
-    "goFurther": "To go back further, first delete the newer snapshots.",
+    "goFurther": "Delete the newer snapshots first to go back further.",
     "loading": "Loading the snapshots…",
     "loadFailed": "Cannot read the snapshots.",
     "empty": "There are no snapshots. Take one before a big change.",
@@ -5737,7 +5737,7 @@
     "noneNoSize": "No disk can take its place. Connect a disk at least as large, then look again.",
     "rescan": "Look for new disks",
     "whileWorking": "ZFS keeps using <old></old> until the copy ends. Then you can take it out.",
-    "whileFailed": "ZFS rebuilds what <old></old> held onto the new disk. Until it ends, {{protection}}",
+    "whileFailed": "ZFS rebuilds what <old></old> held onto the new disk. This holds until the rebuild ends: {{protection}}",
     "spareBack": "The spare <spare></spare> waits again when rebuilding ends.",
     "continue": "Continue",
     "summaryTitle": "Ready to replace the disk",
@@ -5757,8 +5757,8 @@
     },
     "doneTitle": "Rebuilding onto {{device}} has started.",
     "doneBody": "It takes hours. The pool's page shows the progress.",
-    "doneOld": "When rebuilding ends, you can take out <old></old> ({{model}}, serial number <serial></serial>).",
-    "doneOldKept": "To use it again here, wipe it first.",
+    "doneOld": "You can take out <old></old> ({{model}}, serial number <serial></serial>) when rebuilding ends.",
+    "doneOldKept": "Wipe it first to use it again here.",
     "wipeAdvice": "Wipe a disk before you give it away.",
     "openOld": "Open disk {{device}}",
     "openPool": "Open pool {{pool}}",
@@ -5920,7 +5920,7 @@
       "toList": "Go to ZFS",
       "openDisk": "Open disk {{device}}",
       "failed": "Pool {{pool}} was not deleted.",
-      "notCleared": "If the pool is gone but its disks still hold its marks, they are wiped before reuse.",
+      "notCleared": "Its disks are wiped before reuse if the pool is gone but they still hold its marks.",
       "goneAnyway": "The pool is deleted, but the change is not applied yet. Apply it at the top of the page.",
       "unknown": "Cannot tell if pool {{pool}} was deleted. Refresh to see."
     },
@@ -6049,7 +6049,7 @@
     "clearSearch": "Clear the search",
     "showAll": "Show everyone",
     "footer": {
-      "admin": "The built-in admin account is not listed. To change its password, sign in as admin and open Account.",
+      "admin": "The built-in admin account is not listed. Sign in as admin and open Account to change its password.",
       "classic": "Import, quotas and SSH keys are in the classic interface."
     },
     "classicLink": "Users in the classic interface",
@@ -6118,7 +6118,7 @@
     "todo": {
       "power": {
         "title": "{{name}} controls the NAS",
-        "body": "<name></name> is in {{groups}}, which give the control an administrator has. If this is wrong, take them out in the classic interface."
+        "body": "<name></name> is in {{groups}}, which give the control an administrator has. Take them out in the classic interface if this is wrong."
       },
       "ssh": {
         "title": "{{name}} cannot use SSH"
@@ -6152,7 +6152,7 @@
     "adminNoGroup": "Administrator rights cannot be given here: the NAS has no group called openmediavault-admin.",
     "ssh": "Can sign in over SSH",
     "sshHint": "Lets <name></name> type commands on the NAS and copy files with SFTP.",
-    "sshWarn": "With SSH, <name></name> can run programs and open every file their account can read, not only shared folders.",
+    "sshWarn": "<name></name> can run programs over SSH and open every file their account can read, not only shared folders.",
     "sshOff": "No effect while SSH is off on this NAS.",
     "sshOffLink": "Open SSH settings",
     "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add keys in the classic interface.",
@@ -6163,13 +6163,13 @@
     "other": {
       "title": "Other system groups",
       "intro": "Set in the classic interface or by an add-on. Saving here keeps them.",
-      "warn": "{{groups}} give administrator control. If this is wrong, take <name></name> out in the classic interface."
+      "warn": "{{groups}} give administrator control. Take <name></name> out in the classic interface if this is wrong."
     },
     "confirm": {
       "title": "Change what {{name}} can do?",
       "makeAdmin": "<name></name> becomes an administrator: they can change every setting, and read and delete every file.",
       "removeAdmin": "<name></name> stops being an administrator. They keep their shared folders and password.",
-      "lastAdmin": "After this, the built-in admin account is the only administrator. Make sure you know its password.",
+      "lastAdmin": "The built-in admin account becomes the only administrator. Make sure you know its password.",
       "allowSsh": "<name></name> can use the NAS's command line over SSH.",
       "removeSsh": "<name></name> cannot use SSH or SFTP. Backups and programs that sign in as <name></name> stop working.",
       "now": "This works when you save, without Apply.",
@@ -6368,8 +6368,8 @@
     },
     "access_one": "Also take <name></name> off the access list of {{count}} shared folder: {{list}}.",
     "access_other": "Also take <name></name> off the access lists of {{count}} shared folders: {{list}}.",
-    "accessHint": "If not, a person you add later with this name gets that access.",
-    "leavesNobody": "After this, nobody can open {{folders}}.",
+    "accessHint": "A person you add later with this name gets that access unless you take it away here.",
+    "leavesNobody": "Nobody can open {{folders}} after this.",
     "elsewhere": "Jobs, the Rsync server and add-ons that use <name></name> stop working for them. Check the classic interface.",
     "typePrompt": "Type {{name}} to confirm.",
     "typeHint": "The button works when the name matches.",
@@ -6676,8 +6676,8 @@
     "nobody": "Nobody is in it.",
     "access_one": "Also take <group></group> off the access list of {{count}} shared folder: {{list}}.",
     "access_other": "Also take <group></group> off the access lists of {{count}} shared folders: {{list}}.",
-    "accessHint": "If not, a group you add later with this name gets that access.",
-    "leavesNobody": "After this, nobody can open {{folders}}.",
+    "accessHint": "A group you add later with this name gets that access unless you take it away here.",
+    "leavesNobody": "Nobody can open {{folders}} after this.",
     "confirm": "Delete group",
     "step": {
       "empty": "Take everyone out of {{group}}",
@@ -6753,7 +6753,7 @@
     "turnOn": "Turn on home folders…",
     "turnOff": "Turn off home folders…",
     "onLine": "Turning them off keeps their files in <folder></folder>.",
-    "move": "To move home folders to another shared folder, use the classic interface. Moving the files takes time.",
+    "move": "Use the classic interface to move home folders to another shared folder. Moving the files takes time.",
     "classicLink": "User settings in the classic interface",
     "smbYes": "Windows and Mac computers can open home folders. Change this in the classic interface (advanced SMB options).",
     "smbNo": "Windows and Mac computers cannot open home folders. Change this in the classic interface (advanced SMB options).",
@@ -6804,7 +6804,7 @@
   },
   "rsyncd": {
     "noEncryption": "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
-    "sshInstead": "For encryption, copy over SSH instead.",
+    "sshInstead": "Copy over SSH instead for encryption.",
     "sshLink": "Open SSH",
     "state": {
       "off": "Other computers cannot copy to or from the NAS.",
@@ -6891,7 +6891,7 @@
       "wo": "Copy to it only (set in the classic interface)"
     },
     "ask": "Ask for a name and password",
-    "noAskWarn": "Without a name and password, every computer allowed below can {{may}} <folder></folder> over rsync.",
+    "noAskWarn": "Every computer allowed below can {{may}} <folder></folder> over rsync without a name and password.",
     "verb": {
       "ro": "copy from",
       "rw": "copy to and from",
@@ -6941,7 +6941,7 @@
       "name": "Use 1 to 64 letters, digits, \".\", \"_\" or \"-\", starting with a letter or digit.",
       "nameTaken": "Another folder is offered as {{name}}. Choose another name.",
       "signInName": "Use 1 to 32 letters, digits, \".\", \"_\" or \"-\".",
-      "whoRequired": "Without a name and password, choose one computer or one network.",
+      "whoRequired": "Choose one computer or one network when there is no name and password.",
       "whoChoose": "Choose who can connect."
     },
     "refused": {
@@ -7150,7 +7150,7 @@
     "delete": "Also delete files in <dest></dest> that are not in <src></src>",
     "deleteHint": "Makes <dest></dest> an exact copy of <src></src>. Use a folder that holds only this copy.",
     "deleteWarn1": "Each run, from the first, deletes every file in <dest></dest> that is not in <src></src>.",
-    "deleteWarn2": "With the wrong folder or direction, those files are lost. A copy job keeps no earlier versions.",
+    "deleteWarn2": "Those files are lost if the folder or direction is wrong. A copy job keeps no earlier versions.",
     "deleteWarn3": "So the job is saved for trial runs only. You see what it deletes first.",
     "placeholder": {
       "src": "the source",
@@ -7187,7 +7187,7 @@
         "month": "Every month",
         "weekday": "Every weekday"
       },
-      "either": "With a day of the month and a weekday, it runs on days that match either.",
+      "either": "It runs on days that match either the day of the month or the weekday, when both are set.",
       "stored": "Now: {{when}}, set in the classic interface. It stays until you change it."
     },
     "nasClock": "Times are the NAS's clock{{zone}}.",
@@ -7196,7 +7196,7 @@
     "emailNotSetUp": "Set up email notifications first.",
     "emailLink": "Notifications in the classic interface",
     "note": "Note",
-    "noteHint": "Names the job in lists. Without one, the name is {{auto}}.",
+    "noteHint": "Names the job in lists. The name is {{auto}} when this is empty.",
     "folder": "Shared folder",
     "folderOption": "{{name}} ({{fs}})",
     "folderUnavailable": "{{name}}: {{reason}}",
@@ -7222,7 +7222,7 @@
     },
     "destShared": "People and computers that open <dest></dest> see these copies.",
     "how": "How the NAS connects",
-    "howSsh": "Over SSH, with a NAS key",
+    "howSsh": "SSH, with a NAS key",
     "howSshUnavailable": "This interface cannot read the list of SSH keys.",
     "howRsyncd": "Through its rsync server",
     "host": "Computer",
@@ -7237,7 +7237,7 @@
     "keyNone": "Choose a key",
     "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
     "showKey": "Show the public key",
-    "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. If the trial fails with \"Host key verification failed\", copy the key from the classic interface (System > Certificates > SSH).",
+    "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from the classic interface (System > Certificates > SSH) if the trial fails with \"Host key verification failed\".",
     "keyLink": "SSH keys in the classic interface",
     "copyKey": "Copy the public key",
     "password": "Password",
@@ -7435,8 +7435,8 @@
       "dnssearch": "Endings added to short names, so backup finds backup.example.org.",
       "mtu": "The largest packet the NAS sends, in bytes. Keep Standard unless all of this network uses jumbo packets.",
       "altmacaddress": "Your router then sees a new computer, and can give the NAS a new address.",
-      "routemetric": "With more than one router, the NAS uses the lower number first.",
-      "bond": "Two or more ports that work as one. If one fails, the others carry on.",
+      "routemetric": "The NAS uses the lower number first when there is more than one router.",
+      "bond": "Two or more ports that work as one. The others carry on if one fails.",
       "vlan": "A separate network on a shared cable, known by its VLAN ID. Your switch must use the same ID.",
       "bridge": "Joins interfaces into one network, like a switch inside the NAS. Virtual machines and containers use it to join your network.",
       "hidden": "The NAS then looks for it by name.",
@@ -7469,8 +7469,8 @@
       "newAddress": "This page stops at <old></old>. Then open the NAS at <new></new>",
       "newName": "This page stops at <old></old>. Then open the NAS at <new></new>",
       "automatic": "Your router chooses the new address; this page cannot know it. Many routers give the same one.",
-      "mtu": "If anything on this network refuses packets of <size></size>, computers lose the NAS.",
-      "gateway": "If this computer is on another network, a wrong router address cuts it off.",
+      "mtu": "Computers lose the NAS if anything on this network refuses packets of <size></size>.",
+      "gateway": "A wrong router address cuts this computer off if it is on another network.",
       "wifi": "A wrong network name or password cuts this page off.",
       "firewall": "The rules block this page for <list></list>. This page cannot tell if this computer is one."
     },
@@ -7504,7 +7504,7 @@
     "stillOld": "The NAS still answers at <old></old>, so the change is probably not applied.",
     "moved": "The NAS is at <new></new>.",
     "openNew": "Open the new address",
-    "signInThere": "Sign in again there. If it does not open in two minutes, do these steps.",
+    "signInThere": "Sign in again there. Do these steps if it does not open in two minutes.",
     "signInAgain": "The NAS answers. Sign in again.",
     "signIn": "Sign in",
     "checkTitle": "Check that other computers, shared folders and anything on <iface></iface> still work. Nothing puts the old settings back by itself.",
@@ -7559,8 +7559,8 @@
     "sameNetwork": "This computer must be on the new address's network. Check the address for typing errors.",
     "find": "Find the NAS as <name></name> in your router's device list, or try <url></url>.",
     "newName": "Open the new name, <url></url>, or the address <address></address>.",
-    "firewall": "If a rule blocks this computer, change the rules from a computer they let in.",
-    "console": "If nothing works, sign in as root at the NAS's screen and keyboard (or virtual machine console), and:",
+    "firewall": "Change the rules from a computer they let in if a rule blocks this computer.",
+    "console": "Sign in as root at the NAS's screen and keyboard (or virtual machine console) if nothing works, and:",
     "firstaid": "type <command>omv-firstaid</command> and choose Configure network interface. Only that port stays: make bonds, VLANs, bridges and Wi-Fi again.",
     "stopFirewall": "type <command>/etc/iptables/openmediavault-firewall.sh stop</command>. The rules stay off until a restart or the next apply; change them on this page.",
     "note": "Your copied note has the settings that worked.",
@@ -7641,7 +7641,7 @@
     "classicLink": "Network interfaces in the classic interface"
   },
   "ifaceDelete": {
-    "undoNote": "A queued job still turns <iface></iface> off at a later apply. After the undo, this page applies it at once: <iface></iface> turns off and on again.",
+    "undoNote": "A queued job still turns <iface></iface> off at a later apply. This page applies it at once after the undo: <iface></iface> turns off and on again.",
     "section": "Remove its settings",
     "sectionBody": "The interface then gets no address.",
     "open": "Remove settings…",
@@ -7649,7 +7649,7 @@
     "refusedUnder": "This page uses <top></top>, which runs on <iface></iface>.",
     "refusedVlan": "The VLAN <vlan></vlan> runs on <iface></iface>. Remove the VLAN first.",
     "title": "Remove the settings of <iface></iface>?",
-    "body": "After you apply the changes, <iface></iface> has no address.",
+    "body": "<iface></iface> has no address after you apply the changes.",
     "usesNow": "It uses <addresses></addresses> now.",
     "bondPorts": "Its ports <ports></ports> become free.",
     "bridgeMembers": "Its interfaces <members></members> become free. Virtual machines and containers on it lose their network.",
@@ -7688,7 +7688,7 @@
     "pageOnlySome": "Only <who></who> can open this page. This page cannot tell if this computer is one.",
     "pageBlockedSome": "These rules block this page for <who></who>. This page cannot tell if this computer is one.",
     "pageCannotTell": "Rule <n></n> has options this page cannot read. It can block this page.",
-    "sameNetwork": "If this computer is on <network></network>, it is one.",
+    "sameNetwork": "This computer is one if it is on <network></network>.",
     "ipv6Page": "This page uses IPv6, which these rules do not check.",
     "ipv4Page": "This page uses IPv4, which these rules do not check.",
     "sshBlocked": "SSH: blocked for every computer. It cannot be your way back in.",
@@ -8018,8 +8018,8 @@
   },
   "fwDelete": {
     "title": "Delete rule <n></n>?",
-    "lostBlock": "After you apply the changes, <who></who> can send this traffic again: <what></what>. A rule below can still refuse it.",
-    "lostAllow": "After you apply the changes, the rules below decide this traffic.",
+    "lostBlock": "Deleting it lets <who></who> send this traffic again: <what></what>. A rule below can still refuse it.",
+    "lostAllow": "Deleting it leaves this traffic to the rules below.",
     "lostLog": "This traffic stops going into the system log.",
     "cancel": "Cancel",
     "confirm": "Delete rule",
@@ -8110,7 +8110,7 @@
     "cancel": "Cancel",
     "saving": "Saving…",
     "refusedFamily": "This page uses <family></family> on <iface></iface>. Turning it off cuts this page off.",
-    "bothOff": "With both off, <iface></iface> has no connection.",
+    "bothOff": "<iface></iface> has no connection when both are off.",
     "other": {
       "address": "Shared folders, bookmarks and copy jobs at <old></old> must use <new></new>.",
       "dhcpPool": "Your router can give <address></address> to another computer. Choose one outside its range, or reserve it for the NAS.",
@@ -8153,7 +8153,7 @@
       "dnsServer": "<value></value> is not an address. Write one such as 192.0.2.1.",
       "dnsNone": "Add a name server, or the NAS cannot look up names.",
       "search": "<value></value> is not a domain such as example.org.",
-      "mtu": "Write a size from 576 to 9216 bytes, or choose Standard. With IPv6 on, the smallest is 1280.",
+      "mtu": "Write a size from 576 to 9216 bytes, or choose Standard. The smallest is 1280 when IPv6 is on.",
       "mac": "Write an address such as 00:00:5e:00:53:01, with an even first pair.",
       "metric": "Write a route priority from 0 to 65535.",
       "port": "Choose a port."
@@ -8203,7 +8203,7 @@
       "lacp": "Combine the ports' speed (802.3ad)",
       "lacpHint": "Uses every port. Without 802.3ad (LACP) on the switch ports, the NAS is cut off.",
       "alb": "Combine the speed without switch support",
-      "albHint": "Uses every port, with no switch support. If computers lose the NAS, choose another.",
+      "albHint": "Uses every port, with no switch support. Choose another mode if computers lose the NAS.",
       "classic": "{{mode}} (set in the classic interface)"
     },
     "primary": "Main port",
@@ -8240,7 +8240,7 @@
   "bridge": {
     "titleNew": "Make a bridge",
     "members": "Interfaces in the bridge",
-    "membersHint": "With none, it joins only virtual machines and containers on the NAS.",
+    "membersHint": "It joins only virtual machines and containers on the NAS when it has none.",
     "named": "The NAS names it <name></name>.",
     "newMac": "The bridge gets its own hardware address, so your router can give it a new address.",
     "saved": "Saved. Apply the changes to use them."

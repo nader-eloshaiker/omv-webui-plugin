@@ -105,7 +105,7 @@ describe("Storage > RAID", () => {
     expect(summary()).toHaveTextContent("1 array. md0 has a failed disk.");
     expect(t).toHaveTextContent("Critical");
     expect(t).toHaveTextContent(
-      "A disk is missing or failed. If one more fails, the files are lost.",
+      "A disk is missing or failed. The files are lost if one more fails.",
     );
     // No storage is offered on an array short of a disk (9.3).
     expect(

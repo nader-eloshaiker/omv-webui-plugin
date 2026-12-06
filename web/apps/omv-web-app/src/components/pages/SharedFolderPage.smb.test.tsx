@@ -146,7 +146,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     await user.click(toggle(SHARE));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(section()).toHaveTextContent(
-      /After you apply, Windows and Mac computers cannot open it\. The files stay\./,
+      /Windows and Mac computers cannot open it after you apply\. The files stay\./,
     );
     expect(
       screen.getByText(

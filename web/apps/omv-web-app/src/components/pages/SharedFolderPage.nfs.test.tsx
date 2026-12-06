@@ -62,7 +62,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       "NFS asks for no password: the NAS trusts each computer you let in. Let in only computers you trust.",
     );
     expect(section()).toHaveTextContent(
-      "Over NFS, the file permissions decide, not Who can open it.",
+      "The file permissions decide access over NFS, not the Access setting.",
     );
     expect(screen.getByText("1 change not saved")).toBeVisible();
 

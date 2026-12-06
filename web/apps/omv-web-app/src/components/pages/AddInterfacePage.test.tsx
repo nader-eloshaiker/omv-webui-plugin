@@ -332,7 +332,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write a size from 576 to 9216 bytes, or choose Standard. With IPv6 on, the smallest is 1280.",
+        "Write a size from 576 to 9216 bytes, or choose Standard. The smallest is 1280 when IPv6 is on.",
       ),
     ).toBeVisible();
     expect(

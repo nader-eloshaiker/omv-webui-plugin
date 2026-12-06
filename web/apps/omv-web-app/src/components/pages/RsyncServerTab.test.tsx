@@ -86,7 +86,7 @@ describe("the rsync server tab (9)", () => {
       ),
     ).toBeVisible();
     const ssh = screen
-      .getByText(/^For encryption, copy over SSH instead\./u)
+      .getByText(/^Copy over SSH instead for encryption\./u)
       .closest("p") as HTMLElement;
     expect(within(ssh).getByRole("link", { name: "Open SSH" })).toHaveAttribute(
       "href",
@@ -440,15 +440,15 @@ describe("offering a folder (10)", () => {
     );
     await waitFor(() =>
       expect(dialog).toHaveTextContent(
-        /Without a name and password, every computer allowed below can copy from .?Backup.? over rsync\./u,
+        /Every computer allowed below can copy from .?Backup.? over rsync without a name and password\./u,
       ),
     );
     // One sentence: the folder's name sits inside it, not on a line of its own.
     const warning = within(dialog)
-      .getByText(/^Without a name and password/u)
+      .getByText(/^Every computer allowed below can/u)
       .closest("span") as HTMLElement;
     expect(warning).toHaveTextContent(
-      /^Without a name and password, every computer allowed below can copy from .?Backup.? over rsync\.$/u,
+      /^Every computer allowed below can copy from .?Backup.? over rsync without a name and password\.$/u,
     );
     expect(within(warning).getByText("Backup").tagName).toBe("BDI");
     expect(

@@ -396,7 +396,7 @@ describe("what uses it, and unmounting it (5)", () => {
     await page(uuidFor(1), { scenario: "fsMountPending" });
     const end = await section("Unmount this file system");
     expect(end).toHaveTextContent(
-      "This mount is not applied. To cancel it, undo the changes.",
+      "This mount is not applied. Undo the changes to cancel it.",
     );
     expect(within(end).queryByRole("button")).toBeNull();
     expect(
