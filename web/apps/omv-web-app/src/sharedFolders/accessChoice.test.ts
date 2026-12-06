@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// sharedFolders/accessChoice.ts: the three cards of "Who can open it?" (redesign-shares 3.3, 4), on a
+// sharedFolders/accessChoice.ts: the three cards of "Access" (redesign-shares 3.3, 4), on a
 // new folder and on stored entries: the card a new folder opens at, the card the rows match, the card
 // shown after the rows change, what each card sets, and whether anyone can open it.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";

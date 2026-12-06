@@ -50,7 +50,7 @@ describe("the idle warning", () => {
 
     await advance(1000);
     const dialog = await screen.findByRole("dialog", {
-      name: "Are you still there?",
+      name: "Signing out soon",
     });
     expect(dialog).toHaveTextContent("signs you out in 1:00");
     await advance(15_000);

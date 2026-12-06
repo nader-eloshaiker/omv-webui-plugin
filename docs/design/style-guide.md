@@ -984,6 +984,11 @@ These come first. A string that passes every other rule and fails one of these i
 3. **Leave out what is implied or does not change what the user does.** No "this is read-only", no
    "which takes a few seconds", no repeat of the title, the picture or the save bar.
 4. **No word that reads two ways.** "Read only when you ask" reads as "read-only". Pick another word.
+5. **A technical tone, never a chatty one.** The reader runs a NAS: do not greet them, cheer them
+   or talk down to them. Headings name the thing: "System", "Live usage", "System map", "Setup
+   checklist", "Account", not "This NAS", "Right now", "Your NAS", "First steps" or "Your account".
+   Form sections are nouns ("Name", "Access", "RAID level"), not questions ("What is it called?").
+   Say "needs attention", not "needs you". No "Welcome to", "so far", "Show me around".
 
 ### 11.2 Limits
 
@@ -1043,6 +1048,7 @@ The limits are guides that catch rambling text. Never cut a sentence into fragme
 | Before | After |
 | ------ | ----- |
 | Disk health is read only when you ask. It wakes sleeping disks, which takes a few seconds. | Checking the disk health will wake any disk that is sleeping. |
+| Welcome to nas. / No problems found so far. / Right now | nas / No problems found. / Live usage |
 | It is on, but stopped. Computers cannot use it. | It is turned on but has stopped, so computers cannot connect to it. |
 | Updates finish when the NAS restarts. Restart it from the power menu of the classic interface. | Restart the NAS to finish installing updates. Use the power menu in the classic interface. |
 | After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | After you apply the changes, Windows and Mac computers cannot open Films, Music and Photos. The files and settings stay. |

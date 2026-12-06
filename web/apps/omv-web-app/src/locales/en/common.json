@@ -109,7 +109,7 @@
     "failedBody": "You are still signed in. Try again."
   },
   "idle": {
-    "title": "Are you still there?",
+    "title": "Signing out soon",
     "body": "The NAS signs you out in {{time}}.",
     "stay": "Stay signed in",
     "signOut": "Sign out",
@@ -142,8 +142,8 @@
       "worst": "Worst first: <title></title>."
     },
     "headline": {
-      "many_one": "{{count}} thing needs you",
-      "many_other": "{{count}} things need you",
+      "many_one": "{{count}} issue needs attention",
+      "many_other": "{{count}} issues need attention",
       "look": "Look at {{list}}",
       "noProblems": "No problems found",
       "ok": "Everything is OK",
@@ -239,10 +239,10 @@
       "quoted": "“<name></name>”"
     },
     "user": {
-      "title": "This NAS",
+      "title": "System",
       "headline": "Hello, {{username}}",
       "headlineNoName": "Hello",
-      "accountTitle": "Your account",
+      "accountTitle": "Account",
       "accountBody": "Change your password or your details."
     },
     "cardStale": "Not updated since {{time}}.",
@@ -353,7 +353,7 @@
       }
     },
     "live": {
-      "title": "Right now",
+      "title": "Live usage",
       "caption": "Live, updated every 2 seconds, showing the last {{span}}.",
       "stale": "Not read since {{time}}.",
       "seconds": "{{count}} s",
@@ -387,8 +387,8 @@
       "chartFailed": "Cannot load the chart."
     },
     "answer": {
-      "needs_one": "One thing needs you.",
-      "needs_other": "{{word}} things need you.",
+      "needs_one": "One issue needs attention.",
+      "needs_other": "{{word}} issues need attention.",
       "numbers": {
         "2": "Two",
         "3": "Three",
@@ -402,10 +402,10 @@
       },
       "unreadTitle": "Cannot read part of the NAS.",
       "unreadReason": "Cannot read the {{list}}.",
-      "welcomeTitle": "Welcome to your NAS.",
-      "welcomeReason": "Here is what your NAS holds and what to set up first.",
+      "welcomeTitle": "Nothing is set up yet.",
+      "welcomeReason": "Add storage, then a shared folder.",
       "reading": "Reading the NAS…",
-      "notCheckedTitle": "No problems found so far.",
+      "notCheckedTitle": "No problems found.",
       "notCheckedReason": "Disk health is only checked when you ask, because checking wakes any disk that is sleeping.",
       "checkingReason": "Checking the health of every disk. Any disk that is sleeping will wake.",
       "okTitle": "Everything is working.",
@@ -424,24 +424,24 @@
       }
     },
     "needs": {
-      "label": "What needs you",
+      "label": "Needs attention",
       "more_one": "{{count}} more",
       "more_other": "{{count}} more",
       "fewer": "Show fewer",
       "unknown": "Unknown"
     },
     "welcome": {
-      "dismiss": "Got it",
+      "dismiss": "Hide tip",
       "classic": "Open the classic interface",
-      "title": "Welcome to {{host}}.",
-      "existingLead": "Your {{disks}}, {{drives}} and {{folders}} are all on this page.",
+      "title": "{{host}}",
+      "existingLead": "This NAS has {{disks}}, {{drives}} and {{folders}}.",
       "existingMore": "Point at one to see what it holds, or press / to go anywhere.",
       "newLead_zero": "The NAS found {{disks}}. One holds the system.",
       "newLead_one": "The NAS found {{disks}}. One holds the system, and one is free for your files.",
       "newLead_other": "The NAS found {{disks}}. One holds the system, and {{free}} are free for your files.",
-      "newMore": "Add storage and a shared folder, and every computer at home can open it.",
-      "hide": "Hide the welcome",
-      "hideName": "Hide the welcome to the new interface",
+      "newMore": "Add storage and a shared folder so that computers on the network can open it.",
+      "hide": "Hide this introduction",
+      "hideName": "Hide the introduction to the new interface",
       "disks_one": "one disk",
       "disks_other": "{{word}} disks",
       "drives_one": "one file system",
@@ -451,7 +451,7 @@
       "folders_zero": "no shared folders"
     },
     "map": {
-      "title": "Your NAS",
+      "title": "System map",
       "lanes": {
         "disks": {
           "title": "Disks",
@@ -463,11 +463,11 @@
         },
         "folders": {
           "title": "Shared folders",
-          "caption": "What your computers open, like Photos."
+          "caption": "Folders that computers open over the network."
         },
         "ways": {
           "title": "Services",
-          "caption": "How computers connect to your NAS."
+          "caption": "How computers connect to the NAS."
         },
         "network": {
           "title": "Network",
@@ -541,7 +541,7 @@
       "wayStopped": "{{name}}, {{tech}}: not running{{over}}",
       "wayOver": ", over {{list}}",
       "notConnected": "Not connected",
-      "world": "Your network",
+      "world": "Local network",
       "laneError": {
         "disks": "Cannot read the disks",
         "storage": "Cannot read the storage",
@@ -604,7 +604,7 @@
         "interfaces": "Interfaces"
       },
       "traceTip": "Point at a folder, disk or service to see what it connects to.",
-      "traceTipName": "Got it, hide the map tip"
+      "traceTipName": "Hide the map tip"
     },
     "kind": {
       "hdd": "Hard disk",
@@ -615,7 +615,7 @@
       "unknown": "Unknown kind"
     },
     "now": {
-      "title": "Right now",
+      "title": "Live usage",
       "percentTitle": "Processor and memory",
       "memoryAside": "Memory: {{used}} of {{total}}",
       "processor": "Processor",
@@ -701,7 +701,7 @@
       "loadFailed": "Cannot read the disks."
     },
     "steps": {
-      "title": "First steps",
+      "title": "Setup checklist",
       "progress": "{{done}} of {{total}} done",
       "done": "done",
       "notDone": "not done",
@@ -741,7 +741,7 @@
       "classic": "Open the classic interface"
     },
     "facts": {
-      "title": "This NAS",
+      "title": "System",
       "name": "Name",
       "version": "Version",
       "uptime": "Running for",
@@ -751,7 +751,7 @@
       "updatesCount_one": "{{count}} to install",
       "updatesCount_other": "{{count}} to install",
       "loadFailed": "Cannot read the system information.",
-      "showAround": "Show me around"
+      "showAround": "Start the tour"
     },
     "drawn": {
       "picture": "The disks in {{host}} and their file systems",
@@ -788,7 +788,7 @@
       "goTo": "Go to {{part}}",
       "parts": {
         "disks": "the disk temperatures",
-        "storage": "the map of your NAS",
+        "storage": "the system map",
         "sharing": "the services",
         "network": "the network"
       },
@@ -861,7 +861,7 @@
         "report": "Report"
       },
       "account": {
-        "settings": "Your account"
+        "settings": "Account"
       }
     }
   },
@@ -1049,7 +1049,7 @@
     "dark": "Dark"
   },
   "checklist": {
-    "title": "First steps",
+    "title": "Setup checklist",
     "state": {
       "done": "Done",
       "notDone": "Not done",
@@ -1060,7 +1060,7 @@
     "password": {
       "title": "Change the factory password",
       "body": "Anyone can find the factory password. Change it if you have not.",
-      "bodyOtherAdmin": "Anyone can find the factory password of the admin account. To change it, sign in as admin and open Your account.",
+      "bodyOtherAdmin": "Anyone can find the factory password of the admin account. To change it, sign in as admin and open Account.",
       "link": "Change your password",
       "short": "The NAS cannot tell if it was changed."
     },
@@ -1094,8 +1094,8 @@
       "noneWhy": "The time of that check is not known. Check again to be sure."
     },
     "name": {
-      "title": "Name of your NAS",
-      "body": "Your NAS is called <name></name>.",
+      "title": "NAS name",
+      "body": "The NAS is called <name></name>.",
       "link": "Change the name",
       "why": "Other computers on your network find it by this name."
     },
@@ -1108,13 +1108,13 @@
       "readFailed": "Cannot read the date and time settings.",
       "why": "Schedules, logs and the clock use it."
     },
-    "hide": "Hide first steps",
+    "hide": "Hide the checklist",
     "hideHint": "This hides them for every administrator, in both interfaces.",
-    "hideTitle": "Hide first steps?",
-    "hideBody": "First steps and the classic welcome panel are hidden for every administrator. This interface cannot show them again.",
+    "hideTitle": "Hide the setup checklist?",
+    "hideBody": "The checklist and the classic welcome panel are hidden for every administrator. This interface cannot show them again.",
     "hideCancel": "Cancel",
-    "hideFailed": "First steps were not hidden.",
-    "hidden": "First steps hidden.",
+    "hideFailed": "The checklist was not hidden.",
+    "hidden": "Checklist hidden.",
     "progress": "{{done}} of {{total}} done",
     "progressFigure": "{{done}}/{{total}}",
     "details": "Details",
@@ -1552,7 +1552,7 @@
         "notRunning": "Windows and Mac sharing is not running, so computers cannot open it.",
         "readonlyHint": "Nobody can change files from Windows or Mac computers.",
         "guest": "Let in anyone on your network without a password",
-        "guestHint": "Use this only for files that you are happy for any visitor to see.",
+        "guestHint": "Use this only for files that anyone on the network can see.",
         "nasOff": "Windows and Mac sharing is turned off for the whole NAS.",
         "turnOnNas": "Turn it on for the NAS"
       },
@@ -1745,7 +1745,7 @@
     "chosen": "Only the people I choose",
     "chosenLine": "Nobody else can open it.",
     "recommended": "Recommended",
-    "headChange": "Who can change files?",
+    "headChange": "Can change files",
     "headChosen": "People and groups",
     "list": "People and groups",
     "count_one": "{{count}} of {{total}} people can open it",
@@ -2048,7 +2048,7 @@
     "nfsOff": "Linux sharing is off for the NAS.",
     "nfsOffLink": "Open Linux sharing",
     "form": {
-      "titleNew": "Let a computer in",
+      "titleNew": "Allow a computer",
       "titleChange": "Change who can connect",
       "who": "Who can connect",
       "one": "One computer",
@@ -2095,7 +2095,7 @@
     "loadFailed": "Cannot read the Linux sharing of this folder."
   },
   "nfsReach": {
-    "question": "Which computers?",
+    "question": "Computers",
     "cards": "Which computers can open it",
     "home": "My home network ({{network}})",
     "homeNoNetwork": "My home network",
@@ -2236,7 +2236,7 @@
       "notShared": "To let computers open it, share it from its page.",
       "guest": "Anyone on your network can open it without a password.",
       "another": "Add another shared folder",
-      "reach": "Open it from any computer at home:",
+      "reach": "Open it from any computer on the network:",
       "signIn": "Sign in as a person with access.",
       "windows": "Windows",
       "mac": "Mac",
@@ -2258,10 +2258,10 @@
     "moreChanged_one": ", {{count}} changed",
     "moreChanged_other": ", {{count}} changed",
     "q": {
-      "name": "What is it called?",
-      "where": "Where are its files kept?",
-      "who": "Who can open it?",
-      "how": "How do computers open it?"
+      "name": "Name",
+      "where": "Location",
+      "who": "Access",
+      "how": "Sharing"
     },
     "more": {
       "name": "More options: description",
@@ -2397,7 +2397,7 @@
     "stillThere": "{{folder}} is still in the list, so it was not removed."
   },
   "account": {
-    "title": "Your account",
+    "title": "Account",
     "signedInAs": "Signed in as <name></name>",
     "loading": "Loading your account…",
     "details": "Details",
@@ -3339,7 +3339,7 @@
     },
     "documentTitle": "{{tab}} – Disk health",
     "answer": {
-      "label": "How your disks are",
+      "label": "Disk health summary",
       "allOk_one": "The disk reports no problems.",
       "allOk_other": "All {{count}} disks report no problems.",
       "attention_one": "{{count}} of {{total}} disks needs your attention.",
@@ -3836,10 +3836,10 @@
     "problems_other": "There are {{count}} things to fix.",
     "recommended": "Recommended",
     "question": {
-      "disk": "Which disk?",
-      "disks": "Which disks?",
-      "way": "How should they be combined?",
-      "format": "How should it keep files?"
+      "disk": "Disk",
+      "disks": "Disks",
+      "way": "Disk layout",
+      "format": "File system type"
     },
     "mode": {
       "label": "How many disks",
@@ -4034,8 +4034,8 @@
       "reading": "Reading the arrays…",
       "count_one": "{{count}} array.",
       "count_other": "{{count}} arrays.",
-      "needYou_one": "{{count}} of {{total}} arrays needs you.",
-      "needYou_other": "{{count}} of {{total}} arrays need you.",
+      "needYou_one": "{{count}} of {{total}} arrays needs attention.",
+      "needYou_other": "{{count}} of {{total}} arrays need attention.",
       "problem": {
         "failedDisk_one": "{{device}} has a failed disk.",
         "failedDisk_other": "{{device}} has {{count}} failed disks.",
@@ -4064,8 +4064,8 @@
         "repair": "{{device}} is being repaired, {{percent}} done."
       },
       "more": {
-        "problems_one": "{{count}} more needs you.",
-        "problems_other": "{{count}} more need you.",
+        "problems_one": "{{count}} more needs attention.",
+        "problems_other": "{{count}} more need attention.",
         "busy_one": "{{count}} more is busy.",
         "busy_other": "{{count}} more are busy."
       },
@@ -4342,11 +4342,11 @@
     "notEnough": "An array needs at least two disks that can be wiped. Connect or free more disks.",
     "cannotUsb": "USB disks cannot go into an array: a USB connection can drop and break it.",
     "question": {
-      "disks": "Which disks?",
-      "level": "How should they protect your files?",
-      "hold": "What should it hold?"
+      "disks": "Disks",
+      "level": "RAID level",
+      "hold": "Purpose"
     },
-    "levelLabel": "How the disks protect your files",
+    "levelLabel": "RAID level",
     "needs": "Needs at least {{count}} disks.",
     "group": {
       "protected": "Protected",
@@ -4492,9 +4492,9 @@
     },
     "looking": "Looking for disks…",
     "question": {
-      "purpose": "What is the disk for?",
-      "disk": "Which disk?",
-      "disks": "Which disks?"
+      "purpose": "Purpose",
+      "disk": "Disk",
+      "disks": "Disks"
     },
     "fixed": {
       "replace": "It <strong>replaces the missing disk</strong>. {{name}} then rebuilds onto it.",
@@ -4770,8 +4770,8 @@
         "reading": "Reading the pools…",
         "count_one": "{{count}} pool.",
         "count_other": "{{count}} pools.",
-        "needYou_one": "{{count}} of {{total}} pools needs you.",
-        "needYou_other": "{{count}} of {{total}} pools need you.",
+        "needYou_one": "{{count}} of {{total}} pools needs attention.",
+        "needYou_other": "{{count}} of {{total}} pools need attention.",
         "problem": {
           "missingDisk_one": "{{pool}} is missing a disk.",
           "missingDisk_other": "{{pool}} is missing {{count}} disks.",
@@ -4806,8 +4806,8 @@
           "removing": "{{pool}} is moving data off a disk group."
         },
         "more": {
-          "problems_one": "{{count}} more needs you.",
-          "problems_other": "{{count}} more need you.",
+          "problems_one": "{{count}} more needs attention.",
+          "problems_other": "{{count}} more need attention.",
           "busy_one": "{{count}} more is busy.",
           "busy_other": "{{count}} more are busy."
         },
@@ -4997,7 +4997,7 @@
         }
       },
       "settings": {
-        "limit": "How large can it grow?",
+        "limit": "Size limit",
         "none": "No limit",
         "noneLine": "It can use all of {{pool}}'s free space.",
         "upTo": "Up to a size",
@@ -5318,7 +5318,7 @@
     "firstFsHint": "A file system can have its own size limit and snapshots.",
     "firstFsName": "File system name",
     "chosen": {
-      "title": "Settings chosen for you",
+      "title": "Default settings",
       "compression": "Compression is on (LZ4). It saves space and is usually faster.",
       "ids": "Disks are named by stable ID, so the pool finds them after a restart.",
       "blocks": "ZFS writes in 4 KiB blocks, which suits current disks.",
@@ -5388,13 +5388,13 @@
     "runnerTitle": "Disks, layout and name",
     "line": "Join disks into one space that checks every file.",
     "question": {
-      "disks": "Which disks?",
-      "layout": "How should they protect your files?",
-      "name": "What is it called?",
-      "hold": "What should it hold?"
+      "disks": "Disks",
+      "layout": "Layout",
+      "name": "Name",
+      "hold": "Purpose"
     },
     "disksLabel": "Disks for the pool",
-    "layoutLabel": "How the disks protect your files",
+    "layoutLabel": "Layout",
     "layouts": {
       "mirror": {
         "title": "Mirror",
@@ -5498,7 +5498,7 @@
     "backToPool": "Show pool {{pool}}",
     "name": "File system name",
     "nameHint": "Letters, digits, hyphens, underscores and full stops. Its folder is /{{pool}}/{{name}}.",
-    "limit": "How large can it grow?",
+    "limit": "Size limit",
     "limitNone": "No limit: it can use all the pool's free space",
     "limitUpTo": "Up to:",
     "limitAmount": "Size limit",
@@ -5532,8 +5532,8 @@
     "titlePool": "Add a file system to {{pool}}",
     "line": "Keep a set of files apart, with its own size limit and snapshots.",
     "question": {
-      "name": "What is it called?",
-      "limit": "How large can it grow?"
+      "name": "Name",
+      "limit": "Size limit"
     },
     "nameEmpty": "Name the file system.",
     "namePlaceholder": "For example: photos",
@@ -5779,8 +5779,8 @@
       "any": "Put a new disk in the place of one of {{pool}}'s disks."
     },
     "question": {
-      "old": "Which disk is being replaced?",
-      "new": "Which disk takes its place?"
+      "old": "Disk to replace",
+      "new": "Replacement disk"
     },
     "oldLabel": "The disk being replaced",
     "newLabel": "New disk",
@@ -6049,7 +6049,7 @@
     "clearSearch": "Clear the search",
     "showAll": "Show everyone",
     "footer": {
-      "admin": "The built-in admin account is not listed. To change its password, sign in as admin and open Your account.",
+      "admin": "The built-in admin account is not listed. To change its password, sign in as admin and open Account.",
       "classic": "Import, quotas and SSH keys are in the classic interface."
     },
     "classicLink": "Users in the classic interface",
@@ -6077,7 +6077,7 @@
     "docTitle": "{{name}} – Users",
     "subtitleNone": "Person",
     "isYou": "You are signed in as this person.",
-    "yourAccount": "Your account",
+    "yourAccount": "Account",
     "loading": "Loading this person…",
     "notFound": "There is nobody called {{name}} on this NAS.",
     "notFoundPlain": "There is no such person on this NAS.",
@@ -6235,7 +6235,7 @@
   "password": {
     "title": "Password",
     "open": "Set a new password…",
-    "self": "Change your own password under Your account.",
+    "self": "Change your own password under Account.",
     "selfLink": "Change your password",
     "dialog": {
       "title": "New password for {{name}}",
@@ -6595,9 +6595,9 @@
       "reservedHere": "{{group}} is the address of “Add a group” here. Choose another name."
     },
     "q": {
-      "name": "What is it called?",
-      "who": "Who is in it?",
-      "open": "What can they open?"
+      "name": "Name",
+      "who": "Members",
+      "open": "Shared folders"
     },
     "sum": {
       "adds": "Adds the group {{group}}.",
@@ -8324,7 +8324,7 @@
       "intro": "Every person can open their shared folders and change their password. These choices give more.",
       "user": "Uses shared folders",
       "userLine": "Opens their shared folders and changes their password.",
-      "admin": "Administrator of this NAS",
+      "admin": "Administrator",
       "adminLine": "Can change every setting, and read and delete every file. Give this only to someone you trust with everything.",
       "adminLoading": "Checking if this can be given here…"
     },
@@ -8363,14 +8363,14 @@
   "addPersonForm": {
     "line": "Each person has a password and opens the shared folders you give them.",
     "q": {
-      "who": "Who is it?",
-      "signIn": "How do they sign in?",
-      "open": "What can they open?",
-      "change": "What can they change?"
+      "who": "Details",
+      "signIn": "Sign-in",
+      "open": "Shared folders",
+      "change": "Permissions"
     },
     "who": {
-      "label": "Who they are",
-      "placeholder": "For example: Alex at home"
+      "label": "Description",
+      "placeholder": "For example: Alex Smith"
     },
     "more": {
       "email": "More options: email address",

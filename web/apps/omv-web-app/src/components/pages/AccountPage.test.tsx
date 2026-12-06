@@ -37,7 +37,7 @@ describe("a normal user's details", () => {
   it("shows who is signed in and lets them edit description and email", async () => {
     await account();
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your account" }),
+      screen.getByRole("heading", { level: 1, name: "Account" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("example-user", { selector: "code" }),
@@ -240,7 +240,7 @@ describe("changing the password", () => {
         screen.getByRole("heading", { level: 2, name: "Change password" }),
       ).toHaveFocus(),
     );
-    expect(document.title).toBe("Your account – openmediavault");
+    expect(document.title).toBe("Account – openmediavault");
   });
 });
 

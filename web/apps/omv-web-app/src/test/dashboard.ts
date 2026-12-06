@@ -8,7 +8,7 @@ import { screen } from "@testing-library/react";
 export async function findDashboard(): Promise<HTMLElement> {
   await screen.findByRole(
     "heading",
-    { name: /^(Your NAS|Hello\b.*)$/ },
+    { name: /^(System map|Hello\b.*)$/ },
     { timeout: 8000 },
   );
   return screen.getByRole("heading", { level: 1 });

@@ -132,7 +132,7 @@ describe("Disk health overview", () => {
 
   it("answers first how the disks are: all well under the OK label, and says so when the check ends", async () => {
     const { user } = await overview({ scenario: "dashboardAllOk" });
-    const answer = screen.getByRole("region", { name: "How your disks are" });
+    const answer = screen.getByRole("region", { name: "Disk health summary" });
     expect(answer).toHaveTextContent(
       "Not checked. The check wakes sleeping disks.",
     );
@@ -162,7 +162,7 @@ describe("Disk health overview", () => {
 
   it("names each disk that needs the reader, with what it means, and says it once", async () => {
     const { user } = await overview({ scenario: "disksNas" });
-    const answer = screen.getByRole("region", { name: "How your disks are" });
+    const answer = screen.getByRole("region", { name: "Disk health summary" });
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),
     );

@@ -126,7 +126,7 @@ test("lets computers in from a folder's page, read only, and stops letting them 
     name: /^Save (the change|\d+ changes)$/,
   });
 
-  // The switch asks "Which computers?" in place (redesign-shares 3.5); one computer, read only.
+  // The switch asks which computers in place (redesign-shares 3.5); one computer, read only.
   await share.click();
   const cards = section.getByRole("radiogroup", { name: copy.nfsReach.cards });
   await cards

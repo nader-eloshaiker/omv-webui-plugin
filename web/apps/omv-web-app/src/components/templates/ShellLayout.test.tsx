@@ -76,7 +76,7 @@ describe("the side navigation", () => {
     const links = within(nav())
       .getAllByRole("link")
       .map((a) => a.textContent);
-    expect(links).toEqual(["Dashboard", "Your account"]);
+    expect(links).toEqual(["Dashboard", "Account"]);
   });
 
   it("links the pages built here to their own routes, without the classic mark", async () => {
@@ -84,7 +84,7 @@ describe("the side navigation", () => {
     for (const [group, name, path] of [
       ["Services", "SSH", "/ui/services/ssh"],
       ["Storage", "Shared folders", "/ui/storage/shared-folders"],
-      ["Account", "Your account", "/ui/account/settings"],
+      ["Account", "Account", "/ui/account/settings"],
     ] as const) {
       openGroup(group);
       const link = within(nav()).getByRole("link", { name });
@@ -113,9 +113,9 @@ describe("the side navigation", () => {
 
   it("marks Your account as current at the password address too", async () => {
     await shell({ scenario: "user", path: "/account/password" });
-    await screen.findByRole("heading", { name: "Your account" });
+    await screen.findByRole("heading", { name: "Account" });
     expect(
-      within(nav()).getByRole("link", { name: "Your account" }),
+      within(nav()).getByRole("link", { name: "Account" }),
     ).toHaveAttribute("aria-current", "page");
   });
 
@@ -558,7 +558,7 @@ describe("the command palette and the jump keys (foundation 13)", () => {
       screen.getAllByRole("option").map((o) => o.textContent?.split("g")[0]),
     ).toEqual([
       expect.stringContaining("Dashboard"),
-      expect.stringContaining("Your account"),
+      expect.stringContaining("Account"),
     ]);
   });
 });

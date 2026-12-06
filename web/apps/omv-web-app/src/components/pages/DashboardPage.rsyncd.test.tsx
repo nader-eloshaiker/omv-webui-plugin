@@ -32,7 +32,7 @@ describe("the dashboard's rsync server row (12.2)", () => {
     });
     const needs = await screen.findByRole(
       "region",
-      { name: "What needs you" },
+      { name: "Needs attention" },
       LONG,
     );
     expect(needs).toHaveTextContent("RSync server is not running");
@@ -40,7 +40,7 @@ describe("the dashboard's rsync server row (12.2)", () => {
       within(needs).getByRole("link", { name: "Open the rsync server" }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(
-      within(screen.getByRole("region", { name: "Your NAS" })).getByRole(
+      within(screen.getByRole("region", { name: "System map" })).getByRole(
         "button",
         { name: /Copies to other NAS, rsync: not running/ },
       ),

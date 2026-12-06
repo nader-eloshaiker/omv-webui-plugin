@@ -474,7 +474,7 @@ describe("the signed-in person (0.8)", () => {
     expect(
       await screen.findByRole(
         "radio",
-        { name: /Administrator of this NAS/ },
+        { name: /^Administrator/ },
         LONG,
       ),
     ).toBeChecked();

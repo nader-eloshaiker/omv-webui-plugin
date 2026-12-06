@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Linux and media players" on a shared folder's page, on the remembering shares mock with remembering
 // NFS answers (redesign-shares 3.5, 3.7, 7.4; phase 5 services design 0.4, 0.5, 2; P10 to P12): the
-// switch, "Which computers?" starting on the NAS's own network, one computer, any computer with its
+// switch, "Computers" starting on the NAS's own network, one computer, any computer with its
 // warning; the address, duplicate, space and no-version refusals; turning NFS on in the same save and
 // retrying from the failed write; the stored entries with their words, addresses and classic options;
 // changing an entry's access from the stored object; removing an entry as a change of the page; and

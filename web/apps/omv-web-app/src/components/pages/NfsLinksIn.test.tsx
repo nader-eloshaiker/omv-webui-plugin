@@ -31,11 +31,11 @@ describe("the dashboard (12.2)", () => {
       signedIn: true,
       answers: { servicesGetStatus: nfsService(true) },
     });
-    const map = await screen.findByRole("region", { name: "Your NAS" }, LONG);
+    const map = await screen.findByRole("region", { name: "System map" }, LONG);
     await user.click(
       await within(map).findByRole(
         "button",
-        { name: /^Linux, NFS: running/ },
+        { name: /^Linux sharing, NFS: running/ },
         LONG,
       ),
     );

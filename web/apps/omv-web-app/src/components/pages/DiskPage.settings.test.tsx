@@ -235,7 +235,7 @@ describe("a disk's monitoring", () => {
     });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     // The check sits in the dashboard's answer, once the map has been read.

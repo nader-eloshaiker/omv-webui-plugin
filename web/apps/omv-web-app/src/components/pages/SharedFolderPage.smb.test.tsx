@@ -53,7 +53,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     await user.click(toggle(SHARE));
     await user.click(toggle(GUEST));
     expect(toggle(GUEST)).toHaveAccessibleDescription(
-      /Use this only for files that you are happy for any visitor to see\..*Anyone on your network can open .+ without a password, even with No access\..*Guests can see this folder but not open it/su,
+      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password, even with No access\..*Guests can see this folder but not open it/su,
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);

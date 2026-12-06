@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The dashboard through the whole app on MSW serving the contract's examples and the mock's
 // scenarios: the answer and what needs you (fail closed), This NAS, the first steps and hiding them,
-// the welcome and "Show me around", a failed background poll, the normal user's view, and nothing
+// the welcome and "Start the tour", a failed background poll, the normal user's view, and nothing
 // secret or state-changing on the way (UI-4, UI-6).
 import { getSystemGetInformationQueryKey } from "@omv-webui/react-api-omv/generated";
 import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
@@ -27,15 +27,15 @@ beforeEach(() => {
 
 async function dashboard(options: Parameters<typeof renderApp>[0] = {}) {
   const app = await renderApp({ signedIn: true, ...options });
-  await screen.findByRole("heading", { level: 2, name: "Your NAS" }, LONG);
+  await screen.findByRole("heading", { level: 2, name: "System map" }, LONG);
   return app;
 }
 
 const region = (name: string) => screen.getByRole("region", { name });
 /** The answer: the page's one h1. */
 const answer = () => screen.getByRole("heading", { level: 1 });
-const needs = () => screen.queryByRole("region", { name: "What needs you" });
-const steps = () => screen.queryByRole("region", { name: /^First steps/ });
+const needs = () => screen.queryByRole("region", { name: "Needs attention" });
+const steps = () => screen.queryByRole("region", { name: /^Setup checklist/ });
 
 /** The value beside a fact's label. */
 function fact(where: HTMLElement, label: string) {
@@ -46,7 +46,7 @@ describe("the answer", () => {
   it("never says everything is working before disk health was checked, and says so once it was", async () => {
     const { user } = await dashboard({ scenario: "dashboardAllOk" });
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName("No problems found so far."),
+      expect(answer()).toHaveAccessibleName("No problems found."),
     );
     expect(
       screen.getByText(/Disk health is only checked when you ask/),
@@ -70,7 +70,7 @@ describe("the answer", () => {
   it("counts what needs you, worst first, and leaves the reason to the first row", async () => {
     const { user } = await dashboard({ scenario: "dashboardNeedsYou" });
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName("Three things need you."),
+      expect(answer()).toHaveAccessibleName("Three issues need attention."),
     );
     const list = needs();
     expect(list).not.toBeNull();
@@ -97,7 +97,8 @@ describe("the answer", () => {
     // A disk reporting a problem arrives with the check the person asks for, in the answer.
     await user.click(screen.getByRole("button", { name: "Check disk health" }));
     await waitFor(
-      () => expect(answer()).toHaveAccessibleName("Four things need you."),
+      () =>
+        expect(answer()).toHaveAccessibleName("Four issues need attention."),
       LONG,
     );
     expect(needs()).toHaveTextContent(/Disk \/dev\/sdb reported a problem/);
@@ -109,7 +110,7 @@ describe("the answer", () => {
     const sentence =
       "sdk is at 46 °C, sdt is at 46 °C, and nvme1n1 is at 47 °C, at or over the alert limit of 45 °C.";
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName("One thing needs you."),
+      expect(answer()).toHaveAccessibleName("One issue needs attention."),
     );
     const rows = within(needs()!).getAllByRole("listitem");
     expect(rows).toHaveLength(1);
@@ -149,7 +150,7 @@ describe("the answer", () => {
     expect(
       screen.getByText(/^Cannot read the services\.$/),
     ).toBeInTheDocument();
-    const map = region("Your NAS");
+    const map = region("System map");
     expect(map).toHaveTextContent("Cannot read the services");
     // The server's message is text, never markup (UI-2).
     expect(
@@ -179,7 +180,7 @@ describe("the answer", () => {
       },
     });
     await waitFor(() =>
-      expect(fact(region("This NAS"), "Name")).toHaveTextContent("nas"),
+      expect(fact(region("System"), "Name")).toHaveTextContent("nas"),
     );
     fail = true;
     await act(() =>
@@ -188,9 +189,9 @@ describe("the answer", () => {
       }),
     );
     expect(
-      await within(region("Right now")).findByText(/^Not read since /),
+      await within(region("Live usage")).findByText(/^Not read since /),
     ).toHaveAttribute("role", "status");
-    expect(fact(region("This NAS"), "Name")).toHaveTextContent("nas");
+    expect(fact(region("System"), "Name")).toHaveTextContent("nas");
     expect(answer()).not.toHaveAccessibleName(/Cannot read/);
   });
 
@@ -223,10 +224,10 @@ describe("the answer", () => {
   });
 });
 
-describe("This NAS", () => {
+describe("System", () => {
   it("says what the NAS is, from System.getInformation", async () => {
     await dashboard({ scenario: "dashboardAllOk" });
-    const nas = region("This NAS");
+    const nas = region("System");
     await waitFor(() => expect(fact(nas, "Name")).toHaveTextContent("nas"));
     expect(fact(nas, "Version")).toHaveTextContent("8.6.1-1 (Synchrony)");
     expect(fact(nas, "Running for")).toHaveTextContent("1 day, 3 hours");
@@ -243,7 +244,7 @@ describe("the first steps", () => {
   it("lead a new NAS with storage, offer each action once, and stand above the map", async () => {
     await dashboard({ scenario: "dashboardNewNas" });
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName("Welcome to your NAS."),
+      expect(answer()).toHaveAccessibleName("Nothing is set up yet."),
     );
     const list = steps();
     expect(list).not.toBeNull();
@@ -258,11 +259,11 @@ describe("the first steps", () => {
     ).toHaveAttribute("href", "/ui/storage/filesystems/add");
     // The steps come before the map; the map does not offer Add storage again.
     expect(
-      list!.compareDocumentPosition(region("Your NAS")) &
+      list!.compareDocumentPosition(region("System map")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      within(region("Your NAS")).queryByRole("link", { name: "Add storage" }),
+      within(region("System map")).queryByRole("link", { name: "Add storage" }),
     ).not.toBeInTheDocument();
   });
 
@@ -334,20 +335,22 @@ describe("the first steps", () => {
   it("ask before hiding for everyone, hide, and move focus to the answer", async () => {
     const { user } = await dashboard();
     await waitFor(() => expect(steps()).not.toBeNull());
-    await user.click(screen.getByRole("button", { name: "Hide first steps" }));
+    await user.click(
+      screen.getByRole("button", { name: "Hide the checklist" }),
+    );
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Hide first steps?",
+      name: "Hide the setup checklist?",
     });
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
     expect(callNames()).not.toContain("WebGui.dismissWelcomeMessage");
     await user.click(
-      within(dialog).getByRole("button", { name: "Hide first steps" }),
+      within(dialog).getByRole("button", { name: "Hide the checklist" }),
     );
     await waitFor(() => expect(steps()).not.toBeInTheDocument());
     expect(callNames()).toContain("WebGui.dismissWelcomeMessage");
-    expect(await screen.findByText("First steps hidden.")).toBeInTheDocument();
+    expect(await screen.findByText("Checklist hidden.")).toBeInTheDocument();
     await waitFor(() => expect(answer()).toHaveFocus());
   });
 
@@ -361,13 +364,15 @@ describe("the first steps", () => {
       },
     });
     await waitFor(() => expect(steps()).not.toBeNull());
-    await user.click(screen.getByRole("button", { name: "Hide first steps" }));
+    await user.click(
+      screen.getByRole("button", { name: "Hide the checklist" }),
+    );
     const dialog = await screen.findByRole("alertdialog");
     await user.click(
-      within(dialog).getByRole("button", { name: "Hide first steps" }),
+      within(dialog).getByRole("button", { name: "Hide the checklist" }),
     );
     const error = await within(dialog).findByRole("alert");
-    expect(error).toHaveTextContent("First steps were not hidden.");
+    expect(error).toHaveTextContent("The checklist was not hidden.");
     expect(error).toHaveTextContent("Read-only file system.");
   });
 });
@@ -379,7 +384,7 @@ describe("the welcome", () => {
     const { user } = await dashboard({ scenario: "dashboardAllOk" });
     const welcome = await screen.findByRole("heading", {
       level: 1,
-      name: "Welcome to nas.",
+      name: "nas",
     });
     expect(welcome).toBeInTheDocument();
     // The NAS drawn beside the greeting, and the answer under it a level down.
@@ -391,45 +396,45 @@ describe("the welcome", () => {
     expect(
       await screen.findByRole("heading", {
         level: 2,
-        name: "No problems found so far.",
+        name: "No problems found.",
       }),
     ).toBeInTheDocument();
     // The newcomer's captions under the map's columns.
-    expect(region("Your NAS")).toHaveTextContent(
+    expect(region("System map")).toHaveTextContent(
       "A disk made ready to keep files.",
     );
     // Using the page leaves it where it is; only Hide the welcome ends it.
-    await user.click(region("Your NAS"));
+    await user.click(region("System map"));
     expect(
-      screen.getByRole("heading", { level: 1, name: "Welcome to nas." }),
+      screen.getByRole("heading", { level: 1, name: "nas" }),
     ).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", {
-        name: "Hide the welcome to the new interface",
+        name: "Hide the introduction to the new interface",
       }),
     );
     await waitFor(() =>
       expect(
-        screen.queryByRole("heading", { name: "Welcome to nas." }),
+        screen.queryByRole("heading", { name: "nas" }),
       ).not.toBeInTheDocument(),
     );
     expect(useSeenStore.getState().seen).toContain("tip.new-interface");
     await waitFor(() => expect(useWelcomeStore.getState().seen).toBe(true));
-    await user.click(screen.getByRole("button", { name: "Show me around" }));
+    await user.click(screen.getByRole("button", { name: "Start the tour" }));
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Welcome to nas." }),
+      await screen.findByRole("heading", { level: 1, name: "nas" }),
     ).toBeInTheDocument();
   });
 
   it("is not shown on a later visit, and the captions are not either", async () => {
     await dashboard({ scenario: "dashboardAllOk" });
     await waitFor(() =>
-      expect(answer()).toHaveAccessibleName("No problems found so far."),
+      expect(answer()).toHaveAccessibleName("No problems found."),
     );
     expect(
-      screen.queryByRole("heading", { name: "Welcome to nas." }),
+      screen.queryByRole("heading", { name: "nas" }),
     ).not.toBeInTheDocument();
-    expect(region("Your NAS")).not.toHaveTextContent(
+    expect(region("System map")).not.toHaveTextContent(
       "A disk made ready to keep files.",
     );
   });
@@ -444,7 +449,7 @@ describe("a normal user's dashboard", () => {
         name: "Hello, example-user",
       }),
     ).toBeInTheDocument();
-    const nas = region("This NAS");
+    const nas = region("System");
     await waitFor(() => expect(fact(nas, "Name")).toHaveTextContent("nas"));
     expect(fact(nas, "Time on the NAS")).toHaveTextContent(
       "Thu Nov 19 11:50:30 2026",
@@ -454,14 +459,14 @@ describe("a normal user's dashboard", () => {
     ).toBeInTheDocument();
     expect(
       within(screen.getByRole("main")).getByRole("link", {
-        name: /Your account/,
+        name: /Account/,
       }),
     ).toHaveAttribute("href", "/ui/account/settings");
     for (const name of [
-      "Your NAS",
-      "Right now",
+      "System map",
+      "Live usage",
       "Disk temperatures",
-      "What needs you",
+      "Needs attention",
     ]) {
       expect(screen.queryByRole("region", { name })).not.toBeInTheDocument();
     }

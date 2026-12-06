@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Who can open it?" as both screens mount it (redesign-shares 3.3, 4): on a new folder the first card
+// "Access" as both screens mount it (redesign-shares 3.3, 4): on a new folder the first card
 // is recommended and draws no rows, "Everyone can read" starts every person at Read only, a row is
 // "Changed" against what its card set, and keys 1 to 3 choose on a focused row; on stored entries the
 // card they match is chosen, groups come first saying who is in them, Blocked is offered only where it
@@ -104,7 +104,7 @@ describe("ShareAccessChoice on a new folder", () => {
     await user.click(
       card(/^Everyone can read files, and some can change them/u),
     );
-    expect(screen.getByText("Who can change files?")).toBeVisible();
+    expect(screen.getByText("Can change files")).toBeVisible();
     expect(choice("sam", "Read only")).toBeChecked();
     expect(choice("family", "No access")).toBeChecked();
     // Nothing is changed against what the card set.
