@@ -449,6 +449,25 @@ export function openersOf(
   privileges: SharedFolderPrivileges | undefined,
   index: PeopleIndex,
 ): { count: number; of: number } {
+  const stored = storedByAccount(privileges);
+  let count = 0;
+  for (const person of index.people) {
+    if (letsIn(stored, person)) {
+      count += 1;
+    }
+  }
+  return { count, of: index.people.length };
+}
+
+/** A folder's stored entries by account: people's own, and groups'. */
+export interface StoredByAccount {
+  own: ReadonlyMap<string, Access>;
+  viaGroup: ReadonlyMap<string, Access>;
+}
+
+export function storedByAccount(
+  privileges: SharedFolderPrivileges | undefined,
+): StoredByAccount {
   const own = new Map<string, Access>();
   const viaGroup = new Map<string, Access>();
   for (const entry of entriesOf(privileges)) {
@@ -457,15 +476,75 @@ export function openersOf(
       accessOf(entry.perms),
     );
   }
-  let count = 0;
-  for (const person of index.people) {
-    const values = [own.get(person.name) ?? "none"];
-    for (const group of person.groups) {
-      values.push(viaGroup.get(group) ?? "none");
-    }
-    if (!values.includes("blocked") && values.some(givesAccess)) {
-      count += 1;
+  return { own, viaGroup };
+}
+
+/**
+ * Whether a folder's stored entries let one person in over the network with guest access off: a 0 for
+ * them or any of their groups refuses (Samba's "invalid users" wins, 0.4); else their own entry or a
+ * group's 7 or 5 lets them in. effectiveAccess's rule, for the lists that count without a grid.
+ */
+export function letsIn(
+  stored: StoredByAccount,
+  person: { name: string; groups: readonly string[] },
+): boolean {
+  const values = [stored.own.get(person.name) ?? "none"];
+  for (const group of person.groups) {
+    values.push(stored.viaGroup.get(group) ?? "none");
+  }
+  return !values.includes("blocked") && values.some(givesAccess);
+}
+
+/** One way a person's access to a folder comes: their own entry, or a group they are in. */
+export type AccessRoute = { kind: "own" } | { kind: "group"; group: string };
+
+/** What decides a folder for one person, and on which route (redesign-users 0, 1.1, 10). */
+export interface DecidedAccess {
+  access: "rw" | "ro" | "blocked";
+  via: AccessRoute;
+}
+
+/**
+ * Which route decides a folder for one person, from the values each route holds (their own first,
+ * then their groups in the order given): a 0 on any route refuses, and that route decides it (their
+ * own first, then the first group holding it); otherwise the most any route gives applies, their own
+ * route first on a tie, then the first group. Null when no route lets them in. effectiveAccess's and
+ * letsIn's rule, so the person's page, its picture and the lists agree: `access` is "blocked" exactly
+ * when effectiveAccess says "none" for a person a route names.
+ */
+export function decideRoutes(
+  own: Access,
+  groups: readonly (readonly [string, Access])[],
+): DecidedAccess | null {
+  const routes: { via: AccessRoute; value: Access }[] = [
+    { via: { kind: "own" }, value: own },
+    ...groups.map(([group, value]) => ({
+      via: { kind: "group", group } as const,
+      value,
+    })),
+  ];
+  const blocking = routes.find((r) => r.value === "blocked");
+  if (blocking !== undefined) {
+    return { access: "blocked", via: blocking.via };
+  }
+  let best: { via: AccessRoute; value: "rw" | "ro" } | null = null;
+  for (const r of routes) {
+    if (
+      (r.value === "rw" || r.value === "ro") &&
+      (best === null || RANK[r.value] > RANK[best.value])
+    ) {
+      best = { via: r.via, value: r.value };
     }
   }
-  return { count, of: index.people.length };
+  return best === null ? null : { access: best.value, via: best.via };
 }
+
+/** decideRoutes on a folder's stored entries, for one person and the groups they are in. */
+export const decidingRoute = (
+  stored: StoredByAccount,
+  person: { name: string; groups: readonly string[] },
+): DecidedAccess | null =>
+  decideRoutes(
+    stored.own.get(person.name) ?? "none",
+    person.groups.map((g) => [g, stored.viaGroup.get(g) ?? "none"] as const),
+  );

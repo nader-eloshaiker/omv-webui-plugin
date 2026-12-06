@@ -16,12 +16,16 @@ import {
   anyoneHasAccess,
   changedElsewhere,
   changedRows,
+  decideRoutes,
+  decidingRoute,
   effectiveAccess,
   entriesOf,
   gridGivesAccess,
   groupLine,
+  letsIn,
   privilegesToSave,
   rebaseChoices,
+  storedByAccount,
   withChoice,
   type Access,
   type AccessModel,
@@ -353,5 +357,100 @@ describe("withChoice", () => {
     const changed = withChoice(model, {}, ["user:sam"], "rw");
     expect(changed).toEqual({ "user:sam": "rw" });
     expect(withChoice(model, changed, ["user:sam"], "blocked")).toEqual({});
+  });
+});
+
+describe("the route that decides a folder (redesign-users 0, 1.1, 10)", () => {
+  const own = { kind: "own" } as const;
+  const via = (group: string) => ({ kind: "group", group }) as const;
+
+  it.each([
+    ["nothing anywhere", "none", [], null],
+    ["their own entry alone", "ro", [], { access: "ro", via: own }],
+    [
+      "a group gives more than their own entry",
+      "ro",
+      [["family", "rw"]],
+      { access: "rw", via: via("family") },
+    ],
+    [
+      "their own entry first on a tie",
+      "rw",
+      [["family", "rw"]],
+      { access: "rw", via: own },
+    ],
+    [
+      "the first group on a tie between groups",
+      "none",
+      [
+        ["family", "ro"],
+        ["kids", "ro"],
+      ],
+      { access: "ro", via: via("family") },
+    ],
+    [
+      "a 0 in a group refuses whatever their own entry gives",
+      "rw",
+      [["kids", "blocked"]],
+      { access: "blocked", via: via("kids") },
+    ],
+    [
+      "their own 0 refuses whatever a group gives, on their own route",
+      "blocked",
+      [
+        ["kids", "blocked"],
+        ["family", "rw"],
+      ],
+      { access: "blocked", via: own },
+    ],
+  ] as const)("%s", (_case, ownValue, groups, expected) => {
+    expect(decideRoutes(ownValue, groups)).toEqual(expected);
+  });
+
+  it("agrees with effectiveAccess and letsIn for every combination", () => {
+    const values = ["rw", "ro", "none", "blocked"] as const;
+    const perms = { rw: 7, ro: 5, blocked: 0 } as const;
+    for (const mine of values) {
+      for (const a of values) {
+        for (const b of values) {
+          const entries: [
+            type: "user" | "group",
+            name: string,
+            perms: number,
+          ][] = [];
+          if (mine !== "none") {
+            entries.push(["user", "alex", perms[mine]]);
+          }
+          if (a !== "none") {
+            entries.push(["group", "family", perms[a]]);
+          }
+          if (b !== "none") {
+            entries.push(["group", "kids", perms[b]]);
+          }
+          const privileges = list(...entries);
+          const model = accessModel(
+            [user("alex", ["users", "family", "kids"])],
+            [group("family"), group("kids")],
+            privileges,
+          );
+          const row = model.rows.find((r) => r.id === "user:alex");
+          if (row === undefined) {
+            throw new Error("alex has no row");
+          }
+          const person = { name: "alex", groups: ["family", "kids"] };
+          const stored = storedByAccount(privileges);
+          const decided = decidingRoute(stored, person);
+          const effective = effectiveAccess(row, model, {});
+          expect(
+            decided === null || decided.access === "blocked"
+              ? "none"
+              : decided.access,
+          ).toBe(effective);
+          expect(letsIn(stored, person)).toBe(
+            decided !== null && decided.access !== "blocked",
+          );
+        }
+      }
+    }
   });
 });

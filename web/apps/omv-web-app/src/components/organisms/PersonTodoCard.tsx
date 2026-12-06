@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "What to do now" on a person's page (phase 5 users design 2.4): one card, for the first case that
-// applies: they are in a system group that gives control of the NAS; they may sign in over SSH but it
-// cannot work (0.3's rows 3 to 6); they can open no shared folder at all; their home folder's shared
-// folder cannot be reached. Each says what to do, with its link or the button that moves focus to the
-// shared folders' grid. Words only, no colour (D3).
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  ExternalLink,
-} from "@omv-webui/react-ui-components";
+// "What to do now" on a person's page (redesign-users 3.2; phase 5 users design 2.4): one notice, on
+// the warning family's ground as the shares page's, for the first case that applies: they are in a
+// system group that gives control of the NAS; they may sign in over SSH but it cannot work (0.3's rows
+// 3 to 6); they can open no shared folder at all; their home folder's shared folder cannot be reached.
+// One sentence and its link, or the button that moves focus to the shared folders' rows (no step
+// number: a one-step notice, redesign-users 10).
+import { Button, ExternalLink } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -22,6 +16,7 @@ import { routerLinkClass } from "../../shell/linkClass.ts";
 import type { PersonTodo } from "../../users/personPage.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { PersonNameText } from "../atoms/PersonNameText.tsx";
+import { NowNotice } from "../molecules/NowNotice.tsx";
 
 export function PersonTodoCard({
   todo,
@@ -30,7 +25,7 @@ export function PersonTodoCard({
 }: {
   todo: PersonTodo;
   name: string;
-  /** "Choose shared folders": focus moves to the grid's heading. */
+  /** "Choose shared folders": focus moves to the shared folders' rows. */
   onChooseFolders: () => void;
 }) {
   const { t } = useTranslation();
@@ -85,11 +80,11 @@ export function PersonTodoCard({
     case "noAccess":
       title = t("person.todo.noAccess.title", { name: shown });
       body = (
-        <div className="flex flex-col items-start gap-2">
-          <p>
+        <div className="flex flex-col items-start gap-pair">
+          <p className="max-w-prose">
             <Trans i18nKey="person.todo.noAccess.body" components={slot} />
           </p>
-          <Button variant="neutral" size="sm" onClick={onChooseFolders}>
+          <Button variant="primary" onClick={onChooseFolders}>
             {t("person.todo.noAccess.action")}
           </Button>
         </div>
@@ -130,11 +125,8 @@ export function PersonTodoCard({
     }
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle level={3}>{title}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm">{body}</CardContent>
-    </Card>
+    <NowNotice tone="warning" heading={title}>
+      <div className="max-w-prose">{body}</div>
+    </NowNotice>
   );
 }

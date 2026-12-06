@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Turning home folders off (phase 5 users design 12.6): "Turn off home folders…" (neutral) and its
+// Turning home folders off (redesign-users 8; phase 5 users design 12.6): one row, "Turn off home
+// folders" with 12.3's sentence and "Turn off…" (neutral, heard as "Turn off home folders…"), and its
 // plain confirmation (nothing is erased; access to home folders is cut), focus on Cancel. Confirming
 // reads the setting again and sends UserMgmt.setSettings with `enable` false and the folder's `uuid`
 // kept (OMV stores both, so turning them on again offers the same folder first). Also the only action
@@ -9,6 +10,7 @@ import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
+  Icon,
   ServerMessage,
   useToast,
 } from "@omv-webui/react-ui-components";
@@ -130,18 +132,42 @@ export function HomeFoldersTurnOff({
   };
 
   return (
-    <div>
-      <Button
-        ref={openerRef}
-        variant="neutral"
-        onClick={() => {
-          setError(null);
-          setUnknown(false);
-          setOpen(true);
-        }}
+    <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
+      <span
+        aria-hidden="true"
+        className="grid size-9 place-items-center rounded-md bg-muted-strong text-muted-foreground"
       >
-        {t("homeFolders.turnOff")}
-      </Button>
+        <Icon name="home-folder" size={20} motion="none" />
+      </span>
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-semibold text-foreground">
+          {t("homeFolders.offRow")}
+        </span>
+        <p className="text-sm text-muted-foreground">
+          {folder === undefined ? (
+            t("homeFolders.off.bodyGone")
+          ) : (
+            <Trans
+              i18nKey="homeFolders.onLine"
+              components={{ folder: <FolderNameText value={folder.name} /> }}
+            />
+          )}
+        </p>
+      </div>
+      <div className="col-start-2 sm:col-start-3">
+        <Button
+          ref={openerRef}
+          variant="neutral"
+          aria-label={t("homeFolders.turnOff")}
+          onClick={() => {
+            setError(null);
+            setUnknown(false);
+            setOpen(true);
+          }}
+        >
+          {t("homeFolders.turnOffButton")}
+        </Button>
+      </div>
       <ConfirmDialog
         open={open}
         onOpenChange={(next) => {

@@ -1,0 +1,349 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The people prototypes (redesign-users 2, 3 and 4); the access picture and the group rows are the
+   library's (`AccessPicture`, `SwitchPicker`). Development only (UI-11): the lab's files
+   are not a Tailwind source, so the layout the library's props do not give lives here, on the
+   system's tokens, as the shares and ZFS prototypes' does. */
+
+/* ─── Users, the list (2) ─────────────────────────────────────────────────────────────────────── */
+.pl-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+}
+.pl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+}
+.pl-toolbar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.pl-search {
+  flex: 1 1 12rem;
+  min-width: 12rem;
+  max-width: 20rem;
+}
+.pl-tech {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--theme-muted-foreground);
+  cursor: pointer;
+}
+.pl-group-heading {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.pl-group-count {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--theme-muted-foreground);
+}
+.pl-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.pl-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--theme-muted-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.pl-identity-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  min-width: 0;
+  padding-top: 5px;
+}
+.pl-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.pl-you {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.pl-line {
+  max-width: 22rem;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.pl-cell-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.pl-warn-word {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 16rem;
+  font-size: var(--text-sm);
+  color: var(--theme-warning-label);
+}
+.pl-warn-word svg {
+  flex: none;
+  margin-top: 2px;
+}
+.pl-warn-text {
+  color: var(--theme-warning-label);
+}
+.pl-ssh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.pl-ssh svg {
+  color: var(--theme-muted-foreground);
+}
+.pl-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+.pl-actions {
+  text-align: end;
+}
+@container (min-width: 40rem) {
+  .pl-person-cell {
+    min-width: 14rem;
+  }
+}
+.pl-nobody {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-group) 48px;
+  padding-block: 8px;
+}
+.pl-nobody-words {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-pair);
+  max-width: 34rem;
+}
+.pl-ghost {
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+.pl-ghost-plate {
+  fill: transparent;
+  stroke: var(--theme-art-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.pl-ghost-ring {
+  fill: transparent;
+  stroke: var(--theme-tertiary-foreground);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+}
+.pl-ghost-line {
+  fill: none;
+  stroke: var(--theme-art-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 4;
+}
+.pl-ghost-icon {
+  color: var(--theme-tertiary-foreground);
+}
+.pl-summary-warn {
+  flex-basis: 100%;
+}
+
+/* ─── A person's page (3) ─────────────────────────────────────────────────────────────────────── */
+.pp-avatar-plate {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+}
+.pp-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--theme-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.pp-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.pp-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pp-you {
+  font-size: var(--text-sm);
+}
+.pp-power {
+  display: inline;
+}
+.pp-power-glyph {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 6px;
+  vertical-align: -0.15em;
+  color: var(--theme-foreground);
+}
+.pp-row-line {
+  display: block;
+}
+.pp-row-warn,
+.pp-row-flag {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--theme-foreground);
+}
+.pp-row-warn svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--theme-warning-stroke);
+}
+.pp-row-flag {
+  font-weight: 500;
+  color: var(--theme-critical-label);
+}
+.pp-row-flag svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--theme-critical-stroke);
+}
+.pp-card-glyph {
+  width: 28px;
+  height: 28px;
+  color: var(--theme-muted-foreground);
+}
+.pp-ssh {
+  margin-top: var(--space-pair);
+}
+.pp-system {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  max-width: 44rem;
+}
+.pp-h3 {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.pp-system-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+.pp-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  max-width: 44rem;
+}
+.pp-fact-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.pp-saved-note {
+  max-width: 65ch;
+  margin-top: var(--space-section);
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.pp-dialog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-pair);
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+}
+.pp-http {
+  font-size: var(--text-sm);
+}
+
+/* The delete dialog's picture: the account struck through, the folders kept. */
+.lf-picture.sh-reach.pd-picture {
+  max-width: 21rem;
+}
+.pd-plate {
+  fill: transparent;
+  stroke: var(--theme-art-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.pd-avatar {
+  fill: var(--theme-muted-strong);
+  opacity: 0.6;
+}
+.pd-initials {
+  fill: var(--theme-muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.pd-strike {
+  fill: none;
+  stroke: var(--theme-muted-foreground);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.pd-badge {
+  fill: var(--ground, var(--theme-surface));
+  stroke: var(--theme-muted-foreground);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 2;
+}
+.pd-name {
+  fill: var(--theme-muted-foreground);
+  text-decoration: line-through;
+}
+
+/* Add a person's end: the Windows address with its copy button. */
+.pp-done-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  overflow-wrap: anywhere;
+}

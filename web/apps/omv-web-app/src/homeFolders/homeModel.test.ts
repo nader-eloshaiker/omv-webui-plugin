@@ -8,6 +8,7 @@ import {
   holdsHomeFolders,
   homeChoices,
   homeState,
+  offeredByDrive,
   offeredOrder,
   turnOnCheck,
 } from "./homeModel.ts";
@@ -163,5 +164,42 @@ describe("offeredOrder (12.6)", () => {
     const b = folder("B", 2, DATA);
     expect(offeredOrder([a, b], b.uuid).map((f) => f.name)).toEqual(["B", "A"]);
     expect(offeredOrder([a, b], "").map((f) => f.name)).toEqual(["A", "B"]);
+  });
+});
+
+describe("offeredByDrive (redesign-users 8)", () => {
+  const BIG = "/srv/dev-disk-by-uuid-big";
+  const SMALL = "/srv/dev-disk-by-uuid-small";
+  const rows = [
+    fs(SMALL, { available: "1000" }),
+    fs(BIG, { available: "9000" }),
+  ];
+  const a = folder("Archive", 1, SMALL);
+  const b = folder("Backups", 2, BIG);
+  const c = folder("Homes", 3, BIG);
+
+  it("groups the folders by drive, the most free drive first", () => {
+    const drives = offeredByDrive([a, b, c], rows, "");
+    expect(drives.map((d) => d.fs?.mountpoint)).toEqual([BIG, SMALL]);
+    expect(drives[0]?.folders.map((f) => f.name)).toEqual(["Backups", "Homes"]);
+  });
+
+  it("puts the drive and the folder kept from last time first", () => {
+    const kept = offeredByDrive([a, b, c], rows, a.uuid);
+    expect(kept.map((d) => d.fs?.mountpoint)).toEqual([SMALL, BIG]);
+    const inDrive = offeredByDrive([a, b, c], rows, c.uuid);
+    expect(inDrive[0]?.folders.map((f) => f.name)).toEqual([
+      "Homes",
+      "Backups",
+    ]);
+  });
+
+  it("keeps a folder whose file system is not listed, by its device, last", () => {
+    const lost = folder("Lost", 4, "/srv/none", { device: "/dev/sdz1" });
+    const drives = offeredByDrive([lost, b], rows, "");
+    expect(drives.map((d) => d.key)).toEqual([
+      rows[1]?.devicefile,
+      "/dev/sdz1",
+    ]);
   });
 });

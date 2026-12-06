@@ -7,6 +7,8 @@ import type { IconName } from "../icon/icon-drawings";
 import { animateElement, curveAt, durationAt } from "../motion/motion-tokens";
 import { reducedMotionAt, useReducedMotion } from "../motion/reduced-motion";
 import { useDrawPath } from "../motion/use-draw-path";
+import { fit, STAGGER_MS } from "../picture-parts/picture-geometry";
+import { Cut } from "../picture-parts/picture-parts";
 
 /**
  * How a way in stands:
@@ -383,17 +385,6 @@ function paths(l: Layout) {
   };
 }
 
-/** Text cut to fit a node's label: the picture is a sketch, the page's words say it in full. */
-function fit(text: string, max: number): string {
-  const chars = Array.from(text);
-  return chars.length > max
-    ? `${chars
-        .slice(0, max - 1)
-        .join("")
-        .trimEnd()}…`
-    : text;
-}
-
 /** `text` as one line, or as two split at the space nearest its middle when longer than `max`. */
 function wrap(text: string, max: number): string[] {
   const chars = Array.from(text);
@@ -411,9 +402,6 @@ function wrap(text: string, max: number): string[] {
     ? [text]
     : [chars.slice(0, at).join(""), chars.slice(at + 1).join("")];
 }
-
-/** The lines of a fan start one stagger step apart (`--motion-stagger`, 45ms). */
-const STAGGER_MS = 45;
 
 /**
  * A line: a faint dashed track that is always there, and the stroke drawn along its length when its
@@ -647,76 +635,6 @@ function Words({
     >
       {shown}
     </text>
-  );
-}
-
-/** The cut: a gap in the line with a mark in its status's stroke, and its words beside it. */
-function Cut({
-  at: point,
-  tone,
-  words,
-  place,
-}: {
-  at: Point;
-  tone: "critical" | "muted";
-  words: readonly string[];
-  place: "above" | "right" | "left";
-}) {
-  const r = 7;
-  const tx =
-    place === "right"
-      ? point.x + 14
-      : place === "left"
-        ? point.x - 14
-        : point.x;
-  const anchor =
-    place === "right" ? "start" : place === "left" ? "end" : "middle";
-  const first =
-    place === "above"
-      ? point.y - r - 26 - (words.length - 1) * 12
-      : point.y - 14;
-  const stroke =
-    tone === "critical" ? "stroke-critical-stroke" : "stroke-muted-foreground";
-  const { x, y } = point;
-  return (
-    <g data-part="cut" data-tone={tone}>
-      {/* The gap: the ground the picture stands on (a `Panel` names it in --ground). */}
-      <circle
-        cx={x}
-        cy={y}
-        r={r + 3}
-        className="fill-[var(--ground,var(--theme-page))]"
-      />
-      <circle
-        cx={x}
-        cy={y}
-        r={r}
-        className={cn(
-          "fill-[var(--ground,var(--theme-page))] stroke-[1.75]",
-          stroke,
-        )}
-      />
-      <path
-        d={`M ${String(x - 3)} ${String(y - 3)} L ${String(x + 3)} ${String(y + 3)} M ${String(x + 3)} ${String(y - 3)} L ${String(x - 3)} ${String(y + 3)}`}
-        className={cn("fill-none stroke-[1.75] [stroke-linecap:round]", stroke)}
-      />
-      {words.map((word, i) => (
-        <text
-          key={`${String(i)}-${word}`}
-          x={tx}
-          y={first + i * 12}
-          textAnchor={anchor}
-          className={cn(
-            "text-[11px] font-semibold",
-            tone === "critical"
-              ? "fill-critical-label"
-              : "fill-muted-foreground",
-          )}
-        >
-          {word}
-        </text>
-      ))}
-    </g>
   );
 }
 

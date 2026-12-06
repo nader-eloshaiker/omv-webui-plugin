@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A person's page on the remembering users mock (phase 5 users design 2 to 5, 7): the address checked
-// before any call, not found, the summary and "What to do now", editing the details, what they can do
-// with its confirmation, groups, a new password (UI-6), the self rules failing closed (0.8), the
-// read-change-write that stops when the person changed elsewhere (0.11), and server text as text.
+// A person's page on the remembering users mock (redesign-users 3; phase 5 users design 2 to 5, 7): the
+// address checked before any call, not found, the answer and "What to do now", the one save bar (the
+// details, the folders, the groups, the role and SSH, confirmed first), its refusals before any write,
+// a failed write and Try again from there, a new password (UI-6), the self rules failing closed (0.8),
+// the read-change-write that stops when the person changed elsewhere (0.11), and server text as text.
 import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { USERS_FOLDERS } from "../../mocks/usersScenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
 import { markupOf, watchStorage } from "../../test/secrets.ts";
 import { callNames } from "../../test/server.ts";
@@ -80,16 +82,33 @@ describe("the address (2, UI-4)", () => {
   });
 });
 
-describe("the summary and what to do now (2.3, 2.4)", () => {
-  it("shows who they are, without reading getUser on opening", async () => {
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
+const saveButton = () =>
+  within(bar()).getByRole("button", {
+    name: /^Save (the change|\d+ changes)$/,
+  });
+
+describe("the header and what to do now (redesign-users 3.1, 3.2)", () => {
+  it("answers what they can open and whether they control the NAS, without reading getUser", async () => {
     await personPage("usersSome", "alex");
     expect(
       screen.getByRole("heading", { level: 1, name: "alex" }),
     ).toBeVisible();
     expect(screen.getAllByText("Alex at home").length).toBeGreaterThan(0);
     expect(screen.getByText("alex@example.org")).toBeVisible();
+    expect(
+      await screen.findByText(/alex.? can open \d+ shared folders?/, {}, LONG),
+    ).toBeVisible();
+    expect(
+      screen.getByText(
+        /They are an administrator: they can change every setting/,
+      ),
+    ).toBeVisible();
     expect(screen.getByText("Home folders are off.")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Edit details" })).toBeVisible();
+    const jump = screen.getByRole("navigation", { name: "On this page" });
+    expect(
+      within(jump).getByRole("link", { name: "Password" }),
+    ).toHaveAttribute("href", "#person-password");
     expect(calls("UserMgmt.getUser")).toHaveLength(0);
   });
 
@@ -107,7 +126,7 @@ describe("the summary and what to do now (2.3, 2.4)", () => {
     ).toHaveAttribute("href", "/ui/usermgmt/settings");
   });
 
-  it("says when a person can open no shared folder, and moves focus to the grid", async () => {
+  it("says when a person can open no shared folder, and moves focus to the folder rows", async () => {
     const { user } = await personPage("usersSome", "sam");
     expect(
       await screen.findByRole(
@@ -116,12 +135,15 @@ describe("the summary and what to do now (2.3, 2.4)", () => {
         LONG,
       ),
     ).toBeVisible();
+    expect(
+      screen.getByText(/sam.? cannot open any shared folder yet\./),
+    ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Choose shared folders" }),
     );
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Shared folders" }),
-    ).toHaveFocus();
+    expect(section(/What .?sam.? can open/)).toContainElement(
+      document.activeElement as HTMLElement,
+    );
   });
 
   it("warns first about system groups that give control of the NAS", async () => {
@@ -146,19 +168,38 @@ describe("the summary and what to do now (2.3, 2.4)", () => {
       ),
     ).toBeVisible();
   });
+
+  it("moves focus to the password or delete button the Users list's menu asked for", async () => {
+    await renderApp({
+      signedIn: true,
+      scenario: "usersSome",
+      path: "/usermgmt/users/sam#person-password",
+    });
+    await waitFor(
+      () =>
+        expect(
+          screen.getByRole("button", { name: "Set a new password…" }),
+        ).toHaveFocus(),
+      LONG,
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
 
-describe("editing the details (2.5, 0.11)", () => {
-  it("re-reads, sends every field as read with the two changed, and marks Email pending", async () => {
+describe("one save bar (redesign-users 3.8, users 0.11)", () => {
+  it("counts the details, re-reads, sends every field as read with the two changed, and marks Email pending", async () => {
     const { user } = await personPage("usersSome", "alex");
-    await user.click(screen.getByRole("button", { name: "Edit details" }));
-    const description = screen.getByRole("textbox", { name: "Description" });
-    expect(description).toHaveFocus();
+    const description = screen.getByRole("textbox", { name: /^Description/ });
     await user.clear(description);
     await user.type(description, "Alex, at home");
-    const email = screen.getByRole("textbox", { name: "Email address" });
+    const email = screen.getByRole("textbox", { name: /^Email address/ });
     await user.clear(email);
-    await user.type(email, "alex@example.net{Enter}");
+    await user.type(email, "alex@example.net");
+    expect(within(bar()).getByText("2 changes not saved")).toBeVisible();
+    expect(
+      within(bar()).getByText("The description, the email address."),
+    ).toBeVisible();
+    await user.click(saveButton());
     await waitFor(
       () => expect(calls("UserMgmt.setUser")).toHaveLength(1),
       LONG,
@@ -178,35 +219,33 @@ describe("editing the details (2.5, 0.11)", () => {
     });
     expect(sent).not.toHaveProperty("uid");
     expect(
-      (await screen.findAllByText(/Details of .?alex.? saved\./, {}, LONG))
-        .length,
+      (await screen.findAllByText(/^.?alex.? saved\.$/, {}, LONG)).length,
     ).toBeGreaterThan(0);
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Edit details" }),
-      ).toHaveFocus(),
-    );
     expect(screen.getAllByText(/Saved, and already in effect/).length).toBe(1);
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).not.toBeInTheDocument();
     await waitFor(
       () => expect(screen.getByText("Not applied yet")).toBeVisible(),
       LONG,
     );
   });
 
-  it("refuses a colon and a second address in the browser", async () => {
+  it("refuses a colon in the browser, and links the summary to the field", async () => {
     const { user } = await personPage("usersSome", "sam");
-    await user.click(screen.getByRole("button", { name: "Edit details" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Description" }),
+      screen.getByRole("textbox", { name: /^Description/ }),
       "a: b",
     );
-    await user.click(screen.getByRole("button", { name: "Save details" }));
+    await user.click(saveButton());
     expect(
-      screen.getByText("A description cannot contain a colon or a line break."),
-    ).toBeVisible();
+      (
+        await screen.findAllByText(
+          "A description cannot contain a colon or a line break.",
+        )
+      ).length,
+    ).toBeGreaterThan(0);
     expect(calls("UserMgmt.setUser")).toHaveLength(0);
-    await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "Edit details" })).toHaveFocus();
   });
 
   it("stops when the person changed elsewhere since the page read them", async () => {
@@ -228,11 +267,11 @@ describe("editing the details (2.5, 0.11)", () => {
         },
       },
     });
-    await user.click(screen.getByRole("button", { name: "Edit details" }));
     await user.type(
-      screen.getByRole("textbox", { name: "Description" }),
-      "Sam{Enter}",
+      screen.getByRole("textbox", { name: /^Description/ }),
+      "Sam",
     );
+    await user.click(saveButton());
     expect(
       await screen.findByText(
         /was changed elsewhere since you opened this page/,
@@ -245,58 +284,141 @@ describe("editing the details (2.5, 0.11)", () => {
       screen.getByRole("button", { name: "Show the current details" }),
     ).toBeVisible();
   });
-});
 
-describe("what they can do (3)", () => {
-  it("warns when SSH is ticked, confirms in words, and sends _ssh with a login shell", async () => {
+  it("writes the account once, then each changed folder, after confirming the powers", async () => {
     const { user } = await personPage("usersSome", "sam");
-    const can = section(/What .?sam.? can do/);
-    const ssh = within(can).getByRole("checkbox", {
+    const open = section(/What .?sam.? can open/);
+    const backups = await within(open).findByRole(
+      "radiogroup",
+      { name: /Access to .?Backups.?/ },
+      LONG,
+    );
+    await user.click(within(backups).getByRole("radio", { name: "Read only" }));
+    const can = section(/What .?sam.? may change/);
+    const ssh = within(can).getByRole("switch", {
       name: "May sign in over SSH",
     });
-    await waitFor(() => expect(ssh).not.toHaveAttribute("aria-disabled"), LONG);
+    await waitFor(() => expect(ssh).toBeEnabled(), LONG);
     await user.click(ssh);
     expect(within(can).getByText(/can run programs on the NAS/)).toBeVisible();
-    await user.click(within(can).getByRole("button", { name: "Save" }));
+    expect(within(bar()).getByText("2 changes not saved")).toBeVisible();
+    await user.click(saveButton());
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(/Change what .?sam.? can do\?/);
     expect(dialog).toHaveTextContent(
       /may sign in over SSH and use the NAS's command line/,
     );
     expect(dialog).toHaveTextContent("It does not wait for Apply.");
+    expect(dialog).toHaveTextContent(/Also saves: access to .?Backups.?\./);
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
+    expect(calls("UserMgmt.setUser")).toHaveLength(0);
     await user.click(
       within(dialog).getByRole("button", { name: "Save changes" }),
     );
     await waitFor(
-      () => expect(calls("UserMgmt.setUser")).toHaveLength(1),
+      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
       LONG,
     );
+    const writes = callNames().filter(
+      (c) => c === "UserMgmt.setUser" || c === "ShareMgmt.setPrivileges",
+    );
+    expect(writes).toEqual(["UserMgmt.setUser", "ShareMgmt.setPrivileges"]);
     expect(paramsOf("UserMgmt.setUser")[0]).toMatchObject({
       name: "sam",
       groups: ["users", "_ssh"],
       shell: "/usr/bin/sh",
     });
+    expect(paramsOf("ShareMgmt.setPrivileges")[0]).toEqual({
+      uuid: USERS_FOLDERS.backups,
+      privileges: [
+        { type: "user", name: "alex", perms: 7 },
+        { type: "user", name: "sam", perms: 5 },
+      ],
+    });
     expect(
-      (await screen.findAllByText(/sam.? may now sign in over SSH\./, {}, LONG))
-        .length,
+      (await screen.findAllByText(/^.?sam.? saved\.$/, {}, LONG)).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("stops at a failed folder with the server's words, and tries again from there", async () => {
+    let n = 0;
+    const { user } = await personPage("usersSome", "sam", {
+      shareMgmtSetPrivileges: () => {
+        n += 1;
+        return n === 2
+          ? { status: 500, message: "The folder could not be written." }
+          : "saved";
+      },
+    });
+    const open = section(/What .?sam.? can open/);
+    for (const folder of ["Backups", "Homes"]) {
+      await user.click(
+        within(
+          await within(open).findByRole(
+            "radiogroup",
+            { name: new RegExp(`Access to .?${folder}.?`) },
+            LONG,
+          ),
+        ).getByRole("radio", { name: "Read only" }),
+      );
+    }
+    await user.click(saveButton());
+    expect(
+      await screen.findByText("The folder could not be written.", {}, LONG),
+    ).toBeVisible();
+    expect(
+      screen.getByText(/Saving stopped at .Save access to .?Homes.?./),
+    ).toBeVisible();
+    expect(within(bar()).getByText("1 change not saved")).toBeVisible();
+    await user.click(within(bar()).getByRole("button", { name: "Try again" }));
+    await waitFor(
+      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(3),
+      LONG,
+    );
+    expect(paramsOf("ShareMgmt.setPrivileges")[2]?.uuid).toBe(
+      USERS_FOLDERS.homes,
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Changes not saved" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("refuses, before any write, to leave a shared folder with nobody, and marks its row", async () => {
+    const { user } = await personPage("usersOnlyAccess", "sam");
+    const open = section(/What .?sam.? can open/);
+    const row = await within(open).findByRole(
+      "radiogroup",
+      { name: /Access to .?Private.?/ },
+      LONG,
+    );
+    await user.click(within(row).getByRole("radio", { name: "No access" }));
+    await user.click(saveButton());
+    expect(
+      (await screen.findAllByText(/is the only one with access to/, {}, LONG))
+        .length,
+    ).toBeGreaterThan(1);
+    expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
+    expect(calls("UserMgmt.setUser")).toHaveLength(0);
   });
 
   it("says when taking rights away leaves only the built-in admin", async () => {
     const { user } = await personPage("usersSome", "alex");
-    const can = section(/What .?alex.? can do/);
-    const admin = within(can).getByRole("checkbox", {
-      name: "Administrator of this NAS",
-    });
-    await waitFor(
-      () => expect(admin).not.toHaveAttribute("aria-disabled"),
+    const can = section(/What .?alex.? may change/);
+    const plain = await within(can).findByRole(
+      "radio",
+      { name: /Uses shared folders/ },
       LONG,
     );
-    await user.click(admin);
-    await user.click(within(can).getByRole("button", { name: "Save" }));
+    await waitFor(
+      () => expect(plain).not.toHaveAttribute("aria-disabled", "true"),
+      LONG,
+    );
+    await user.click(plain);
+    await user.click(saveButton());
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(/is no longer an administrator/);
     expect(dialog).toHaveTextContent(
@@ -309,6 +431,7 @@ describe("what they can do (3)", () => {
     expect(dialog).not.toHaveTextContent("takes effect as soon as you save");
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(calls("UserMgmt.setUser")).toHaveLength(0);
+    expect(within(bar()).getByText("1 change not saved")).toBeVisible();
   });
 
   it("refuses SSH when the NAS has no _ssh group", async () => {
@@ -321,8 +444,34 @@ describe("what they can do (3)", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByRole("checkbox", { name: "May sign in over SSH" }),
+      screen.getByRole("switch", { name: "May sign in over SSH" }),
     ).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("sends the whole groups list, with every system group kept", async () => {
+    const { user } = await personPage("usersSystemGroups", "alex");
+    const groups = section("Groups");
+    await user.click(
+      await within(groups).findByRole("switch", { name: /In .?kids.?/ }, LONG),
+    );
+    expect(within(bar()).getByText(/Joined .?kids.?\./)).toBeVisible();
+    await user.click(saveButton());
+    await waitFor(
+      () => expect(calls("UserMgmt.setUser")).toHaveLength(1),
+      LONG,
+    );
+    const sent = paramsOf("UserMgmt.setUser")[0] as { groups: string[] };
+    expect(sent.groups[0]).toBe("users");
+    expect(sent.groups).toEqual(
+      expect.arrayContaining(["sudo", "docker", "family", "kids"]),
+    );
+    expect(
+      await screen.findByText(
+        "Computers that are connected now may need to connect again to use the new groups.",
+        {},
+        LONG,
+      ),
+    ).toBeVisible();
   });
 });
 
@@ -332,11 +481,13 @@ describe("the signed-in person (0.8)", () => {
     expect(
       screen.getByText("This is the account you are signed in with."),
     ).toBeVisible();
-    const admin = screen.getByRole("checkbox", {
-      name: "Administrator of this NAS",
-    });
-    expect(admin).toBeChecked();
-    expect(admin).toHaveAttribute("aria-disabled", "true");
+    expect(
+      await screen.findByRole(
+        "radio",
+        { name: /Administrator of this NAS/ },
+        LONG,
+      ),
+    ).toBeChecked();
     expect(
       screen.getByText(
         "You cannot take away your own administrator rights. Another administrator can.",
@@ -360,9 +511,7 @@ describe("the signed-in person (0.8)", () => {
 
   it("fails closed for every administrator when the reader is not known", async () => {
     await personPage("usersSelfUnknown", "alex");
-    expect(
-      screen.getByRole("checkbox", { name: "Administrator of this NAS" }),
-    ).toHaveAttribute("aria-disabled", "true");
+    await screen.findByRole("radio", { name: /Uses shared folders/ }, LONG);
     expect(
       screen.getAllByText(/Could not tell which account you are signed in with/)
         .length,
@@ -370,37 +519,6 @@ describe("the signed-in person (0.8)", () => {
     expect(
       screen.getByRole("button", { name: /Delete .?alex.?…/ }),
     ).toHaveAttribute("aria-disabled", "true");
-  });
-});
-
-describe("groups (4.1)", () => {
-  it("sends the whole list, with every system group kept", async () => {
-    const { user } = await personPage("usersSystemGroups", "alex");
-    const groups = section("Groups");
-    await user.click(
-      await within(groups).findByRole("checkbox", { name: /kids/ }, LONG),
-    );
-    await user.click(
-      within(groups).getByRole("button", { name: "Save groups" }),
-    );
-    await waitFor(
-      () => expect(calls("UserMgmt.setUser")).toHaveLength(1),
-      LONG,
-    );
-    const sent = paramsOf("UserMgmt.setUser")[0] as { groups: string[] };
-    expect(sent.groups[0]).toBe("users");
-    expect(sent.groups).toEqual(
-      expect.arrayContaining(["sudo", "docker", "family", "kids"]),
-    );
-    expect(
-      (await screen.findAllByText(/Groups of .?alex.? saved\./, {}, LONG))
-        .length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getByText(
-        "Computers that are connected now may need to connect again to use the new groups.",
-      ),
-    ).toBeVisible();
   });
 });
 

@@ -243,8 +243,9 @@ export default function FormsLab() {
                 icon={<Users />}
                 current={view.screen === "add-person"}
               >
+                <SideNavItem>Settings</SideNavItem>
                 <SideNavItem current={view.screen === "add-person"}>
-                  People
+                  Users
                 </SideNavItem>
                 <SideNavItem>Groups</SideNavItem>
               </SideNavGroup>

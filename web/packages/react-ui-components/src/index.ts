@@ -206,3 +206,10 @@ export * from "./components/statement-row/statement-row";
 // Shared folders (redesign-shares 1 and 3.3): the reach picture and the people picker.
 export * from "./components/people-picker/people-picker";
 export * from "./components/reach-picture/reach-picture";
+
+// Users and groups (redesign-users 1, 3.4 and 6.2): the access, group and home folder pictures, and
+// the switch picker.
+export * from "./components/access-picture/access-picture";
+export * from "./components/group-picture/group-picture";
+export * from "./components/homes-picture/homes-picture";
+export * from "./components/switch-picker/switch-picker";

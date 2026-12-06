@@ -2,16 +2,16 @@
 import type { UserAccount } from "@omv-webui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
-  controlSummary,
-  fewNames,
-  groupsColumn,
+  clampPage,
+  filterCounts,
+  matchesFilter,
   matchesSearch,
-  matchesShow,
-  nextUsersSort,
-  pageOf,
-  sortUsers,
-  visibleUsers,
+  pageOfGroups,
+  peopleGroups,
+  personItems,
+  usersSummary,
   warnedGroupsOf,
+  type PersonItem,
 } from "./usersList.ts";
 
 const alex: UserAccount = {
@@ -30,114 +30,50 @@ const sam: UserAccount = { name: "sam", groups: ["users"] };
 const user10: UserAccount = { name: "user10", groups: ["users", "root"] };
 const user9: UserAccount = { name: "user9", groups: ["users"] };
 const GROUPS = [
-  { name: "family", members: ["alex", "robin"] },
   { name: "kids", members: ["robin"] },
+  { name: "family", members: ["alex", "robin"] },
   { name: "team", members: ["sam"] },
 ];
 const ALL = [robin, user10, sam, alex, user9];
+const OPENS = new Map([
+  ["alex", ["Documents", "Photos"]],
+  ["robin", ["Photos"]],
+  ["sam", []],
+  ["user9", []],
+  ["user10", ["Music"]],
+]);
 
-describe("search and filter (1.2)", () => {
-  it("searches the name, the description and the email address, ignoring case", () => {
-    expect(matchesSearch(alex, "HOME")).toBe(true);
-    expect(matchesSearch(alex, "example.org")).toBe(true);
-    expect(matchesSearch(alex, "lex")).toBe(true);
-    expect(matchesSearch(alex, "robin")).toBe(false);
-    expect(matchesSearch(alex, "  ")).toBe(true);
-  });
+const items = (opens: Parameters<typeof personItems>[2] = OPENS) =>
+  personItems(ALL, GROUPS, opens);
+const names = (rows: readonly PersonItem[]) => rows.map((i) => i.user.name);
 
-  it("filters administrators, SSH (with root) and system groups", () => {
-    expect(ALL.filter((u) => matchesShow(u, "admins", GROUPS))).toEqual([alex]);
-    expect(
-      ALL.filter((u) => matchesShow(u, "ssh", GROUPS)).map((u) => u.name),
-    ).toEqual(["robin", "user10"]);
-    expect(
-      ALL.filter((u) => matchesShow(u, "systemGroups", GROUPS)).map(
-        (u) => u.name,
-      ),
-    ).toEqual(["robin", "user10", "alex"]);
-  });
-});
-
-describe("sorting (1.3)", () => {
-  it("sorts names in natural order", () => {
-    expect(
-      sortUsers(ALL, { field: "name", direction: "asc" }).map((u) => u.name),
-    ).toEqual(["alex", "robin", "sam", "user9", "user10"]);
-    expect(
-      sortUsers(ALL, { field: "name", direction: "desc" }).map((u) => u.name),
-    ).toEqual(["user10", "user9", "sam", "robin", "alex"]);
-  });
-
-  it("puts an empty description last either way, ties by name", () => {
-    expect(
-      sortUsers([sam, alex, robin], {
-        field: "description",
-        direction: "desc",
-      }).map((u) => u.name),
-    ).toEqual(["alex", "robin", "sam"]);
-  });
-
-  it("sorts Yes after No, ascending", () => {
-    expect(
-      sortUsers([alex, sam], { field: "admin", direction: "asc" }).map(
-        (u) => u.name,
-      ),
-    ).toEqual(["sam", "alex"]);
-  });
-
-  it("reverses the sorted column and starts a new one ascending", () => {
-    expect(nextUsersSort({ field: "name", direction: "asc" }, "name")).toEqual({
-      field: "name",
-      direction: "desc",
+describe("the rows (2)", () => {
+  it("joins each person with their OMV groups, warned system groups and what they can open, by name", () => {
+    const rows = items();
+    expect(names(rows)).toEqual(["alex", "robin", "sam", "user9", "user10"]);
+    expect(rows[0]).toMatchObject({
+      admin: true,
+      ssh: false,
+      groups: ["family"],
+      warned: ["sudo"],
+      canOpen: ["Documents", "Photos"],
     });
-    expect(nextUsersSort({ field: "name", direction: "desc" }, "ssh")).toEqual({
-      field: "ssh",
-      direction: "asc",
+    // Groups from the person's own list and from a group's members, in natural order.
+    expect(rows[1]).toMatchObject({
+      ssh: true,
+      groups: ["family", "kids"],
+      warned: [],
     });
+    expect(rows[2]?.groups).toEqual(["team"]);
+    // root lets a person in over SSH, and is warned.
+    expect(rows[4]).toMatchObject({ ssh: true, warned: ["root"] });
   });
 
-  it("combines search, filter and sort", () => {
-    expect(
-      visibleUsers(ALL, GROUPS, {
-        search: "user",
-        show: "ssh",
-        sort: { field: "name", direction: "asc" },
-      }).map((u) => u.name),
-    ).toEqual(["user10"]);
-  });
-});
-
-describe("paging (1.2)", () => {
-  it("clamps to the last page that exists", () => {
-    const rows = Array.from({ length: 120 }, (_, i) => i);
-    expect(pageOf(rows, 0, 50).rows).toHaveLength(50);
-    expect(pageOf(rows, 2, 50)).toMatchObject({ page: 2, pageCount: 3 });
-    expect(pageOf(rows, 2, 50).rows).toHaveLength(20);
-    expect(pageOf(rows, 9, 50).page).toBe(2);
-    expect(pageOf([], 3, 50)).toMatchObject({ page: 0, pageCount: 1 });
-  });
-});
-
-describe("names in a sentence (0.2)", () => {
-  it("shows at most five in natural order, then how many more", () => {
-    expect(fewNames(["b", "a"])).toEqual({ shown: ["a", "b"], more: 0 });
-    expect(fewNames(["f", "e", "d", "c", "b", "a", "g"])).toEqual({
-      shown: ["a", "b", "c", "d", "e"],
-      more: 2,
-    });
-  });
-});
-
-describe("who can control this NAS (1.2)", () => {
-  it("lists administrators, who may sign in over SSH, and the warned system groups", () => {
-    expect(controlSummary(ALL, GROUPS)).toEqual({
-      admins: ["alex"],
-      ssh: ["robin", "user10"],
-      powers: [
-        { name: "alex", groups: ["sudo"] },
-        { name: "user10", groups: ["root"] },
-      ],
-    });
+  it("says when the groups or what each can open are not known", () => {
+    const rows = personItems(ALL, undefined, "unknown");
+    expect(rows.every((r) => r.groups === null)).toBe(true);
+    expect(rows.every((r) => r.canOpen === "unknown")).toBe(true);
+    expect(personItems([sam], GROUPS, "loading")[0]?.canOpen).toBe("loading");
   });
 
   it("does not warn about groups that only read logs or play sound", () => {
@@ -148,19 +84,90 @@ describe("who can control this NAS (1.2)", () => {
   });
 });
 
-describe("the Groups column (1.3)", () => {
-  it("names the OMV groups only, three at most", () => {
-    expect(groupsColumn(robin, GROUPS)).toEqual({
-      shown: ["family", "kids"],
-      more: 0,
+describe("search and the quick filters (2)", () => {
+  it("searches the name, the description and the email address, ignoring case", () => {
+    expect(matchesSearch(alex, "HOME")).toBe(true);
+    expect(matchesSearch(alex, "example.org")).toBe(true);
+    expect(matchesSearch(alex, "lex")).toBe(true);
+    expect(matchesSearch(alex, "robin")).toBe(false);
+    expect(matchesSearch(alex, "  ")).toBe(true);
+  });
+
+  it("filters administrators, SSH (with root), who cannot open anything and warned system groups", () => {
+    const rows = items();
+    const by = (f: Parameters<typeof matchesFilter>[1]) =>
+      names(rows.filter((r) => matchesFilter(r, f)));
+    expect(by("all")).toHaveLength(5);
+    expect(by("admins")).toEqual(["alex"]);
+    expect(by("ssh")).toEqual(["robin", "user10"]);
+    expect(by("nothing")).toEqual(["sam", "user9"]);
+    expect(by("system")).toEqual(["alex", "user10"]);
+    expect(filterCounts(rows)).toEqual({
+      all: 5,
+      admins: 1,
+      ssh: 2,
+      nothing: 2,
+      system: 2,
     });
+  });
+
+  it("counts nobody as unable to open anything while that is not known", () => {
+    expect(filterCounts(items("unknown")).nothing).toBe(0);
+    expect(filterCounts(items("loading")).nothing).toBe(0);
+  });
+});
+
+describe("the groups of the table and its pages (2)", () => {
+  it("puts administrators first, then people, leaving out an empty group", () => {
+    const rows = items();
+    expect(peopleGroups(rows).map((g) => [g.key, names(g.items)])).toEqual([
+      ["admins", ["alex"]],
+      ["people", ["robin", "sam", "user9", "user10"]],
+    ]);
     expect(
-      groupsColumn(
-        { name: "x", groups: ["users", "a", "b", "c", "d"] },
-        ["a", "b", "c", "d"].map((name) => ({ name })),
-      ),
-    ).toEqual({ shown: ["a", "b", "c"], more: 1 });
-    // A membership known from the group's side counts too.
-    expect(groupsColumn(sam, GROUPS)).toEqual({ shown: ["team"], more: 0 });
+      peopleGroups(rows.filter((r) => !r.admin)).map((g) => g.key),
+    ).toEqual(["people"]);
+  });
+
+  it("pages across the groups in order", () => {
+    const groups = peopleGroups(items());
+    expect(
+      pageOfGroups(groups, 0, 2).map((g) => [g.key, names(g.items)]),
+    ).toEqual([
+      ["admins", ["alex"]],
+      ["people", ["robin"]],
+    ]);
+    expect(
+      pageOfGroups(groups, 1, 2).map((g) => [g.key, names(g.items)]),
+    ).toEqual([["people", ["sam", "user9"]]]);
+    expect(pageOfGroups(groups, 2, 2).map((g) => names(g.items))).toEqual([
+      ["user10"],
+    ]);
+  });
+
+  it("clamps the page to the last that exists", () => {
+    expect(clampPage(9, 120, 50)).toBe(2);
+    expect(clampPage(-1, 120, 50)).toBe(0);
+    expect(clampPage(3, 0, 50)).toBe(0);
+  });
+});
+
+describe("the summary line (2)", () => {
+  it("counts people, administrators, SSH and who cannot open anything, and names the warned", () => {
+    expect(usersSummary(items())).toEqual({
+      count: 5,
+      admins: 1,
+      ssh: 2,
+      nothing: 2,
+      warned: [
+        { name: "alex", groups: ["sudo"] },
+        { name: "user10", groups: ["root"] },
+      ],
+    });
+  });
+
+  it("leaves out who cannot open anything while that is not known", () => {
+    expect(usersSummary(items("unknown")).nothing).toBeNull();
+    expect(usersSummary([])).toMatchObject({ count: 0, nothing: 0 });
   });
 });

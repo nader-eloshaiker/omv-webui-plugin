@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Users > Settings, "Home folders" (phase 5 users design 12) through the whole app on MSW: the states
-// of 12.7, which shared folders are offered and why the others are not (a whole file system never,
+// Users > Settings, "Home folders" (redesign-users 8; phase 5 users design 12) through the whole app on
+// MSW: the states of 12.7, which shared folders are offered and why the others are not (a whole file system never,
 // change 10 of the test VM), turning them on (the re-read, the request, the toast, the pending mark)
 // and off (the folder kept), a refused and a cut request, hostile names as text, the pending mark
 // against readings of the pending modules from before the save, and a normal user kept off the page
@@ -60,10 +60,16 @@ function rememberingSetting(first: {
   } satisfies Answers;
 }
 
+/** The answer, in its own paragraph (the picture beside it repeats some words, drawn). */
 const stateLine = () =>
-  screen
-    .getByText(/Home folders are off|Each person has|Home folders are on/)
-    .closest("p") as HTMLElement;
+  screen.getByText(
+    /Home folders are off|Each person has|Home folders are on|People cannot reach/,
+    { selector: "p" },
+  );
+
+/** The answer's pending line (users 0.4). */
+const PENDING_LINE =
+  "Saved. Windows and Mac computers see the change when you apply it.";
 
 const isInformation = (body: { service?: unknown; method?: unknown }) =>
   body.service === "System" && body.method === "getInformation";
@@ -120,7 +126,7 @@ describe("the home folders page: states (12.7)", () => {
     expect(
       await screen.findByText("Loading the home folders setting…", {}, LONG),
     ).toBeInTheDocument();
-    await screen.findByText(/Home folders are off/, {}, LONG);
+    await screen.findByText(/Home folders are off/, { selector: "p" }, LONG);
   });
 
   it("says when the setting could not be read, with no button", async () => {
@@ -181,7 +187,7 @@ describe("the home folders page: states (12.7)", () => {
     await homePage("sharesSome", { userMgmtGetSettings: onIn(PHOTOS) });
     await screen.findByText(
       /Each person has a private home folder in/,
-      {},
+      { selector: "p" },
       LONG,
     );
     expect(
@@ -209,8 +215,8 @@ describe("the home folders page: states (12.7)", () => {
     });
     expect(
       await screen.findByText(
-        "People cannot reach their home folders.",
-        {},
+        /People cannot reach their home folders: /,
+        { selector: "p" },
         LONG,
       ),
     ).toBeVisible();
@@ -226,10 +232,11 @@ describe("which shared folders may hold them (12.4)", () => {
       LONG,
     );
     const options = within(group).getAllByRole("radio");
-    expect(options.map((o) => o.closest("label")?.textContent)).toEqual([
-      "Media",
-      "Movies",
-    ]);
+    expect(options).toHaveLength(2);
+    expect(options[0]).toHaveAccessibleName("Media");
+    expect(options[1]).toHaveAccessibleName("Movies");
+    // Grouped by drive: the drive's free space is said once, above its folders.
+    expect(within(group).getAllByText(/ free of /)).toHaveLength(1);
     for (const option of options) {
       expect(option).not.toBeChecked();
     }
@@ -237,7 +244,7 @@ describe("which shared folders may hold them (12.4)", () => {
     expect(within(group).queryByText("Archive")).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", {
-        name: "Shared folder that cannot hold home folders (1)",
+        name: "Cannot hold home folders (1)",
       }),
     );
     expect(screen.getByText(/It is the whole file system/)).toBeVisible();
@@ -292,7 +299,7 @@ describe("turning them on (12.5)", () => {
     const group = await screen.findByRole("radiogroup", {}, LONG);
     await user.click(within(group).getByRole("radio", { name: "Backups" }));
     await user.click(
-      screen.getByRole("button", { name: "Turn on home folders…" }),
+      screen.getByRole("button", { name: /^Turn on home folders in / }),
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(
@@ -338,13 +345,12 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     await screen.findByText(
       /Each person has a private home folder in/,
-      {},
+      { selector: "p" },
       LONG,
     );
     // The mark comes with the read of the pending changes made after the write, not a later poll.
     await waitFor(
-      () =>
-        expect(within(stateLine()).getByText("Not applied yet")).toBeVisible(),
+      () => expect(screen.getByText(PENDING_LINE)).toBeVisible(),
       LONG,
     );
   });
@@ -356,7 +362,7 @@ describe("turning them on (12.5)", () => {
     const group = await screen.findByRole("radiogroup", {}, LONG);
     await user.click(within(group).getByRole("radio", { name: "Photos" }));
     await user.click(
-      screen.getByRole("button", { name: "Turn on home folders…" }),
+      screen.getByRole("button", { name: /^Turn on home folders in / }),
     );
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Turn on" }));
@@ -382,7 +388,7 @@ describe("turning them on (12.5)", () => {
     const group = await screen.findByRole("radiogroup", {}, LONG);
     await user.click(within(group).getByRole("radio", { name: "Photos" }));
     await user.click(
-      screen.getByRole("button", { name: "Turn on home folders…" }),
+      screen.getByRole("button", { name: /^Turn on home folders in / }),
     );
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Turn on" }));
@@ -414,7 +420,7 @@ describe("turning them on (12.5)", () => {
     const group = await screen.findByRole("radiogroup", {}, LONG);
     await user.click(within(group).getByRole("radio", { name: "Backups" }));
     await user.click(
-      screen.getByRole("button", { name: "Turn on home folders…" }),
+      screen.getByRole("button", { name: /^Turn on home folders in / }),
     );
     const dialog = await screen.findByRole("alertdialog");
     elsewhere = true;
@@ -441,7 +447,7 @@ describe("turning them on (12.5)", () => {
 describe("the pending mark against readings from before the save (12.3)", () => {
   it("is not forgotten by a reading without samba that was asked for before the save and answered after it", async () => {
     const { app, mock } = await homePage("sharesSome");
-    await screen.findByText(/Home folders are off/, {}, LONG);
+    await screen.findByText(/Home folders are off/, { selector: "p" }, LONG);
     // A reading of the pending modules is on its way. The NAS answers it from before the write: no
     // samba pending (a time of its own, so it is a new reply and not the one the page has).
     let holding = true;
@@ -478,16 +484,14 @@ describe("the pending mark against readings from before the save (12.3)", () => 
     // The next reading shows samba pending: the mark is still there to show.
     await readPending(app);
     await waitFor(
-      () =>
-        expect(within(stateLine()).getByText("Not applied yet")).toBeVisible(),
+      () => expect(screen.getByText(PENDING_LINE)).toBeVisible(),
       LONG,
     );
     // Applied (here or elsewhere): the next reading forgets it...
     mock.fsDirty = {};
     await readPending(app);
     await waitFor(
-      () =>
-        expect(within(stateLine()).queryByText("Not applied yet")).toBeNull(),
+      () => expect(screen.queryByText(PENDING_LINE)).toBeNull(),
       LONG,
     );
     // ...so a later change to Windows and Mac sharing made elsewhere is not labelled as this one.
@@ -498,7 +502,7 @@ describe("the pending mark against readings from before the save (12.3)", () => 
         screen.getByRole("button", { name: "1 pending change" }),
       ).toBeVisible(),
     );
-    expect(within(stateLine()).queryByText("Not applied yet")).toBeNull();
+    expect(screen.queryByText(PENDING_LINE)).toBeNull();
   });
 
   it("is not forgotten when the page opens again on the reading from before the save", async () => {
@@ -513,7 +517,7 @@ describe("the pending mark against readings from before the save (12.3)", () => 
     );
     await user.click(within(group).getByRole("radio", { name: "Backups" }));
     await user.click(
-      screen.getByRole("button", { name: "Turn on home folders…" }),
+      screen.getByRole("button", { name: /^Turn on home folders in / }),
     );
     const dialog = await screen.findByRole("alertdialog");
     await user.click(within(dialog).getByRole("button", { name: "Turn on" }));
@@ -529,22 +533,18 @@ describe("the pending mark against readings from before the save (12.3)", () => 
       { level: 1, name: "Home folders" },
       LONG,
     );
-    const onLine = () =>
-      screen
-        .getByText(/Each person has a private home folder in/)
-        .closest("p") as HTMLElement;
     await screen.findByText(
       /Each person has a private home folder in/,
-      {},
+      { selector: "p" },
       LONG,
     );
-    expect(within(onLine()).queryByText("Not applied yet")).toBeNull();
+    expect(screen.queryByText(PENDING_LINE)).toBeNull();
     await act(async () => {
       release();
       await Promise.resolve();
     });
     await waitFor(
-      () => expect(within(onLine()).getByText("Not applied yet")).toBeVisible(),
+      () => expect(screen.getByText(PENDING_LINE)).toBeVisible(),
       LONG,
     );
   });
@@ -592,12 +592,16 @@ describe("turning them off (12.6)", () => {
         LONG,
       ),
     ).toBeVisible();
-    await screen.findByText(/Home folders are off\. People have no/, {}, LONG);
+    await screen.findByText(
+      /Home folders are off\. People have no/,
+      { selector: "p" },
+      LONG,
+    );
     // Turning them on again offers the same folder first.
     const group = await screen.findByRole("radiogroup", {}, LONG);
-    expect(
-      within(group).getAllByRole("radio")[0]?.closest("label")?.textContent,
-    ).toBe("Photos");
+    expect(within(group).getAllByRole("radio")[0]).toHaveAccessibleName(
+      "Photos",
+    );
   });
 });
 

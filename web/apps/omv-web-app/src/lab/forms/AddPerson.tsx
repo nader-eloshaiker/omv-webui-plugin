@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: Add a person, redesigned (rethink spec 3.11, 8 row 3). Development only (UI-11). The
-// four questions, group chips that say what each opens, role cards, the password's strength and a
-// suggestion made in the browser, the person-access picture fanning out from a group, and the
-// HTTP notice inline under the password (UI-12). Pressing Add runs a simulated job: the lab never
-// writes (UI-4), and the password never leaves this component's memory.
+// Prototype: Add a person, redesigned (docs/design/redesign-users.md 4). Development only (UI-11).
+// The four questions; group rows with a switch each, saying what each opens; folder rows that say
+// what comes through a group; the role cards, with SSH under More options; the password's strength
+// and a suggestion made in the browser, and the HTTP notice inline under the password (UI-12). The
+// rail draws the access picture as the choices are made. Pressing Add runs a simulated job: the lab
+// never writes (UI-4), and the password never leaves this component's memory.
 import {
+  AccessPicture,
   Button,
   CopyButton,
   ExternalLink,
@@ -15,24 +17,37 @@ import {
   FieldLabel,
   IconButton,
   PeoplePicker,
-  type PeoplePickerRow,
+  SwitchPicker,
   useFormLayoutWide,
+  type PeoplePickerRow,
 } from "@omv-webui/react-ui-components";
+import { ShieldUser } from "lucide-react";
 import type { CSSProperties, RefObject } from "react";
 import { useId, useRef, useState } from "react";
+import "../users/people.css";
+import {
+  addDone,
+  addNameProblem,
+  addProblems,
+  addSentences,
+  addSteps,
+  type AddField,
+} from "../users/peopleAdd.ts";
+import {
+  accessRoutes,
+  FOLDERS,
+  groupGrant,
+  groupOpensWords,
+  GROUPS,
+  initials,
+  LEVEL_TITLE,
+} from "../users/peopleData.ts";
+import { ACCESS_WORDS } from "../users/peoplePictureWords.ts";
 import { FormIcon } from "./FormIcon.tsx";
-import { PersonPicture } from "./LineageStrip.tsx";
-import type { Access, PersonField, PersonForm, Role } from "./model.ts";
+import type { Access, PersonForm, Role } from "./model.ts";
 import {
   ACCESS_OPTIONS,
-  GROUPS,
   initialPerson,
-  levelWords,
-  listWords,
-  personAccess,
-  personNameProblem,
-  personProblems,
-  personSentences,
   strength,
   suggestPassword,
 } from "./model.ts";
@@ -97,31 +112,17 @@ function seed(state: PersonState): PersonForm {
       };
     case "admin":
       return { ...named, role: "admin", ssh: true };
+    case "run":
+    case "done":
+      // The password left the form's memory when the job started (UI-6).
+      return { ...named, password: "", again: "" };
     default:
       return named;
   }
 }
 
 function stepsFor(form: PersonForm): RunStep[] {
-  const name = form.name.trim();
-  const steps: { id: string; label: string }[] = [
-    { id: "add", label: `Add ${name}` },
-  ];
-  if (form.groups.length > 0) {
-    steps.push({
-      id: "groups",
-      label: `Put ${name} in ${listWords(form.groups)}`,
-    });
-  }
-  const own = Object.entries(form.own).filter(([, a]) => a !== "none");
-  if (own.length > 0) {
-    steps.push({
-      id: "access",
-      label: `Give access to ${listWords(own.map(([f]) => f))}`,
-    });
-  }
-  steps.push({ id: "apply", label: "Apply the changes" });
-  return steps.map((s) => ({ ...s, state: "waiting" as StepState }));
+  return addSteps(form).map((s) => ({ ...s, state: "waiting" as StepState }));
 }
 
 function progress(steps: RunStep[], done: number): RunStep[] {
@@ -169,15 +170,15 @@ export function AddPerson({
     setForm((f) => ({ ...f, ...patch }));
   };
 
-  const problems = attempt > 0 ? personProblems(form) : [];
-  const errorOf = (field: PersonField) =>
+  const problems = attempt > 0 ? addProblems(form) : [];
+  const errorOf = (field: AddField) =>
     problems.find((p) => p.field === field)?.text;
-  const liveNameProblem = form.name ? personNameProblem(form.name) : null;
+  const liveNameProblem = form.name ? addNameProblem(form.name) : null;
   const nameError = errorOf("name") ?? liveNameProblem ?? undefined;
   const name = form.name.trim();
   const busy = phase !== "edit";
-  const access = personAccess(form);
-  const sentences = personSentences(form);
+  const sentences = addSentences(form);
+  const done = addDone(form);
   const primary = name ? `Add ${name}` : "Add person";
 
   const run = () => {
@@ -203,7 +204,7 @@ export function AddPerson({
     if (busy) {
       return;
     }
-    if (personProblems(form).length > 0) {
+    if (addProblems(form).length > 0) {
       setAttempt((a) => a + 1);
       return;
     }
@@ -226,23 +227,19 @@ export function AddPerson({
     />
   );
 
-  const rows: PeoplePickerRow<Access>[] = access.map((a) => {
-    const givers = GROUPS.filter((g) =>
-      g.opens.some((o) => o.folder === a.folder),
-    ).map((g) => g.name);
+  const rows: PeoplePickerRow<Access>[] = FOLDERS.map((folder) => {
+    const grant = groupGrant(folder.name, form.groups);
+    const own = form.own[folder.name] ?? "none";
     return {
-      id: a.folder,
+      id: folder.name,
       mark: { icon: "shared-folder" },
-      name: a.folder,
-      line:
-        a.through !== null
-          ? `${levelWords(a.access)[0]?.toUpperCase() ?? ""}${levelWords(a.access).slice(1)} through ${a.through}`
-          : form.own[a.folder] !== undefined
-            ? `Set for ${name || "them"} alone`
-            : givers.length > 0
-              ? `The ${listWords(givers)} ${givers.length === 1 ? "group opens" : "groups open"} it`
-              : "No group opens it",
-      value: a.access,
+      name: folder.name,
+      line: grant
+        ? own === "none"
+          ? `${LEVEL_TITLE[grant.level]} through ${grant.group}`
+          : `${LEVEL_TITLE[grant.level]} through ${grant.group}, and this choice wins`
+        : folder.description || "No group opens it",
+      value: own,
     };
   });
 
@@ -331,41 +328,26 @@ export function AddPerson({
       </FormSection>
 
       <FormSection question="What can they open?">
-        <fieldset className="lf-chips">
-          <legend className="lf-sub">Groups</legend>
-          {GROUPS.map((group) => {
-            const on = form.groups.includes(group.name);
-            return (
-              <label
-                key={group.name}
-                className="lf-chip"
-                data-checked={on || undefined}
-              >
-                <input
-                  type="checkbox"
-                  className="lf-card-input"
-                  checked={on}
-                  onChange={(event) => {
-                    set({
-                      groups: event.target.checked
-                        ? [...form.groups, group.name]
-                        : form.groups.filter((g) => g !== group.name),
-                    });
-                  }}
-                />
-                <span className="lf-chip-box" aria-hidden="true">
-                  <svg viewBox="0 0 16 16">
-                    <path d="m3.5 8.5 3 3 6-7" pathLength={1} />
-                  </svg>
-                </span>
-                <span className="lf-chip-name">{group.name}</span>
-                <span className="lf-chip-line">
-                  It opens {listWords(group.opens.map((o) => o.folder))}.
-                </span>
-              </label>
-            );
-          })}
-        </fieldset>
+        <p className="lf-sub">Groups</p>
+        <SwitchPicker
+          aria-label="Groups"
+          switchLabel={(group) => `In ${group}`}
+          changedLabel="Changed"
+          rows={GROUPS.map((group) => ({
+            id: group.name,
+            name: group.name,
+            mark: { icon: "group" },
+            line: groupOpensWords(group.name),
+            checked: form.groups.includes(group.name),
+          }))}
+          onChange={(group, on) => {
+            set({
+              groups: on
+                ? [...form.groups, group]
+                : form.groups.filter((g) => g !== group),
+            });
+          }}
+        />
         <p className="lf-sub">Shared folders</p>
         <PeoplePicker<Access>
           aria-label="Shared folders"
@@ -378,6 +360,19 @@ export function AddPerson({
             set({ own: { ...form.own, [folder]: value } });
           }}
         />
+        <div>
+          <Button
+            variant="neutral"
+            size="sm"
+            onClick={() => {
+              onNote(
+                "Switches to the access table, with search and Set all shown to.",
+              );
+            }}
+          >
+            Show as a table
+          </Button>
+        </div>
       </FormSection>
 
       <FormSection question="What may they change?">
@@ -392,13 +387,20 @@ export function AddPerson({
             {
               value: "user",
               title: "Uses shared folders",
-              line: "They open the shared folders they are given and can change their own password.",
-              recommended: true,
+              line: "Opens the shared folders they are given, and changes their own password.",
             },
             {
               value: "admin",
               title: "Administrator of this NAS",
-              line: "They can change every setting, and read and delete every file.",
+              line: "Can change every setting, and read and delete every file. Choose this only for someone you trust with everything.",
+              glyph: (
+                <ShieldUser aria-hidden="true" className="pp-card-glyph" />
+              ),
+              ...(form.role === "admin"
+                ? {
+                    warn: `Make ${name || "them"} an administrator only if you trust them with everything on this NAS. An administrator can also take your own rights away.`,
+                  }
+                : {}),
             },
           ]}
         />
@@ -412,11 +414,16 @@ export function AddPerson({
         >
           <SettingRow
             label="May sign in over SSH"
-            hint={`Lets ${name || "this person"} sign in to the NAS's command line from another computer, and copy files with SFTP. Most people never need it.`}
+            hint={`Lets ${name || "this person"} sign in to the NAS's command line from another computer, type commands, and copy files with SFTP. Most people never need it.`}
             checked={form.ssh}
             onChange={(ssh) => {
               set({ ssh });
             }}
+            {...(form.ssh
+              ? {
+                  warn: `With SSH, ${name || "they"} can run programs on the NAS and open every file their account can reach, not only through shared folders.`,
+                }
+              : {})}
           />
         </MoreOptions>
       </FormSection>
@@ -424,19 +431,16 @@ export function AddPerson({
   );
 
   const picture = (
-    <PersonPicture
-      name={name}
-      admin={form.role === "admin"}
-      groups={GROUPS.map((g) => ({
-        name: g.name,
-        on: form.groups.includes(g.name),
-        opens: g.opens.map((o) => o.folder),
-      }))}
-      folders={access.map((a) => ({
-        name: a.folder,
-        access: a.access,
-        through: a.through,
-      }))}
+    <AccessPicture
+      person={{
+        name: name || "Their name",
+        initials: name ? initials(name) : "",
+        admin: form.role === "admin",
+        ssh: form.ssh,
+        state: name ? "present" : "new",
+      }}
+      routes={accessRoutes({ own: form.own, groups: form.groups })}
+      words={ACCESS_WORDS}
     />
   );
 
@@ -455,7 +459,7 @@ export function AddPerson({
               primary={primary}
               onPrimary={submit}
               onCancel={() => {
-                onNote("Cancel would return to People.");
+                onNote("Cancel would return to Users.");
               }}
             />
           ) : null}
@@ -477,21 +481,47 @@ export function AddPerson({
                 <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} />
               </svg>
             </span>
-            {name} can sign in now
+            {name} is ready
           </h2>
+          {done.folders ? (
+            <p className="lf-line">
+              They can open {done.folders} from a Windows computer or a Mac,
+              signing in as <strong className="lf-strong">{name}</strong> with
+              the password you set.
+            </p>
+          ) : (
+            <p className="lf-line">
+              They cannot open any shared folder yet. Choose some on their page.
+            </p>
+          )}
+          {done.address ? (
+            <p className="lf-line pp-done-address">
+              <span>
+                From Windows <span className="lf-mono">{done.address}</span>,
+                signing in as {name}
+              </span>
+              <CopyButton
+                text={done.address}
+                label={`Copy ${done.address}`}
+                copiedLabel="Copied"
+                selectedLabel="Selected. Press Ctrl+C to copy."
+                size="icon-sm"
+              />
+            </p>
+          ) : null}
           <p className="lf-line">
-            They sign in as <strong className="lf-strong">{name}</strong>, here
-            and from their computers, with the password you gave them.
+            They can also sign in here, at this address, to change their own
+            password.
           </p>
           <div className="lf-actions">
             <Button
               variant="primary"
               size="lg"
               onClick={() => {
-                onNote(`Open ${name}'s page would go to their page.`);
+                onNote(`Open ${name} would go to their page.`);
               }}
             >
-              Open {name}&apos;s page
+              Open {name}
             </Button>
             <Button
               variant="neutral"
@@ -515,7 +545,7 @@ export function AddPerson({
   return (
     <>
       <FormHeader
-        parent="People"
+        parent="Users"
         title="Add a person"
         line="Each person signs in with their own password and opens the shared folders you give them."
       />
@@ -531,7 +561,7 @@ export function AddPerson({
               primary={primary}
               onPrimary={submit}
               onCancel={() => {
-                onNote("Cancel would return to People.");
+                onNote("Cancel would return to Users.");
               }}
               narrow={{
                 first: first ? first.parts.join("") : "",

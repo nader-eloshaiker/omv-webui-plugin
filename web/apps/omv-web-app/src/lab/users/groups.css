@@ -1,0 +1,183 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The group and home folder prototypes (redesign-users 5 to 8); the pictures and the switch rows are
+   the library's (`GroupPicture`, `HomesPicture`, `SwitchPicker`). Development only. */
+
+/* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
+.lg-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+  gap: 20px;
+}
+.lg-gallery-head {
+  margin-top: var(--space-section);
+}
+.lg-figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 20px 18px 14px;
+}
+.lg-figure figcaption {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lg-figure figcaption strong {
+  color: var(--theme-foreground);
+  font-weight: 600;
+}
+.lg-figure-narrow {
+  max-width: 22rem;
+}
+
+/* ─── Lists ───────────────────────────────────────────────────────────────────────────────────── */
+.lg-toolbar {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-pair) 16px;
+}
+.lg-search {
+  flex: 1 1 12rem;
+  min-width: 12rem;
+  max-width: 20rem;
+}
+.lg-row-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--theme-muted-strong);
+  color: var(--theme-foreground);
+}
+.lg-cell-line {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  overflow-wrap: anywhere;
+}
+.lg-members-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-line);
+}
+.lg-stack {
+  display: inline-flex;
+  padding-inline-start: 6px;
+}
+.lg-stack-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -6px;
+  border: 2px solid var(--theme-surface);
+  border-radius: var(--radius-full);
+  background: var(--theme-muted-strong);
+  color: var(--theme-foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.lg-stack-avatar[data-more] {
+  color: var(--theme-muted-foreground);
+}
+.lg-warning-word {
+  color: var(--theme-warning-label);
+  font-weight: 500;
+}
+.lg-end {
+  width: 1%;
+  text-align: end;
+}
+@container (max-width: 40rem) {
+  .lg-end.lg-end {
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+  }
+}
+.lg-ghost {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.lg-ghost :is(circle, rect, path) {
+  fill: none;
+  stroke: var(--theme-tertiary-foreground);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+/* ─── A group's page ──────────────────────────────────────────────────────────────────────────── */
+.lg-field {
+  max-width: 32rem;
+}
+.lg-figure-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Home folders: the choice, by drive ──────────────────────────────────────────────────────── */
+/* A drive's heading: its name, then its free space and one space bar, said once for its folders. */
+.lg-drive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  padding-block-start: 4px;
+}
+.lg-drive-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lg-drive-free {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lg-drive-bar {
+  display: block;
+  flex-basis: 100%;
+  max-width: 16rem;
+  height: 6px;
+  margin-block: 4px 2px;
+}
+.lg-drive-bar-empty {
+  fill: var(--theme-usage-empty);
+}
+.lg-drive-bar-used {
+  fill: var(--theme-usage);
+}
+.lg-drives {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+}
+.lg-cannot {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 1px solid var(--theme-border);
+}
+.lg-cannot li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 10px;
+  border-block-start: 1px solid var(--theme-border);
+}
+.lg-cannot li:first-child {
+  border-block-start: 0;
+}
+.lg-cannot-name {
+  font-weight: 500;
+  color: var(--theme-muted-foreground);
+}
+.lg-cannot-why {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}

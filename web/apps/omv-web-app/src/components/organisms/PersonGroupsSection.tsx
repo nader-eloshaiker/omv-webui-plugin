@@ -1,237 +1,237 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Groups" on a person's page (phase 5 users design 4.1; 0.5, 0.11): the group picker and "Save
-// groups". Saving re-reads the person with getUser (R4), stops when they changed elsewhere, then sends
-// setUser with the whole list OMV replaces: `users`, every system group as read, the two privilege
-// groups as read, and the OMV groups as ticked (never empty, so unticking every group does take them
-// out). No confirmation: it changes only what the person may open, and can be changed back here (D8).
-// The ticks are the page's draft (unsaved changes, 2.7). Nothing retries by itself (UI-14).
-import type {
-  UserAccount,
-  UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+// "Groups" on a person's page and in "Add a person" (redesign-users 3.4, 4, 9 point 5; phase 5 users
+// design 4.1; 0.5): one switch row per group made in OMV, in natural order, each saying what it opens
+// ("Opens Photos and Music", or "Opens no shared folder yet"), its name a link to the group's page. A
+// switch is a change, never a save: on the page the one save bar saves it, and the folder rows and the
+// picture show its effect at once. System groups are never offered (0.5). The library's SwitchPicker
+// has no search: past ten groups the rows get their own search and "Show: All groups / Groups alex is
+// in" (redesign-users 10). No groups: the empty sentence with "Add a group".
+import type { UserGroup } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
-  buttonRowClass,
-  InlineAlert,
   PageSection,
+  SearchField,
   ServerMessage,
-  useToast,
+  Skeleton,
+  SwitchPicker,
+  type SwitchPickerRow,
 } from "@omv-webui/react-ui-components";
-import { useId, useRef, useState, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
-import { isolateName } from "../../format/isolate.ts";
-import { useUsersApi } from "../../hooks/useUsersApi.ts";
-import { savePerson } from "../../users/personPage.ts";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { inertBidi, isolateName } from "../../format/isolate.ts";
+import { groupHasPage } from "../../groups/groupPage.ts";
+import { routerLinkClass } from "../../shell/linkClass.ts";
 import {
-  groupsToSend,
-  isAdministrator,
-  mayUseSsh,
-  omvGroupsOf,
-} from "../../users/userModel.ts";
-import {
-  accountId,
-  beginAccountAction,
-  endAccountAction,
-  runningOnAccount,
-  type AccountAction,
-} from "../../users/usersSession.ts";
-import { PersonNameText } from "../atoms/PersonNameText.tsx";
-import { PersonGroupPicker } from "../molecules/PersonGroupPicker.tsx";
+  groupOpens,
+  listWords,
+  type PersonFolder,
+} from "../../users/personAccess.ts";
+import { byName } from "../../users/usersList.ts";
+import { QuickFilters } from "../molecules/QuickFilters.tsx";
 
-type Problem =
-  | { kind: "changed" }
-  | { kind: "gone" }
-  | { kind: "running"; action: AccountAction }
-  | { kind: "server"; error: unknown };
+/** More groups than this: the rows get their search and Show filter (redesign-users 3.4, 10). */
+export const GROUPS_SEARCH_FROM = 10;
 
-const sameSet = (a: readonly string[], b: readonly string[]) =>
-  a.length === b.length && a.every((x) => b.includes(x));
+type Show = "all" | "member";
 
-export function PersonGroupsSection({
-  person,
+export interface GroupsRead {
+  data: readonly UserGroup[] | undefined;
+  failed: boolean;
+  error: unknown;
+  retry: () => void;
+}
+
+/** The rows, their search and filter, and the read's states, without the section round them. */
+export function PersonGroupRows({
+  name,
   groups,
-  draft,
-  onDraftChange,
-  onSaved,
-  onShowCurrent,
+  folders,
+  value,
+  initialValue,
+  onChange,
+  saving = false,
+  links = true,
 }: {
-  person: UserAccount;
-  groups: {
-    data: readonly UserGroup[] | undefined;
-    failed: boolean;
-    error: unknown;
-    retry: () => void;
-  };
-  draft: string[] | null;
-  onDraftChange: (draft: string[] | null) => void;
-  /** Saved: the page reads again what depends on the groups (the access grid's group lines). */
-  onSaved: () => void;
-  onShowCurrent: () => void;
+  /** The person's name, for "Groups alex is in" (in the add form, as typed so far). */
+  name: string;
+  groups: GroupsRead;
+  /** The folder rows, for what each group opens; undefined while read. */
+  folders: readonly PersonFolder[] | undefined;
+  value: readonly string[];
+  initialValue: readonly string[];
+  onChange: (next: string[]) => void;
+  /** True while a write runs (the rows say "Saving..."); a string is another reason they are read only. */
+  saving?: boolean | string;
+  links?: boolean;
 }) {
   const { t } = useTranslation();
-  const api = useUsersApi();
-  const toast = useToast();
-  const headingId = useId();
-  const hintId = useId();
-  const nothingId = useId();
-  const saveRef = useRef<HTMLButtonElement>(null);
-  const [saving, setSaving] = useState(false);
-  const [problem, setProblem] = useState<Problem | null>(null);
-  const [savedNote, setSavedNote] = useState(false);
-  const name = person.name;
-  const slot = { name: <PersonNameText value={name} /> };
-  const list = groups.data;
-  const initial = list === undefined ? [] : omvGroupsOf(person, list);
-  const value = draft ?? initial;
-  const changed = !sameSet(value, initial);
+  const [search, setSearch] = useState("");
+  const [show, setShow] = useState<Show>("all");
+  const shownName = isolateName(name);
 
-  const save = async () => {
-    if (!changed || saving || list === undefined) {
-      return;
+  if (groups.data === undefined) {
+    if (groups.failed) {
+      return (
+        <div className="flex flex-col items-start gap-2 text-sm">
+          <p>{t("personGroups.loadFailed")}</p>
+          {isRpcError(groups.error) ? (
+            <ServerMessage label={t("app.serverMessage")}>
+              {groups.error.message}
+            </ServerMessage>
+          ) : null}
+          <Button variant="neutral" size="sm" onClick={groups.retry}>
+            {t("common.tryAgain")}
+          </Button>
+        </div>
+      );
     }
-    const id = accountId("user", name);
-    if (!beginAccountAction(id, "groups")) {
-      const action = runningOnAccount(id);
-      setProblem(action === null ? null : { kind: "running", action });
-      return;
-    }
-    setSaving(true);
-    setProblem(null);
-    try {
-      const outcome = await savePerson(api, person, (now) => ({
-        groups: groupsToSend(now, list, {
-          admin: isAdministrator(now),
-          ssh: mayUseSsh(now),
-          omvGroups: value,
-        }),
-      }));
-      if (outcome.kind !== "saved") {
-        setProblem({ kind: outcome.kind === "gone" ? "gone" : "changed" });
-        return;
-      }
-      toast.show({
-        title: t("personGroups.saved", { name: isolateName(name) }),
-      });
-      await Promise.all([
-        api.users().catch(() => undefined),
-        api.groups().catch(() => undefined),
-      ]);
-      onDraftChange(null);
-      setSavedNote(true);
-      onSaved();
-      saveRef.current?.focus();
-    } catch (error) {
-      setProblem({ kind: "server", error });
-    } finally {
-      setSaving(false);
-      endAccountAction(id);
-    }
-  };
-
-  let problemView: ReactNode = null;
-  if (problem !== null) {
-    problemView = (
-      <InlineAlert
-        tone="critical"
-        title={
-          problem.kind === "running" ? undefined : t("personGroups.failed")
-        }
-      >
-        {problem.kind === "running" ? (
-          t("personDelete.blocked.running", {
-            action: t(`users.action.${problem.action}`),
-          })
-        ) : problem.kind === "changed" ? (
-          <span className="flex flex-col items-start gap-2">
-            <span>
-              <Trans i18nKey="person.changedElsewhere" components={slot} />
-            </span>
-            <Button
-              variant="neutral"
-              size="sm"
-              onClick={() => {
-                setProblem(null);
-                onShowCurrent();
-              }}
-            >
-              {t("person.showCurrent")}
-            </Button>
-          </span>
-        ) : problem.kind === "gone" ? (
-          <Trans i18nKey="person.gone" components={slot} />
-        ) : isRpcError(problem.error) ? (
-          <ServerMessage label={t("app.serverMessage")}>
-            {problem.error.message}
-          </ServerMessage>
-        ) : null}
-      </InlineAlert>
+    return (
+      <div aria-hidden="true" className="flex flex-col gap-2">
+        <Skeleton shape="block" className="h-12 w-full max-w-xl" />
+        <Skeleton shape="block" className="h-12 w-full max-w-xl" />
+      </div>
     );
   }
+  const all = [...groups.data].sort((a, b) => byName(a.name, b.name));
+  if (all.length === 0) {
+    return (
+      <p className="text-sm">
+        {t("personGroups.empty")} {t("shares.term.group")}{" "}
+        <Link to="/usermgmt/groups/add" className={routerLinkClass}>
+          {t("personGroups.emptyLink")}
+        </Link>
+      </p>
+    );
+  }
+  const many = all.length > GROUPS_SEARCH_FROM;
+  const query = search.trim().toLowerCase();
+  const isMember = (g: string) => value.includes(g) || initialValue.includes(g);
+  const shown = all.filter(
+    (g) =>
+      (!many || show === "all" || isMember(g.name)) &&
+      (!many ||
+        query === "" ||
+        g.name.toLowerCase().includes(query) ||
+        (g.comment ?? "").toLowerCase().includes(query)),
+  );
+  const opensLine = (group: string): string | undefined => {
+    if (folders === undefined) {
+      return undefined;
+    }
+    const opens = groupOpens(folders, group);
+    return opens.length === 0
+      ? t("personPage.groups.opensNone")
+      : t("personPage.groups.opens", {
+          list: listWords(opens.map(inertBidi)),
+        });
+  };
+  const rows: SwitchPickerRow[] = shown.map((g) => ({
+    id: g.name,
+    name: inertBidi(g.name),
+    mark: { icon: "group" },
+    line: opensLine(g.name),
+    checked: value.includes(g.name),
+    initialChecked: initialValue.includes(g.name),
+    ...(saving === false
+      ? {}
+      : {
+          unavailableReason: saving === true ? t("access.saving") : saving,
+        }),
+    ...(links && groupHasPage(g.name)
+      ? {
+          render: (
+            <Link to="/usermgmt/groups/$group" params={{ group: g.name }} />
+          ),
+        }
+      : {}),
+  }));
+  const count = all.filter((g) => value.includes(g.name)).length;
 
   return (
-    <PageSection heading={t("personGroups.title")}>
-      <p id={hintId} className="max-w-prose text-sm">
-        {t("shares.term.group")} {t("personGroups.noPowers")}
+    <div className="flex max-w-[44rem] min-w-0 flex-col gap-pair">
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {t("personGroups.count", { count, total: all.length })}
       </p>
-      <PersonGroupPicker
-        aria-labelledby={headingId}
-        aria-describedby={hintId}
-        name={name}
-        groups={groups.failed ? undefined : list}
-        value={value}
-        initialValue={initial}
-        onChange={(next) => {
-          setProblem(null);
-          setSavedNote(false);
-          onDraftChange(sameSet(next, initial) ? null : next);
-        }}
-        error={
-          groups.failed
-            ? { error: groups.error, onRetry: groups.retry }
-            : undefined
-        }
-        saving={saving}
-      />
-      {problemView}
-      {list !== undefined && list.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <div className={buttonRowClass}>
-            <Button
-              ref={saveRef}
-              loading={saving}
-              disabled={!changed}
-              focusableWhenDisabled
-              aria-describedby={!changed && !saving ? nothingId : undefined}
-              onClick={() => void save()}
-            >
-              {saving ? t("personGroups.saving") : t("personGroups.save")}
-            </Button>
-            <Button
-              variant="neutral"
-              disabled={!changed || saving}
-              focusableWhenDisabled
-              onClick={() => {
-                setProblem(null);
-                onDraftChange(null);
-              }}
-            >
-              {t("personGroups.discard")}
-            </Button>
-          </div>
-          {!changed && !saving ? (
-            <p id={nothingId} className="text-sm text-muted-foreground">
-              {t("common.noChanges")}
-            </p>
-          ) : null}
+      {many ? (
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-pair">
+          <SearchField
+            label={t("personGroups.search")}
+            clearLabel={t("access.clearSearch")}
+            value={search}
+            onValueChange={setSearch}
+            className="w-full max-w-xs"
+          />
+          <QuickFilters<Show>
+            label={t("personGroups.show.label")}
+            value={show}
+            onChange={setShow}
+            options={[
+              {
+                value: "all",
+                label: t("personGroups.show.all"),
+                count: all.length,
+              },
+              {
+                value: "member",
+                label: t("personGroups.show.member", { name: shownName }),
+                count: all.filter((g) => isMember(g.name)).length,
+              },
+            ]}
+          />
         </div>
       ) : null}
-      {savedNote ? (
-        <div role="status" className="flex max-w-prose flex-col gap-1 text-sm">
-          <p>{t("users.savedNote")}</p>
-          <p>{t("personGroups.reconnect")}</p>
-        </div>
-      ) : null}
+      {rows.length === 0 ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{t("personGroups.filtered", { search: search.trim() })}</span>
+          <Button
+            variant="neutral"
+            size="sm"
+            onClick={() => {
+              setSearch("");
+              setShow("all");
+            }}
+          >
+            {t("access.clearSearch")}
+          </Button>
+        </p>
+      ) : (
+        <SwitchPicker
+          aria-label={t("personPage.groups.list", { name: shownName })}
+          rows={rows}
+          switchLabel={(group) =>
+            t("personPage.groups.switch", { group: isolateName(group) })
+          }
+          changedLabel={t("access.changed")}
+          onChange={(group, on) => {
+            if (saving !== false) {
+              return;
+            }
+            onChange(
+              on
+                ? [...value.filter((g) => g !== group), group].sort(byName)
+                : value.filter((g) => g !== group),
+            );
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+export function PersonGroupsSection({
+  id,
+  ...props
+}: { id: string } & Parameters<typeof PersonGroupRows>[0]) {
+  const { t } = useTranslation();
+  return (
+    <PageSection
+      id={id}
+      heading={t("personGroups.title")}
+      lead={t("personPage.groups.intro")}
+    >
+      <PersonGroupRows {...props} />
     </PageSection>
   );
 }

@@ -61,6 +61,7 @@ export const USERS_SCENARIOS = [
   "usersSelf",
   "usersSelfUnknown",
   "usersSystemGroups",
+  "usersListStates",
   "usersSshStates",
   "usersSshOff",
   "usersSshNotRunning",
@@ -116,6 +117,8 @@ export const USERS_SCENARIO_LABELS: Record<UsersScenarioName, string> = {
     "Users: the signed-in name cannot be read; starts signed in (hand-written)",
   usersSystemGroups:
     "Users: alex in sudo and docker, robin in root, sam in audio (hand-written)",
+  usersListStates:
+    "Users: as usersSome, with jo in sudo, sam in study; study and visitors open nothing (hand-written)",
   usersSshStates:
     "Users: one person per SSH reading; SSH on and running (hand-written)",
   usersSshOff: "Users: the SSH people, SSH turned off (hand-written)",
@@ -900,6 +903,22 @@ function storyOf(name: UsersScenarioName): Story {
         }),
         person("sam", 1005, ["audio"]),
       ];
+      return story;
+    }
+    case "usersListStates": {
+      // Every state of the two lists at once: a person in a system group that gives control of the
+      // NAS, people who cannot open anything, a group that opens nothing and one with nobody in it.
+      const story = someStory();
+      story.people = [
+        alex(),
+        robin(),
+        person("sam", 1005, ["study"]),
+        person("jo", 1006, ["sudo"], { comment: "Jo, visiting" }),
+      ];
+      story.groups.push(
+        omvGroup("study", 1002, "The study's computer"),
+        omvGroup("visitors", 1003),
+      );
       return story;
     }
     case "usersSshStates":

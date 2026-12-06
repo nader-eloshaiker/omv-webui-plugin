@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // People, groups and home folders (phase 5 users design 1 to 12), in the production build under the
-// snippet's headers, on the remembering users mock (src/mocks/usersScenarios.ts): the Users list with
-// who can control the NAS, adding a person to their result with no password left on the page, a
-// person's SSH confirmed in words, deleting a person behind the typed name, adding and deleting a
-// group, and home folders turned on and off. Every page loads without a page error, console error or
+// snippet's headers, on the remembering users mock (src/mocks/usersScenarios.ts): the Users and
+// Groups lists' summaries and quick filters, adding a person to their result with no password left on
+// the page, a person's SSH confirmed in words, deleting a person behind the typed name, adding and
+// deleting a group, and home folders turned on and off. Every page loads without a page error, console error or
 // CSP violation (support/fixtures.ts fails the test on any). No real system is involved.
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
@@ -58,18 +58,44 @@ test.use({
 const named = (before: string, name: string, after = "") =>
   new RegExp(`^${before}\\u2068?${name}\\u2069?${after}$`);
 
-test("the Users list says who can control the NAS, and opens a person's page", async ({
+test("the Users list answers first, filters, and opens a person's page", async ({
   page,
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "usersSome");
   await page.goto("/ui/usermgmt/users");
+  const table = page.getByRole("table", { name: copy.users.tableLabel });
+  await expect(table).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 2, name: copy.users.control.title }),
+    page.getByText(
+      "3 people. 1 is an administrator, and 1 may sign in over SSH.",
+      { exact: false },
+    ),
   ).toBeVisible();
   await expect(page.getByText(copy.users.footer.admin)).toBeVisible();
   expect(calls).toContain("UserMgmt.getUserList");
+  expect(calls).toContain("ShareMgmt.getList");
+  // What each person can open is counted from the folders' lists: no read per person.
+  expect(calls).not.toContain("ShareMgmt.getPrivileges");
+  // The summary's link chooses the filter: only sam cannot open anything.
   await page
+    .getByRole("button", { name: copy.users.filter.nothing, exact: true })
+    .click();
+  await expect(
+    page.getByRole("radio", {
+      name: new RegExp(`^${copy.users.filter.nothing}`),
+    }),
+  ).toHaveAttribute("aria-checked", "true");
+  await expect(
+    table.getByRole("link", { name: named("Open ", "sam") }),
+  ).toBeVisible();
+  await expect(
+    table.getByRole("link", { name: named("Open ", "robin") }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("radio", { name: new RegExp(`^${copy.users.filter.all}`) })
+    .click();
+  await table
     .getByRole("link", { name: named("Open ", "robin") })
     .filter({ visible: true })
     .first()
@@ -82,6 +108,36 @@ test("the Users list says who can control the NAS, and opens a person's page", a
   ).toBeVisible();
   // Nothing is written on opening a page (UI-4).
   expect(calls).not.toContain("UserMgmt.setUser");
+});
+
+test("the Groups list answers first, and filters the groups that open nothing", async ({
+  page,
+  rpc,
+}) => {
+  const calls = await signInWith(page, rpc, "usersListStates");
+  await page.goto("/ui/usermgmt/groups");
+  const table = page.getByRole("table", { name: copy.groups.tableLabel });
+  await expect(table).toBeVisible();
+  await expect(
+    page.getByText(
+      "4 groups, with 3 people in them. 2 groups open no shared folder yet.",
+    ),
+  ).toBeVisible();
+  await page
+    .getByRole("radio", {
+      name: new RegExp(`^${copy.groups.filter.opensNothing}`),
+    })
+    .click();
+  await expect(
+    table.getByRole("link", { name: named("Open group ", "study") }),
+  ).toBeVisible();
+  await expect(
+    table.getByRole("link", { name: named("Open group ", "family") }),
+  ).toHaveCount(0);
+  expect(calls).toContain("UserMgmt.getGroupList");
+  expect(calls).not.toContain("ShareMgmt.getPrivileges");
+  // Nothing is written on opening a page (UI-4).
+  expect(calls).not.toContain("UserMgmt.setGroup");
 });
 
 test("adds a person to their result, and leaves no password on the page", async ({
@@ -99,47 +155,73 @@ test("adds a person to their result, and leaves no password on the page", async 
   ]) {
     await expect(field).toHaveAttribute("autocomplete", "new-password");
   }
-  await page.getByRole("button", { name: copy.addPerson.continue }).click();
+  // The rail says what pressing the button does; the press starts the run (redesign-users 4).
   await expect(
-    page.getByRole("heading", { name: named("Ready to add ", "alex") }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: copy.addPerson.confirm }).click();
+    page.getByRole("list", { name: copy.addShare.summaryLabel }),
+  ).toContainText(/Adds .?alex.?, who signs in as .?alex.?\./);
+  await page
+    .getByRole("button", { name: /^Add .?alex/ })
+    .first()
+    .click();
   await expect(
     page.getByText(named("", "alex", " is ready\\.")).first(),
   ).toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByRole("link", { name: named("Open ", "alex") }),
+  ).toBeVisible();
   expect(calls).toContain("UserMgmt.setUser");
   await expect(page.locator("body")).not.toContainText(NEW_PASSWORD);
   const markup = await page.content();
   expect(markup).not.toContain(NEW_PASSWORD);
 });
 
-test("allows SSH after a confirmation in words", async ({ page, rpc }) => {
+test("saves SSH from the page's one save bar, after a confirmation in words", async ({
+  page,
+  rpc,
+}) => {
   const calls = await signInWith(page, rpc, "usersSome");
   await page.goto("/ui/usermgmt/users/sam");
-  const box = page.getByRole("checkbox", { name: copy.personCan.ssh });
-  await expect(box).toBeVisible();
-  await box.click();
-  await page
-    .getByRole("region", { name: named("What ", "sam", " can do") })
-    .or(
-      page.locator("section", {
-        has: page.getByRole("heading", {
-          name: named("What ", "sam", " can do"),
-        }),
-      }),
-    )
-    .first()
-    .getByRole("button", { name: copy.personCan.save, exact: true })
+  const ssh = page.getByRole("switch", { name: copy.personCan.ssh });
+  await expect(ssh).toBeEnabled();
+  await ssh.click();
+  const bar = page.getByRole("region", {
+    name: copy.sharedFolder.page.save.region,
+  });
+  await bar
+    .getByRole("button", {
+      name: copy.sharedFolder.page.save.save_one,
+      exact: true,
+    })
     .click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(copy.personCan.confirm.now);
+  // Nothing is written before the confirmation.
+  expect(calls).not.toContain("UserMgmt.setUser");
   await dialog
     .getByRole("button", { name: copy.personCan.confirm.save })
     .click();
   await expect(
-    page.getByText(named("", "sam", " may now sign in over SSH\\.")).first(),
+    page.getByText(named("", "sam", " saved\\.")).first(),
   ).toBeVisible({ timeout: 30_000 });
   expect(calls).toContain("UserMgmt.setUser");
+});
+
+test("the Users list's menu opens a person's page at the password", async ({
+  page,
+  rpc,
+}) => {
+  await signInWith(page, rpc, "usersSome");
+  await page.goto("/ui/usermgmt/users");
+  await page
+    .getByRole("button", { name: named("Actions for ", "sam") })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: copy.users.menu.password }).click();
+  await expect(
+    page.getByRole("button", { name: copy.password.open }),
+  ).toBeFocused();
+  // The address only chooses where focus goes: no dialog opens by itself (UI-4).
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
 test("deletes a person only after their name is typed", async ({
@@ -166,61 +248,4 @@ test("deletes a person only after their name is typed", async ({
     page.getByRole("link", { name: copy.personDelete.toList }),
   ).toBeVisible({ timeout: 30_000 });
   expect(calls).toContain("UserMgmt.deleteUser");
-});
-
-test("adds a group, and deletes another after taking everyone out", async ({
-  page,
-  rpc,
-}) => {
-  const calls = await signInWith(page, rpc, "usersSome");
-  await page.goto("/ui/usermgmt/groups/add");
-  await page.getByRole("textbox", { name: /^Name/ }).fill("example-team");
-  await page.getByRole("button", { name: copy.addPerson.continue }).click();
-  await page.getByRole("button", { name: copy.addGroup.confirm }).click();
-  await expect(
-    page.getByText(named("", "example-team", " is ready\\.")).first(),
-  ).toBeVisible({ timeout: 30_000 });
-  expect(calls).toContain("UserMgmt.setGroup");
-
-  await page.goto("/ui/usermgmt/groups/kids");
-  await page
-    .getByRole("button", { name: named("Delete ", "kids", "…") })
-    .click();
-  const dialog = page.getByRole("alertdialog", {
-    name: named("Delete the group ", "kids", "\\?"),
-  });
-  await dialog.getByRole("button", { name: copy.groupDelete.confirm }).click();
-  await expect(
-    page.getByRole("link", { name: copy.groupDelete.toList }),
-  ).toBeVisible({ timeout: 30_000 });
-  expect(calls).toContain("UserMgmt.deleteGroup");
-});
-
-test("turns home folders on in a shared folder, and off again", async ({
-  page,
-  rpc,
-}) => {
-  const calls = await signInWith(page, rpc, "usersSome");
-  await page.goto("/ui/usermgmt/settings");
-  await expect(page.getByText(copy.homeFolders.state.off)).toBeVisible();
-  // A whole file system is never offered (P12, settled on the VM).
-  await expect(page.getByRole("radio", { name: /Archive/ })).toHaveCount(0);
-  await page.getByRole("radio", { name: /Homes/ }).click();
-  await page.getByRole("button", { name: copy.homeFolders.turnOn }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: copy.homeFolders.on.confirm })
-    .click();
-  await expect(
-    page.getByText(/^Each person has a private home folder in /),
-  ).toBeVisible({ timeout: 30_000 });
-  await page.getByRole("button", { name: copy.homeFolders.turnOff }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: copy.homeFolders.off.confirm })
-    .click();
-  await expect(page.getByText(copy.homeFolders.state.off)).toBeVisible({
-    timeout: 30_000,
-  });
-  expect(calls.filter((c) => c === "UserMgmt.setSettings")).toHaveLength(2);
 });

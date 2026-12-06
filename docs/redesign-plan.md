@@ -175,15 +175,15 @@ Sources: [Code with Ania Kubów (YouTube)](https://www.youtube.com/channel/UC5DN
 
 ## Status
 
-| Step                                      | State                                                                                                                 |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                  |
-| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                       |
-| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                            |
-| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                  |
-| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID and ZFS and shared folders done; users and groups next |
-| 6. Process change                         | in force from now                                                                                                     |
-| 7. Remaining domains                      | waiting on 5                                                                                                          |
+| Step                                      | State                                                                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1. Network slice finished and merged      | done: #20, `1a7181a`                                                                                                      |
+| 2. Visual foundation and three directions | done: `f58cedd`                                                                                                           |
+| 3. Lab prototypes                         | done: `/ui/lab`, `f58cedd`                                                                                                |
+| 4. Design system rewrite                  | done: #28, `08eeaa8`                                                                                                      |
+| 5. Re-compose built pages                 | in progress: dashboard, disks, file systems, Add storage, RAID, ZFS, shared folders, users and groups done; services next |
+| 6. Process change                         | in force from now                                                                                                         |
+| 7. Remaining domains                      | waiting on 5                                                                                                              |
 
 Step 5 so far (2026-11-28): after the owner rejected the first reskin, the dashboard, the forms and
 the tables were redesigned in [design/redesign-rethink.md](design/redesign-rethink.md) and
@@ -262,6 +262,19 @@ relying on those three.
   Add a shared folder in the form pattern. `ReachPicture` and `PeoplePicker` are in the library. What
   the build settled is in the journal (2026-12-06).
 
-Next: users and groups (with home folders): their spec and lab prototypes for the owner (step 6). After them, in the order
-of step 5, services, network, logs and processes, and the
-account pages.
+- **Users and groups** ([design/redesign-users.md](design/redesign-users.md)), agreed (journal,
+  2026-12-06) and built: a person drawn as the routes their access takes, their own and each group's,
+  to the folders each decides (`AccessPicture`); a group as its members, the group and its folders
+  (`GroupPicture`); home folders as one shared folder holding a private folder per person
+  (`HomesPicture`). A person's and a group's page have one save bar each; the lists answer first and
+  count access from the stored entries; Add a person and Add a group are in the form pattern; home
+  folders are chosen by drive. `SwitchPicker` and the home folder icon are in the library. The spec's
+  section 10 records what the prototypes and the build settled, among them the corrected access rule
+  (a 0 on any route refuses; otherwise the most any route gives).
+
+Open (2026-12-06): `e2e/vm/users.vm.spec.ts` was updated from the code and not yet run on the VM.
+The lab's users fixtures still draw the spec's first-draft access rule (the person's own entry
+winning); the pages follow the shares slice's 0.4.
+
+Next: services (SMB, NFS, rsync, SSH): their spec and lab prototypes for the owner (step 6). After
+them, in the order of step 5, network, logs and processes, and the account pages.

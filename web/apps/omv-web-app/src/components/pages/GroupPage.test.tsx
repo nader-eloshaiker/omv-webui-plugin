@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A group's page on the remembering users mock (phase 5 users design 9, 11): not found (and no call
-// for an address that fails the pattern), the summary, the members saved with the whole list and the
-// pending mark, a list changed elsewhere stopping the save, the description edited in place, a main
-// group's member unavailable and the delete refused for it, and deleting a group: emptied, deleted,
-// taken off the access lists and applied, the pre-flight, and "Put the members back".
+// A group's page on the remembering users mock (redesign-users 6; phase 5 users design 9, 11): not
+// found (and no call for an address that fails the pattern), the answer, who is in it, what it opens
+// and its details, one save bar for all of them (6.5: the group written once, members and description
+// with the whole list, then each changed folder's whole list; no confirmation), the last-access
+// refusal before any write, a group changed elsewhere stopping the save, a failed folder with Try again
+// for the rest, a main group's member unavailable and the delete refused for it, and deleting a group:
+// emptied, deleted, taken off the access lists and applied, the pre-flight, and "Put the members back".
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
+import { USERS_FOLDERS } from "../../mocks/usersScenarios.ts";
 import { renderApp } from "../../test/renderApp.tsx";
+import { callNames } from "../../test/server.ts";
 import { calls, LONG, paramsOf } from "../../test/sharedFolderPage.ts";
 
 type Answers = NonNullable<Parameters<typeof renderApp>[0]>["answers"];
@@ -23,12 +27,23 @@ async function groupPage(
     path: `/usermgmt/groups/${group}`,
     answers,
   });
-  await screen.findByRole("heading", { level: 2, name: /^Members/ }, LONG);
+  await screen.findByRole("heading", { level: 2, name: /^Who is in it/ }, LONG);
+  await screen.findByRole("switch", { name: /: .?alex.?$/ }, LONG);
   return app;
 }
 
 const box = (name: string) =>
-  screen.getByRole("checkbox", { name: new RegExp(`^.?${name}.?`) });
+  screen.getByRole("switch", { name: new RegExp(`: .?${name}.?$`) });
+const level = async (folder: string, access: string) =>
+  within(
+    await screen.findByRole(
+      "radiogroup",
+      { name: new RegExp(`may do in .?${folder}.?$`) },
+      LONG,
+    ),
+  ).getByRole("radio", { name: access });
+const saveButton = () =>
+  screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/ });
 
 describe("a group's page (9)", () => {
   it("says a group is not there, and makes no call for an address that fails the pattern", async () => {
@@ -61,51 +76,122 @@ describe("a group's page (9)", () => {
     expect(calls("UserMgmt.getGroup")).toHaveLength(0);
   });
 
-  it("shows the summary, the members and the delete section", async () => {
+  it("answers what it opens and who is in it, with each section", async () => {
     await groupPage("usersSome");
     expect(
       screen.getByRole("heading", { level: 1, name: "family" }),
     ).toBeVisible();
-    expect(screen.getAllByText("Everyone at home").length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(
+        /can open .?Photos.? to read and change, and .?Documents.? to read only\. 2 people are in it/,
+      ),
+    ).toBeVisible();
     expect(box("alex")).toBeChecked();
     expect(box("sam")).not.toBeChecked();
+    expect(screen.getByRole("link", { name: "sam" })).toHaveAttribute(
+      "href",
+      "/ui/usermgmt/users/sam",
+    );
+    expect(await level("Photos", "Read and change")).toBeChecked();
+    expect(await level("Documents", "Read only")).toBeChecked();
+    expect(screen.getByRole("textbox", { name: "Description" })).toHaveValue(
+      "Everyone at home",
+    );
     expect(
       screen.getByRole("button", { name: /Delete .?family.?…/ }),
     ).toBeVisible();
+    // Nothing is changed yet: no save bar.
+    expect(
+      screen.queryByRole("button", { name: /^Save / }),
+    ).not.toBeInTheDocument();
     expect(document.title).toMatch(/family – Groups/);
   });
 
-  it("saves the members with the whole list, says it is in effect and marks the section", async () => {
+  it("saves the members, the description and a folder with one press, the group first", async () => {
     const { user } = await groupPage("usersSome");
     await user.click(box("sam"));
     expect(
-      await screen.findByText("1 change not saved.", {}, LONG),
+      await screen.findByText("1 change not saved", {}, LONG),
     ).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Save members" }));
+    const description = screen.getByRole("textbox", { name: "Description" });
+    await user.clear(description);
+    await user.type(description, "All of us");
+    await user.click(await level("Homes", "Read only"));
+    expect(screen.getByText("3 changes not saved")).toBeVisible();
+    await user.click(saveButton());
+    // No confirmation: nothing is lost by adding someone (6.5).
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     await waitFor(
-      () => expect(calls("UserMgmt.setGroup")).toHaveLength(1),
+      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
       LONG,
     );
+    const writes = callNames().filter(
+      (c) => c === "UserMgmt.setGroup" || c === "ShareMgmt.setPrivileges",
+    );
+    expect(writes).toEqual(["UserMgmt.setGroup", "ShareMgmt.setPrivileges"]);
     const sent = paramsOf("UserMgmt.setGroup")[0];
-    expect(sent).toMatchObject({ name: "family", comment: "Everyone at home" });
-    expect([...(sent?.members as string[])].sort()).toContain("sam");
+    expect(sent).toMatchObject({ name: "family", comment: "All of us" });
+    expect([...(sent?.members as string[])].sort()).toEqual([
+      "alex",
+      "robin",
+      "sam",
+    ]);
     expect(sent).not.toHaveProperty("gid");
-    expect(
-      await screen.findByText(
-        /Saved\. The NAS also lists Windows and Mac sharing/,
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
-    const heading = screen.getByRole("heading", { level: 2, name: "Members" });
-    await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
-      LONG,
+    const list = paramsOf("ShareMgmt.setPrivileges")[0];
+    expect(list?.uuid).toBe(USERS_FOLDERS.homes);
+    expect(list?.privileges).toEqual(
+      expect.arrayContaining([{ type: "group", name: "family", perms: 5 }]),
     );
+    expect(
+      (
+        await screen.findAllByText(
+          /Saved\. The NAS also lists Windows and Mac sharing/,
+          {},
+          LONG,
+        )
+      ).length,
+    ).toBeGreaterThan(0);
     expect(box("sam")).toBeChecked();
+    expect(screen.queryByText(/changes? not saved/)).not.toBeInTheDocument();
   });
 
-  it("stops when the members were changed elsewhere, keeping the ticks", async () => {
+  it("refuses a description with a colon before anything is written", async () => {
+    const { user } = await groupPage("usersSome");
+    const description = screen.getByRole("textbox", { name: "Description" });
+    await user.clear(description);
+    await user.type(description, "Home: all");
+    await user.click(saveButton());
+    expect(
+      (
+        await screen.findAllByText(
+          "A description cannot contain a colon or a line break.",
+          {},
+          LONG,
+        )
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(calls("UserMgmt.setGroup")).toHaveLength(0);
+  });
+
+  it("refuses to leave a shared folder with nobody, before any write", async () => {
+    const { user } = await groupPage("usersOnlyAccess", "kids");
+    await user.click(box("sam"));
+    await user.click(await level("Kids", "No access"));
+    await user.click(saveButton());
+    expect(
+      (
+        await screen.findAllByText(
+          /would be left with nobody who can open it/,
+          {},
+          LONG,
+        )
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(calls("UserMgmt.setGroup")).toHaveLength(0);
+    expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
+  });
+
+  it("stops when the group was changed elsewhere, keeping the changes", async () => {
     const { user } = await groupPage("usersSome", "family", {
       userMgmtGetGroup: {
         status: 200,
@@ -119,46 +205,51 @@ describe("a group's page (9)", () => {
       },
     });
     await user.click(box("sam"));
-    await user.click(screen.getByRole("button", { name: "Save members" }));
+    await user.click(saveButton());
     expect(
       await screen.findByText(
-        /were changed elsewhere since you opened this page/,
+        /was changed elsewhere since you opened this page/,
         {},
         LONG,
       ),
     ).toBeVisible();
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
-    await user.click(
-      screen.getByRole("button", { name: "Show the current members" }),
-    );
+    expect(
+      screen.getByRole("button", { name: "Show the current details" }),
+    ).toBeVisible();
     expect(box("sam")).toBeChecked();
   });
 
-  it("edits the description in place, refusing a colon", async () => {
-    const { user } = await groupPage("usersSome");
-    await user.click(screen.getByRole("button", { name: "Edit" }));
-    const field = screen.getByRole("textbox", { name: "Description" });
-    expect(field).toHaveFocus();
-    await user.clear(field);
-    await user.type(field, "Home: all");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+  it("says where saving stopped, keeps what was saved, and tries only the rest again", async () => {
+    let n = 0;
+    const { user } = await groupPage("usersSome", "family", {
+      shareMgmtSetPrivileges: () => {
+        n += 1;
+        return n === 2
+          ? { status: 500, message: "The folder could not be written." }
+          : "saved";
+      },
+    });
+    await user.click(await level("Backups", "Read only"));
+    await user.click(await level("Homes", "Read only"));
+    await user.click(saveButton());
     expect(
-      screen.getByText("A description cannot contain a colon or a line break."),
-    ).toBeVisible();
-    expect(calls("UserMgmt.setGroup")).toHaveLength(0);
-    await user.clear(field);
-    await user.type(field, "All of us{Enter}");
+      await screen.findByText(/Saving stopped at/, {}, LONG),
+    ).toHaveTextContent(/Save access to .?Homes/);
+    expect(screen.getByText("The folder could not be written.")).toBeVisible();
+    expect(paramsOf("ShareMgmt.setPrivileges").map((p) => p.uuid)).toEqual([
+      USERS_FOLDERS.backups,
+      USERS_FOLDERS.homes,
+    ]);
+    expect(screen.getByText("1 change not saved")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(
-      () => expect(calls("UserMgmt.setGroup")).toHaveLength(1),
+      () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(3),
       LONG,
     );
-    expect(paramsOf("UserMgmt.setGroup")[0]).toMatchObject({
-      name: "family",
-      comment: "All of us",
-    });
-    expect(
-      await screen.findByRole("button", { name: "Edit" }, LONG),
-    ).toHaveFocus();
+    expect(paramsOf("ShareMgmt.setPrivileges")[2]?.uuid).toBe(
+      USERS_FOLDERS.homes,
+    );
   });
 
   it("shows a main group's member ticked and unavailable, and refuses to delete it", async () => {

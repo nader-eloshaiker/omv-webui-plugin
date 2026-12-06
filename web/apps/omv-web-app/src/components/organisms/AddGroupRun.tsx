@@ -1,20 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a group" as it runs (phase 5 users design 10, 6.4 to 6.6): the step list with each state in
-// words (announced politely by the list), the apply's running time and output, the decision a failure
-// needs with focus moved to it (assertive), the pause when other changes became pending (R10), and
-// the result. The run lives in memory for the session (addGroupFlow.ts), so this view shows it again
+// "Add a group" as it runs, in the form's rail (redesign-users 7; phase 5 users design 10, 6.4 to
+// 6.6), as "Add a shared folder" runs: the steps with each state in words, the apply's running time
+// and output, the decision a failure needs with focus moved to it, the pause when other changes became
+// pending (R10), and the end: "family is ready." with what its members can open, "Open family" and
+// "Add another group", or where the run stopped. The run lives in memory for the session (addGroupFlow.ts), so this view shows it again
 // when the reader comes back. Nothing retries by itself (UI-14), and Undo is never offered once the
 // group exists (V4): the way back is "Delete {{group}} again", behind a plain confirmation.
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
+  Button,
+  buttonClass,
   ConfirmDialog,
   ExternalLink,
+  Icon,
   JobFailure,
-  JobResult,
-  JobStepList,
-  type JobStep,
+  RunSteps,
+  type RunStep,
+  type RunStepState,
   type TaskStatus,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
@@ -36,16 +40,27 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 
-const STATES: readonly TaskStatus[] = [
-  "waiting",
-  "running",
-  "succeeded",
-  "failed",
-  "cancelled",
-];
+const STEP_STATE: Record<TaskStatus, RunStepState> = {
+  waiting: "waiting",
+  running: "running",
+  succeeded: "done",
+  failed: "failed",
+  cancelled: "waiting",
+};
+
+const HEADING = "text-section text-foreground outline-hidden";
 
 /** The group's page, or (for a group called "add", whose address is this flow's) a line saying so. */
-function OpenGroup({ name }: { name: string }) {
+function OpenGroup({
+  name,
+  primary = false,
+  onOpen,
+}: {
+  name: string;
+  /** The end's accent button, rather than a link in a sentence. */
+  primary?: boolean;
+  onOpen?: () => void;
+}) {
   const { t } = useTranslation();
   if (!groupHasPage(name)) {
     return (
@@ -61,55 +76,72 @@ function OpenGroup({ name }: { name: string }) {
     <Link
       to="/usermgmt/groups/$group"
       params={{ group: name }}
-      className={routerLinkClass}
+      className={
+        primary
+          ? buttonClass({ variant: "primary", size: "lg" })
+          : routerLinkClass
+      }
+      onClick={onOpen}
     >
       {t("addGroup.done.open", { group: inertBidi(name) })}
     </Link>
   );
 }
 
-export function AddGroupRun({ run }: { run: Run }) {
+export function AddGroupRun({
+  run,
+  headingId,
+  onBack,
+  onAgain,
+}: {
+  run: Run;
+  /** The rail's heading, the target of the form's skip link. */
+  headingId: string;
+  /** "Change choices": back to the form with every answer kept. */
+  onBack: () => void;
+  /** "Add another group", "Start again": the run is forgotten and the form opens fresh. */
+  onAgain: () => void;
+}) {
   const { t } = useTranslation();
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const decisionRef = useRef<HTMLDivElement>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { phase, choices, busy } = run;
   const shownName = isolateName(choices.name);
 
+  // Focus follows the run: the decision a failure needs, or the rail's heading as the run starts
+  // and when it ends.
   useEffect(() => {
     if (phase.kind === "failed" || phase.kind === "alsoPending") {
       decisionRef.current?.focus();
-    }
-    // The result replaces the button that was pressed: focus goes to the page title, as in "Add a
-    // person", so it is not lost to the page.
-    if (
-      phase.kind === "done" ||
-      phase.kind === "stopped" ||
-      phase.kind === "removed"
-    ) {
-      document.querySelector<HTMLElement>("main h1")?.focus();
+    } else {
+      headingRef.current?.focus();
     }
   }, [phase.kind]);
 
   const stepLabel = (step: AddGroupStep) => t(`addGroup.step.${step}`);
-  const statusLabels = Object.fromEntries(
-    STATES.map((s) => [s, t(`addStorage.state.${s}`)]),
-  ) as Record<TaskStatus, string>;
-  const steps: JobStep[] = run.steps.map((step) => {
-    const state = run.state[step] ?? { status: "waiting" as const };
-    return {
-      id: step,
-      label: stepLabel(step),
-      status: state.status,
-      detail:
-        state.taskId === undefined ? undefined : (
-          <StepTask
-            taskId={state.taskId}
-            label={stepLabel(step)}
-            failed={false}
-          />
-        ),
-    };
+  const stateWords: Record<RunStepState, string> = {
+    waiting: t("addStorage.state.waiting"),
+    running: t("addStorage.state.running"),
+    done: t("addStorage.state.succeeded"),
+    failed: t("addStorage.state.failed"),
+  };
+  const failedAt = phase.kind === "failed" ? phase.failure : null;
+  const steps: RunStep[] = run.steps.map((step) => ({
+    id: step,
+    label: stepLabel(step),
+    state: STEP_STATE[run.state[step]?.status ?? "waiting"],
+  }));
+  // The task of the step that runs, or that failed: the apply's running time and its output.
+  const shownStep = run.steps.find((step) => {
+    const state = run.state[step];
+    return (
+      state?.taskId !== undefined &&
+      (state.status === "running" || state.status === "failed")
+    );
   });
+  const shownTaskId =
+    shownStep === undefined ? undefined : run.state[shownStep]?.taskId;
 
   const serverMessage = (error: unknown) =>
     isRpcError(error)
@@ -127,7 +159,7 @@ export function AddGroupRun({ run }: { run: Run }) {
     busy === "retry" || busy === "checkAgain" || busy === "finish"
       ? ("retry" as const)
       : undefined;
-  const changeChoices = () => clearAddGroup();
+  const changeChoices = onBack;
   const nothingDone = t("addShare.fail.nothingDone");
 
   const failure = (f: AddGroupFailure): ReactNode => {
@@ -328,98 +360,123 @@ export function AddGroupRun({ run }: { run: Run }) {
     );
   }
 
-  let result;
-  let links: ReactNode = null;
+  const deleteAgain = (
+    <ConfirmDialog
+      open={confirmDelete}
+      onOpenChange={setConfirmDelete}
+      title={t("addGroup.fail.deleteAgainTitle", { group: shownName })}
+      description={t("addGroup.fail.deleteAgainBody")}
+      confirmLabel={t("addGroup.fail.deleteAgain", { group: shownName })}
+      cancelLabel={t("personDelete.cancel")}
+      onConfirm={() => {
+        setConfirmDelete(false);
+        addGroupAction("deleteAgain");
+      }}
+    />
+  );
   const forget = () => {
     clearAddGroupDraft();
     clearAddGroup();
   };
+
   if (phase.kind === "done") {
-    result = {
-      status: "succeeded" as const,
-      statusLabel: t("addStorage.state.succeeded"),
-      message: (
-        <>
-          <span className="block font-semibold">
-            {t("addGroup.done.title", { group: shownName })}
-          </span>
-          <span className="block">
-            {phase.folders.length > 0
-              ? t("addGroup.done.access", {
-                  list: phase.folders.map(isolateName).join(", "),
-                })
-              : t("addGroup.done.noAccess")}
-          </span>
-        </>
-      ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        <OpenGroup name={choices.name} />
-        <Link
-          to="/usermgmt/groups/add"
-          className={routerLinkClass}
-          onClick={forget}
+    return (
+      <div className="flex flex-col gap-4 animate-fade-in">
+        <h2
+          ref={headingRef}
+          id={headingId}
+          tabIndex={-1}
+          className={`${HEADING} flex items-center gap-2.5`}
         >
-          {t("addGroup.done.another")}
-        </Link>
-      </p>
+          <span aria-hidden="true" className="flex shrink-0 text-ok-label">
+            <Icon name="group" size={24} mark="create" state="done" />
+          </span>
+          {t("addGroup.done.title", { group: inertBidi(choices.name) })}
+        </h2>
+        <p className="max-w-prose">
+          {phase.folders.length > 0
+            ? t("addGroup.done.access", {
+                list: new Intl.ListFormat(undefined, {
+                  type: "conjunction",
+                }).format(phase.folders.map(isolateName)),
+              })
+            : t("addGroup.done.noAccess")}
+        </p>
+        <div className="flex flex-wrap gap-2.5">
+          <OpenGroup name={choices.name} primary onOpen={forget} />
+        </div>
+        <div>
+          <Button variant="plain" size="sm" onClick={onAgain}>
+            {t("addGroup.done.another")}
+          </Button>
+        </div>
+      </div>
     );
-  } else if (phase.kind === "stopped" || phase.kind === "removed") {
+  }
+
+  if (phase.kind === "stopped" || phase.kind === "removed") {
     const made = phase.kind === "stopped" && run.made;
-    result = {
-      status: "cancelled" as const,
-      statusLabel: t("addStorage.state.cancelled"),
-      message:
-        phase.kind === "removed" ? (
-          t("addGroup.removed", { group: shownName })
+    return (
+      <div className="flex flex-col gap-4">
+        <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+          {t("addShare.run.endedTitle", { name: inertBidi(choices.name) })}
+        </h2>
+        <RunSteps
+          aria-label={t("addStorage.steps")}
+          stateWords={stateWords}
+          steps={steps}
+        />
+        {phase.kind === "removed" ? (
+          <p className="max-w-prose">
+            {t("addGroup.removed", { group: shownName })}
+          </p>
         ) : (
-          <>
+          <p className="max-w-prose">
             <span className="block">{t("addStorage.stopped")}</span>
             {made ? <span className="block">{stopBody}</span> : null}
-          </>
-        ),
-    };
-    links = (
-      <p className="flex flex-wrap gap-x-4 gap-y-1">
-        {made ? <OpenGroup name={choices.name} /> : null}
-        <Link to="/usermgmt/groups" className={routerLinkClass}>
-          {t("groupDelete.toList")}
-        </Link>
-      </p>
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button variant="neutral" onClick={onAgain}>
+            {t("addShare.run.startAgain")}
+          </Button>
+          {made ? <OpenGroup name={choices.name} /> : null}
+          <Link to="/usermgmt/groups" className={routerLinkClass}>
+            {t("groupDelete.toList")}
+          </Link>
+        </div>
+      </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <JobStepList
+      <h2 ref={headingRef} id={headingId} tabIndex={-1} className={HEADING}>
+        {t("addGroup.run.heading", { group: inertBidi(choices.name) })}
+      </h2>
+      <RunSteps
+        aria-label={t("addStorage.steps")}
+        stateWords={stateWords}
         steps={steps}
-        statusLabels={statusLabels}
-        label={t("addStorage.steps")}
+        ring="accent"
       />
+      {shownStep !== undefined && shownTaskId !== undefined ? (
+        <StepTask
+          taskId={shownTaskId}
+          label={stepLabel(shownStep)}
+          failed={failedAt !== null}
+        />
+      ) : null}
       {decision ? (
         <div ref={decisionRef} tabIndex={-1} className="outline-hidden">
           {decision}
         </div>
-      ) : null}
-      <JobResult
-        result={result}
-        dismissLabel={t("addStorage.dismiss")}
-        onDismiss={forget}
-      />
-      {links}
-      <ConfirmDialog
-        open={confirmDelete}
-        onOpenChange={setConfirmDelete}
-        title={t("addGroup.fail.deleteAgainTitle", { group: shownName })}
-        description={t("addGroup.fail.deleteAgainBody")}
-        confirmLabel={t("addGroup.fail.deleteAgain", { group: shownName })}
-        cancelLabel={t("personDelete.cancel")}
-        onConfirm={() => {
-          setConfirmDelete(false);
-          addGroupAction("deleteAgain");
-        }}
-      />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {t("addShare.run.canLeave")}
+        </p>
+      )}
+      {deleteAgain}
     </div>
   );
 }

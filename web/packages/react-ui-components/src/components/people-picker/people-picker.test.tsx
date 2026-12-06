@@ -168,6 +168,37 @@ describe("PeoplePicker", () => {
     expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeVisible();
   });
 
+  it("makes a name a link with `href` or the router's element, and leaves it text without", () => {
+    render(
+      <Picker
+        rows={[
+          {
+            ...(ROWS[0] as PeoplePickerRow<Access>),
+            href: "/users/groups/family",
+          },
+          {
+            ...(ROWS[1] as PeoplePickerRow<Access>),
+            render: <a href="/users/alex" data-router="yes" />,
+          },
+          ROWS[2] as PeoplePickerRow<Access>,
+        ]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "family" })).toHaveAttribute(
+      "href",
+      "/users/groups/family",
+    );
+    const alex = screen.getByRole("link", { name: "alex" });
+    expect(alex).toHaveAttribute("href", "/users/alex");
+    expect(alex).toHaveAttribute("data-router", "yes");
+    expect(alex).toHaveAttribute("data-slot", "people-picker-name");
+    expect(screen.queryByRole("link", { name: "kim" })).toBeNull();
+    expect(screen.getByText("kim")).toHaveAttribute(
+      "data-slot",
+      "people-picker-name",
+    );
+  });
+
   it("marks the list when the save is refused", () => {
     render(<Picker invalid />);
     expect(
