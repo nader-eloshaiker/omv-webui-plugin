@@ -38,7 +38,8 @@ The redesign answers both questions in one sentence at the top of each page, and
 
 **The access picture.** Left to right: the person → the routes their access takes (their own, and
 each group they are in) → the folders each route opens, with the level. A folder is drawn once, on the
-route that decides it (0.4 of the shares slice: a person's own entry wins over their groups'). So "why
+route that decides it (the shares slice's 0.4: a 0 on any route refuses, whatever the others give;
+otherwise the most any route gives applies, and their own route is named first on a tie). So "why
 can sam open Photos?" is answered by which row Photos stands in, before any word is read. Control of
 the NAS is a badge on the person, not a route: a shield for administrator, a terminal for SSH.
 
@@ -78,8 +79,9 @@ join only neighbours and never cross (owner, 2026-11-25).
   level word under the name: "read and change" or "read only". At most four per route, then "and 3
   more". A folder that a group also gives, but that the person's own entry decides, stands only on the
   own row; a group row whose every folder is decided elsewhere says "nothing more".
-- **Blocked** (an own entry stored as 0, shares 0.4): the folder chip on the own row, struck through,
-  "blocked", in the muted stroke.
+- **Blocked** (an entry stored as 0 on any route, shares 0.4): the folder chip on the route that holds
+  the 0, struck through, "blocked", in the muted stroke. A 0 decides the folder, so it stands nowhere
+  else.
 - **Nothing yet**: no route opens anything. The folders column is one empty dashed folder with
   "Nothing yet" in the warning label (it is the page's What to do now, users 2.4).
 - **Guests**: a folder shared with guest access on is drawn on its route as usual, with "and anyone on
@@ -211,8 +213,9 @@ The shares page's access pieces, turned round: folders are the rows.
 1. One row per shared folder (the shared folder icon, the name as a link to its page, its description
    or "on Data drive" under it, and one segmented control: Read and change, Read only, No access;
    Blocked only on a row stored as 0). The line under the name says the group route when there is one:
-   "Also gets Read and change through family" / "Read and change through family, and their own
-   choice wins" when the own entry decides. A folder that cannot be reached (shares 0.3) shows its
+   "Also gets Read and change through family" (a group gives as much or more than the row), or, when a
+   group holds a 0, "Blocked through kids: alex cannot open it, whatever is chosen here." The most any
+   route gives applies, and a 0 anywhere refuses (shares 0.4). A folder that cannot be reached (shares 0.3) shows its
    critical word and reason after the name; its control still works.
 2. A changed row gets the "Changed" word and the control edge. Keys 1, 2, 3 on a focused row.
 3. **"Show as a table"** switches to the built `AccessGrid` (search, Show, "Set all shown to") for many
@@ -374,7 +377,8 @@ to use the new groups." under it after a save (users 4.1).
 ### 6.3 What family can open
 
 3.3's folder rows with the group's own entry, and users 9.5's line where members have their own
-choice: "2 members also have their own choice for this folder, which wins for them."
+choice: "alex and sam also have their own choice for this folder. Each gets the most their choices
+give, and a block on any of them keeps them out."
 
 ### 6.4 Details and delete
 
@@ -461,8 +465,11 @@ owner's correction.
   (style guide 10).
 - **The home folder choice is grouped by drive** (8): each drive's free space and bar once, then its
   shared folders, so the same bar is not repeated per folder.
-- **Folder names in a person's access rows** are text in the lab, because the library's
-  `PeoplePicker` takes a row's name as text. The build links each to its folder's page (3.3), which
-  needs the picker to take a link.
-- **The group rows with a switch** are lab parts; the build moves them into the library beside
-  `PeoplePicker`, as one switch-row picker for groups on a person's page and people on a group's page.
+- **Names in the access and switch rows are links** to the folder's, group's or person's page:
+  `PeoplePicker` takes a link for a row's name, and the group and member rows are the library's
+  `SwitchPicker`. `SwitchPicker` has no search or "Show" filter of its own; a page with more than ten
+  rows filters them itself (3.4, 6.2).
+- **Which route decides a folder** (0, 1.1, 3.3, 6.3): a 0 on any route refuses; otherwise the most any
+  route gives applies (the shares slice's 0.4, Samba's rules, and the access model the shared folders
+  pages already use). The first draft of this spec said a person's own entry wins over their groups'.
+  That was wrong, and the build follows 0.4. The lab's fixtures still draw the first draft.

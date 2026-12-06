@@ -1,17 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
-import { Icon } from "../icon/icon";
-import type { IconName } from "../icon/icon-drawings";
 import {
   SegmentedChoice,
   type SegmentedChoiceOption,
 } from "../segmented-choice/segmented-choice";
+import {
+  PickerMarkView,
+  PickerName,
+  type PickerMark,
+  type PickerNameLink,
+} from "./picker-parts";
+import { hasContent, PICKER_LIST_CLASS, pickerRowClass } from "./picker-row";
 
 /** What leads a row: a person's initials in a round avatar, or an icon of the set on its plate. */
-type PeoplePickerMark = { initials: string } | { icon: IconName };
+type PeoplePickerMark = PickerMark;
 
-interface PeoplePickerRow<V extends string = string> {
+/**
+ * A row's name may be a link to its page (a folder's name in a person's access rows, redesign-users
+ * 3.3): `href`, or `render` with the router's link element. Without either it is text.
+ */
+interface PeoplePickerRow<V extends string = string> extends PickerNameLink {
   /** Stable and unique across the picker: "group:family", "user:alex". */
   id: string;
   /** From the backend, shown in its own direction and never cut short: "alex", "family". */
@@ -70,10 +79,6 @@ interface PeoplePickerProps<V extends string = string> extends Omit<
   invalid?: boolean;
 }
 
-function hasReason(reason: React.ReactNode) {
-  return reason !== undefined && reason !== null && reason !== false;
-}
-
 function isChanged<V extends string>(row: PeoplePickerRow<V>) {
   return (
     row.changed ??
@@ -107,8 +112,8 @@ function PickerRow<V extends string>({
   const reasonId = `${id}-reason`;
   const changedId = `${id}-changed`;
   const changed = isChanged(row);
-  const unavailable = hasReason(row.unavailableReason);
-  const hasLine = hasReason(row.line);
+  const unavailable = hasContent(row.unavailableReason);
+  const hasLine = hasContent(row.line);
   const rowOptions = options.filter((option) => allowed.includes(option.value));
   // The keys this row answers: the n-th of `keyValues`, when the row offers that value.
   const keys = keyValues
@@ -149,43 +154,18 @@ function PickerRow<V extends string>({
       data-slot="people-picker-row"
       data-changed={changed || undefined}
       data-unavailable={unavailable || undefined}
-      className={cn(
-        "relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-border py-2 first:border-t-0",
-        // Narrow: the choice moves under the name at the row's full width.
-        "@max-[32.5rem]:grid-cols-[2rem_minmax(0,1fr)]",
-        // The changed mark: the row's leading edge in the control ink, beside the word "Changed".
-        changed &&
-          "before:absolute before:inset-y-0 before:-start-3 before:w-1 before:bg-input",
-      )}
+      className={pickerRowClass(changed)}
     >
-      {"initials" in row.mark ? (
-        <span
-          aria-hidden="true"
-          className="grid size-8 place-items-center rounded-full bg-muted-strong text-xs font-semibold text-foreground"
-        >
-          {row.mark.initials}
-        </span>
-      ) : (
-        <span
-          aria-hidden="true"
-          className="grid size-8 place-items-center rounded-control bg-muted-strong text-muted-foreground"
-        >
-          <Icon name={row.mark.icon} size={20} motion="none" />
-        </span>
-      )}
+      <PickerMarkView mark={row.mark} />
       <span className="flex min-w-0 flex-col">
         {/* The word "Changed" beside the name, so the choices stay in line down the list. */}
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-          <span
-            dir="auto"
-            data-slot="people-picker-name"
-            className={cn(
-              "min-w-0 font-medium [overflow-wrap:anywhere]",
-              withAccess ? "text-foreground" : "text-muted-foreground",
-            )}
-          >
-            {row.name}
-          </span>
+          <PickerName
+            name={row.name}
+            link={row}
+            muted={!withAccess}
+            slot="people-picker-name"
+          />
           {changed ? (
             <span
               id={changedId}
@@ -234,7 +214,8 @@ function PickerRow<V extends string>({
 
 /**
  * Who can open it, as rows (redesign-shares 3.3): groups first, each saying who is in it, then people,
- * each with an avatar, the name, one line and one segmented choice of access. Blocked is offered only
+ * each with an avatar, the name (text, or a link to its page with `href` or `render`), one line and
+ * one segmented choice of access. Blocked is offered only
  * on a row that holds it (`allowedValues`). A changed row shows the word "Changed" and the control
  * edge. Keys 1, 2, 3 on a focused row choose the first, second and third of `keyValues`.
  *
@@ -262,10 +243,7 @@ function PeoplePicker<V extends string = string>({
       data-slot="people-picker"
       data-invalid={invalid || undefined}
       aria-label={ariaLabel}
-      className={cn(
-        "@container m-0 flex list-none flex-col border-y border-border p-0 data-invalid:border-critical-stroke",
-        className,
-      )}
+      className={cn(PICKER_LIST_CLASS, className)}
       {...props}
     >
       {rows.map((row) => (

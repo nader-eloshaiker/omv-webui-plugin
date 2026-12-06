@@ -9,12 +9,12 @@
 //   guest access);
 // - the signed-in person: the session's `getUserByContext`.
 import type {
-  AccessLevel,
   AccessPictureFolder,
+  AccessPictureLevel,
   AccessPictureRoute,
-} from "./AccessPicture.tsx";
+} from "@omv-webui/react-ui-components";
 
-export type Level = AccessLevel;
+export type Level = AccessPictureLevel;
 /** What a stored entry can be: read and change, read only, or 0 (blocked). */
 export type Grant = Exclude<Level, "none">;
 

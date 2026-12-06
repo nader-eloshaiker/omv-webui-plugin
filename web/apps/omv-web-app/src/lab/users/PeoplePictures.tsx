@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Prototype: the access picture in every case (docs/design/redesign-users.md 1.1), each on the plate it
 // stands on in a person's page, as the shares lab shows the reach picture. Development only (UI-11).
-import { Page, PageHeader, panelClass } from "@omv-webui/react-ui-components";
 import {
   AccessPicture,
   type AccessPicturePerson,
   type AccessPictureRoute,
-} from "./AccessPicture.tsx";
+  Page,
+  PageHeader,
+  panelClass,
+} from "@omv-webui/react-ui-components";
 import {
   accessRoutes,
   FOLDERS,
@@ -15,6 +17,7 @@ import {
   ownEntries,
   personNamed,
 } from "./peopleData.ts";
+import { ACCESS_WORDS } from "./peoplePictureWords.ts";
 
 const stored = (name: string) => ({
   own: ownEntries(name),
@@ -144,6 +147,7 @@ export function PeoplePictures() {
             <AccessPicture
               person={c.person}
               routes={c.routes}
+              words={ACCESS_WORDS}
               size={c.size ?? "large"}
             />
             <figcaption>

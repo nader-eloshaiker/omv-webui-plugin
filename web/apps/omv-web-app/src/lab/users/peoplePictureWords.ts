@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The access picture's words in English (docs/design/redesign-users.md 1.1). The page will take the
 // same words from its locale. Development only (UI-11).
-import type { AccessPictureWords } from "./AccessPicture.tsx";
+import type { AccessPictureWords } from "@omv-webui/react-ui-components";
 
 export const ACCESS_WORDS: AccessPictureWords = {
   own: ["Their own", "access"],

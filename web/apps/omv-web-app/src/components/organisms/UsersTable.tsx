@@ -1,411 +1,317 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The people on the Users page (phase 5 users design 1.2 items 5 to 7, 1.3, 1.4, 1.6): the toolbar
-// (search, the Show filter, "Add a person"), the table searched, filtered, sorted and paged at 50 in
-// the browser (the list is read whole, D2), and its states. The table's choices live in this view only:
-// never in the address (UI-4) or storage (UI-13). A narrow table stacks: the name at the top and every
-// other column a line under it with its word ("Table"). Everything from the server is text (UI-2); a name with no page here (`add`) is shown as text with the classic list's link.
-import type {
-  UserAccount,
-  UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+// The Users list's table (redesign-users 2; phase 5 users design 1): above it the toolbar (Add a
+// person in the accent, the search, the quick filters and "Technical columns"); then one table grouped
+// into Administrators (with its line) and People, each by name, 50 rows a page. Each row: the person
+// (initials, name linked to their page, "You" for the signed-in person, the description under it),
+// the OMV groups they are in with any system group that gives control of the NAS, what they can open,
+// SSH only when they may, the email address as a technical column, and a menu. Narrower than 40rem it
+// stacks (style guide 5.2).
+//
+// The view (search, filter, page, columns) is the page's, held in memory only, never in the address
+// (UI-4) or storage (UI-13). Everything from the server is text (UI-2).
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
   EmptyState,
+  Icon,
   InlineAlert,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   PairStack,
   SearchField,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
   ServerMessage,
+  Skeleton,
+  StatusIcon,
+  Switch,
   Table,
   TableBody,
   TableCell,
+  TableGroupRow,
   TableHead,
   TableHeader,
   TablePagination,
   TableRow,
+  TableSkeletonRows,
   TableStateRow,
   TableToolbar,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Ellipsis, KeyRound, Trash2 } from "lucide-react";
+import { useRef, type ReactNode } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import { isAdministrator, sshAllowed } from "../../users/userModel.ts";
+import { useNamesText } from "../../hooks/useNamesText.ts";
+import { hasOwnPage } from "../../users/nameRules.ts";
+import { systemGroupInfo } from "../../users/systemGroups.ts";
 import {
-  DEFAULT_USERS_SORT,
-  groupsColumn,
-  nextUsersSort,
-  pageOf,
-  USERS_PAGE_SIZE,
+  clampPage,
+  filterCounts,
+  matchesFilter,
+  matchesSearch,
+  pageCount,
+  pageOfGroups,
+  peopleGroups,
   USERS_PAGE_SIZES,
-  USERS_SHOW,
-  visibleUsers,
-  type UsersShow,
-  type UsersSort,
-  type UsersSortField,
+  type PeopleGroup,
+  type PersonItem,
+  type UsersFilter,
+  type UsersView,
 } from "../../users/usersList.ts";
+import { GroupNameText } from "../atoms/GroupNameText.tsx";
+import { PersonAvatar } from "../atoms/PersonAvatar.tsx";
 import { PersonLink } from "../atoms/PersonLink.tsx";
-import { ClampedText } from "../molecules/ClampedText.tsx";
+import { QuickFilters } from "../molecules/QuickFilters.tsx";
 
-const COLUMNS = [
-  { field: "name", label: "users.col.name" },
-  { field: "description", label: "users.col.description" },
-  { field: "email", label: "users.col.email" },
-  { field: null, label: "users.col.groups" },
-  { field: "admin", label: "users.col.admin" },
-  { field: "ssh", label: "users.col.ssh" },
-] as const satisfies readonly {
-  field: UsersSortField | null;
-  label: `users.col.${string}`;
-}[];
-
-function None() {
-  const { t } = useTranslation();
-  return <span className="text-muted-foreground">{t("common.none")}</span>;
-}
-
-interface GroupsRead {
-  data: readonly UserGroup[] | undefined;
+/** A side read that failed: the line above the table, with its own Try again. */
+export interface SideRead {
   failed: boolean;
   error: unknown;
   retrying: boolean;
-  retry: () => void;
+  onRetry: () => void;
 }
 
-function GroupsCell({
-  user,
-  groups,
-}: {
-  user: UserAccount;
-  groups: GroupsRead;
-}) {
-  const { t } = useTranslation();
-  if (groups.data === undefined) {
-    return groups.failed ? (
-      <span className="text-muted-foreground">{t("users.notKnown")}</span>
-    ) : null;
-  }
-  const { shown, more } = groupsColumn(user, groups.data);
-  if (shown.length === 0) {
-    return <None />;
-  }
-  return (
-    <span className="[overflow-wrap:anywhere]">
-      {shown.map((g) => inertBidi(g)).join(", ")}
-      {more > 0 ? ` ${t("users.more", { count: more })}` : null}
-    </span>
-  );
-}
-
-function UserRow({
-  user,
-  self,
-  groups,
-}: {
-  user: UserAccount;
-  /** The signed-in person's row. */
-  self: boolean;
-  groups: GroupsRead;
-}) {
-  const { t } = useTranslation();
-  const comment = user.comment ?? "";
-  const email = user.email ?? "";
-  const ssh = sshAllowed(user) ? t("users.sshAllowed") : t("users.no");
-  return (
-    <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-32">
-        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <PersonLink name={user.name} className="font-medium" />
-          {self ? (
-            <span className="text-sm text-muted-foreground">
-              {t("users.you")}
-            </span>
-          ) : null}
-        </span>
-      </TableCell>
-      <TableCell
-        label={t("users.col.description")}
-        className="@min-[40rem]:min-w-40"
-      >
-        {comment === "" ? (
-          <None />
-        ) : (
-          <ClampedText>{inertBidi(comment)}</ClampedText>
-        )}
-      </TableCell>
-      <TableCell label={t("users.col.email")} className="@min-[40rem]:min-w-40">
-        {email === "" ? (
-          <None />
-        ) : (
-          <span className="font-mono text-sm [overflow-wrap:anywhere]">
-            {inertBidi(email)}
-          </span>
-        )}
-      </TableCell>
-      <TableCell
-        label={t("users.col.groups")}
-        className="@min-[40rem]:min-w-32"
-      >
-        <GroupsCell user={user} groups={groups} />
-      </TableCell>
-      <TableCell label={t("users.col.admin")}>
-        {isAdministrator(user) ? t("users.yes") : t("users.no")}
-      </TableCell>
-      <TableCell label={t("users.col.ssh")}>{ssh}</TableCell>
-    </TableRow>
-  );
+interface Props {
+  /** Every person, as the page joined them; undefined until the list is read. */
+  items: readonly PersonItem[] | undefined;
+  /** The list could not be read and there is nothing to show. */
+  failed: boolean;
+  error: unknown;
+  refreshing: boolean;
+  onRetry: () => void;
+  groups: SideRead;
+  folders: SideRead;
+  /** The session's user name, for "You"; null when not known. */
+  selfName: string | null;
+  view: UsersView;
+  onView: (change: Partial<UsersView>) => void;
 }
 
 export function UsersTable({
-  users,
-  groups,
-  selfName,
-  readAt,
+  items,
+  failed,
+  error,
   refreshing,
-  onRefresh,
-}: {
-  users: readonly UserAccount[];
-  groups: GroupsRead;
-  /** The session's user name, for "(you)"; null when not known. */
-  selfName: string | null;
-  readAt: ReactNode;
-  refreshing: boolean;
-  onRefresh: () => void;
-}) {
+  onRetry,
+  groups,
+  folders,
+  selfName,
+  view,
+  onView,
+}: Props) {
   const { t } = useTranslation();
   const searchRef = useRef<HTMLInputElement>(null);
-  const [search, setSearch] = useState("");
-  const [show, setShow] = useState<UsersShow>("all");
-  const [sort, setSort] = useState<UsersSort>(DEFAULT_USERS_SORT);
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState<number>(USERS_PAGE_SIZE);
-  const [announcement, setAnnouncement] = useState("");
 
-  const omvGroups = groups.data ?? [];
-  const visible = visibleUsers(users, omvGroups, { search, show, sort });
-  const shown = pageOf(visible, page, pageSize);
-  const searching = search.trim() !== "";
-  const noPeople = users.length === 0;
+  const all = items ?? [];
+  const counts = filterCounts(all);
+  // "In system groups" is offered only while someone is in one; a filter left on it falls back.
+  const filter =
+    view.filter === "system" && counts.system === 0 ? "all" : view.filter;
+  const visible = all.filter(
+    (item) =>
+      matchesFilter(item, filter) && matchesSearch(item.user, view.search),
+  );
+  const page = clampPage(view.page, visible.length, view.pageSize);
+  const shown = pageOfGroups(peopleGroups(visible), page, view.pageSize);
+  const columns = 5 + (view.technical ? 1 : 0);
+  const firstLoad = items === undefined && !failed;
+  const searching = view.search.trim() !== "";
 
-  const showItems = USERS_SHOW.map((value) => ({
-    value,
-    label: t(`users.show.${value}`),
-  }));
-
-  const sortBy = (field: UsersSortField, label: string) => {
-    const next = nextUsersSort(sort, field);
-    setSort(next);
-    setPage(0);
-    setAnnouncement(
-      t("table.sorted", {
-        column: label,
-        direction: t(
-          next.direction === "asc" ? "table.ascending" : "table.descending",
-        ),
-      }),
-    );
-  };
-
-  const clearSearch = () => {
-    setSearch("");
-    setPage(0);
+  const showAll = () => {
+    onView({ search: "", filter: "all", page: 0 });
     searchRef.current?.focus();
   };
 
   let body: ReactNode;
-  if (noPeople) {
+  if (firstLoad) {
     body = (
-      <TableStateRow colSpan={COLUMNS.length}>
-        <EmptyState
-          action={
-            <Link to="/usermgmt/users/add" className={routerLinkClass}>
-              {t("users.add")}
-            </Link>
-          }
-        >
-          {t("users.empty")}
-        </EmptyState>
-      </TableStateRow>
+      <TableBody>
+        <TableSkeletonRows rows={5} columns={columns} />
+      </TableBody>
     );
-  } else if (visible.length === 0) {
+  } else if (items === undefined) {
     body = (
-      <TableStateRow colSpan={COLUMNS.length}>
-        {searching ? (
+      <TableBody>
+        <TableStateRow colSpan={columns}>
           <EmptyState
-            variant="filtered"
+            variant="error"
+            serverMessage={
+              isRpcError(error)
+                ? { label: t("app.serverMessage"), text: error.message }
+                : undefined
+            }
             action={
-              <Button variant="neutral" onClick={clearSearch}>
-                {t("users.clearSearch")}
+              <Button variant="neutral" loading={refreshing} onClick={onRetry}>
+                {t("common.tryAgain")}
               </Button>
             }
           >
-            {t("users.filtered", { search: search.trim() })}
+            {t("users.loadFailed")}
           </EmptyState>
-        ) : (
+        </TableStateRow>
+      </TableBody>
+    );
+  } else if (visible.length === 0) {
+    body = (
+      <TableBody>
+        <TableStateRow colSpan={columns}>
           <EmptyState
             variant="filtered"
             action={
-              <Button
-                variant="neutral"
-                onClick={() => {
-                  setShow("all");
-                  setPage(0);
-                }}
-              >
+              <Button variant="neutral" size="sm" onClick={showAll}>
                 {t("users.showAll")}
               </Button>
             }
           >
-            {t("users.filteredShow")}
+            {searching
+              ? t("users.filtered", { search: view.search.trim() })
+              : t("users.filteredShow")}
           </EmptyState>
-        )}
-      </TableStateRow>
+        </TableStateRow>
+      </TableBody>
     );
   } else {
-    body = shown.rows.map((user) => (
-      <UserRow
-        key={user.name}
-        user={user}
-        self={selfName !== null && selfName === user.name}
-        groups={groups}
-      />
+    body = shown.map((group) => (
+      <TableBody key={group.key}>
+        <GroupHeading
+          group={group}
+          total={
+            visible.filter((i) => (group.key === "admins") === i.admin).length
+          }
+          colSpan={columns}
+        />
+        {group.items.map((item) => (
+          <PersonRow
+            key={item.user.name}
+            item={item}
+            self={selfName !== null && selfName === item.user.name}
+            technical={view.technical}
+          />
+        ))}
+      </TableBody>
     ));
   }
 
-  const from = visible.length === 0 ? 0 : shown.page * pageSize + 1;
-  const to = Math.min(visible.length, shown.page * pageSize + pageSize);
+  const from = visible.length === 0 ? 0 : page * view.pageSize + 1;
+  const to = Math.min(visible.length, page * view.pageSize + view.pageSize);
 
   return (
     <PairStack>
-      <TableToolbar className="items-end">
-        {noPeople ? null : (
+      <TableToolbar
+        aria-label={t("users.toolbar")}
+        className="flex-wrap items-center gap-x-4 gap-y-2"
+      >
+        <Link
+          to="/usermgmt/users/add"
+          className={buttonClass({ variant: "primary" })}
+        >
+          <Icon name="person" mark="create" size={16} />
+          {t("users.add")}
+        </Link>
+        {all.length === 0 ? null : (
           <>
             <SearchField
               ref={searchRef}
               size="sm"
-              label={t("users.search")}
+              label={<span className="sr-only">{t("users.search")}</span>}
+              placeholder={t("users.searchPlaceholder")}
               clearLabel={t("users.clearSearch")}
-              value={search}
-              onValueChange={(value) => {
-                setSearch(value);
-                setPage(0);
-              }}
-              className="max-w-md flex-1 basis-64"
+              value={view.search}
+              onValueChange={(search) => onView({ search, page: 0 })}
+              className="max-w-xs min-w-48 flex-[1_1_12rem]"
             />
-            <Select
-              value={show}
-              items={showItems}
-              onValueChange={(next) => {
-                if (next !== null) {
-                  setShow(next);
-                  setPage(0);
-                }
-              }}
-            >
-              <div className="flex flex-col gap-1">
-                <SelectLabel>{t("users.show.label")}</SelectLabel>
-                <SelectTrigger className="h-7 w-auto min-w-40 text-sm" />
-              </div>
-              <SelectContent>
-                {showItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <QuickFilters<UsersFilter>
+              label={t("users.filter.label")}
+              value={filter}
+              onChange={(next) => onView({ filter: next, page: 0 })}
+              options={[
+                {
+                  value: "all",
+                  label: t("users.filter.all"),
+                  count: counts.all,
+                },
+                {
+                  value: "admins",
+                  label: t("users.filter.admins"),
+                  count: counts.admins,
+                },
+                {
+                  value: "ssh",
+                  label: t("users.filter.ssh"),
+                  count: counts.ssh,
+                },
+                {
+                  value: "nothing",
+                  label: t("users.filter.nothing"),
+                  count: counts.nothing,
+                },
+                ...(counts.system > 0
+                  ? [
+                      {
+                        value: "system" as const,
+                        label: t("users.filter.system"),
+                        count: counts.system,
+                        status: "warning" as const,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+            <label className="ms-auto inline-flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
+              <Switch
+                checked={view.technical}
+                onCheckedChange={(technical) => onView({ technical })}
+              />
+              {t("users.technical")}
+            </label>
           </>
         )}
-        <div className="ms-auto flex items-center gap-3 self-center">
-          <Link
-            to="/usermgmt/users/add"
-            className={buttonClass({ variant: "primary" })}
-          >
-            {t("users.add")}
-          </Link>
-        </div>
       </TableToolbar>
 
-      {groups.failed ? (
-        <InlineAlert tone="critical" title={t("users.groupsFailed")}>
-          {isRpcError(groups.error) ? (
-            <ServerMessage label={t("app.serverMessage")}>
-              {groups.error.message}
-            </ServerMessage>
-          ) : null}
-          <p>
-            <Button
-              variant="neutral"
-              size="sm"
-              loading={groups.retrying}
-              onClick={groups.retry}
-            >
-              {t("common.tryAgain")}
-            </Button>
-          </p>
-        </InlineAlert>
-      ) : null}
+      <SideReadLine read={groups} words={t("users.groupsFailed")} />
+      <SideReadLine read={folders} words={t("users.foldersFailed")} />
 
       <Table
-        aria-label={t("users.title")}
-        busy={refreshing}
-        busyLabel={t("users.loading")}
+        aria-label={t("users.tableLabel")}
+        frameLabel={t("users.tableLabel")}
+        busy={firstLoad || (refreshing && items !== undefined)}
+        busyLabel={firstLoad ? t("users.loading") : undefined}
       >
         <TableHeader>
           <TableRow>
-            {COLUMNS.map(({ field, label }) => {
-              const text = t(label);
-              if (field === null) {
-                return <TableHead key={label}>{text}</TableHead>;
-              }
-              return (
-                <TableHead
-                  key={field}
-                  sort={
-                    sort.field === field
-                      ? sort.direction === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
-                  onSort={() => sortBy(field, text)}
-                >
-                  {text}
-                </TableHead>
-              );
-            })}
+            <TableHead>{t("users.col.person")}</TableHead>
+            <TableHead>{t("users.col.groups")}</TableHead>
+            <TableHead>{t("users.col.canOpen")}</TableHead>
+            <TableHead>{t("users.col.ssh")}</TableHead>
+            {view.technical ? (
+              <TableHead>{t("users.col.email")}</TableHead>
+            ) : null}
+            <TableHead>
+              <span className="sr-only">{t("users.col.actions")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>{body}</TableBody>
+        {body}
       </Table>
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
 
-      {visible.length > USERS_PAGE_SIZE || shown.pageCount > 1 ? (
+      {visible.length > USERS_PAGE_SIZES[0] ? (
         <TablePagination
-          aria-label={t("users.title")}
-          page={shown.page}
-          pageCount={shown.pageCount}
-          onPageChange={setPage}
-          range={t(searching ? "table.rangeMatching" : "table.range", {
-            from,
-            to,
-            total: visible.length,
-          })}
-          pageSize={pageSize}
+          aria-label={t("users.pages")}
+          page={page}
+          pageCount={pageCount(visible.length, view.pageSize)}
+          onPageChange={(next) => onView({ page: next })}
+          range={t(
+            searching || filter !== "all"
+              ? "table.rangeMatching"
+              : "table.range",
+            { from, to, total: visible.length },
+          )}
+          pageSize={view.pageSize}
           pageSizeOptions={USERS_PAGE_SIZES}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(0);
-          }}
+          onPageSizeChange={(pageSize) => onView({ pageSize, page: 0 })}
           pageSizeLabel={t("table.pageSize")}
           previous={{
             label: t("table.previous"),
@@ -417,19 +323,264 @@ export function UsersTable({
           }}
         />
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <p role="status" className="text-xs text-muted-foreground tabular-nums">
-          {refreshing ? "" : readAt}
-        </p>
-        <Button
-          variant="ghost"
-          size="sm"
-          loading={refreshing}
-          onClick={onRefresh}
-        >
-          {t("sharedFolders.refresh")}
-        </Button>
-      </div>
     </PairStack>
+  );
+}
+
+// ---- A read that fed a column and failed -------------------------------------------------------------
+
+function SideReadLine({ read, words }: { read: SideRead; words: string }) {
+  const { t } = useTranslation();
+  if (!read.failed) {
+    return null;
+  }
+  return (
+    <InlineAlert tone="critical" title={words}>
+      {isRpcError(read.error) ? (
+        <ServerMessage label={t("app.serverMessage")}>
+          {read.error.message}
+        </ServerMessage>
+      ) : null}
+      <p>
+        <Button
+          variant="neutral"
+          size="sm"
+          loading={read.retrying}
+          onClick={read.onRetry}
+        >
+          {t("common.tryAgain")}
+        </Button>
+      </p>
+    </InlineAlert>
+  );
+}
+
+// ---- A group's heading -----------------------------------------------------------------------------
+
+function GroupHeading({
+  group,
+  total,
+  colSpan,
+}: {
+  group: PeopleGroup;
+  /** How many of the shown people are in it, on every page. */
+  total: number;
+  colSpan: number;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TableGroupRow
+      colSpan={colSpan}
+      heading={
+        <span className="inline-flex items-baseline gap-2">
+          {t(`users.group.${group.key}`)}
+          <span className="text-sm font-normal text-muted-foreground tabular-nums">
+            {total}
+          </span>
+        </span>
+      }
+      description={
+        group.key === "admins" ? t("users.group.adminsLine") : undefined
+      }
+    />
+  );
+}
+
+// ---- One row ---------------------------------------------------------------------------------------
+
+function Muted({ children }: { children: ReactNode }) {
+  return <span className="text-muted-foreground">{children}</span>;
+}
+
+function PersonRow({
+  item,
+  self,
+  technical,
+}: {
+  item: PersonItem;
+  self: boolean;
+  technical: boolean;
+}) {
+  const { t } = useTranslation();
+  const { user } = item;
+  const comment = user.comment ?? "";
+  const email = user.email ?? "";
+  return (
+    <TableRow>
+      <TableCell narrow="title" className="@min-[40rem]:min-w-56">
+        <span className="flex min-w-0 items-start gap-3">
+          <PersonAvatar name={user.name} />
+          <span className="flex min-w-0 flex-col gap-line pt-1">
+            <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <PersonLink name={user.name} className="font-semibold" />
+              {self ? (
+                <span className="text-sm text-muted-foreground">
+                  {t("users.you")}
+                </span>
+              ) : null}
+            </span>
+            {comment === "" ? null : (
+              <span
+                dir="auto"
+                className="max-w-[22rem] text-sm text-muted-foreground [overflow-wrap:anywhere]"
+              >
+                {inertBidi(comment)}
+              </span>
+            )}
+          </span>
+        </span>
+      </TableCell>
+      <TableCell
+        label={t("users.col.groups")}
+        className="@min-[40rem]:min-w-36"
+      >
+        <GroupsCell item={item} />
+      </TableCell>
+      <TableCell
+        label={t("users.col.canOpen")}
+        className="@min-[40rem]:min-w-36"
+      >
+        <CanOpenCell item={item} />
+      </TableCell>
+      <TableCell label={t("users.col.ssh")}>
+        {item.ssh ? (
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Icon
+              name="service-ssh"
+              size={16}
+              motion="none"
+              className="shrink-0 text-muted-foreground"
+            />
+            {t("users.yes")}
+          </span>
+        ) : null}
+      </TableCell>
+      {technical ? (
+        <TableCell label={t("users.col.email")}>
+          {email === "" ? (
+            <Muted>{t("common.none")}</Muted>
+          ) : (
+            <span className="font-mono text-sm [overflow-wrap:anywhere]">
+              {inertBidi(email)}
+            </span>
+          )}
+        </TableCell>
+      ) : null}
+      <TableCell narrow="aside" className="text-end">
+        {hasOwnPage(user.name) ? <RowMenu name={user.name} /> : null}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** The OMV groups, two then "and 1 more"; then each system group that gives control of the NAS. */
+function GroupsCell({ item }: { item: PersonItem }) {
+  const { t } = useTranslation();
+  const namesText = useNamesText();
+  const names =
+    item.groups === null ? (
+      <Muted>{t("users.notKnown")}</Muted>
+    ) : item.groups.length === 0 ? (
+      <Muted>{t("common.none")}</Muted>
+    ) : (
+      <span className="[overflow-wrap:anywhere]">
+        {namesText(item.groups, 2)}
+      </span>
+    );
+  if (item.warned.length === 0) {
+    return names;
+  }
+  return (
+    <span className="flex flex-col items-start gap-line">
+      {names}
+      {item.warned.map((group) => {
+        const key = systemGroupInfo(group).wordsKey;
+        return (
+          <span
+            key={group}
+            className="inline-flex max-w-[16rem] items-start gap-1.5 text-sm text-warning-label"
+          >
+            <StatusIcon status="warning" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <Trans
+                i18nKey="users.systemGroupLine"
+                values={{
+                  words: key === null ? "" : t(key as "systemGroup.root"),
+                }}
+                components={{ group: <GroupNameText value={group} /> }}
+              />
+            </span>
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/** "Photos, Music and 2 more"; "Nothing yet" in the warning label; or why it is not known. */
+function CanOpenCell({ item }: { item: PersonItem }) {
+  const { t } = useTranslation();
+  const namesText = useNamesText();
+  const { canOpen } = item;
+  if (canOpen === "loading") {
+    return <Skeleton className="h-4 w-24" />;
+  }
+  if (canOpen === "unknown") {
+    return <Muted>{t("users.notKnown")}</Muted>;
+  }
+  if (canOpen.length === 0) {
+    return (
+      <span className="font-medium text-warning-label">
+        {t("users.canOpenNothing")}
+      </span>
+    );
+  }
+  return (
+    <span className="[overflow-wrap:anywhere]">{namesText(canOpen, 2)}</span>
+  );
+}
+
+// ---- The row's menu ----------------------------------------------------------------------------------
+
+/**
+ * The row's menu (rethink 4.7): an always-visible plain button named for the person. Each item opens
+ * the person's page, where the password and the delete each have their section and their dialog: the
+ * page checks first (the signed-in person, a run in progress, the reads it needs) and says why when it
+ * cannot, so none of it is repeated here.
+ */
+function RowMenu({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const open = () =>
+    void navigate({ to: "/usermgmt/users/$name", params: { name } });
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="plain"
+            size="icon-sm"
+            aria-label={t("users.menu.label", { name: inertBidi(name) })}
+          />
+        }
+      >
+        <Ellipsis aria-hidden="true" />
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuItem onClick={open}>
+          <Icon name="person" size={16} motion="none" />
+          {t("users.menu.open")}
+        </MenuItem>
+        <MenuItem onClick={open}>
+          <KeyRound aria-hidden="true" />
+          {t("users.menu.password")}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem onClick={open}>
+          <Trash2 aria-hidden="true" />
+          {t("users.menu.delete")}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

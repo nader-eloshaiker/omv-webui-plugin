@@ -1,290 +1,209 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The Groups list's table (phase 5 users design 8.2 to 8.4): getGroupList read whole, with the people
-// (getUserList) for the members' names and the shared folders (ShareMgmt.getList) for how many each
-// group can open; searched, sorted and paged at 50 in the browser (D2). Read on opening, Refresh and
-// window focus. A side read failing takes away only what it feeds: members by count only, the folders
-// column "Not known". The search, sort and page are transient UI state, held here, never in the
-// address (UI-4). Everything from the server is text (UI-2).
+// The Groups list's table (redesign-users 5; phase 5 users design 8): above it the toolbar (Add a
+// group in the accent, the search over names, descriptions and members, the quick filters); then one
+// table by name, 50 rows a page. Each row: the group (its icon, its name linked to its page, the
+// description under it), who is in it (up to four avatars, then the names), what its own entries open,
+// and a menu. Narrower than 40rem it stacks (style guide 5.2).
+//
+// The view (search, filter, page) is the page's, held in memory only, never in the address (UI-4) or
+// storage (UI-13). Everything from the server is text (UI-2).
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
   EmptyState,
   ExternalLink,
+  Icon,
+  IconPlate,
   InlineAlert,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
   PairStack,
   SearchField,
   ServerMessage,
+  Skeleton,
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableLastRefreshed,
   TablePagination,
   TableRow,
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
 } from "@omv-webui/react-ui-components";
-import { Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Ellipsis, Trash2 } from "lucide-react";
+import { useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { inertBidi } from "../../format/isolate.ts";
-import { useFormat } from "../../format/useFormat.ts";
+import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { groupHasPage } from "../../groups/groupPage.ts";
 import {
-  GROUP_PAGE_SIZE,
+  filterCounts,
   GROUP_PAGE_SIZES,
-  groupListRows,
-  INITIAL_GROUP_SORT,
-  nextGroupSort,
+  matchesFilter,
+  matchesSearch,
   pageOfGroups,
-  searchGroups,
-  sortGroups,
-  type GroupListRow,
-  type GroupSortField,
+  type GroupItem,
+  type GroupsFilter,
+  type GroupsView,
 } from "../../groups/groupsTable.ts";
 import { useNamesText } from "../../hooks/useNamesText.ts";
-import {
-  useSharedFoldersAll,
-  useUserAccounts,
-  useUserGroups,
-} from "../../hooks/useSharesReads.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import { ClampedText } from "../molecules/ClampedText.tsx";
-import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { AvatarStack } from "../molecules/AvatarStack.tsx";
+import { QuickFilters } from "../molecules/QuickFilters.tsx";
 
-const COLUMNS = [
-  { field: "name", label: "groups.col.name" },
-  { field: "comment", label: "groups.col.description" },
-  { field: "members", label: "groups.col.members" },
-  { field: "folders", label: "groups.col.folders" },
-] as const satisfies readonly {
-  field: GroupSortField;
-  label: `groups.col.${string}`;
-}[];
+const COLUMNS = 4;
 
-/** At most three names in the Members column (8.2). */
-const MEMBERS_SHOWN = 3;
-
-function GroupName({ name }: { name: string }) {
-  const { t } = useTranslation();
-  if (!groupHasPage(name)) {
-    return (
-      <span dir="auto" className="font-medium break-words">
-        {inertBidi(name)}
-      </span>
-    );
-  }
-  return (
-    <Link
-      to="/usermgmt/groups/$group"
-      params={{ group: name }}
-      aria-label={t("groups.open", { group: inertBidi(name) })}
-      dir="auto"
-      className={`font-medium break-words ${routerLinkClass}`}
-    >
-      {inertBidi(name)}
-    </Link>
-  );
+interface Props {
+  /** Every group, as the page joined them; undefined until the list is read. */
+  items: readonly GroupItem[] | undefined;
+  failed: boolean;
+  error: unknown;
+  refreshing: boolean;
+  onRetry: () => void;
+  /** ShareMgmt.getList failed: the line above the table, with its own Try again. */
+  folders: {
+    failed: boolean;
+    error: unknown;
+    retrying: boolean;
+    onRetry: () => void;
+  };
+  view: GroupsView;
+  onView: (change: Partial<GroupsView>) => void;
 }
 
-function GroupRow({
-  row,
-  namesKnown,
-}: {
-  row: GroupListRow;
-  /** getUserList was read: the members are named; else by count only (8.3). */
-  namesKnown: boolean;
-}) {
+export function GroupsTable({
+  items,
+  failed,
+  error,
+  refreshing,
+  onRetry,
+  folders,
+  view,
+  onView,
+}: Props) {
   const { t } = useTranslation();
-  const namesText = useNamesText();
-  const count = row.members.length;
-  const members =
-    count === 0
-      ? t("groups.nobody")
-      : namesKnown
-        ? t("groups.members", {
-            count,
-            list: namesText(row.members, MEMBERS_SHOWN),
-          })
-        : t("groups.membersCount", { count });
-  const folders =
-    row.folders === null ? (
-      <span className="text-muted-foreground">{t("groups.notKnown")}</span>
-    ) : row.folders === 0 ? (
-      t("groups.none")
-    ) : (
-      <span className="tabular-nums">{row.folders}</span>
-    );
-  const description =
-    row.comment === "" ? (
-      <span className="text-muted-foreground">{t("groups.none")}</span>
-    ) : (
-      <ClampedText>{inertBidi(row.comment)}</ClampedText>
-    );
-  return (
-    <TableRow>
-      {/* A narrow table stacks: the name at the top, every other column a line under it (8.2). */}
-      <TableCell narrow="title" className="@min-[40rem]:min-w-32">
-        <GroupName name={row.name} />
-      </TableCell>
-      <TableCell
-        label={t("groups.col.description")}
-        className="text-muted-foreground @min-[40rem]:min-w-40"
-      >
-        <span dir="auto">{description}</span>
-      </TableCell>
-      <TableCell
-        label={t("groups.col.members")}
-        className="@min-[40rem]:min-w-40"
-      >
-        {members}
-      </TableCell>
-      <TableCell label={t("groups.col.folders")}>{folders}</TableCell>
-    </TableRow>
-  );
-}
-
-export function GroupsTable() {
-  const { t } = useTranslation();
-  const format = useFormat();
   const searchRef = useRef<HTMLInputElement>(null);
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState(INITIAL_GROUP_SORT);
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState<number>(GROUP_PAGE_SIZE);
-  const [announcement, setAnnouncement] = useState("");
 
-  const groups = useUserGroups({ focus: true });
-  const users = useUserAccounts({ focus: true });
-  const folders = useSharedFoldersAll({ focus: true });
+  const all = items ?? [];
+  const counts = filterCounts(all);
+  const visible = all.filter(
+    (item) =>
+      matchesFilter(item, view.filter) && matchesSearch(item, view.search),
+  );
+  const shown = pageOfGroups(visible, view.page, view.pageSize);
+  const firstLoad = items === undefined && !failed;
+  const searching = view.search.trim() !== "";
 
-  const refresh = () => {
-    void groups.refetch();
-    void users.refetch();
-    void folders.refetch();
-  };
-
-  const data = groups.data?.data;
-  const firstLoad = data === undefined && !groups.isError;
-  const failed = data === undefined && groups.isError;
-  const namesKnown = users.data !== undefined;
-  const foldersFailed = folders.isError && folders.data === undefined;
-  const usersFailed = users.isError && users.data === undefined;
-
-  const all = data === undefined ? [] : groupListRows(data, folders.data?.data);
-  const searching = search.trim() !== "";
-  const matching = sortGroups(searchGroups(all, search), sort);
-  const shown = pageOfGroups(matching, page, pageSize);
-
-  const changeSearch = (value: string) => {
-    setSearch(value);
-    setPage(0);
-  };
-  const clearSearch = () => {
-    changeSearch("");
+  const showAll = () => {
+    onView({ search: "", filter: "all", page: 0 });
     searchRef.current?.focus();
   };
-  const sortBy = (field: GroupSortField, label: string) => {
-    const next = nextGroupSort(sort, field);
-    setSort(next);
-    setPage(0);
-    setAnnouncement(
-      t("table.sorted", {
-        column: label,
-        direction: t(
-          next.direction === "asc" ? "table.ascending" : "table.descending",
-        ),
-      }),
-    );
-  };
 
-  if (failed) {
-    return (
-      <ReadFailed
-        error={groups.error}
-        retrying={groups.isFetching}
-        onRetry={refresh}
-      >
-        {t("groups.loadFailed")}
-      </ReadFailed>
-    );
-  }
-  const noGroups = data !== undefined && data.length === 0;
-  if (noGroups) {
-    return (
-      <EmptyState
-        action={
-          <Link to="/usermgmt/groups/add" className={routerLinkClass}>
-            {t("groups.add")}
-          </Link>
-        }
-      >
-        {t("groups.empty")}
-      </EmptyState>
-    );
-  }
-
-  let body;
+  let body: ReactNode;
   if (firstLoad) {
-    body = <TableSkeletonRows rows={5} columns={COLUMNS.length} />;
-  } else if (matching.length === 0) {
+    body = <TableSkeletonRows rows={4} columns={COLUMNS} />;
+  } else if (items === undefined) {
     body = (
-      <TableStateRow colSpan={COLUMNS.length}>
+      <TableStateRow colSpan={COLUMNS}>
         <EmptyState
-          variant="filtered"
+          variant="error"
+          serverMessage={
+            isRpcError(error)
+              ? { label: t("app.serverMessage"), text: error.message }
+              : undefined
+          }
           action={
-            <Button variant="neutral" onClick={clearSearch}>
-              {t("groups.clearSearch")}
+            <Button variant="neutral" loading={refreshing} onClick={onRetry}>
+              {t("common.tryAgain")}
             </Button>
           }
         >
-          {t("groups.filtered", { search: search.trim() })}
+          {t("groups.loadFailed")}
+        </EmptyState>
+      </TableStateRow>
+    );
+  } else if (visible.length === 0) {
+    body = (
+      <TableStateRow colSpan={COLUMNS}>
+        <EmptyState
+          variant="filtered"
+          action={
+            <Button variant="neutral" size="sm" onClick={showAll}>
+              {t("groups.showAll")}
+            </Button>
+          }
+        >
+          {searching
+            ? t("groups.filtered", { search: view.search.trim() })
+            : t("groups.filteredShow")}
         </EmptyState>
       </TableStateRow>
     );
   } else {
-    body = shown.rows.map((row) => (
-      <GroupRow key={row.name} row={row} namesKnown={namesKnown} />
-    ));
+    body = shown.rows.map((item) => <GroupRow key={item.name} item={item} />);
   }
-  const noPage = all.filter((r) => !groupHasPage(r.name));
+  const noPage = all.filter((item) => !groupHasPage(item.name));
 
   return (
     <PairStack>
-      <TableToolbar className="items-start">
-        <SearchField
-          ref={searchRef}
-          size="sm"
-          label={t("groups.search")}
-          clearLabel={t("groups.clearSearch")}
-          value={search}
-          onValueChange={changeSearch}
-          className="max-w-md flex-1 basis-64"
-        />
-        <div className="ms-auto flex items-center gap-3 self-center">
-          <Link
-            to="/usermgmt/groups/add"
-            className={buttonClass({ variant: "primary" })}
-          >
-            {t("groups.add")}
-          </Link>
-        </div>
+      <TableToolbar
+        aria-label={t("groups.toolbar")}
+        className="flex-wrap items-center gap-x-4 gap-y-2"
+      >
+        <Link
+          to="/usermgmt/groups/add"
+          className={buttonClass({ variant: "primary" })}
+        >
+          <Icon name="group" mark="create" size={16} />
+          {t("groups.add")}
+        </Link>
+        {all.length === 0 ? null : (
+          <>
+            <SearchField
+              ref={searchRef}
+              size="sm"
+              label={<span className="sr-only">{t("groups.search")}</span>}
+              placeholder={t("groups.searchPlaceholder")}
+              clearLabel={t("groups.clearSearch")}
+              value={view.search}
+              onValueChange={(search) => onView({ search, page: 0 })}
+              className="max-w-xs min-w-48 flex-[1_1_12rem]"
+            />
+            <QuickFilters<GroupsFilter>
+              label={t("groups.filter.label")}
+              value={view.filter}
+              onChange={(filter) => onView({ filter, page: 0 })}
+              options={[
+                {
+                  value: "all",
+                  label: t("groups.filter.all"),
+                  count: counts.all,
+                },
+                {
+                  value: "opensNothing",
+                  label: t("groups.filter.opensNothing"),
+                  count: counts.opensNothing,
+                },
+                {
+                  value: "nobody",
+                  label: t("groups.filter.nobody"),
+                  count: counts.nobody,
+                },
+              ]}
+            />
+          </>
+        )}
       </TableToolbar>
 
-      {usersFailed || foldersFailed ? (
-        <InlineAlert tone="neutral">
-          {usersFailed ? <p>{t("groups.membersFailed")}</p> : null}
-          {foldersFailed ? <p>{t("groups.foldersFailed")}</p> : null}
-          {usersFailed && isRpcError(users.error) ? (
-            <ServerMessage label={t("app.serverMessage")}>
-              {users.error.message}
-            </ServerMessage>
-          ) : null}
-          {foldersFailed && isRpcError(folders.error) ? (
+      {folders.failed ? (
+        <InlineAlert tone="critical" title={t("groups.foldersFailed")}>
+          {isRpcError(folders.error) ? (
             <ServerMessage label={t("app.serverMessage")}>
               {folders.error.message}
             </ServerMessage>
@@ -293,8 +212,8 @@ export function GroupsTable() {
             <Button
               variant="neutral"
               size="sm"
-              loading={users.isFetching || folders.isFetching}
-              onClick={refresh}
+              loading={folders.retrying}
+              onClick={folders.onRetry}
             >
               {t("common.tryAgain")}
             </Button>
@@ -302,11 +221,11 @@ export function GroupsTable() {
         </InlineAlert>
       ) : null}
 
-      {noPage.map((r) => (
-        <InlineAlert key={r.name} tone="neutral">
+      {noPage.map((item) => (
+        <InlineAlert key={item.name} tone="neutral">
           <p>
             <bdi dir="auto" className="font-mono">
-              {inertBidi(r.name)}
+              {inertBidi(item.name)}
             </bdi>
             {": "}
             {t("groups.addNameNoPage")}{" "}
@@ -319,59 +238,38 @@ export function GroupsTable() {
 
       <Table
         aria-label={t("groups.tableLabel")}
-        busy={firstLoad}
-        busyLabel={t("groups.loading")}
+        frameLabel={t("groups.tableLabel")}
+        busy={firstLoad || (refreshing && items !== undefined)}
+        busyLabel={firstLoad ? t("groups.loading") : undefined}
       >
         <TableHeader>
           <TableRow>
-            {COLUMNS.map(({ field, label }) => {
-              const text = t(label);
-              return (
-                <TableHead
-                  key={field}
-                  sort={
-                    sort.field === field
-                      ? sort.direction === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : "none"
-                  }
-                  onSort={() => sortBy(field, text)}
-                >
-                  {text}
-                </TableHead>
-              );
-            })}
+            <TableHead>{t("groups.col.group")}</TableHead>
+            <TableHead>{t("groups.col.members")}</TableHead>
+            <TableHead>{t("groups.col.opens")}</TableHead>
+            <TableHead>
+              <span className="sr-only">{t("groups.col.actions")}</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>{body}</TableBody>
       </Table>
-      <p role="status" className="sr-only">
-        {announcement}
-      </p>
-      {firstLoad ? (
-        <p role="status" className="sr-only">
-          {t("groups.loading")}
-        </p>
-      ) : null}
 
-      {matching.length > GROUP_PAGE_SIZE ? (
+      {visible.length > GROUP_PAGE_SIZES[0] ? (
         <TablePagination
           aria-label={t("groups.pages")}
           page={shown.page}
           pageCount={shown.pageCount}
-          onPageChange={setPage}
-          range={t(searching ? "table.rangeMatching" : "table.range", {
-            from: shown.from,
-            to: shown.to,
-            total: matching.length,
-          })}
-          pageSize={pageSize}
+          onPageChange={(page) => onView({ page })}
+          range={t(
+            searching || view.filter !== "all"
+              ? "table.rangeMatching"
+              : "table.range",
+            { from: shown.from, to: shown.to, total: visible.length },
+          )}
+          pageSize={view.pageSize}
           pageSizeOptions={GROUP_PAGE_SIZES}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(0);
-          }}
+          onPageSizeChange={(pageSize) => onView({ pageSize, page: 0 })}
           pageSizeLabel={t("table.pageSize")}
           previous={{
             label: t("table.previous"),
@@ -383,24 +281,150 @@ export function GroupsTable() {
           }}
         />
       ) : null}
-      {data === undefined ? null : (
-        <TableLastRefreshed
-          action={
-            <Button
-              variant="ghost"
-              size="sm"
-              loading={groups.isFetching}
-              onClick={refresh}
-            >
-              {t("groups.refresh")}
-            </Button>
-          }
-        >
-          {t("groups.lastRefreshed", {
-            time: format.clock(groups.dataUpdatedAt),
-          })}
-        </TableLastRefreshed>
-      )}
     </PairStack>
+  );
+}
+
+// ---- One row ---------------------------------------------------------------------------------------
+
+function Muted({ children }: { children: ReactNode }) {
+  return <span className="text-muted-foreground">{children}</span>;
+}
+
+function GroupRow({ item }: { item: GroupItem }) {
+  const { t } = useTranslation();
+  const namesText = useNamesText();
+  const name = inertBidi(item.name);
+  const linked = groupHasPage(item.name);
+  return (
+    <TableRow className="group/row">
+      <TableCell narrow="title" className="@min-[40rem]:min-w-48">
+        <span className="flex items-start gap-3">
+          <IconPlate name="group" className="mt-0.5" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            {linked ? (
+              <Link
+                to="/usermgmt/groups/$group"
+                params={{ group: item.name }}
+                aria-label={t("groups.open", { group: name })}
+                dir="auto"
+                className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast [overflow-wrap:anywhere] hover:text-link hover:decoration-current group-hover/row:text-link"
+              >
+                {name}
+              </Link>
+            ) : (
+              <span
+                dir="auto"
+                className="font-semibold [overflow-wrap:anywhere]"
+              >
+                {name}
+              </span>
+            )}
+            {item.comment === "" ? null : (
+              <span
+                dir="auto"
+                className="max-w-[22rem] text-sm text-muted-foreground [overflow-wrap:anywhere]"
+              >
+                {inertBidi(item.comment)}
+              </span>
+            )}
+          </span>
+        </span>
+      </TableCell>
+      <TableCell
+        label={t("groups.col.members")}
+        className="@min-[40rem]:min-w-44"
+      >
+        {item.members.length === 0 ? (
+          <Muted>{t("groups.nobodyYet")}</Muted>
+        ) : (
+          <span className="flex flex-col items-start gap-line">
+            <AvatarStack names={item.members} />
+            <span className="[overflow-wrap:anywhere]">
+              {namesText(item.members, 5)}
+            </span>
+          </span>
+        )}
+      </TableCell>
+      <TableCell
+        label={t("groups.col.opens")}
+        className="@min-[40rem]:min-w-40"
+      >
+        <OpensCell item={item} />
+      </TableCell>
+      <TableCell narrow="aside" className="text-end">
+        {linked ? <RowMenu name={item.name} /> : null}
+      </TableCell>
+    </TableRow>
+  );
+}
+
+/** "Photos (read and change), Music (read only)" for two; "4 shared folders" for more. */
+function OpensCell({ item }: { item: GroupItem }) {
+  const { t } = useTranslation();
+  const { opens } = item;
+  if (opens === "loading") {
+    return <Skeleton className="h-4 w-28" />;
+  }
+  if (opens === "unknown") {
+    return <Muted>{t("groups.notKnown")}</Muted>;
+  }
+  if (opens.length === 0) {
+    return (
+      <span className="font-medium text-warning-label">
+        {t("groups.opens.nothing")}
+      </span>
+    );
+  }
+  if (opens.length > 2) {
+    return <>{t("groups.opens.count", { count: opens.length })}</>;
+  }
+  const words = opens.map((o) =>
+    t(`groups.opens.${o.level}`, { folder: isolateName(o.name) }),
+  );
+  return (
+    <span className="[overflow-wrap:anywhere]">
+      {new Intl.ListFormat(undefined, { type: "unit" }).format(words)}
+    </span>
+  );
+}
+
+// ---- The row's menu ----------------------------------------------------------------------------------
+
+/**
+ * The row's menu (rethink 4.7): an always-visible plain button named for the group. Both items open
+ * the group's page, where the delete has its section and its dialog: the page checks first and says
+ * why when it cannot, so none of it is repeated here.
+ */
+function RowMenu({ name }: { name: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const open = () =>
+    void navigate({ to: "/usermgmt/groups/$group", params: { group: name } });
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="plain"
+            size="icon-sm"
+            aria-label={t("groups.menu.label", { group: inertBidi(name) })}
+          />
+        }
+      >
+        <Ellipsis aria-hidden="true" />
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuItem onClick={open}>
+          <Icon name="group" size={16} motion="none" />
+          {t("groups.menu.open")}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem onClick={open}>
+          <Trash2 aria-hidden="true" />
+          {t("groups.menu.delete")}
+        </MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

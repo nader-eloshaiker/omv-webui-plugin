@@ -194,6 +194,46 @@ export const SharedFolders: Story = {
   },
 };
 
+/**
+ * A person's access rows (redesign-users 3.3): each folder's name is a link to its page, given as an
+ * address (`href`) or as the router's link element (`render`).
+ */
+export const NamesAsLinks: Story = {
+  args: {
+    "aria-label": "What alex can open",
+    rowLabel: (name: string) => `What alex may do in ${name}`,
+    rows: [
+      {
+        id: "Documents",
+        name: "Documents",
+        href: "#/storage/shared-folders/Documents",
+        mark: { icon: "shared-folder" },
+        line: "Letters and papers",
+        value: "ro",
+        initialValue: "ro",
+      },
+      {
+        id: "Music",
+        name: "Music",
+        render: <a href="#/storage/shared-folders/Music" />,
+        mark: { icon: "shared-folder" },
+        line: "Read and change through family, and their own choice wins",
+        value: "rw",
+        initialValue: "rw",
+      },
+      {
+        id: "Photos",
+        name: "Photos",
+        href: "#/storage/shared-folders/Photos",
+        mark: { icon: "shared-folder" },
+        line: "Also gets Read and change through family",
+        value: "none",
+        initialValue: "none",
+      },
+    ],
+  },
+};
+
 /** Long names wrap and never cut short; markup in a name stays text. */
 export const LongNamesAndMarkup: Story = {
   args: {

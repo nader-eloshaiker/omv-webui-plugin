@@ -7,6 +7,7 @@
 // only (UI-11): every button only changes this page's state, shows a note or opens its dialog;
 // nothing is read or written (UI-4), and no password is ever pre-filled (UI-6).
 import {
+  AccessPicture,
   BreadcrumbItem,
   Breadcrumbs,
   Button,
@@ -38,6 +39,7 @@ import {
   panelClass,
   PeoplePicker,
   type PeoplePickerRow,
+  SwitchPicker,
   TypeToConfirmDialog,
 } from "@omv-webui/react-ui-components";
 import {
@@ -55,7 +57,6 @@ import { Cut, Line, Node } from "../forms/LineageStrip.tsx";
 import { ChoiceCards, SettingRow } from "../forms/parts.tsx";
 import "../shares/shares.css";
 import "../zfs/zfs-pages.css";
-import { AccessPicture } from "./AccessPicture.tsx";
 import "./people.css";
 import {
   accessRoutes,
@@ -82,7 +83,7 @@ import {
   SYSTEM_GROUP_WORDS,
   warnedSystemGroups,
 } from "./peopleData.ts";
-import { GroupSwitchRows } from "./peopleParts.tsx";
+import { ACCESS_WORDS } from "./peoplePictureWords.ts";
 
 type Note = (text: string) => void;
 type Role = "user" | "admin";
@@ -351,6 +352,7 @@ export function PersonLab({ state, onNote }: { state: string; onNote: Note }) {
                 sshPending: now.ssh !== saved.ssh,
               }}
               routes={accessRoutes(now, saved)}
+              words={ACCESS_WORDS}
             />
           </div>
         }
@@ -661,6 +663,15 @@ function CanOpen({
       id: folder.name,
       mark: { icon: "shared-folder" },
       name: folder.name,
+      // The folder's page (users 3.3); the lab says where it would go.
+      render: (
+        <button
+          type="button"
+          onClick={() => {
+            onNote(`Opens the shared folder ${folder.name}.`);
+          }}
+        />
+      ),
       line: (
         <>
           <span className="pp-row-line">{line}</span>
@@ -782,13 +793,26 @@ function Groups({
           A group is a set of people. Access given to a group applies to
           everyone in it. Groups give no other powers on the NAS.
         </p>
-        <GroupSwitchRows
-          label={`Groups ${name} is in`}
+        <SwitchPicker
+          aria-label={`Groups ${name} is in`}
+          switchLabel={(group) => `In ${group}`}
+          changedLabel="Changed"
           rows={GROUPS.map((g) => ({
+            id: g.name,
             name: g.name,
+            mark: { icon: "group" },
             line: groupOpensWords(g.name),
-            on: now.groups.includes(g.name),
-            saved: saved.groups.includes(g.name),
+            checked: now.groups.includes(g.name),
+            initialChecked: saved.groups.includes(g.name),
+            // The group's page; the lab says where it would go.
+            render: (
+              <button
+                type="button"
+                onClick={() => {
+                  onNote(`Opens the group ${g.name}.`);
+                }}
+              />
+            ),
           }))}
           onChange={(group, on) => {
             set({
@@ -796,9 +820,6 @@ function Groups({
                 ? [...now.groups, group]
                 : now.groups.filter((x) => x !== group),
             });
-          }}
-          onOpen={(group) => {
-            onNote(`Opens the group ${group}.`);
           }}
         />
       </div>

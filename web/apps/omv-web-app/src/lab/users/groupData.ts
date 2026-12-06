@@ -5,7 +5,7 @@
 // beside it: the people from UserMgmt.getUserList, the groups from UserMgmt.getGroupList, each
 // folder's stored access from ShareMgmt.getList, the drives from FileSystemMgmt.getList.
 
-import type { GroupPictureProps } from "./GroupPicture.tsx";
+import type { GroupPictureProps } from "@omv-webui/react-ui-components";
 
 export type Level = "rw" | "ro";
 export type Access = Level | "none";

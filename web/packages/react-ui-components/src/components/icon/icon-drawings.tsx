@@ -42,6 +42,7 @@ function circlePath(cx: number, cy: number, r: number): string {
 }
 
 const FOLDER = folderPath(2.5, 4.5, 19, 15);
+const FOLDER_FRONT = folderFrontPath(2.5, 4.5, 19, 15);
 const SHARED_FOLDER = folderPath(2.5, 4.5, 14.5, 15);
 const SHARED_FOLDER_FRONT = folderFrontPath(2.5, 4.5, 14.5, 15);
 
@@ -197,6 +198,17 @@ const OBJECTS = {
         <path data-part="plane" d={SHARED_FOLDER_FRONT} />
         <path d={SHARED_FOLDER} />
         <path data-part="ribbon" d="M17 11.5h5l-1.75 2.25L22 16h-5" />
+      </>
+    ),
+  },
+  // A person's private folder (rethink 5.3): the plain folder with a house roofline on its front.
+  "home-folder": {
+    kind: "object",
+    draw: () => (
+      <>
+        <path data-part="plane" d={FOLDER_FRONT} />
+        <path d={FOLDER} />
+        <path d="M8 14l4-3.4 4 3.4M9.6 12.7V17h4.8v-4.3" />
       </>
     ),
   },

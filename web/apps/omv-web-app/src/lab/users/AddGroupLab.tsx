@@ -12,8 +12,10 @@ import {
   FieldError,
   FieldHint,
   FieldLabel,
+  GroupPicture,
   PeoplePicker,
   type PeoplePickerRow,
+  SwitchPicker,
   useFormLayoutWide,
 } from "@omv-webui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
@@ -39,14 +41,13 @@ import {
   FOLDERS,
   groupPictureProps,
   GROUPS,
+  initials,
   levelWords,
   listWords,
   opened,
   PEOPLE,
 } from "./groupData.ts";
 import type { Note } from "./groupParts.tsx";
-import { SwitchRows } from "./groupParts.tsx";
-import { GroupPicture } from "./GroupPicture.tsx";
 
 type Phase = "edit" | "run" | "done";
 
@@ -359,18 +360,21 @@ export function AddGroupLab({
               {form.members.length} of {PEOPLE.length} people
             </span>
           </p>
-          <SwitchRows
-            label="Who is in it"
-            switchLabel={name ? `In ${name}` : "In the group"}
-            rowLabel={(person) => `${person} is in the new group`}
+          <SwitchPicker
+            aria-label="Who is in it"
+            switchLabel={() => (name ? `In ${name}` : "In the group")}
+            rowLabel={(person) =>
+              `${name ? `In ${name}` : "In the group"}: ${person}`
+            }
+            changedLabel="Changed"
             rows={PEOPLE.map((p) => ({
               id: p.name,
               name: p.name,
-              you: p.you,
+              mark: { initials: initials(p.name) },
+              nameNote: p.you ? "You" : undefined,
               line: p.line || undefined,
-              on: form.members.includes(p.name),
               // A form has no saved state: nothing is marked as changed.
-              initial: form.members.includes(p.name),
+              checked: form.members.includes(p.name),
             }))}
             onChange={(id, on) => {
               set({

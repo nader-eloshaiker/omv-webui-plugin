@@ -12,7 +12,7 @@ import {
 } from "./storybookStatic.ts";
 
 /**
- * The dashboard's, the form pattern's and the shared folders' pieces in
+ * The dashboard's, the form pattern's, the shared folders' and the users' pieces in
  * react-ui-components/src/components (the composed stories are in nas-map).
  */
 const FOLDERS = [
@@ -41,6 +41,10 @@ const FOLDERS = [
   "erase-picture",
   "reach-picture",
   "people-picker",
+  "access-picture",
+  "group-picture",
+  "homes-picture",
+  "switch-picker",
 ] as const;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

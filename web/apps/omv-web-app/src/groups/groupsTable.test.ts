@@ -5,13 +5,14 @@ import type {
 } from "@omv-webui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
-  foldersOfGroup,
-  groupListRows,
+  filterCounts,
+  folderOpensOfGroup,
+  groupItems,
+  groupsSummary,
+  matchesFilter,
+  matchesSearch,
   namesUpTo,
-  nextGroupSort,
   pageOfGroups,
-  searchGroups,
-  sortGroups,
 } from "./groupsTable.ts";
 
 const folder = (
@@ -34,61 +35,67 @@ const FOLDERS = [
 
 const GROUPS: UserGroup[] = [
   { name: "kids", members: ["sam", "robin"], comment: "" },
-  { name: "family", members: ["alex"], comment: "Everyone at home" },
+  { name: "family", members: ["alex", "robin"], comment: "Everyone at home" },
   { name: "group10", comment: "Tenth" },
   { name: "group9" },
 ];
 
-describe("the Groups list (8)", () => {
-  it("counts the folders that give the group Read and write or Read only, never Blocked or a person's entry", () => {
-    expect(foldersOfGroup("family", FOLDERS)).toBe(2);
-    expect(foldersOfGroup("kids", FOLDERS)).toBe(0);
+describe("the Groups list (5)", () => {
+  it("lists what the group's own entries open, by name, never Blocked or a person's entry", () => {
+    expect(folderOpensOfGroup("family", FOLDERS)).toEqual([
+      { name: "Media", level: "ro" },
+      { name: "Photos", level: "rw" },
+    ]);
+    expect(folderOpensOfGroup("kids", FOLDERS)).toEqual([]);
   });
 
-  it("joins the lists, members in natural order, the count unknown without the folders", () => {
-    const rows = groupListRows(GROUPS, undefined);
-    expect(rows[0]).toEqual({
+  it("joins the lists by name, members in natural order, or says why what each opens is not known", () => {
+    const rows = groupItems(GROUPS, FOLDERS);
+    expect(rows.map((r) => r.name)).toEqual([
+      "family",
+      "group9",
+      "group10",
+      "kids",
+    ]);
+    expect(rows[3]).toEqual({
       name: "kids",
       comment: "",
       members: ["robin", "sam"],
-      folders: null,
+      opens: [],
     });
-    expect(groupListRows(GROUPS, FOLDERS)[1]?.folders).toBe(2);
+    expect(groupItems(GROUPS, "unknown")[0]?.opens).toBe("unknown");
+    expect(groupItems(GROUPS, "loading")[0]?.opens).toBe("loading");
   });
 
   it("searches the name, the description and the members, ignoring case", () => {
-    const rows = groupListRows(GROUPS, FOLDERS);
-    expect(searchGroups(rows, "HOME").map((r) => r.name)).toEqual(["family"]);
-    expect(searchGroups(rows, "sam").map((r) => r.name)).toEqual(["kids"]);
-    expect(searchGroups(rows, "  ")).toHaveLength(4);
+    const rows = groupItems(GROUPS, FOLDERS);
+    const found = (q: string) =>
+      rows.filter((r) => matchesSearch(r, q)).map((r) => r.name);
+    expect(found("HOME")).toEqual(["family"]);
+    expect(found("sam")).toEqual(["kids"]);
+    expect(found("  ")).toHaveLength(4);
   });
 
-  it("sorts in natural order, and by the counts with the name as the tie-break", () => {
-    const rows = groupListRows(GROUPS, FOLDERS);
-    expect(
-      sortGroups(rows, { field: "name", direction: "asc" }).map((r) => r.name),
-    ).toEqual(["family", "group9", "group10", "kids"]);
-    expect(
-      sortGroups(rows, { field: "members", direction: "desc" }).map(
-        (r) => r.name,
-      ),
-    ).toEqual(["kids", "family", "group9", "group10"]);
-    expect(
-      sortGroups(groupListRows(GROUPS, undefined), {
-        field: "folders",
-        direction: "desc",
-      }).map((r) => r.name),
-    ).toEqual(["family", "group9", "group10", "kids"]);
+  it("filters the groups that open nothing and those with nobody in them", () => {
+    const rows = groupItems(GROUPS, FOLDERS);
+    const by = (f: Parameters<typeof matchesFilter>[1]) =>
+      rows.filter((r) => matchesFilter(r, f)).map((r) => r.name);
+    expect(by("opensNothing")).toEqual(["group9", "group10", "kids"]);
+    expect(by("nobody")).toEqual(["group9", "group10"]);
+    expect(filterCounts(rows)).toEqual({ all: 4, opensNothing: 3, nobody: 2 });
+    // Not known is not "opens nothing".
+    expect(filterCounts(groupItems(GROUPS, "unknown")).opensNothing).toBe(0);
   });
 
-  it("reverses the sorted column, and starts a new one ascending", () => {
-    expect(nextGroupSort({ field: "name", direction: "asc" }, "name")).toEqual({
-      field: "name",
-      direction: "desc",
+  it("sums up the groups, the different people in them, and those that open nothing", () => {
+    expect(groupsSummary(groupItems(GROUPS, FOLDERS))).toEqual({
+      count: 4,
+      people: 3,
+      opensNothing: 3,
     });
     expect(
-      nextGroupSort({ field: "name", direction: "desc" }, "folders"),
-    ).toEqual({ field: "folders", direction: "asc" });
+      groupsSummary(groupItems(GROUPS, "loading")).opensNothing,
+    ).toBeNull();
   });
 
   it("pages, clamping to the last page that exists", () => {

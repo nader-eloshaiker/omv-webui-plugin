@@ -6000,42 +6000,77 @@
       "ssh": "SSH lets someone sign in to the NAS's command line from another computer, type commands and copy files. Most people never need it.",
       "systemGroup": "System groups are made by the NAS and the programs on it. Some of them give a person power over the NAS itself."
     },
-    "control": {
-      "title": "Who can control this NAS",
-      "admins": "Administrators: {{list}}, and the built-in admin account.",
-      "adminOnly": "Only the built-in admin account is an administrator.",
-      "ssh": "May sign in over SSH: {{list}}.",
-      "sshNobody": "Nobody may sign in over SSH.",
-      "systemGroups": "In system groups that give control of the NAS: <name></name> ({{groups}})."
+    "what": "What is a person?",
+    "readAt": "Read at {{time}}",
+    "refresh": "Refresh",
+    "refreshing": "Refreshing…",
+    "summary": {
+      "reading": "Reading the people on this NAS…",
+      "count_one": "1 person.",
+      "count_other": "{{count}} people.",
+      "admins_one": "1 is an administrator",
+      "admins_other": "{{count}} are administrators",
+      "adminsNone": "Only the built-in admin account is an administrator",
+      "powers": "{{admins}}, and {{count}} may sign in over SSH.",
+      "powersNoSsh": "{{admins}}. Nobody may sign in over SSH.",
+      "control_one": "<name></name> has control over the NAS through the system group {{groups}}.",
+      "control_other": "<name></name> has control over the NAS through the system groups {{groups}}.",
+      "nothing_one": "1 person cannot open any shared folder yet: <filter>Cannot open anything</filter>.",
+      "nothing_other": "{{count}} people cannot open any shared folder yet: <filter>Cannot open anything</filter>."
+    },
+    "toolbar": "Find people",
+    "searchPlaceholder": "Search people",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "admins": "Administrators",
+      "ssh": "SSH",
+      "nothing": "Cannot open anything",
+      "system": "In system groups"
+    },
+    "technical": "Technical columns",
+    "tableLabel": "People",
+    "pages": "Pages of people",
+    "group": {
+      "admins": "Administrators",
+      "adminsLine": "They can change every setting on this NAS. So can the built-in admin account.",
+      "people": "People"
+    },
+    "systemGroupLine": "System group <group></group>: {{words}}",
+    "canOpenNothing": "Nothing yet",
+    "foldersFailed": "Could not read the shared folders, so what each person can open is not known.",
+    "menu": {
+      "label": "Actions for {{name}}",
+      "open": "Open",
+      "password": "Set a new password…",
+      "delete": "Delete…"
+    },
+    "nobody": {
+      "title": "Nobody uses this NAS yet apart from the built-in admin account.",
+      "body": "Add the people who will open its shared folders."
     },
     "search": "Search people",
     "show": {
-      "label": "Show",
-      "all": "Everyone",
-      "admins": "Administrators",
-      "ssh": "May sign in over SSH",
-      "systemGroups": "In system groups"
+      "label": "Show"
     },
     "add": "Add a person",
     "open": "Open {{name}}",
-    "you": "(you)",
+    "you": "You",
     "col": {
-      "name": "Name",
-      "description": "Description",
-      "email": "Email address",
+      "person": "Person",
       "groups": "Groups",
-      "admin": "Administrator",
-      "ssh": "SSH"
+      "canOpen": "Can open",
+      "ssh": "SSH",
+      "email": "Email address",
+      "actions": "Actions"
     },
     "yes": "Yes",
     "no": "No",
-    "sshAllowed": "Allowed",
     "more": "and {{count}} more",
     "notKnown": "Not known",
     "loading": "Loading people…",
     "loadFailed": "Could not read the people on this NAS.",
     "groupsFailed": "Could not read the groups.",
-    "empty": "There is nobody on this NAS yet apart from the built-in admin account. Add the people who will use its shared folders.",
     "filtered": "No people match \"{{search}}\".",
     "filteredShow": "Nobody matches this filter.",
     "clearSearch": "Clear the search",
@@ -6448,27 +6483,66 @@
   },
   "groups": {
     "title": "Groups",
-    "intro": "Give a group access to a shared folder, and everyone in it gets that access. Groups give no other powers on the NAS.",
+    "what": "What is a group?",
+    "noPowers": "Groups give no other powers on the NAS.",
+    "readAt": "Read at {{time}}",
+    "refreshing": "Refreshing…",
+    "summary": {
+      "reading": "Reading the groups…",
+      "count_one": "1 group",
+      "count_other": "{{count}} groups",
+      "people_one": "1 person",
+      "people_other": "{{count}} people",
+      "members_one": ", with {{people}} in it.",
+      "members_other": ", with {{people}} in them.",
+      "nobodyIn_one": ", with nobody in it yet.",
+      "nobodyIn_other": ", with nobody in them yet.",
+      "opensNothing_one": "{{count}} group opens no shared folder yet.",
+      "opensNothing_other": "{{count}} groups open no shared folder yet."
+    },
+    "toolbar": "Find groups",
+    "searchPlaceholder": "Search groups",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "opensNothing": "Opens nothing",
+      "nobody": "Nobody in it"
+    },
+    "filteredShow": "No group matches this filter.",
+    "showAll": "Show all groups",
+    "nobodyYet": "Nobody yet",
+    "opens": {
+      "rw": "{{folder}} (read and change)",
+      "ro": "{{folder}} (read only)",
+      "count_one": "{{count}} shared folder",
+      "count_other": "{{count}} shared folders",
+      "nothing": "Nothing yet"
+    },
+    "menu": {
+      "label": "Actions for group {{group}}",
+      "open": "Open",
+      "delete": "Delete…"
+    },
+    "noGroup": {
+      "title": "There are no groups yet.",
+      "body": "A group is a set of people; give it access to a shared folder, and everyone in it gets that access."
+    },
     "search": "Search groups",
     "add": "Add a group",
     "open": "Open group {{group}}",
     "col": {
-      "name": "Name",
-      "description": "Description",
+      "group": "Group",
       "members": "Members",
-      "folders": "Shared folders"
+      "opens": "Opens",
+      "actions": "Actions"
     },
-    "members_one": "{{count}} member: {{list}}",
-    "members_other": "{{count}} members: {{list}}",
     "membersCount_one": "{{count}} member",
     "membersCount_other": "{{count}} members",
     "nobody": "Nobody",
-    "none": "None",
     "footer": "System groups, which the NAS and its programs make, are not listed. Importing many groups at once is in the classic interface.",
     "classicLink": "Groups in the classic interface",
     "loading": "Loading groups…",
     "loadFailed": "Could not read the groups.",
-    "empty": "There are no groups yet. A group is a set of people; give it access to a shared folder, and everyone in it gets that access.",
     "filtered": "No groups match \"{{search}}\".",
     "savedNote": "Saved. The NAS also lists Windows and Mac sharing as not applied: applying it restarts sharing so connected computers see the change.",
     "tableLabel": "Groups",
@@ -6476,9 +6550,7 @@
     "clearSearch": "Clear the search",
     "notKnown": "Not known",
     "refresh": "Refresh",
-    "lastRefreshed": "Read at {{time}}",
-    "membersFailed": "Could not read the people on this NAS, so members are shown by count only.",
-    "foldersFailed": "Could not read the shared folders, so how many each group can open is not known.",
+    "foldersFailed": "Could not read the shared folders, so what each group opens is not known.",
     "addNameNoPage": "This group's page cannot open here, because its name is also the address of “Add a group”. Open it in the classic interface's list of groups."
   },
   "group": {

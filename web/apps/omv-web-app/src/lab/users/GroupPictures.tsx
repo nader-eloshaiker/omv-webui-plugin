@@ -2,7 +2,14 @@
 // Prototype: the group picture (redesign-users 1.2) and the home folders picture (1.3) in each of their
 // cases, each on the plate it stands on in its page, as the shares pictures screen shows the reach
 // picture. Development only (UI-11).
-import { Page, PageHeader, panelClass } from "@omv-webui/react-ui-components";
+import {
+  GroupPicture,
+  HomesPicture,
+  Page,
+  PageHeader,
+  panelClass,
+  type GroupPictureProps,
+} from "@omv-webui/react-ui-components";
 import type { ReactNode } from "react";
 import {
   GROUPS,
@@ -10,8 +17,6 @@ import {
   groupPictureProps,
   type LabGroup,
 } from "./groupData.ts";
-import { GroupPicture, type GroupPictureProps } from "./GroupPicture.tsx";
-import { HomesPicture } from "./HomesPicture.tsx";
 
 const FAMILY = GROUPS.find((g) => g.name === "family") as LabGroup;
 const KIDS = GROUPS.find((g) => g.name === "kids") as LabGroup;

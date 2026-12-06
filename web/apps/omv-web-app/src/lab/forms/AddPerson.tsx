@@ -6,6 +6,7 @@
 // rail draws the access picture as the choices are made. Pressing Add runs a simulated job: the lab
 // never writes (UI-4), and the password never leaves this component's memory.
 import {
+  AccessPicture,
   Button,
   CopyButton,
   ExternalLink,
@@ -16,13 +17,14 @@ import {
   FieldLabel,
   IconButton,
   PeoplePicker,
+  SwitchPicker,
   useFormLayoutWide,
   type PeoplePickerRow,
 } from "@omv-webui/react-ui-components";
 import { ShieldUser } from "lucide-react";
 import type { CSSProperties, RefObject } from "react";
 import { useId, useRef, useState } from "react";
-import { AccessPicture } from "../users/AccessPicture.tsx";
+import "../users/people.css";
 import {
   addDone,
   addNameProblem,
@@ -40,7 +42,7 @@ import {
   initials,
   LEVEL_TITLE,
 } from "../users/peopleData.ts";
-import { GroupSwitchRows } from "../users/peopleParts.tsx";
+import { ACCESS_WORDS } from "../users/peoplePictureWords.ts";
 import { FormIcon } from "./FormIcon.tsx";
 import type { Access, PersonForm, Role } from "./model.ts";
 import {
@@ -327,12 +329,16 @@ export function AddPerson({
 
       <FormSection question="What can they open?">
         <p className="lf-sub">Groups</p>
-        <GroupSwitchRows
-          label="Groups"
+        <SwitchPicker
+          aria-label="Groups"
+          switchLabel={(group) => `In ${group}`}
+          changedLabel="Changed"
           rows={GROUPS.map((group) => ({
+            id: group.name,
             name: group.name,
+            mark: { icon: "group" },
             line: groupOpensWords(group.name),
-            on: form.groups.includes(group.name),
+            checked: form.groups.includes(group.name),
           }))}
           onChange={(group, on) => {
             set({
@@ -434,6 +440,7 @@ export function AddPerson({
         state: name ? "present" : "new",
       }}
       routes={accessRoutes({ own: form.own, groups: form.groups })}
+      words={ACCESS_WORDS}
     />
   );
 

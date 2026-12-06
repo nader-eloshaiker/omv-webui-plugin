@@ -16,6 +16,8 @@ import {
   DisclosureTrigger,
   ExternalLink,
   HelpDisclosure,
+  HomesPicture,
+  Icon,
   Page,
   PageHeader,
   PageSection,
@@ -33,7 +35,6 @@ import "../zfs/zfs-pages.css";
 import { countPeople, DATA_DRIVE, type LabDrive, PEOPLE } from "./groupData.ts";
 import { ActRow, type Note, PendingMark, ReadAt } from "./groupParts.tsx";
 import { CANNOT_HOLD, driveOf, HOME_DRIVES, HOMES } from "./homeData.ts";
-import { HomeFolderGlyph, HomesPicture } from "./HomesPicture.tsx";
 
 type Mode = "off" | "on" | "broken" | "none";
 
@@ -62,7 +63,7 @@ export function HomeLab({ state, onNote }: { state: string; onNote: Note }) {
         title={
           <div className="lzp-title">
             <span className="lzp-plate" aria-hidden="true">
-              <HomeFolderGlyph size={24} />
+              <Icon name="home-folder" size={24} motion="none" />
             </span>
             <h1 className="text-title text-foreground">Home folders</h1>
           </div>
@@ -225,7 +226,7 @@ export function HomeLab({ state, onNote }: { state: string; onNote: Note }) {
                   }
                 }}
               >
-                <HomeFolderGlyph size={16} />
+                <Icon name="home-folder" size={16} motion="none" />
                 {chosen
                   ? `Turn on home folders in ${chosen}…`
                   : "Turn on home folders…"}
@@ -249,7 +250,7 @@ export function HomeLab({ state, onNote }: { state: string; onNote: Note }) {
                   onNote("Opens Add a shared folder.");
                 }}
               >
-                <HomeFolderGlyph size={16} />
+                <Icon name="home-folder" size={16} motion="none" />
                 Add a shared folder for home folders
               </Button>
             </div>
@@ -268,7 +269,7 @@ export function HomeLab({ state, onNote }: { state: string; onNote: Note }) {
             </p>
             <div className="lzs-gone-rows">
               <ActRow
-                icon={<HomeFolderGlyph size={20} />}
+                icon={<Icon name="home-folder" size={20} motion="none" />}
                 title="Turn off home folders"
                 line={`To stop using home folders, turn them off. Their folders and files stay in ${HOMES}.`}
                 button="Turn off…"

@@ -23,6 +23,7 @@ import {
   FieldControl,
   FieldHint,
   FieldLabel,
+  GroupPicture,
   Icon,
   Page,
   PageHeader,
@@ -30,6 +31,7 @@ import {
   panelClass,
   PeoplePicker,
   type PeoplePickerRow,
+  SwitchPicker,
 } from "@omv-webui/react-ui-components";
 import { CircleAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
@@ -42,6 +44,7 @@ import {
   FOLDERS,
   groupPictureProps,
   GROUPS,
+  initials,
   type LabGroup,
   lastAccess,
   LevelWord,
@@ -52,14 +55,7 @@ import {
   ownLine,
   PEOPLE,
 } from "./groupData.ts";
-import {
-  ActRow,
-  type Note,
-  PendingMark,
-  ReadAt,
-  SwitchRows,
-} from "./groupParts.tsx";
-import { GroupPicture } from "./GroupPicture.tsx";
+import { ActRow, type Note, PendingMark, ReadAt } from "./groupParts.tsx";
 
 interface Settings {
   members: readonly string[];
@@ -250,17 +246,19 @@ export function GroupLab({ state, onNote }: { state: string; onNote: Note }) {
                 {now.members.length} of {PEOPLE.length} people are in {name}
               </span>
             </p>
-            <SwitchRows
-              label={`Who is in ${name}`}
-              switchLabel={`In ${name}`}
-              rowLabel={(person) => `${person} is in ${name}`}
+            <SwitchPicker
+              aria-label={`Who is in ${name}`}
+              switchLabel={() => `In ${name}`}
+              rowLabel={(person) => `In ${name}: ${person}`}
+              changedLabel="Changed"
               rows={PEOPLE.map((p) => ({
                 id: p.name,
                 name: p.name,
-                you: p.you,
+                mark: { initials: initials(p.name) },
+                nameNote: p.you ? "You" : undefined,
                 line: p.line || undefined,
-                on: now.members.includes(p.name),
-                initial: saved.members.includes(p.name),
+                checked: now.members.includes(p.name),
+                initialChecked: saved.members.includes(p.name),
               }))}
               onChange={(id, on) => {
                 set({

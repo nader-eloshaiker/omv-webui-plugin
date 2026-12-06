@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // People, groups and home folders on the test VM (phase 5 users design 1 to 12). Read-only first: the
-// Users list with who can control the NAS, the signed-in administrator's own page (no delete, the
+// Users list, the signed-in administrator's own page (no delete, the
 // administrator box locked), the Groups list and the home folders page, nothing saved.
 //
 // Then one journey with documentation names made and removed by this test only: "Add a group" makes
@@ -157,7 +157,7 @@ const named = (before: string, name: string, after = "") =>
   new RegExp(`^${before}\\u2068?${name}\\u2069?${after}$`);
 
 test.describe("users and groups on the VM", () => {
-  test("lists the people and who can control the NAS, and opens the reader's own page, writing nothing", async ({
+  test("lists the people, and opens the reader's own page, writing nothing", async ({
     page,
     vm,
   }) => {
@@ -168,7 +168,7 @@ test.describe("users and groups on the VM", () => {
       page.getByRole("heading", { level: 1, name: copy.users.title }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.users.control.title }),
+      page.getByRole("table", { name: copy.users.tableLabel }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(copy.users.footer.admin)).toBeVisible();
     // The built-in admin account is never listed (P17).
@@ -242,7 +242,7 @@ test.describe("users and groups on the VM", () => {
     await signIn(page, vm.admin);
     await page.goto("/ui/usermgmt/users");
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.users.control.title }),
+      page.getByRole("table", { name: copy.users.tableLabel }),
     ).toBeVisible({ timeout: 30_000 });
     await expect
       .poll(() => seen.replies.has("System.getInformation"))
@@ -396,7 +396,7 @@ test.describe("users and groups on the VM", () => {
     // Nothing is left pending, and nobody of the test's names is listed.
     await page.goto("/ui/usermgmt/users");
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.users.control.title }),
+      page.getByRole("table", { name: copy.users.tableLabel }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(
       page.getByRole("region", { name: copy.pending.label }),
