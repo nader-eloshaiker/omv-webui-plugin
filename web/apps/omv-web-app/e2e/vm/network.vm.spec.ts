@@ -259,7 +259,7 @@ async function setUpPort(page: Page, port: string) {
   // Another interface than this page's: Not affected (VM fact 22 #2).
   await expect(page.getByText("This page keeps working.")).toBeVisible();
   await page
-    .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+    .getByRole("button", { name: copy.common.save, exact: true })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
@@ -608,7 +608,7 @@ async function restore(page: Page, was: Before): Promise<string[]> {
       .getByRole("textbox", { name: copy.netGeneral.name, exact: true })
       .fill(was.hostname);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await applyPending(page);
   });
@@ -712,7 +712,7 @@ test.describe.serial("network on the VM", () => {
       .getByRole("textbox", { name: new RegExp(`^${copy.ifaceForm.mtu.size}`) })
       .fill(MTU);
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
       page.getByText(sentence(copy.ifaceForm.saved)).first(),
@@ -737,7 +737,7 @@ test.describe.serial("network on the VM", () => {
       .click();
     await expect(page.getByText("This page keeps working.")).toBeVisible();
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
       page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
@@ -806,14 +806,10 @@ test.describe.serial("network on the VM", () => {
     await page.getByRole("combobox", { name: "Main port" }).click();
     await page.getByRole("option", { name: new RegExp(`^${PORT}$`) }).click();
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
-      page
-        .getByText(
-          "The bond is saved. It takes effect when you apply the changes.",
-        )
-        .first(),
+      page.getByText("Saved. Apply the changes to use them.").first(),
     ).toBeVisible(SLOW);
     expect(seen.calls).toContain("Network.setBondIface");
     await applyPending(page);
@@ -863,7 +859,7 @@ test.describe.serial("network on the VM", () => {
     const label = ((await undo.textContent()) ?? "").trim();
     await undo.click();
     const dialog = page.getByRole("alertdialog", { name: `${label}?` });
-    await expect(dialog).toContainText(/The NAS also queued a job to switch/);
+    await expect(dialog).toContainText(/A queued job still turns/);
     const applies = seen.applies.length;
     await dialog.getByRole("button", { name: label }).click();
     // The queued jobs and the network are applied at once, forced (10.4).
@@ -1026,14 +1022,10 @@ test.describe.serial("network on the VM", () => {
     await expect(name).not.toHaveValue("", SLOW);
     await name.fill(TEST_NAME);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
-      page
-        .getByText(
-          "The new name is saved. It takes effect when you apply the changes.",
-        )
-        .first(),
+      page.getByText("Saved. Apply the changes to use them.").first(),
     ).toBeVisible(SLOW);
     await applyPending(page);
     await expect(page.getByRole("banner")).toContainText(TEST_NAME, SLOW);
@@ -1042,7 +1034,7 @@ test.describe.serial("network on the VM", () => {
     await expect(name).toHaveValue(TEST_NAME, SLOW);
     await name.fill(was.hostname);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await applyPending(page);
     await expect(page.getByRole("banner")).not.toContainText(TEST_NAME, SLOW);

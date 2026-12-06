@@ -97,7 +97,7 @@ describe("stored passwords (12.3, P9)", () => {
     await user.click(save);
     expect(
       await screen.findByText(
-        "The proxy settings are saved. They take effect when you apply the changes.",
+        "Saved. Apply the changes to use them.",
         {},
         LONG,
       ),
@@ -148,7 +148,7 @@ describe("stored passwords (12.3, P9)", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
-        "The proxy settings were changed since you opened them. They are shown as they are now; make your changes again.",
+        "The proxy settings changed since you opened them. Make your changes again.",
         {},
         LONG,
       ),
@@ -199,11 +199,7 @@ describe("no proxy yet", () => {
     await user.clear(port);
     await user.type(port, "2121");
     await user.click(screen.getByRole("button", { name: "Save" }));
-    await screen.findByText(
-      "The proxy settings are saved. They take effect when you apply the changes.",
-      {},
-      LONG,
-    );
+    await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     expect(setProxyParams()).toEqual([
       expect.objectContaining({
         ftpenable: true,
@@ -249,7 +245,7 @@ describe("states (12.4) and safety", () => {
   it("a failed read says so with the server's message and Try again", async () => {
     await proxyPage("networkReadFailsProxy");
     expect(
-      await screen.findByText("Could not read the proxy settings.", {}, LONG),
+      await screen.findByText("Cannot read the proxy settings.", {}, LONG),
     ).toBeInTheDocument();
     expect(
       screen.getByText(

@@ -79,7 +79,7 @@ export const UNDO_REMOVAL_APPLY = {
 
 export type Preflight =
   | { ok: true }
-  /** `netChange.preflight` with {{modules}}, "Apply them now" and "Undo them". */
+  /** `netChange.preflight` with {{modules}}, "Apply them" and "Undo them". */
   | { ok: false; code: "netChange.preflight"; modules: readonly string[] };
 
 /** The flow continues only when nothing is pending, so the change is applied and undone on its own. */
@@ -286,7 +286,7 @@ export function expectationFor(impact: Impact): Expectation {
 export const blinkWaitSeconds = (seconds: number): number => seconds + 10;
 
 export type WatchOutcome =
-  /** "Connected again. This page reaches the NAS at {{address}} through {{iface}}." (after reading the interfaces again) */
+  /** "Connected again through {{iface}} at {{address}}." (after reading the interfaces again) */
   | { kind: "connectedAgain" }
   /** "The NAS kept the address {{address}}." */
   | { kind: "keptAddress" }

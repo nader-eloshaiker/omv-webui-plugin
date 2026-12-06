@@ -25,7 +25,7 @@ describe("NetworkConnectionLine", () => {
         network: null,
         under: [],
       },
-      "This page reaches the NAS at 192.0.2.10 through enp2s0.",
+      "This page uses enp2s0 at 192.0.2.10.",
     ],
     [
       "probable",
@@ -36,27 +36,27 @@ describe("NetworkConnectionLine", () => {
         iface: "enp2s0",
         under: [],
       },
-      "This page reaches the NAS by its name, nas, most likely through enp2s0.",
+      "This page uses nas, probably through enp2s0.",
     ],
     [
       "nameOnly",
       { kind: "nameOnly", host: "nas.local", nameForm: "local" },
-      "This page reaches the NAS by its name, nas.local. It cannot tell through which interface.",
+      "This page uses the name nas.local. The interface is unknown.",
     ],
     [
       "unknownAddress",
       { kind: "unknownAddress", host: "203.0.113.9", family: 4 },
-      "This page reaches the NAS at 203.0.113.9. No interface of the NAS reports that address, so this page cannot tell which one it uses. A router or a VPN may be passing it on.",
+      "This page uses 203.0.113.9, but no interface has that address. A router or a VPN passes it on.",
     ],
     [
       "otherName",
       { kind: "otherName", host: "files.example.org" },
-      "This page reaches the NAS as files.example.org. It cannot tell through which interface.",
+      "This page uses files.example.org. The interface is unknown.",
     ],
     [
       "tunnel",
       { kind: "tunnel", host: "localhost", families: [4, 6] },
-      "This page reaches the NAS through a tunnel or on the NAS itself. It cannot tell which interface the tunnel uses.",
+      "This page uses a tunnel, or runs on the NAS. The interface is unknown.",
     ],
     [
       "unmanaged",
@@ -69,18 +69,14 @@ describe("NetworkConnectionLine", () => {
         network: null,
         virtual: true,
       },
-      "This page reaches the NAS at 203.0.113.5 through wg0, which the network settings here do not manage.",
+      "This page uses wg0 at 203.0.113.5, which has no settings here.",
     ],
     [
       "readFailed",
       { kind: "readFailed", host: "nas" },
-      "This page could not read the NAS's interfaces, so it cannot tell which one it uses.",
+      "Cannot read the interfaces, so the one this page uses is unknown.",
     ],
-    [
-      "loading",
-      { kind: "loading" },
-      "Working out which interface this page uses…",
-    ],
+    ["loading", { kind: "loading" }, "Finding the interface this page uses…"],
   ])("%s", (_kind, connection, words) => {
     render(<NetworkConnectionLine connection={connection} />);
     expect(screen.getByRole("status")).toHaveTextContent(words);
@@ -112,7 +108,7 @@ describe("NetworkImpactLine and the Save button it describes", () => {
     [
       "brief",
       { class: "brief", findings: [{ class: "brief" }] },
-      "This page may stop responding for a few seconds while the network restarts, then carries on.",
+      "This page stops for a few seconds while the network restarts.",
       "Save",
     ],
     [
@@ -129,7 +125,7 @@ describe("NetworkImpactLine and the Save button it describes", () => {
           },
         ],
       },
-      "This page stops working at 192.0.2.10. The NAS will be at 192.0.2.20.This page stops working at 192.0.2.10. Open the NAS at its new address afterwards: http://192.0.2.20/ui/",
+      "This page stops at 192.0.2.10. The NAS moves to 192.0.2.20.This page stops at 192.0.2.10. Then open the NAS at http://192.0.2.20/ui/",
       "Review the change…",
     ],
     [
@@ -140,7 +136,7 @@ describe("NetworkImpactLine and the Save button it describes", () => {
           { class: "mayCut", effect: "netChange.effect.mtu", size: 9000 },
         ],
       },
-      "If this setting is wrong, this page loses the NAS, and you need another way in to put it right.If any device on this network does not take packets of 9000 bytes, this page and other computers may lose the NAS.",
+      "A wrong setting cuts this page off from the NAS.If anything on this network refuses packets of 9000 bytes, computers lose the NAS.",
       "Review the change…",
     ],
   ];
@@ -184,13 +180,11 @@ describe("NetworkImpactLine and the Save button it describes", () => {
       <NetworkImpactLine
         impact={impact}
         location={location}
-        refusal="These rules would block this page for every computer, this one too."
+        refusal="These rules block this page for every computer."
       />,
     );
     expect(
-      screen.getByText(
-        "These rules would block this page for every computer, this one too.",
-      ),
+      screen.getByText("These rules block this page for every computer."),
     ).toBeVisible();
   });
 });

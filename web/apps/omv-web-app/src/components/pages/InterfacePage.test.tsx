@@ -37,7 +37,7 @@ describe("14.2: the route", () => {
       await screen.findByText("This NAS has no interface by that name."),
     ).toBeVisible();
     expect(
-      screen.getByRole("link", { name: "Back to the network interfaces" }),
+      screen.getByRole("link", { name: "Back to network interfaces" }),
     ).toHaveAttribute("href", "/ui/network/interfaces");
     // The shell's combined read lists every interface in the background for the live samples
     // (live/useLive.ts); it names none. The page itself makes no network call.
@@ -71,9 +71,7 @@ describe("4.2: this page's port", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: /Network port/u }),
     ).toHaveTextContent("enp2s0Network port");
-    expect(
-      screen.getByText(/^This page reaches the NAS through this interface/u),
-    ).toBeVisible();
+    expect(screen.getByText(/^This page uses this interface/u)).toBeVisible();
     const now = await region("Now");
     await within(now).findByText("Working");
     expect(now).toHaveTextContent("Connected at 1 Gbit/s");
@@ -94,7 +92,7 @@ describe("4.2: this page's port", () => {
     ).toBeVisible();
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
-      "This page reaches the NAS through enp2s0. Removing its settings would cut it off. Connect this computer through another interface first, then change enp2s0 from there.",
+      "This page uses enp2s0. Removing its settings cuts this page off. Connect through another interface first, then change enp2s0.",
     );
     expect(within(remove).queryByRole("button")).toBeNull();
     expect(
@@ -130,7 +128,7 @@ describe("4.2 item 5: not set up here", () => {
     const { user } = await page("networkTwo", "enp3s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This port has no settings here, so it gets no address and the NAS cannot be reached through it.",
+      "This port has no settings, so it has no address.",
     );
     expect(
       screen.queryByRole("region", { name: "Remove its settings" }),
@@ -149,7 +147,7 @@ describe("4.2 item 5: not set up here", () => {
     await page("networkUnmanaged", "enp2s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This page reaches the NAS through this port, which has no settings here. Its address is set outside these settings, and network changes made here leave it as it is.",
+      "This page uses this port, which is set up elsewhere. Changes here leave it as it is.",
     );
     expect(
       within(settings).getByRole("button", { name: "Set up this port…" }),
@@ -171,10 +169,10 @@ describe("4.2: layers", () => {
     const settings = await region("Settings");
     expect(settings).toHaveTextContent("ModeKeep working if a port fails");
     expect(settings).toHaveTextContent("Main portenp3s0");
-    expect(settings).toHaveTextContent("Checks each port's link every 100 ms");
+    expect(settings).toHaveTextContent("Checks links every 100 ms");
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
-      "This page reaches the NAS through bond0.10, which runs on bond0.",
+      "This page uses bond0.10, which runs on bond0.",
     );
     expect(within(remove).queryByRole("button")).toBeNull();
   });
@@ -183,7 +181,7 @@ describe("4.2: layers", () => {
     await page("networkLayers", "enp3s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This port is part of bond0. Its settings are the bond's.",
+      "This port is part of bond0 and uses its settings.",
     );
     expect(
       screen.queryByRole("region", { name: "Remove its settings" }),
@@ -193,7 +191,7 @@ describe("4.2: layers", () => {
   it("says a bridge's interface has no settings of its own", async () => {
     await page("networkLayers", "enp4s0");
     expect(await region("Settings")).toHaveTextContent(
-      "This interface is part of br0. Its settings are the bridge's.",
+      "This interface is part of br0 and uses its settings.",
     );
   });
 
@@ -238,10 +236,10 @@ describe("10.2: removing an interface's settings", () => {
       "Remove the settings of br0?",
     );
     expect(dialog).toHaveTextContent(
-      "After the changes are applied, br0 has no address, and the NAS cannot be reached through it. It uses 192.0.2.140/24 now.",
+      "After you apply the changes, br0 has no address. It uses 192.0.2.140/24 now.",
     );
     expect(dialog).toHaveTextContent(
-      "Its interfaces enp4s0 are freed and have no settings. Virtual machines and containers that use it lose their network.",
+      "Its interfaces enp4s0 become free. Virtual machines and containers on it lose their network.",
     );
     await waitFor(() =>
       expect(
@@ -254,11 +252,11 @@ describe("10.2: removing an interface's settings", () => {
     expect(
       (
         await screen.findAllByText(
-          /are removed\. This takes effect when you apply the changes\./u,
+          /are removed\. Apply the changes to use them\./u,
         )
       )[0],
     ).toHaveTextContent(
-      "The settings of br0 are removed. This takes effect when you apply the changes.",
+      "The settings of br0 are removed. Apply the changes to use them.",
     );
     const sent = seenCalls.find((c) => c.call === "Network.deleteInterface");
     expect(sent?.params).toEqual({ uuid: NETWORK_IFACES.br0 });
@@ -277,7 +275,7 @@ describe("10.2: removing an interface's settings", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "Its fixed address 203.0.113.10 is free for other devices.",
+      "Its fixed address 203.0.113.10 becomes free.",
     );
     expect(dialog).not.toHaveTextContent(/It uses/u);
     await user.click(
@@ -285,7 +283,7 @@ describe("10.2: removing an interface's settings", () => {
     );
     expect(
       await screen.findByText(
-        "This port has no settings here, so it gets no address and the NAS cannot be reached through it.",
+        "This port has no settings, so it has no address.",
       ),
     ).toBeVisible();
     await waitFor(() =>
@@ -326,8 +324,8 @@ describe("4.3: states", () => {
   it("when the settings cannot be read: the message, and Change and Remove unavailable", async () => {
     await page("networkReadFailsList", "enp2s0");
     expect(
-      await screen.findByText(/Could not read the settings of/u),
-    ).toHaveTextContent("Could not read the settings of enp2s0.");
+      await screen.findByText(/Cannot read the settings of/u),
+    ).toHaveTextContent("Cannot read the settings of enp2s0.");
     expect(
       screen.getByRole("button", { name: "Change settings" }),
     ).toHaveAttribute("aria-disabled", "true");
@@ -342,9 +340,9 @@ describe("4.3: states", () => {
 
   it("when what it does now cannot be read: the message in Now, and Settings still shown", async () => {
     await page("networkReadFailsInterface", "enp2s0");
-    expect(await screen.findByText(/Could not read what/u)).toHaveTextContent(
-      "Could not read what enp2s0 is doing now.",
-    );
+    expect(
+      await screen.findByText(/Cannot read the state of/u),
+    ).toHaveTextContent("Cannot read the state of enp2s0.");
     expect(screen.getByText(/Cannot open netlink socket/u)).toBeVisible();
     expect(await region("Settings")).toHaveTextContent("Fixed address");
   });

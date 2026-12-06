@@ -36,12 +36,10 @@ describe("2.2: the name card", () => {
     const { name, domain } = await page("networkOne");
     expect(name).toHaveValue("nas");
     expect(domain).toHaveValue("");
-    expect(
-      screen.getByText(/^Other computers find this NAS as/u),
-    ).toHaveTextContent(
-      "Other computers find this NAS as nas, as nas.local on most computers, and as \\\\nas from Windows.",
+    expect(screen.getByText(/^Computers find it as/u)).toHaveTextContent(
+      "Computers find it as nas, nas.local, or \\\\nas from Windows.",
     );
-    expect(screen.queryByText(/^This page reaches the NAS/u)).toBeNull();
+    expect(screen.queryByText(/^This page uses/u)).toBeNull();
     expect(save()).toHaveAttribute("aria-disabled", "true");
     expect(save()).toHaveAccessibleDescription("No changes to save");
     expect(
@@ -56,13 +54,11 @@ describe("2.2: the name card", () => {
     const list = screen.getByRole("heading", { name: "If you change it" })
       .parentElement as HTMLElement;
     expect(list).toHaveTextContent(
-      "Windows and Mac computers that open \\\\nas or smb://nas must use the new name.",
+      "Windows and Mac computers that use \\\\nas or smb://nas need the new name.",
     );
+    expect(list).toHaveTextContent("Bookmarks with the old name stop working.");
     expect(list).toHaveTextContent(
-      "Bookmarks to this NAS by its name stop working.",
-    );
-    expect(list).toHaveTextContent(
-      "Windows computers that use old-style names see only the first 15 characters: averyverylongna.",
+      "Older Windows names show only 15 characters: averyverylongna.",
     );
     // HTTPS is off: no certificate line.
     expect(list).not.toHaveTextContent(/certificate/u);
@@ -80,18 +76,14 @@ describe("2.2: the name card", () => {
     });
     await user.type(name, "2");
     expect(
-      await screen.findByText(
-        /browsers warn that the certificate does not match/u,
-      ),
+      await screen.findByText(/makes browsers show a warning/u),
     ).toBeVisible();
   });
 
   it("shows the connection line when the page was opened by name", async () => {
     await page("networkByName");
-    expect(
-      await screen.findByText(/^This page reaches the NAS by its name/u),
-    ).toHaveTextContent(
-      "This page reaches the NAS by its name, nas.example.org, most likely through enp2s0.",
+    expect(await screen.findByText(/^This page uses/u)).toHaveTextContent(
+      "This page uses nas.example.org, probably through enp2s0.",
     );
   });
 });
@@ -118,14 +110,14 @@ describe("0.8: the checks in the browser", () => {
     await user.click(name);
     expect(domain).toHaveAccessibleDescription(
       expect.stringContaining(
-        "local is used by the names computers find each other by (.local). Choose another, such as internal.",
+        "Computers use .local to find each other. Choose another, such as internal.",
       ),
     );
     await user.clear(domain);
     await user.type(domain, "Example");
     await user.click(name);
     expect(domain).toHaveAccessibleDescription(
-      expect.stringContaining("Example is set aside and cannot be a domain."),
+      expect.stringContaining("Example cannot be a domain."),
     );
   });
 });
@@ -142,9 +134,7 @@ describe("2.4: saving", () => {
     expect(save()).toHaveAccessibleName("Save");
     await user.click(save());
     expect(
-      await screen.findByText(
-        "The new name is saved. It takes effect when you apply the changes.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeVisible();
     const sent = seenCalls.find((c) => c.call === "Network.setGeneralSettings");
     expect(sent?.params).toEqual({
@@ -208,7 +198,7 @@ describe("1.4: a new name that moves this page", () => {
       review.getAttribute("aria-describedby") ?? "",
     );
     expect(described).toHaveTextContent(
-      "This page stops working at nas.example.org. The NAS will be at store.example.org.",
+      "This page stops at nas.example.org. The NAS moves to store.example.org.",
     );
     await user.click(review);
     expect(
@@ -218,7 +208,7 @@ describe("1.4: a new name that moves this page", () => {
     ).toBeVisible();
     expect(
       screen.getByRole("textbox", {
-        name: "Type the new name to confirm it: store",
+        name: "Type the new name to confirm: store",
       }),
     ).toBeVisible();
     expect(callNames()).not.toContain("Network.setGeneralSettings");
@@ -247,9 +237,7 @@ describe("2.4: states", () => {
       }),
     );
     await app.router.navigate({ to: "/network/general" });
-    expect(
-      await screen.findByText("Loading the name of this NAS…"),
-    ).toBeVisible();
+    expect(await screen.findByText("Loading the name…")).toBeVisible();
     expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
   });
 
@@ -260,7 +248,7 @@ describe("2.4: states", () => {
       path: "/network/general",
     });
     expect(
-      await screen.findByText("Could not read the name of this NAS."),
+      await screen.findByText("Cannot read the name of this NAS."),
     ).toBeVisible();
     expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();

@@ -301,7 +301,7 @@ describe("the pending-changes band", () => {
     // tell which interface it uses, so applying the network may cut it, with the typed confirmation.
     expect(
       await within(dialog).findByText(
-        "If this setting is wrong, this page loses the NAS, and you need another way in to put it right.",
+        "A wrong setting cuts this page off from the NAS.",
       ),
     ).toBeVisible();
     expect(
