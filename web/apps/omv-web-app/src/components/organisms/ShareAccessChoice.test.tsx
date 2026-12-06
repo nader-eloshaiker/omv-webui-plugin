@@ -101,7 +101,9 @@ describe("ShareAccessChoice on a new folder", () => {
       null,
     );
 
-    await user.click(card(/^Everyone can read files, and some can change them/u));
+    await user.click(
+      card(/^Everyone can read files, and some can change them/u),
+    );
     expect(screen.getByText("Who can change files?")).toBeVisible();
     expect(choice("sam", "Read only")).toBeChecked();
     expect(choice("family", "No access")).toBeChecked();
@@ -110,7 +112,9 @@ describe("ShareAccessChoice on a new folder", () => {
 
     await user.click(choice("sam", "Read and change"));
     expect(screen.getAllByText("Changed")).toHaveLength(1);
-    expect(card(/^Everyone can read files, and some can change them/u)).toBeChecked();
+    expect(
+      card(/^Everyone can read files, and some can change them/u),
+    ).toBeChecked();
     expect(screen.getByText("3 of 3 people can open it")).toBeVisible();
   });
 
@@ -120,7 +124,9 @@ describe("ShareAccessChoice on a new folder", () => {
       start: initialChoices(model),
       newFolder: true,
     });
-    await user.click(card(/^Everyone can read files, and some can change them/u));
+    await user.click(
+      card(/^Everyone can read files, and some can change them/u),
+    );
     choice("robin", "Read only").focus();
     await user.keyboard("3");
     expect(choice("robin", "No access")).toBeChecked();
@@ -185,7 +191,9 @@ describe("ShareAccessChoice on stored entries", () => {
     const onGoToGuest = vi.fn();
     const user = await renderChoice({ model, start: {}, onGoToGuest });
     expect(
-      screen.getByText(/^Guest access is turned on, so anyone on your network/u),
+      screen.getByText(
+        /^Guest access is turned on, so anyone on your network/u,
+      ),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Change it under Windows and Mac" }),

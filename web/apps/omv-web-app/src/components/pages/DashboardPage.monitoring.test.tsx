@@ -264,7 +264,9 @@ describe("Right now", () => {
       await within(live).findByText(/a reading every 2 seconds\.$/),
     ).toBeInTheDocument();
     expect(live).toHaveTextContent("Processor and memory");
-    expect(live).toHaveTextContent("Network: incoming above the line, outgoing below");
+    expect(live).toHaveTextContent(
+      "Network: incoming above the line, outgoing below",
+    );
     expect(liveDemand.getState().charts).toBeGreaterThan(0);
   });
 });

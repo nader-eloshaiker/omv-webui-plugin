@@ -282,7 +282,9 @@ describe("Add a shared folder", () => {
     expect(summary()).toHaveTextContent(
       "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
     );
-    expect(summary()).toHaveTextContent("Over NFS, computers can only read the files.");
+    expect(summary()).toHaveTextContent(
+      "Over NFS, computers can only read the files.",
+    );
     expect(summary()).toHaveTextContent(
       "Turns on Linux sharing for the whole NAS.",
     );
@@ -461,7 +463,9 @@ describe("when adding a shared folder fails (6.6)", () => {
       LONG,
     );
     expect(title.closest("[tabindex='-1']")).toHaveFocus();
-    expect(screen.getByText(/you can undo them at the top of the page/u)).toBeVisible();
+    expect(
+      screen.getByText(/you can undo them at the top of the page/u),
+    ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
     );

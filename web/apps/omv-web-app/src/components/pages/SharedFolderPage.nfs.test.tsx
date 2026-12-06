@@ -267,7 +267,9 @@ describe("a folder shared over NFS (3.5)", () => {
   it("says when NFS is off for the NAS, and offers to turn it on", async () => {
     const { user } = await nfsPage({ enable: false, shares: shared() });
     expect(
-      within(section()).getByText("Linux sharing is turned off for the whole NAS."),
+      within(section()).getByText(
+        "Linux sharing is turned off for the whole NAS.",
+      ),
     ).toBeVisible();
     await user.click(
       within(section()).getByRole("button", {

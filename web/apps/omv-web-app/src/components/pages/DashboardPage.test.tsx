@@ -146,7 +146,9 @@ describe("the answer", () => {
     await waitFor(() =>
       expect(answer()).toHaveAccessibleName("Cannot read part of the NAS."),
     );
-    expect(screen.getByText(/^Cannot read the services\.$/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Cannot read the services\.$/),
+    ).toBeInTheDocument();
     const map = region("Your NAS");
     expect(map).toHaveTextContent("Cannot read the services");
     // The server's message is text, never markup (UI-2).
