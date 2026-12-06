@@ -352,9 +352,9 @@ export function changedShareRequest(
   };
 }
 
-// ---- The Shared folders list's Sharing column (12.1) ------------------------------------------------
+// ---- The Shared folders list's Reached by column (12.1) --------------------------------------------
 
-/** "Linux and Unix (NFS)" for a folder with an entry; "Not known" when the read failed. */
+/** "Linux" for a folder with an entry; "Not known" when the read failed. */
 export type NfsSharingCell = "none" | "nfs" | "unknown";
 
 export function nfsSharingCell(

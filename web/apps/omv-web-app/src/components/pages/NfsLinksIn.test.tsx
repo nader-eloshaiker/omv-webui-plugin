@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // How Linux and Unix sharing fits the other pages (phase 5 services design 12.1 to 12.3, 13): the
-// dashboard's Services card row and its attention row lead to /services/nfs; the Shared folders list
-// says "Linux and Unix (NFS)" for a folder with an entry, and "not known" when the entries cannot be
-// read; the NFS menu item has its route here.
+// dashboard's Services card row and its attention row lead to /services/nfs; the Shared folders list's
+// Reached by column says "Linux" for a folder with an entry (redesign-shares 2), and "Linux: not known"
+// when the entries cannot be read; the NFS menu item has its route here.
 import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
 import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
@@ -62,7 +62,7 @@ describe("the dashboard (12.2)", () => {
 });
 
 describe("the Shared folders list (12.1)", () => {
-  it("says Linux and Unix (NFS) for a folder with an NFS entry", async () => {
+  it("says Linux for a folder with an NFS entry", async () => {
     const nfs = nfsMock({
       shares: [nfsEntry(1, FOLDER.uuid, FOLDER.name)],
     });
@@ -76,11 +76,7 @@ describe("the Shared folders list (12.1)", () => {
       { name: "Shared folders" },
       LONG,
     );
-    const cells = await within(table).findAllByText(
-      "Linux and Unix (NFS)",
-      {},
-      LONG,
-    );
+    const cells = await within(table).findAllByText("Linux", {}, LONG);
     // Said once, for that folder only: a narrow table stacks the same cell under its column's word.
     expect(cells).toHaveLength(1);
     expect(cells[0]?.closest("tr")).toHaveTextContent(FOLDER.name);
@@ -99,13 +95,7 @@ describe("the Shared folders list (12.1)", () => {
       LONG,
     );
     expect(
-      (
-        await within(table).findAllByText(
-          "Linux and Unix (NFS): not known",
-          {},
-          LONG,
-        )
-      ).length,
+      (await within(table).findAllByText("Linux: not known", {}, LONG)).length,
     ).toBeGreaterThan(0);
   });
 });

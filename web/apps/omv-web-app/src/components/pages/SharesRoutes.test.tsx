@@ -22,13 +22,15 @@ describe("the shares routes", () => {
     async (path) => {
       await renderApp({ signedIn: true, path });
       // A folder's page reads its lists first; the admin story has a folder with this UUID, whose
-      // name is then the page's title.
+      // name is then the page's title. The add flow's title is its own (redesign-shares 4).
+      const title = path.endsWith("-000000000001")
+        ? "a4share"
+        : path.endsWith("/add")
+          ? "Add a shared folder"
+          : "Shared folders";
       await screen.findByRole(
         "heading",
-        {
-          level: 1,
-          name: path.endsWith("-000000000001") ? "a4share" : "Shared folders",
-        },
+        { level: 1, name: title },
         { timeout: 15000 },
       );
       expect(
