@@ -84,9 +84,8 @@ function Firewall() {
       <PageHeader
         title={<PageTitle>{t("firewall.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
-      >
-        <p className="max-w-prose">{t("network.term.firewall")}</p>
-      </PageHeader>
+        about={t("network.term.firewall")}
+      />
       <PageSection>
         <FirewallRules
           key={family}

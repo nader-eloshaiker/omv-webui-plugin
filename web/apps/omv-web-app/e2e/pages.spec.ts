@@ -207,8 +207,8 @@ test("an administrator reads, filters and searches the shared folders by keyboar
   // columns), then the row's link and its menu (redesign-shares 2).
   const names = await tabThroughMain(page);
   expectInOrder(names, [
+    copy.explain.page,
     copy.sharedFolders.refresh,
-    copy.sharedFolders.what,
     /^Add a shared folder/,
     copy.sharedFolders.search,
     new RegExp(`^${copy.sharedFolders.filter.all} ?\\d+$`),

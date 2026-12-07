@@ -130,6 +130,7 @@ export function ShareDeleteSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.gone.title")}
+      icon={<Trash2 />}
       className="border-t border-border pt-6"
     >
       <div className="flex max-w-[44rem] flex-col">

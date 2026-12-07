@@ -86,11 +86,8 @@ function Proxy() {
       <PageHeader
         title={<PageTitle>{t("proxy.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
-      >
-        <p className="max-w-prose">
-          {t("network.term.proxy")} {t("proxy.uses")}
-        </p>
-      </PageHeader>
+        about={`${t("network.term.proxy")} ${t("proxy.uses")}`}
+      />
       <PageSection>{content}</PageSection>
       <footer className="text-sm text-muted-foreground">
         <ExternalLink href={CLASSIC.proxy} newTabLabel={t("app.newTab")}>

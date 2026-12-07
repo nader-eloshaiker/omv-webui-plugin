@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
+import { Explain, ExplainText } from "../explain/explain";
+import { useUiWords } from "../ui-provider/ui-words";
 
 /*
  * The spacing rule (style guide 4.7) as page structure. Four steps, each one level of the hierarchy:
@@ -30,7 +33,7 @@ function Page({ className, ...props }: React.ComponentProps<"div">) {
 
 interface PageHeaderProps extends Omit<
   React.ComponentProps<"header">,
-  "title"
+  "title" | "about"
 > {
   /** The page's one title: the app's `PageTitle`, which also names the tab and takes focus. */
   title: React.ReactNode;
@@ -38,6 +41,11 @@ interface PageHeaderProps extends Omit<
   before?: React.ReactNode;
   /** Beside the title on its line: a pending mark. */
   besideTitle?: React.ReactNode;
+  /**
+   * What the page is for, in a sentence or two: behind an (i) beside the title (owner, 2026-12-07),
+   * and in the page for assistive technology. The page's picture and its title say it first.
+   */
+  about?: React.ReactNode;
   /** Under the title, a pair step apart, in secondary text: "EXT4, 7.8 GiB". */
   subtitle?: React.ReactNode;
   /**
@@ -57,24 +65,39 @@ function PageHeader({
   title,
   before,
   besideTitle,
+  about,
   subtitle,
   aside,
   className,
   children,
   ...props
 }: PageHeaderProps) {
+  const uiWords = useUiWords();
   const words = (
     <>
       <div className="flex min-w-0 flex-col gap-pair">
         {before}
-        {besideTitle ? (
+        {besideTitle || about ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {title}
+            {about ? (
+              <div className="flex min-w-0 items-center gap-1.5">
+                {title}
+                <Explain
+                  label={uiWords.explainPage}
+                  className="size-7 [&_svg]:size-5"
+                >
+                  {about}
+                </Explain>
+              </div>
+            ) : (
+              title
+            )}
             {besideTitle}
           </div>
         ) : (
           title
         )}
+        {about ? <ExplainText>{about}</ExplainText> : null}
         {subtitle ? (
           <div className="text-body text-muted-foreground">{subtitle}</div>
         ) : null}
@@ -121,8 +144,16 @@ interface PageSectionProps extends Omit<
   headingLevel?: 2 | 3;
   /** Beside the heading on its line: a count, when it was read, a pending mark. */
   besideHeading?: React.ReactNode;
-  /** One or two sentences under the heading, a pair step apart. */
+  /**
+   * One or two sentences on what the section is for: behind an (i) beside the heading (owner,
+   * 2026-12-07), and in the page for assistive technology. Without a heading, or with `leadVisible`,
+   * under the heading a pair step apart.
+   */
   lead?: React.ReactNode;
+  /** Keep the lead in view under the heading: it says something that changes, or must be read. */
+  leadVisible?: boolean;
+  /** An icon before the heading, in the area's colour: what the section is about, at a glance. */
+  icon?: React.ReactElement;
 }
 
 /**
@@ -136,6 +167,8 @@ function PageSection({
   headingLevel = 2,
   besideHeading,
   lead,
+  leadVisible = false,
+  icon,
   className,
   children,
   ...props
@@ -143,6 +176,7 @@ function PageSection({
   const headingId = React.useId();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const headed = heading !== undefined && heading !== null;
+  const tucked = headed && lead !== undefined && lead !== null && !leadVisible;
   return (
     <section
       data-slot="page-section"
@@ -158,21 +192,29 @@ function PageSection({
       {headed || lead ? (
         <div className="flex min-w-0 flex-col gap-pair">
           {headed ? (
-            <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-              <Heading
-                id={headingId}
-                className={
-                  headingLevel === 2
-                    ? "text-section text-foreground"
-                    : "text-body font-semibold text-foreground"
-                }
-              >
-                {heading}
-              </Heading>
+            <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+              <div className="flex min-w-0 items-center gap-2">
+                {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+                <Heading
+                  id={headingId}
+                  className={
+                    headingLevel === 2
+                      ? "text-section text-foreground"
+                      : "text-body font-semibold text-foreground"
+                  }
+                >
+                  {heading}
+                </Heading>
+                {tucked ? <Explain nameId={headingId}>{lead}</Explain> : null}
+              </div>
               {besideHeading}
             </div>
           ) : null}
-          {lead ? <div className="max-w-prose text-body">{lead}</div> : null}
+          {tucked ? (
+            <ExplainText>{lead}</ExplainText>
+          ) : lead ? (
+            <div className="max-w-prose text-body">{lead}</div>
+          ) : null}
         </div>
       ) : null}
       {children}

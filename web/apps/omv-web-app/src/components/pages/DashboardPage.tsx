@@ -12,8 +12,8 @@
 //   6. "Right now" and the disk temperatures;
 //   7. the first steps, or the Shortcuts, beside This NAS.
 //
-// Every region sits on the page ground, parted by space and its heading; none is a card (style guide
-// 10). Pending changes are not repeated here: the band and the top bar say it.
+// The pictures and readings sit on the page ground, parted by space and their headings, with no
+// frame; only the lists to act on keep a panel (style guide 4.7, 10). Pending changes are not repeated here: the band and the top bar say it.
 //
 // What the page reads is decided by the journal (2026-11-27) and listed in useDashboardReads.ts. A
 // normal user, who gets only the time and the host name, sees those and the way to their account, and
@@ -72,7 +72,13 @@ import {
 } from "@omv-webui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ExternalLink as ExternalIcon, Play } from "lucide-react";
+import {
+  Cpu,
+  ExternalLink as ExternalIcon,
+  ListChecks,
+  Network,
+  Play,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -123,6 +129,14 @@ import { isPoolAddress } from "../../zfs/zfsModel.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { DashboardLive } from "../organisms/DashboardLive.tsx";
 import { DashboardTemperatures } from "../organisms/DashboardTemperatures.tsx";
+
+/** Each area of the status strip in its menu area's hue and icon (navigation/pageLook.tsx). */
+const SCAN_LOOK = {
+  disks: { area: "storage", icon: <Icon name="disk-hdd" size={16} /> },
+  storage: { area: "storage", icon: <Icon name="file-system" size={16} /> },
+  sharing: { area: "services", icon: <Icon name="shared-folder" size={16} /> },
+  network: { area: "network", icon: <Network /> },
+} as const;
 
 export function DashboardPage() {
   const session = useSession();
@@ -700,6 +714,7 @@ function AdminDashboard({ username }: { username: string | null }) {
   const firstSteps = (layout: "list" | "across") => (
     <div className="flex min-w-0 flex-col gap-2">
       <FirstSteps
+        icon={<ListChecks />}
         title={t("dashboard.steps.title")}
         progress={(done, total) =>
           t("dashboard.steps.progress", { done, total })
@@ -737,20 +752,21 @@ function AdminDashboard({ username }: { username: string | null }) {
     </ShortcutsItem>
   );
 
-  // Every region takes the whole row, on its own ground (the journal's dashboard design): what the
-  // person acts on, then what they watch, then what they look up. The welcome and the answer stand
-  // on the page ground; "Right now", the temperatures and the lists at the foot on raised panels;
-  // the map on its plate.
+  // Every region takes the whole row (the journal's dashboard design): what the person acts on, then
+  // what they watch, then what they look up. The welcome, the answer, "Right now", the map and the
+  // temperatures are pictures and readings: they stand on the page ground with no frame, parted by
+  // the section step and their headings (owner, 2026-12-07). Only what needs the person, the first
+  // steps, the Shortcuts and This NAS keep a raised panel.
   return (
     <div
       ref={rootRef}
-      className="@container/page flex min-w-0 flex-col gap-(--density-gutter)"
+      className="@container/page flex min-w-0 flex-col gap-section"
     >
       {welcome ? (
         <section
           data-welcome=""
           aria-labelledby={welcomeId}
-          className="grid items-center gap-8 pb-4 @min-[60rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[60rem]/page:gap-x-14"
+          className="grid items-center gap-8 @min-[60rem]/page:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[60rem]/page:gap-x-14"
         >
           <div className="min-w-0">
             <h1
@@ -837,7 +853,10 @@ function AdminDashboard({ username }: { username: string | null }) {
         {loading ? null : (
           <ScanLine
             label={t("dashboard.scan.label")}
-            areas={scanAreas(input, fw.scan)}
+            areas={scanAreas(input, fw.scan).map((a) => ({
+              ...a,
+              ...SCAN_LOOK[a.id as keyof typeof SCAN_LOOK],
+            }))}
           />
         )}
       </div>
@@ -861,7 +880,6 @@ function AdminDashboard({ username }: { username: string | null }) {
 
       <DashboardLive
         size="large"
-        className={panelClass()}
         devices={r.network.data?.data}
         stale={r.info.isRefetchError}
         updatedAt={r.info.dataUpdatedAt}
@@ -870,9 +888,10 @@ function AdminDashboard({ username }: { username: string | null }) {
       <div
         id={DASHBOARD_TARGETS.map}
         tabIndex={-1}
-        className={panelClass({ ground: "plate", className: "outline-none" })}
+        className="min-w-0 outline-none"
       >
         <NasMap
+          icon={<Icon name="nas" size={24} />}
           key={replays}
           view={view}
           words={words.map}
@@ -922,7 +941,7 @@ function AdminDashboard({ username }: { username: string | null }) {
 
       <DashboardTemperatures
         id={DASHBOARD_TARGETS.temps}
-        className={panelClass({ className: "outline-none" })}
+        className="outline-none"
         groups={temperatures}
         state={readStateOf(r.diskList)}
         error={r.diskList.error}
@@ -1111,6 +1130,8 @@ function ThisNas({
   }
   return (
     <NasFacts
+      data-area="system"
+      icon={<Cpu />}
       className={className}
       title={t("dashboard.facts.title")}
       layout={layout}
@@ -1229,7 +1250,13 @@ function UserDashboard({
             </p>
           </CardContent>
         </Card>
-        <NasFacts title={t("dashboard.facts.title")}>{facts}</NasFacts>
+        <NasFacts
+          data-area="system"
+          icon={<Cpu />}
+          title={t("dashboard.facts.title")}
+        >
+          {facts}
+        </NasFacts>
       </div>
     </div>
   );

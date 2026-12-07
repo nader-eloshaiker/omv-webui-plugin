@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Users > Groups (redesign-users 5; phase 5 users design 8), for administrators: which groups are
 // there, who is in each, and what each opens. The summary under the title answers first, with when it
-// was read and Refresh beside it; "What is a group?" is one disclosure. Then the toolbar and one
+// was read and Refresh beside it; what a group is sits behind the title's (i). Then the toolbar and one
 // table by name. With no group yet, a ghost group of two people beside a ghost folder and Add a group.
 //
 // The groups and the shared folders are read when the page opens, on Refresh and on window focus; what
@@ -12,7 +12,6 @@ import {
   Button,
   buttonClass,
   ExternalLink,
-  HelpDisclosure,
   Icon,
   Page,
   PageHeader,
@@ -83,17 +82,7 @@ function Groups() {
     setAnnouncement(t("groups.readAt", { time: format.clock(Date.now()) }));
   };
 
-  const title = (
-    <div className="flex min-w-0 items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-      >
-        <Icon name="group" size={24} />
-      </span>
-      <PageTitle>{t("groups.title")}</PageTitle>
-    </div>
-  );
+  const title = <PageTitle>{t("groups.title")}</PageTitle>;
 
   const readAt =
     list !== undefined && groups.dataUpdatedAt > 0
@@ -102,7 +91,12 @@ function Groups() {
 
   return (
     <Page>
-      <PageHeader title={title}>
+      <PageHeader
+        title={title}
+        about={
+          none ? undefined : `${t("shares.term.group")} ${t("groups.noPowers")}`
+        }
+      >
         {/* With no group yet the empty state below says it all: no summary, no disclosure. */}
         {none ? null : (
           <div className="flex flex-col gap-pair">
@@ -125,11 +119,6 @@ function Groups() {
                 </p>
               )}
             </div>
-            <HelpDisclosure question={t("groups.what")}>
-              <p>
-                {t("shares.term.group")} {t("groups.noPowers")}
-              </p>
-            </HelpDisclosure>
           </div>
         )}
         <p role="status" className="sr-only">

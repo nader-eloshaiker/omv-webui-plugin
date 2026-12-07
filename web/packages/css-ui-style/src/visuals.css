@@ -119,3 +119,30 @@
   stroke-dasharray: 10 60;
   animation: travel 1.4s var(--ease-standard) 400ms 2 both;
 }
+
+/* A working connection (a service that is on): dashes flow along the line for as long as the page
+   shows it on, at a steady walking pace and on a linear curve, as a state and not an event (style
+   guide 5.4). Two dashes on the line at a time. Under reduced motion the base rule runs it once at
+   0ms, so the dashes stand still on the line. */
+@keyframes flow {
+  from {
+    stroke-dashoffset: 35;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@utility flow-dash {
+  stroke-dasharray: 9 26;
+  animation: flow 2.4s linear infinite;
+}
+
+/* The "Animations: Reduced" preference (`data-motion="reduced"`): a flowing line stands still, its
+   dashes on the line. The system setting is caught by the base rule in index.css. */
+@layer components {
+  [data-motion="reduced"]
+    [data-slot="flow-picture"][data-live="true"]
+    [data-part="travel"] {
+    animation-name: none;
+  }
+}

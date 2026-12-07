@@ -14,6 +14,7 @@ import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
+  Icon,
   InlineAlert,
   PageSection,
   Select,
@@ -60,7 +61,12 @@ export function DiskPowerSettings({ disk }: { disk: DiskDevice }) {
   const [chosen, setChosen] = useState(false);
   const saved = disk.hdparm;
   return (
-    <PageSection id="disk-power" heading={t("disk.power.title")}>
+    <PageSection
+      id="disk-power"
+      heading={t("disk.power.title")}
+      icon={<Icon name="sleep" size={20} motion="none" />}
+      lead={t("disk.power.intro")}
+    >
       {saved === undefined && !chosen ? (
         <div className="flex max-w-prose flex-col items-start gap-2">
           <p>{t("disk.power.notSet")}</p>
@@ -233,7 +239,6 @@ function PowerForm({
       className="flex max-w-[40rem] flex-col gap-5"
     >
       <LeaveGuard when={draft !== null && dirty} />
-      <p className="max-w-prose">{t("disk.power.intro")}</p>
       {failure ? (
         <InlineAlert
           ref={alertRef}

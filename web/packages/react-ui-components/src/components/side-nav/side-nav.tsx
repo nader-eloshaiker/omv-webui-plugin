@@ -6,6 +6,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { ChevronDown, ExternalLink as ExternalIcon, X } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { type Area, AreaTile } from "../area-tile/area-tile";
 import { IconButton } from "../button/button";
 import { backdropClass } from "../dialog/dialog-classes";
 import { keepTabInside } from "../dialog/keep-tab-inside";
@@ -44,8 +45,10 @@ function SideNavList({ className, ...props }: React.ComponentProps<"ul">) {
 interface SideNavGroupProps {
   /** The group's name: System, Network, Storage, Services, Users, Diagnostics. */
   label: React.ReactNode;
-  /** A 16px icon before the name, decorative. */
+  /** A 16px icon before the name, decorative, on a tile of the group's area colour. */
   icon?: React.ReactElement;
+  /** The group's area, whose hue its icon tile takes (design/tokens.css, "Areas"). */
+  area?: Area;
   /**
    * The current page is in this group: its name takes the selected blue, and it opens whenever it
    * becomes current and folds when it stops being current (the reader may open or fold it between).
@@ -72,6 +75,7 @@ interface SideNavGroupProps {
 function SideNavGroup({
   label,
   icon,
+  area,
   current = false,
   defaultOpen = false,
   open: openProp,
@@ -93,6 +97,7 @@ function SideNavGroup({
     <Collapsible.Root
       data-slot="side-nav-group"
       data-current={current || undefined}
+      data-area={area}
       open={open}
       onOpenChange={(next) => {
         setOwn(next);
@@ -104,19 +109,19 @@ function SideNavGroup({
     >
       <Collapsible.Trigger
         className={cn(
-          "flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 py-1.5 text-start font-semibold text-foreground compact:min-h-8 compact:py-1",
+          "group/nav-trigger flex min-h-9 w-full items-center gap-2.5 rounded-control px-2 py-1 text-start font-semibold text-foreground compact:min-h-8 compact:py-1",
           "transition-colors hover:bg-muted-strong",
           "group-data-current/nav-group:text-selected-label",
           "[&_svg]:size-4 [&_svg]:shrink-0",
         )}
       >
         {icon ? (
-          <span
-            aria-hidden="true"
-            className="flex text-muted-foreground group-data-current/nav-group:text-selected-label"
+          <AreaTile
+            size="nav"
+            className="transition-[scale] duration-base ease-settle group-hover/nav-trigger:scale-110"
           >
             {icon}
-          </span>
+          </AreaTile>
         ) : null}
         <span id={id} className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           {label}
@@ -133,7 +138,7 @@ function SideNavGroup({
           "data-ending-style:h-0 data-starting-style:h-0 [&[hidden]:not([hidden='until-found'])]:hidden",
         )}
       >
-        <ul className="ms-[1.1875rem] flex flex-col gap-px border-s border-border ps-2 pe-1 pt-1 pb-2">
+        <ul className="ms-[1.3125rem] flex flex-col gap-px border-s border-border ps-2 pe-1 pt-1 pb-2">
           {children}
         </ul>
       </Collapsible.Panel>
@@ -152,12 +157,14 @@ interface SideNavItemProps extends useRender.ComponentProps<"a"> {
    * and the external mark, so the reader knows before following it that it leaves this interface.
    */
   classicOnly?: { label: string };
-  /** A 16px icon before the label, decorative. */
+  /** A 16px icon before the label, decorative, on a tile of `area`'s colour. */
   icon?: React.ReactElement;
+  /** The item's area, whose hue its icon tile takes. */
+  area?: Area;
 }
 
 const itemClass =
-  "relative flex min-h-8 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5 " +
+  "group/nav-item relative flex min-h-8 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5 " +
   "transition-colors hover:bg-muted-strong hover:text-foreground " +
   "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-selected-label " +
   "[&_svg]:size-4 [&_svg]:shrink-0";
@@ -170,6 +177,7 @@ function SideNavItem({
   current = false,
   classicOnly,
   icon,
+  area,
   render,
   className,
   children,
@@ -189,9 +197,13 @@ function SideNavItem({
         children: (
           <>
             {icon ? (
-              <span aria-hidden="true" className="flex">
+              <AreaTile
+                size="nav"
+                area={area}
+                className="transition-[scale] duration-base ease-settle group-hover/nav-item:scale-110"
+              >
                 {icon}
-              </span>
+              </AreaTile>
             ) : null}
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               {children}

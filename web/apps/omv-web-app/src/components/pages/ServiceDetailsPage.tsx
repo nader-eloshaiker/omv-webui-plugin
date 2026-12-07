@@ -280,8 +280,8 @@ function ServiceDetails({ tab }: { tab: ServiceTab }) {
             {t("serviceDetails.title")}
           </PageTitle>
         }
+        about={t("serviceDetails.intro")}
       >
-        <p className="max-w-prose">{t("serviceDetails.intro")}</p>
         <PageTabs aria-label={t("serviceDetails.tabs")}>
           {TABS.map((each) => (
             <PageTab

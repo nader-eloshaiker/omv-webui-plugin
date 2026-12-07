@@ -64,7 +64,7 @@ function fields() {
 }
 
 function toggles() {
-  return screen.getAllByRole("button", { name: /password$/ });
+  return screen.getAllByRole("button", { name: /^(Show|Hide) password$/ });
 }
 
 describe("NewPasswordFields", () => {

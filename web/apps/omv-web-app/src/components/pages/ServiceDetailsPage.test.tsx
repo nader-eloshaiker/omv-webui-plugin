@@ -50,7 +50,10 @@ describe("Service details", () => {
     await services("/diagnostics/services/smb");
     expect(await screen.findByText("SMB/CIFS is off.")).toBeInTheDocument();
     const heading = screen.getByRole("heading", { level: 2, name: "SMB/CIFS" });
-    expect(heading.parentElement).toHaveTextContent("SMB/CIFSDisabledOff");
+    // The heading's line: the heading, then its status beside it.
+    expect(heading.parentElement?.parentElement).toHaveTextContent(
+      "SMB/CIFSDisabledOff",
+    );
     // The settings link once, as the empty state's action: the Windows and Mac sharing page.
     const links = screen.getAllByRole("link", {
       name: "Windows and Mac sharing settings",
@@ -68,7 +71,8 @@ describe("Service details", () => {
     );
     expect(output).toHaveAttribute("data-wrap", "false");
     expect(
-      screen.getByRole("heading", { level: 2, name: "SSH" }).parentElement,
+      screen.getByRole("heading", { level: 2, name: "SSH" }).parentElement
+        ?.parentElement,
     ).toHaveTextContent("SSHOKRunning");
     expect(reads("SSH.getStats")).toHaveLength(1);
     expect(reads("SSH.getStats")[0]?.background).toBe(false);
@@ -93,7 +97,8 @@ describe("Service details", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: "SSH" }).parentElement,
+      screen.getByRole("heading", { level: 2, name: "SSH" }).parentElement
+        ?.parentElement,
     ).toHaveTextContent("Not appliedSaved changes are not applied.");
     expect(callNames()).not.toContain("SSH.getStats");
   });

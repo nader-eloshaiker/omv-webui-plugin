@@ -19,6 +19,7 @@ import {
   Skeleton,
 } from "@omv-webui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -83,7 +84,12 @@ export function FsSettingsForm({
   }
 
   return (
-    <PageSection heading={t("filesystem.settings.title")}>{body}</PageSection>
+    <PageSection
+      heading={t("filesystem.settings.title")}
+      icon={<SlidersHorizontal />}
+    >
+      {body}
+    </PageSection>
   );
 }
 

@@ -115,6 +115,7 @@ nothing around it is shouting. Each hue has one job.
 | **Destructive red** (`destructive`)                                                                           | The confirm button of an irreversible action                                                                                                                                  | A status mark; a cancel button; a link                                                                                                                               |
 | **Unknown grey** (`unknown`)                                                                                  | No reading, not monitored, disabled, stopped on purpose                                                                                                                       | "Fine"; plain secondary text                                                                                                                                         |
 | **Chart categorical** (`series-1..4`: violet, teal, magenta, moss, in the gaps of the scheme, foundation 3.6) | Telling series apart                                                                                                                                                          | Blue, gold, green, orange, red; a fifth generated hue                                                                                                                |
+| **Area hues** (`area-<name>`, `area-<name>-wash`: storage teal, network violet, users magenta, services green, system slate; the dashboard and diagnostics take the brand) | Where the reader is: the menu group's icon tile, a page's title tile, a section's icon, a page's picture (owner, 2026-12-07) | A status; a word that carries a state; a control or a call to act; the only sign of anything |
 | **Usage ramp** (Sky blue by lightness)                                                                        | How full something is, on a meter or a sequential chart                                                                                                                       | A status; thresholds are the status hues with words (5.6)                                                                                                            |
 | **Terminal pair**                                                                                             | Task and log output                                                                                                                                                           | Any other surface                                                                                                                                                    |
 
@@ -458,6 +459,9 @@ depends on the difference) stand.
 - **Native CSS only.** No squircle made with an SVG mask, `clip-path` or a background image: those
   cut off borders, shadows and the focus ring (4.6). Before shipping, check in a Chromium browser
   that the focus outline follows the squircle and still clears 3:1.
+- **Pictures have no frame** (owner, 2026-12-07; [visual foundation](visual-foundation.md) 9). A
+  picture, diagram, map or chart stands on the page ground with no card round it and takes the
+  column's width. A card is for a group of controls saved together or a notice that must be seen.
 - **Borders before shadows.** A card is a `surface` with a 1px `border`. Shadows are for things
   that float above the page (menus, popovers, dialogs, toasts) and nothing else.
 - Three elevation levels only: flat, raised (menus and popovers, `shadow-md`), and modal
@@ -490,8 +494,11 @@ easings and the catalogue). The reduced-motion rule stands and is stricter there
 
 - Motion explains a change of state; it never entertains. Durations are 120ms (hover, focus),
   180ms (menus, toasts) and 260ms (dialogs), with one ease-out curve.
-- No looping animation except a spinner beside words that say work is running. Nothing pulses,
-  breathes or blinks, skeletons included (10).
+- **A state loops; an event plays once** (owner, 2026-12-07; [visual foundation](visual-foundation.md)
+  7.2). A motion that shows something going on now runs for as long as it holds: a service that is
+  on flows along its line, a spinner turns beside words that say work is running. A motion that
+  answers an event (a page or a picture arriving, hover, press, a save, a result) runs once and
+  rests. Nothing pulses, breathes or blinks, skeletons included (10).
 - Live values (temperatures, throughput) update in place without animation.
 - Under `prefers-reduced-motion: reduce` every duration is zero (the tokens do this) and
   indeterminate progress is shown as a static label ("Working...") with a non-moving indicator.
@@ -542,8 +549,10 @@ follows the density:
   and the next row as the next.
 - **Inside a panel or a card** the same steps apply at their own scale: the panel's padding stands
   in for the section step around it.
-- The dashboard keeps its own composition (2026-11-28, the owner: "The Dashboard is fine"): its
-  regions are on grounds, and the grounds' padding and the gutter do the section step's work.
+- The dashboard keeps its own composition (2026-11-28, the owner: "The Dashboard is fine"). Its
+  pictures and readings ("Right now", the NAS map, the temperatures) stand on the page ground with
+  no frame (owner, 2026-12-07), a section step apart; what needs the person, the first steps, the
+  Shortcuts and This NAS keep their panel, and the panel's padding stands in for the section step.
 
 ---
 
@@ -615,8 +624,17 @@ foundation](visual-foundation.md), section 10. The stacking order and the skip l
 ### 5.3 Forms and validation
 
 - Label above the control, always visible. A placeholder is an example, never the label.
-- Help text below the control in `muted-foreground`. Say what the setting does in plain words;
-  never require Linux knowledge to understand a field.
+- **Explanations wait behind an (i)** (owner, 2026-12-07). A sentence that helps the first few
+  times and then only takes space (a field's hint, a section's lead, a page's "what this is for")
+  sits behind a small (i) beside the label or heading. Pointing at the (i) or pressing it opens the
+  sentence in a bubble; Escape or a press elsewhere closes it. The sentence stays in the page for
+  assistive technology. `FieldHint`, `PageSection lead` and `PageHeader about` do this by
+  themselves. Keep in view what the reader must not miss: a warning, a consequence, a status, a
+  count, a value that changes as they type (`FieldHint visible`, `leadVisible`). Say what the
+  setting does in plain words; never require Linux knowledge to understand a field.
+- **Draw it where a picture says it.** A page's purpose is a picture beside its title (who
+  connects, what passes, the NAS: `FlowPicture`); a page and its main sections carry their area's
+  icon. The sentence the picture replaces goes behind the (i).
 - **Validation errors** use the `critical-label` text colour and the `critical-stroke` edge, with
   an icon and a message below the field that says how to fix it, linked with `aria-describedby`. A
   red border alone is not an error message. Validate on blur and on submit, not on every keystroke.

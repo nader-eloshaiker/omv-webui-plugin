@@ -60,6 +60,7 @@ function CheckboxField({
       className={cn("gap-0.5", className)}
     >
       <FieldLabel
+        explainName={typeof label === "string" ? label : undefined}
         className={cn(
           "flex w-fit items-start gap-2 font-regular data-disabled:cursor-not-allowed",
           unavailable && "cursor-not-allowed text-muted-foreground",

@@ -3,7 +3,7 @@
 // each person can open, and who can control it. The summary under the title answers first, with when
 // it was read and Refresh beside it: anyone in a system group that gives control of the NAS first, in
 // the warning label; then how many people, administrators and SSH; then who cannot open any shared
-// folder yet, with that filter as its link. "What is a person?" is one disclosure. Then this session's
+// folder yet, with that filter as its link. What a person is sits behind the title's (i). Then this session's
 // unfinished work (1.5), the toolbar and one table. With nobody yet, a ghost person beside a ghost
 // folder and Add a person.
 //
@@ -16,7 +16,6 @@ import {
   Button,
   buttonClass,
   ExternalLink,
-  HelpDisclosure,
   Icon,
   InlineAlert,
   Page,
@@ -112,17 +111,7 @@ function Users({ selfName }: { selfName: string | null }) {
   const onView = (change: Partial<UsersView>) =>
     setView((current) => ({ ...current, ...change }));
 
-  const title = (
-    <div className="flex min-w-0 items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-      >
-        <Icon name="person" size={24} />
-      </span>
-      <PageTitle>{t("users.title")}</PageTitle>
-    </div>
-  );
+  const title = <PageTitle>{t("users.title")}</PageTitle>;
 
   const readAt =
     list !== undefined && people.dataUpdatedAt > 0
@@ -131,7 +120,10 @@ function Users({ selfName }: { selfName: string | null }) {
 
   return (
     <Page>
-      <PageHeader title={title}>
+      <PageHeader
+        title={title}
+        about={none ? undefined : t("users.term.person")}
+      >
         {/* With nobody yet the empty state below says it all: no summary, no disclosure. */}
         {none ? null : (
           <div className="flex flex-col gap-pair">
@@ -157,9 +149,6 @@ function Users({ selfName }: { selfName: string | null }) {
                 </p>
               )}
             </div>
-            <HelpDisclosure question={t("users.what")}>
-              <p>{t("users.term.person")}</p>
-            </HelpDisclosure>
           </div>
         )}
         <p role="status" className="sr-only">

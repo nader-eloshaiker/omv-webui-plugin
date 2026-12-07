@@ -14,6 +14,7 @@ import type {
 } from "@omv-webui/react-api-omv/generated";
 import {
   Button,
+  Icon,
   Identifier,
   InlineAlert,
   PageSection,
@@ -292,6 +293,7 @@ export function FolderNfsSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.nfs.title")}
+      icon={<Icon name="service-nfs" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       {body}

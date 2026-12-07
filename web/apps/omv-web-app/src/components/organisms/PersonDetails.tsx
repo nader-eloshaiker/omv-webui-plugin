@@ -28,6 +28,7 @@ import {
   PageSection,
 } from "@omv-webui/react-ui-components";
 import { Link } from "@tanstack/react-router";
+import { IdCard } from "lucide-react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
@@ -130,7 +131,11 @@ export function PersonDetails({
   }
 
   return (
-    <PageSection id={id} heading={t("personPage.details.title")}>
+    <PageSection
+      id={id}
+      heading={t("personPage.details.title")}
+      icon={<IdCard />}
+    >
       <div className="flex max-w-[40rem] flex-col gap-group">
         <div className="flex flex-col gap-4">
           <Field invalid={problems.description === null ? undefined : true}>

@@ -5,11 +5,7 @@
 // by side, each as its kind and wearing its role, under the level's bracket. When the report gives no
 // roles the disks are drawn as outlines that claim nothing.
 import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import {
-  panelClass,
-  ProgressBar,
-  StatusIcon,
-} from "@omv-webui/react-ui-components";
+import { ProgressBar, StatusIcon } from "@omv-webui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import type { ArrayView } from "../../hooks/useRaidView.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
@@ -82,7 +78,7 @@ export function ArrayAnswer({
   );
 }
 
-/** The array drawn (1), large, on its plate beside the answer. */
+/** The array drawn (1), large, on the page ground beside the answer: no frame round it. */
 export function ArrayAside({
   row,
   level,
@@ -100,12 +96,7 @@ export function ArrayAside({
     shape: "disk",
   }));
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className: "flex justify-center px-7 pt-5 pb-4",
-      })}
-    >
+    <div className="flex min-w-0 justify-center">
       {members === null ? (
         <ArrayPicture level={level} members={ghosts} ghost scale={1.3} />
       ) : (

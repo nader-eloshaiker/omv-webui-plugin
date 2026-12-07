@@ -18,6 +18,7 @@ import {
   DisclosurePanel,
   DisclosureTrigger,
   ExternalLink,
+  Icon,
   PageSection,
   PeoplePicker,
   Skeleton,
@@ -381,7 +382,9 @@ export function GroupAccessSection({
     <PageSection
       id={id}
       heading={t("group.page.open.title", { group: g })}
+      icon={<Icon name="shared-folder" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
+      lead={t("group.page.open.intro", { group: g })}
     >
       <div
         ref={focusRef}
@@ -390,9 +393,6 @@ export function GroupAccessSection({
         data-flagged={flagged === null ? undefined : true}
         className="flex min-w-0 flex-col gap-group outline-hidden"
       >
-        <p className="max-w-prose text-sm">
-          {t("group.page.open.intro", { group: g })}
-        </p>
         {flagged === null ? null : (
           <p className="flex max-w-prose items-start gap-2 font-medium text-critical-label">
             <CircleAlert

@@ -1359,3 +1359,31 @@ the build settled where the spec did not, or departed from it:
   `SegmentBar` is a block and the heading is a paragraph.
 - **The old access section** (`AccountAccessSection`) is deleted with the owner's agreement; a
   person's and a group's page each have their own.
+
+## 2026-12-07 — More pictures, area colours, explanations behind an (i)
+
+The owner asked for more visuals so that it is plainly obvious what each page, section and
+component is and what to do; gentle motion; complementary colours instead of one blue; pictures in
+place of sentences, with the sentence one press away; explanations hidden by default instead of
+always taking space; and a NAS drawing that looks like a NAS. Decided:
+
+- **Explanations wait behind an (i)** beside the label or heading, and open in a bubble on hover or
+  press. They stay in the page for screen readers. Warnings, consequences, statuses and counts stay
+  in view (style guide 5.3).
+- **Each menu area has a hue** from the scheme's gaps: storage teal, network violet, users and
+  account magenta, services green, system slate; the dashboard and diagnostics the brand. Menu
+  groups, page titles and main sections show their icon on a tile in it. Identity only, never a
+  state (style guide 2.1, tokens "Areas"; every pair is in the colour audit).
+- **Pictures replace "what this page is for"**: `FlowPicture` draws who connects, what passes and the
+  NAS, with one short dash travelling along each join when the page opens.
+- **The NAS drawing** is drawn from its edges (a thick rounded front, a slim strip along the top with
+  the host name, vents, power light and button, a darker foot and feet) and the disks are its hero:
+  each bay is a dark opening with guide rails, the disk sits in a sled with a front plate and handle
+  and fills it, and the bay keeps a tray's 2:3 proportion so the disk grows with the page. The NVMe
+  stick sits straight on the mainboard with its screw and socket, in no bay. The `nas` icon is a
+  two-bay box on feet.
+- **Pictures stand on the page** with no card round them, and take the column's width; a card is
+  kept for controls saved together and for notices (visual foundation 9, style guide 4.3).
+- **A state loops; an event plays once.** A service that is on flows along its line for as long as
+  it is on, and stands still when off; arrival, hover, press, save and result motions run once
+  (visual foundation 7.2, style guide 4.5).

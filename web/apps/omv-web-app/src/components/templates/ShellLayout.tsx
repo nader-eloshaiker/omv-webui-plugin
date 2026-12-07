@@ -20,11 +20,12 @@ import {
   TopBar,
   TopBarBrand,
 } from "@omv-webui/react-ui-components";
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { Menu as MenuIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLiveReads } from "../../live/useLive.ts";
+import { areaOf } from "../../navigation/pageLook.tsx";
 import { useSession } from "../../session/sessionContext.ts";
 import { MAIN_ID } from "../../shell/ids.ts";
 import {
@@ -69,6 +70,9 @@ function ShellFrame({
   const density = useDensityStore((s) => s.density);
   const setDensity = useDensityStore((s) => s.setDensity);
   const admin = role === "admin";
+  const area = useRouterState({
+    select: (s) => areaOf(s.location.pathname),
+  });
 
   const brand = (layout: "bar" | "panel", onNavigate?: () => void) => (
     <TopBarBrand
@@ -153,7 +157,10 @@ function ShellFrame({
             </>
           }
         >
-          <Outlet />
+          {/* The page's area, whose hue its tile and section icons take (navigation/pageLook.tsx). */}
+          <div data-area={area} className="contents">
+            <Outlet />
+          </div>
         </Shell>
       </ShowTaskContext>
     </PageFocusContext>

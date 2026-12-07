@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 import { House, RotateCw } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
 import { Button } from "../button/button";
 import { DriveBay, type DriveSlot } from "../drive-bay/drive-bay";
 import { Icon, type IconName } from "../icon/icon";
@@ -1565,6 +1566,8 @@ interface NasMapProps extends Omit<
   /** Read a failed lane again; the lanes being read again show their button busy. */
   onRetry?: (lane: NasLane) => void;
   retrying?: readonly NasLane[];
+  /** An icon before the heading, on a tile in the area's colour (owner, 2026-12-07). */
+  icon?: React.ReactElement;
 }
 
 const gridClass =
@@ -1605,6 +1608,7 @@ function NasMap({
   tip,
   onTraced,
   headingLevel = 2,
+  icon,
   seen = true,
   onSeen,
   replay = false,
@@ -1752,9 +1756,12 @@ function NasMap({
         {...props}
       >
         <header className="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 compact:mb-1.5">
-          <Heading id={titleId} className="text-section text-foreground">
-            {words.title}
-          </Heading>
+          <div className="flex min-w-0 items-center gap-2">
+            {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+            <Heading id={titleId} className="text-section text-foreground">
+              {words.title}
+            </Heading>
+          </div>
           {tip ? <div className="min-w-0 basis-full">{tip}</div> : null}
         </header>
 

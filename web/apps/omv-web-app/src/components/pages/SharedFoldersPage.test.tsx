@@ -126,9 +126,9 @@ describe("the shared folders list", () => {
         name: "Shared folders in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/storage/shared-folders");
-    // The disclosure is there; the old intro is not.
+    // What a shared folder is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByRole("button", { name: "What is a shared folder?" }),
+      screen.getByText(/^A folder on the NAS that other computers can open\./),
     ).toBeInTheDocument();
   });
 

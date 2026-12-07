@@ -10,7 +10,8 @@ import type {
   DiskDevice,
   MountEntry,
 } from "@omv-webui/react-api-omv/generated";
-import { Button, PageSection } from "@omv-webui/react-ui-components";
+import { Button, Icon, PageSection } from "@omv-webui/react-ui-components";
+import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { actionOf, fsActions, isBusy } from "../../filesystems/fsActions.ts";
@@ -60,6 +61,9 @@ export function UnmountSection({
     <PageSection
       data-slot="unmount-section"
       heading={remove ? t("fsRemove.title") : t("fsUnmount.title")}
+      icon={
+        remove ? <Trash2 /> : <Icon name="unmount" size={20} motion="none" />
+      }
       className="border-t border-border pt-6"
     >
       {running ? (

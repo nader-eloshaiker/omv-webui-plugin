@@ -20,6 +20,7 @@ import {
   FieldLabel,
   PageSection,
 } from "@omv-webui/react-ui-components";
+import { IdCard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { descriptionProblem } from "../../users/nameRules.ts";
@@ -53,6 +54,7 @@ export function GroupDetails({
     <PageSection
       id={id}
       heading={t("group.page.details.title")}
+      icon={<IdCard />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       <div className="flex max-w-[44rem] min-w-0 flex-col gap-group">

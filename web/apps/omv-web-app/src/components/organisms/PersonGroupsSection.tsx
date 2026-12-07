@@ -10,6 +10,7 @@ import type { UserGroup } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
+  Icon,
   PageSection,
   SearchField,
   ServerMessage,
@@ -229,6 +230,7 @@ export function PersonGroupsSection({
     <PageSection
       id={id}
       heading={t("personGroups.title")}
+      icon={<Icon name="group" size={20} />}
       lead={t("personPage.groups.intro")}
     >
       <PersonGroupRows {...props} />

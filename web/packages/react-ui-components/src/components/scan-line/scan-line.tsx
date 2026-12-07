@@ -9,6 +9,7 @@
 // caller; the library knows no area.
 import type * as React from "react";
 import { cn } from "../../utils";
+import { type Area, AreaTile } from "../area-tile/area-tile";
 import { StatusLabel } from "../status/status";
 
 /** The health of an area: the four a reading can have. */
@@ -31,6 +32,10 @@ export interface ScanLineArea {
   targetId: string;
   /** For assistive technology, after the visible words: "Go to the disk temperatures". */
   goTo?: string;
+  /** The area's icon, on a small tile in its hue beside the label (owner, 2026-12-07). */
+  icon?: React.ReactElement;
+  /** The hue of that tile. */
+  area?: Area;
 }
 
 interface ScanLineProps extends Omit<
@@ -101,7 +106,12 @@ function ScanLine({ areas, label, className, ...props }: ScanLineProps) {
               }}
               className="flex h-full flex-col gap-1 rounded-lg px-[18px] py-3.5 text-inherit no-underline transition-colors hover:bg-muted-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring compact:px-3 compact:py-2"
             >
-              <span className="text-caption text-muted-foreground">
+              <span className="flex items-center gap-2 text-caption text-muted-foreground">
+                {area.icon ? (
+                  <AreaTile size="nav" area={area.area}>
+                    {area.icon}
+                  </AreaTile>
+                ) : null}
                 {area.label}
               </span>
               <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-body">

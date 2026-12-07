@@ -13,7 +13,6 @@ import {
   FactListLabel,
   FactListValue,
   Identifier,
-  panelClass,
   ProgressBar,
   Skeleton,
   StatusIcon,
@@ -106,17 +105,11 @@ export function ZfsPoolAnswer({
   );
 }
 
-/** The pool drawn (1.1), large, on its plate beside the answer. */
+/** The pool drawn (1.1), large, on the page ground beside the answer: no frame round it. */
 export function ZfsPoolAside({ picture }: { picture: PoolPictureData }) {
   const page = useZfsPageWords();
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className:
-          "flex max-w-full justify-center overflow-x-auto px-7 pt-5 pb-4",
-      })}
-    >
+    <div className="flex max-w-full min-w-0 justify-center overflow-x-auto">
       <PoolPicture
         groups={picture.groups}
         spares={picture.spares}

@@ -8,7 +8,7 @@
 // runs, or has ended and is not dismissed, the section shows it instead.
 import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
 import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
-import { Button, PageSection } from "@omv-webui/react-ui-components";
+import { Button, Icon, PageSection } from "@omv-webui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { diskSession, forgetWipe } from "../../disks/diskSession.ts";
@@ -72,6 +72,7 @@ export function WipeSection({ disk }: { disk: DiskDevice }) {
       id="disk-wipe"
       data-slot="wipe-section"
       heading={t("wipe.title")}
+      icon={<Icon name="wipe" size={20} motion="none" />}
       className="border-t border-border pt-6"
     >
       {record !== undefined && task !== undefined ? (

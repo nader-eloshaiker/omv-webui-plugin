@@ -21,6 +21,7 @@ import { pendingModules } from "../../pending/modules.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
 import { SshFirewallLine } from "../organisms/SshFirewallLine.tsx";
 import { SshSettingsForm } from "../organisms/SshSettingsForm.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
@@ -105,8 +106,9 @@ function SshSettings() {
       <PageHeader
         title={<PageTitle>{t("ssh.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
+        aside={<ServicePicture service="ssh" live={ssh.data?.enable} />}
+        about={t("ssh.intro")}
       >
-        <p className="max-w-prose">{t("ssh.intro")}</p>
         <SshFirewallLine />
         {pendingOnArrival && pending ? (
           <InlineAlert tone="neutral" role="note">

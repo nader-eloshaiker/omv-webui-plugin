@@ -33,7 +33,6 @@ function SelfTests() {
   const settings = useSmartSettings();
   return (
     <PageSection>
-      <p className="max-w-prose">{t("smart.tests.intro")}</p>
       {settings.data?.enable === false ? (
         <InlineAlert tone="neutral" role="note">
           <p>{t("smart.tests.globalOff")}</p>

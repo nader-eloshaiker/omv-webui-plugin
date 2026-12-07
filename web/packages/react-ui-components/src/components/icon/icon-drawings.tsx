@@ -396,19 +396,29 @@ const OBJECTS = {
       </g>
     ),
   },
-  // The NAS itself: the product's own picture, and the map's anchor on the dashboard.
+  // The NAS itself: the product's own picture, and the map's anchor on the dashboard. A two-bay box
+  // standing on its feet, its trays side by side under the power light, so it reads as a NAS and not
+  // as any box.
   nas: {
     kind: "object",
     draw: () => (
       <>
-        <rect data-part="plane" x={6} y={6} width={12} height={3.5} rx={1} />
-        <rect data-part="plane" x={6} y={11} width={12} height={3.5} rx={1} />
-        <rect x={3} y={3} width={18} height={18} rx={3} />
-        <rect x={6} y={6} width={12} height={3.5} rx={1} />
-        <rect x={6} y={11} width={12} height={3.5} rx={1} />
-        {dot(7.25, 17.75, 0.9)}
-        {dot(10, 17.75, 0.9)}
-        <circle cx={16.5} cy={17.75} r={1.25} />
+        <rect data-part="plane" x={7} y={7.5} width={4.25} height={9} rx={1} />
+        <rect
+          data-part="plane"
+          x={12.75}
+          y={7.5}
+          width={4.25}
+          height={9}
+          rx={1}
+        />
+        <rect x={4} y={2.5} width={16} height={17} rx={3} />
+        <rect x={7} y={7.5} width={4.25} height={9} rx={1} />
+        <rect x={12.75} y={7.5} width={4.25} height={9} rx={1} />
+        <path d="M8 14.5h2.25M13.75 14.5H16" />
+        {dot(16.75, 5, 0.85)}
+        <path d="M7 5h4.5" />
+        <path d="M6.5 21.5h3M14.5 21.5h3" />
       </>
     ),
   },

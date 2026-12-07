@@ -11,6 +11,7 @@ import type { UserAccount } from "@omv-webui/react-api-omv/generated";
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
   Button,
+  Icon,
   PageSection,
   SearchField,
   ServerMessage,
@@ -272,15 +273,16 @@ export function GroupMembersSection({
     <PageSection
       id={id}
       heading={t("group.page.who.title")}
+      icon={<Icon name="person" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
+      lead={
+        <Trans
+          i18nKey="group.members.intro"
+          components={{ group: <GroupNameText value={group} /> }}
+        />
+      }
     >
       <div className="flex max-w-[44rem] min-w-0 flex-col gap-group">
-        <p className="max-w-prose text-sm">
-          <Trans
-            i18nKey="group.members.intro"
-            components={{ group: <GroupNameText value={group} /> }}
-          />
-        </p>
         <GroupMembersPicker
           group={group}
           users={users}

@@ -2,13 +2,31 @@
 import { Field as BaseField } from "@base-ui/react/field";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { CircleAlert } from "lucide-react";
-import type * as React from "react";
+import * as React from "react";
 import { cn } from "../../utils";
+import { Explain } from "../explain/explain";
+import { useUiWords } from "../ui-provider/ui-words";
 import {
   controlClass,
   type FieldWidth,
   fieldWidthClass,
 } from "./control-class";
+
+/*
+ * A field's hint is tucked behind an (i) beside its label (owner, 2026-12-07): it helps the first few
+ * times and then only takes space. The hint tells the field it exists, the label draws the (i) that
+ * shows it, and the hint stays in the page for assistive technology, linked to the control as before.
+ * A field with no `FieldLabel` (a fieldset's legend names it) keeps its hint in view, and so does a
+ * hint marked `visible`: one that changes with the value, or that the reader must not miss.
+ */
+interface HintSlot {
+  hint: React.ReactNode;
+  setHint: (hint: React.ReactNode) => void;
+  labelled: boolean;
+  setLabelled: (labelled: boolean) => void;
+}
+
+const HintSlotContext = React.createContext<HintSlot | null>(null);
 
 /**
  * One form field: label above, control, hint, error. On Base UI's Field, which links the label to the
@@ -17,23 +35,65 @@ import {
  */
 function Field({
   className,
+  children,
   ...props
 }: React.ComponentProps<typeof BaseField.Root>) {
+  const [hint, setHint] = React.useState<React.ReactNode>(null);
+  const [labelled, setLabelled] = React.useState(false);
+  const slot = React.useMemo(
+    () => ({ hint, setHint, labelled, setLabelled }),
+    [hint, labelled],
+  );
   return (
     <BaseField.Root
       data-slot="field"
       className={cn("flex flex-col gap-1", className)}
       {...props}
-    />
+    >
+      <HintSlotContext value={slot}>{children}</HintSlotContext>
+    </BaseField.Root>
   );
 }
 
-/** The label, always visible, above the control. */
+/** The label's own words, without the marks inside it ("Required"), for the (i)'s name. */
+function plainWords(children: React.ReactNode): string | undefined {
+  const parts: readonly unknown[] = Array.isArray(children)
+    ? children
+    : [children];
+  const words = parts
+    .filter((part) => typeof part === "string" || typeof part === "number")
+    .join("")
+    .trim();
+  return words === "" ? undefined : words;
+}
+
+/** The label, always visible, above the control; with a hint, the (i) that shows it beside it. */
 function FieldLabel({
   className,
+  children,
+  explainName,
   ...props
-}: React.ComponentProps<typeof BaseField.Label>) {
-  return (
+}: React.ComponentProps<typeof BaseField.Label> & {
+  /**
+   * The words of the label when it holds more than words (a checkbox): the (i) is named "More about"
+   * and these words. Its own `aria-label`, so the label names the control alone.
+   */
+  explainName?: string;
+}) {
+  const words = useUiWords();
+  const slot = React.use(HintSlotContext);
+  const setLabelled = slot?.setLabelled;
+  React.useLayoutEffect(() => {
+    if (!setLabelled) {
+      return;
+    }
+    setLabelled(true);
+    return () => {
+      setLabelled(false);
+    };
+  }, [setLabelled]);
+  const hint = slot?.hint;
+  const label = (
     <BaseField.Label
       data-slot="field-label"
       className={cn(
@@ -41,7 +101,27 @@ function FieldLabel({
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </BaseField.Label>
+  );
+  if (!hint) {
+    return label;
+  }
+  const name = explainName ?? plainWords(children);
+  return (
+    <div
+      data-slot="field-label-row"
+      className="flex w-fit max-w-full items-start gap-1"
+    >
+      {label}
+      <Explain
+        label={name ? `${words.explainAbout} ${name}` : words.explainMore}
+        className="-my-px"
+      >
+        {hint}
+      </Explain>
+    </div>
   );
 }
 
@@ -83,17 +163,44 @@ function FieldControl({
   );
 }
 
-/** What the setting does, in plain words, below the control. */
+/**
+ * What the setting does, in plain words. Tucked behind the label's (i) and kept for assistive
+ * technology; `visible` keeps it in view below the control (a hint that changes with the value).
+ */
 function FieldHint({
   className,
+  visible = false,
+  children,
   ...props
-}: React.ComponentProps<typeof BaseField.Description>) {
+}: React.ComponentProps<typeof BaseField.Description> & {
+  /** Keep it in view below the control instead of behind the (i). */
+  visible?: boolean;
+}) {
+  const slot = React.use(HintSlotContext);
+  const setHint = slot?.setHint;
+  const content = children as React.ReactNode;
+  React.useLayoutEffect(() => {
+    if (!setHint || visible) {
+      return;
+    }
+    setHint(content ?? null);
+    return () => {
+      setHint(null);
+    };
+  }, [setHint, content, visible]);
+  const tucked = slot !== null && slot.labelled && !visible;
   return (
     <BaseField.Description
       data-slot="field-hint"
-      className={cn("text-sm text-muted-foreground", className)}
+      data-tucked={tucked || undefined}
+      className={cn(
+        tucked ? "sr-only" : "text-sm text-muted-foreground",
+        className,
+      )}
       {...props}
-    />
+    >
+      {children}
+    </BaseField.Description>
   );
 }
 

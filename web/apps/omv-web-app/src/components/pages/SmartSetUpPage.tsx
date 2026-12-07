@@ -53,9 +53,8 @@ function SetUp() {
           </PageTitle>
         }
         besideTitle={pending ? <PendingMark /> : undefined}
-      >
-        <p className="max-w-prose">{t("smart.intro")}</p>
-      </PageHeader>
+        about={t("smart.intro")}
+      />
       <PageSection>
         <SetUpFlow />
       </PageSection>

@@ -20,6 +20,7 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  Icon,
   InlineAlert,
   NumberField,
   PageSection,
@@ -99,7 +100,11 @@ export function DiskMonitoring({
   }
 
   return (
-    <PageSection id="disk-monitoring" heading={t("disk.monitoring.title")}>
+    <PageSection
+      id="disk-monitoring"
+      heading={t("disk.monitoring.title")}
+      icon={<Icon name="check-health" size={20} motion="none" />}
+    >
       {form}
       {children}
     </PageSection>
