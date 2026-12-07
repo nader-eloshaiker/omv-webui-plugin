@@ -22,7 +22,7 @@ async function personPage(scenario: ScenarioName, name: string) {
 
 const accessSection = () =>
   screen
-    .getByRole("heading", { level: 2, name: /What .?sam.? can open/ })
+    .getByRole("heading", { level: 2, name: "Shared folders" })
     .closest("section") as HTMLElement;
 
 describe("shared folders (redesign-users 3.3)", () => {
@@ -59,7 +59,7 @@ describe("deleting a person (7)", () => {
     expect(dialog).toHaveTextContent(/membership of .?family.?/);
     expect(dialog).toHaveTextContent(/alex@example.org/);
     expect(dialog).toHaveTextContent("What stays");
-    expect(dialog).toHaveTextContent(/Scheduled jobs, the Rsync server/);
+    expect(dialog).toHaveTextContent(/Jobs, the rsync server/);
     const off = within(dialog).getByRole("checkbox", {
       name: /off the access lists of 2 shared folders/,
     });
@@ -75,7 +75,7 @@ describe("deleting a person (7)", () => {
     await user.click(confirm);
     expect(
       await screen.findByText(
-        /was deleted\. Their files are still on the NAS\./,
+        /is deleted\. Their files stay on the NAS\./,
         {},
         LONG,
       ),
@@ -110,7 +110,11 @@ describe("deleting a person (7)", () => {
     await user.click(
       within(dialog).getByRole("button", { name: "Delete person" }),
     );
-    await screen.findByText(/Their files are still on the NAS/, {}, LONG);
+    await screen.findByText(
+      /is deleted\. Their files stay on the NAS/,
+      {},
+      LONG,
+    );
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
     await user.click(screen.getByRole("link", { name: "Go to Users" }));
     await screen.findByRole("heading", { level: 1, name: "Users" }, LONG);
@@ -153,7 +157,7 @@ describe("deleting a person (7)", () => {
     const { user } = await personPage("usersPending", "sam");
     await user.click(screen.getByRole("button", { name: /Delete .?sam.?…/ }));
     expect(
-      await screen.findByRole("button", { name: "Apply them now" }, LONG),
+      await screen.findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.deleteUser")).toHaveLength(0);
   });

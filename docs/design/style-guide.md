@@ -961,3 +961,112 @@ the area under a live line, which shows the data (foundation 3.4).
   `radial-gradient`, `blur`, `italic`, `sparkle`, `rounded-full` around a status, and for "quiet" and
   "real" in copy.
 - Look at every screenshot and ask of each element: is it here because this screen needs it?
+
+---
+
+## 11. Words: Simplified Technical English
+
+Every string in the interface follows ASD-STE100 (Simplified Technical English), about 80% strict
+(owner, 2026-12-06: "more words doesn't mean better"). The aim is text that reads right the first
+time. Fewer words help only when the sentence still sounds like a person wrote it: a clipped
+fragment that must be read twice is worse than a longer sentence (owner, 2026-12-07). This section
+overrides any wording in a spec, a design document or the catalogue.
+
+### 11.1 Read it as the user
+
+These come first. A string that passes every other rule and fails one of these is wrong.
+
+1. **Write a sentence a person would say.** Read it aloud. If it sounds clipped or you must read it
+   twice, rewrite it. Join two short sentences when one is the reason for the other ("It is turned
+   on but has stopped, so computers cannot connect to it.").
+2. **Lead with the intent: the action or the thing the user cares about.** The main clause comes
+   first; a condition, a place or a time comes after it. "Checking the disk health will wake any disk
+   that is sleeping", not "Disk health is read only when you ask". "Computers can only read the
+   files over NFS", not "Over NFS, computers can only read the files". "All files are lost if one
+   disk fails", not "If one disk fails, all files are lost". "Use the classic interface to import a
+   pool", not "To import a pool, use the classic interface".
+3. **Leave out what is implied or does not change what the user does.** No "this is read-only", no
+   "which takes a few seconds", no repeat of the title, the picture or the save bar.
+4. **No word that reads two ways.** "Read only when you ask" reads as "read-only". Pick another word.
+5. **A technical tone, never a chatty one.** The reader runs a NAS: do not greet them, cheer them
+   or talk down to them. Headings name the thing: "System", "Live usage", "System map", "Setup
+   checklist", "Account", not "This NAS", "Right now", "Your NAS", "First steps" or "Your account".
+   Form sections are nouns ("Name", "Access", "RAID level"), not questions ("What is it called?").
+   Say "needs attention", not "needs you". No "Welcome to", "so far", "Show me around".
+6. **Few commas.** A comma usually means two ideas share one sentence. Put the result first and
+   the cause after it with "because" and no comma: "Computers cannot connect to it because it has
+   stopped", not "It has stopped, so computers cannot connect to it". Write "and then" for
+   "then", "like" or "such as" with no commas around it, and split a sentence in two rather than
+   add a comma clause ("..., which ..."). Keep commas only in lists of three or more and in data
+   lines (model, serial number, size).
+
+### 11.2 Limits
+
+The limits are guides that catch rambling text. Never cut a sentence into fragments to meet one.
+
+| Text | Limit |
+| ---- | ----- |
+| Page answer (the first sentence) | 1 sentence, about 12 words |
+| Heading, button, label, menu item | at most 5 words; a button is a verb and its object |
+| Help text under a field | 1 sentence, about 15 words; none if the label says it |
+| Instruction | 1 action, about 15 words, imperative |
+| Description | at most 20 words a sentence |
+| Notice or "What to do now" | a 1-sentence cause, then numbered steps |
+| Dialog body | at most 2 sentences: what is lost, what stays |
+| Error | what failed, then what to do |
+
+### 11.3 Rules
+
+1. **Active voice, simple tenses.** "Save the changes", not "The changes will be saved". "Will" is
+   fine for what happens next ("will wake"). Use "can" and "cannot", not "could not", "is able to"
+   or "may".
+2. **Imperative for steps.** One action a sentence. Number the steps when there are two or more.
+3. **No filler.** Cut "just", "simply", "please", "currently", "any more", "a while", "in order
+   to", "note that", and hedges.
+4. **No conditions in a sentence where a state can show them.** Show "Off" and its consequence, not
+   "If it is off, then ...".
+5. **One reassurance, where loss is feared.** "The files stay." once, beside the action that seems
+   to delete them. Never in a status line.
+6. **The technical name comes second, once a page**, in a subtitle or a label: "Linux sharing
+   (NFS)". Not in every sentence.
+7. **No idioms, no phrasal verbs where a verb exists**: "start" not "fire up", "find" not "look
+   up". "Turn on" and "turn off" are the exceptions (see 11.4).
+8. **Sentence case, full stops on sentences, none on labels.**
+
+### 11.4 One word, one meaning
+
+| Use | For | Not |
+| --- | --- | --- |
+| turn on, turn off | a service, a feature, a share option | enable, disable, activate, switch on |
+| start, stop | a job, a check, a running task | run (as a noun), fire, kick off |
+| save | store a change on the NAS | submit, commit, OK |
+| apply | make saved changes take effect | save (for this), activate, deploy |
+| delete | data is gone | erase, destroy, remove (for data) |
+| remove | only the setting goes; the data stays | delete (for this), unlink, detach |
+| wipe | erase a disk | format, clean, delete (for a disk) |
+| disk | the hardware | drive, device (in copy) |
+| file system | where files are kept on a disk | drive, volume, partition (in copy) |
+| shared folder | a folder that the NAS shares | share (as a noun in a sentence) |
+| person, people | a user account | user, account, member |
+| computer | a client on the network | client, host, machine, device |
+| NAS | this server | server, system, box |
+| open | a person or computer reads a folder | access, reach, mount (for a person) |
+| cannot | a fact | could not, is unable to, may not |
+
+### 11.5 Before and after
+
+| Before | After |
+| ------ | ----- |
+| Disk health is read only when you ask. It wakes sleeping disks, which takes a few seconds. | Checking the disk health will wake any disk that is sleeping. |
+| Welcome to nas. / No problems found so far. / Right now | nas / No problems found. / Live usage |
+| Over NFS, computers can only read the files. | Computers can only read the files over NFS. |
+| It is on, but stopped. Computers cannot use it. | It is turned on but has stopped, so computers cannot connect to it. |
+| Updates finish when the NAS restarts. Restart it from the power menu of the classic interface. | Restart the NAS to finish installing updates. Use the power menu in the classic interface. |
+| After the changes are applied, no shared folder can be reached from Windows or Mac computers: 3 folders are shared now (Films, Music, Photos). The files stay on the NAS, and each folder keeps its sharing options for when you turn it on again. | Windows and Mac computers cannot open Films, Music and Photos after you apply the changes. The files and settings stay. |
+
+### 11.6 How to check
+
+1. Read every changed string on the screen, at 390 px and at desktop width, as the user. Apply
+   11.1 first.
+2. Run `node tools/copy-check.mjs`. It flags filler words and very long text. It cannot tell if a
+   sentence reads well, so a clean result does not mean the copy is done.

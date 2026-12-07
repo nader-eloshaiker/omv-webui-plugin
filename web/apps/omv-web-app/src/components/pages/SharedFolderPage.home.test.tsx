@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A shared folder's page and the home folders (phase 5 users design 13.1): while it holds them, Used
 // by names "Home folders of every person" with a link to the home-folders page, and deleting it is
-// refused with "Turn home folders off first."; another folder says nothing of them.
+// refused with "Turn them off first."; another folder says nothing of them.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { folderPage, folderUuid, LONG } from "../../test/sharedFolderPage.ts";
@@ -38,7 +38,7 @@ describe("a shared folder that holds the home folders (13.1)", () => {
     const section = screen.getByRole("region", { name: "Remove or delete" });
     expect(
       within(section).getByText(
-        "It holds every person's home folder. Turn home folders off first.",
+        "It holds the home folders. Turn them off first.",
       ),
     ).toBeVisible();
     expect(

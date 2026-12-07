@@ -205,7 +205,7 @@ test.describe("file systems on the VM", () => {
         }
       }
       await expect(
-        page.getByRole("button", { name: /^Disks that cannot be used/ }),
+        page.getByRole("button", { name: /^Unusable disks/ }),
       ).toBeVisible();
     }
     await page.goto("/ui/storage/filesystems");
@@ -262,14 +262,14 @@ test.describe("file systems on the VM", () => {
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
     await page
-      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .getByRole("button", { name: `Wipe ${name} and add storage` })
       .click();
-    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    const erase = page.getByRole("alertdialog", { name: `Wipe ${name}?` });
     await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
     expect(seen.calls).not.toContain("FileSystemMgmt.create");
-    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await erase.getByRole("button", { name: `Wipe ${name} and add` }).click();
     await expect(
       page.getByRole("heading", { name: copy.addStorage.doneTitle }),
     ).toBeVisible({ timeout: 240_000 });

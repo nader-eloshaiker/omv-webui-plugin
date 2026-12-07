@@ -33,7 +33,7 @@ export async function revealPendingBand(page: Page, timeout = 30_000) {
 }
 
 /**
- * The dashboard has opened. Its main heading is its answer ("One thing needs you."), not a fixed
+ * The dashboard has opened. Its main heading is its answer ("One issue needs attention."), not a fixed
  * word, so arrival is its tab title plus a main heading on screen. The first visit's welcome is off in
  * these tests (fixtures.ts, `welcomeSeen`).
  */

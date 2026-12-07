@@ -14,7 +14,7 @@ describe("links into the file systems pages (9)", () => {
     const { app, user } = await renderApp({ signedIn: true, path: "/" });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     const fs = await within(map).findByRole("button", { name: /\/dev\/sda1/ });
@@ -30,7 +30,7 @@ describe("links into the file systems pages (9)", () => {
     await renderApp({ signedIn: true, path: "/", scenario: "storageEmpty" });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     const [link] = await within(map).findAllByRole("link", {
@@ -60,7 +60,11 @@ describe("links into the file systems pages (9)", () => {
 
   it("does not offer Add storage on a disk that holds a file system in use", async () => {
     await renderApp({ signedIn: true, path: "/storage/disks/sda" });
-    await screen.findByText(/which is in use\./, {}, { timeout: 8000 });
+    await screen.findByText(
+      /That file system is in use\./,
+      {},
+      { timeout: 8000 },
+    );
     expect(
       screen.queryByRole("link", { name: "Add storage on this disk" }),
     ).toBeNull();

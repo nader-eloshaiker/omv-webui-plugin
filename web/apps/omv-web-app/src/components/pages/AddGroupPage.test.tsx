@@ -61,7 +61,7 @@ async function giveAccess(
 ) {
   const group = await screen.findByRole(
     "radiogroup",
-    { name: new RegExp(`may do in .?${folder}.?$`) },
+    { name: new RegExp(`can do in .?${folder}.?$`) },
     LONG,
   );
   await user.click(within(group).getByRole("radio", { name: access }));
@@ -84,7 +84,7 @@ describe("Add a group", () => {
     await tick(user, "sam");
     expect(summary()).toHaveTextContent(/Adds the group .?friends.?\./);
     expect(summary()).toHaveTextContent(/alex.? and .?sam.? are in it\./);
-    expect(summary()).toHaveTextContent("It opens no shared folder yet.");
+    expect(summary()).toHaveTextContent("It opens no shared folder.");
     expect(summary()).toHaveTextContent(
       /Takes effect when you press Add .?friends/,
     );
@@ -97,7 +97,7 @@ describe("Add a group", () => {
       LONG,
     );
     expect(
-      screen.getByText("It has no access to any shared folder yet."),
+      screen.getByText("It has no access to any shared folder."),
     ).toBeInTheDocument();
     expect(params("UserMgmt.setGroup")).toEqual([
       {
@@ -163,7 +163,7 @@ describe("Add a group", () => {
     expect(
       (
         await screen.findAllByText(
-          "Use small letters a to z, digits, and . _ or -, starting with a letter.",
+          "Use small letters a to z, digits and . _ or -. Start with a letter.",
         )
       ).length,
     ).toBeGreaterThan(0);
@@ -174,8 +174,7 @@ describe("Add a group", () => {
     expect(screen.queryByText(/keeps for itself/)).not.toBeInTheDocument();
     await press(user);
     expect(
-      (await screen.findAllByText(/wheel.? is a name the NAS keeps for itself/))
-        .length,
+      (await screen.findAllByText(/The NAS keeps .?wheel.? for itself/)).length,
     ).toBeGreaterThan(0);
     // The error summary takes focus; its line moves it to the name.
     const alert = screen.getByRole("alert");
@@ -194,8 +193,7 @@ describe("Add a group", () => {
     await user.type(name, "robin");
     await press(user);
     expect(
-      (await screen.findAllByText(/There is already a person called .?robin/))
-        .length,
+      (await screen.findAllByText(/A person is called .?robin/)).length,
     ).toBeGreaterThan(0);
     expect(callNames()).not.toContain("UserMgmt.setGroup");
   });
@@ -223,7 +221,7 @@ describe("Add a group", () => {
   it("does not start while other changes are pending (R1)", async () => {
     await flow("usersPending");
     expect(
-      await screen.findByText(/Some changes are not applied yet/, {}, LONG),
+      await screen.findByText(/Some changes are not applied/, {}, LONG),
     ).toBeInTheDocument();
     expect(screen.queryByRole("textbox", { name: /^Name/ })).toBeNull();
   });
@@ -234,7 +232,7 @@ describe("Add a group", () => {
     });
     expect(
       await screen.findByText(
-        "Could not read what this NAS needs to add a group.",
+        "Cannot read what this NAS needs to add a group.",
         {},
         LONG,
       ),
@@ -267,11 +265,7 @@ describe("Add a group", () => {
     await fill(user, "friends");
     await press(user);
     expect(
-      await screen.findByText(
-        "Could not check whether the name is free.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot check if the name is free.", {}, LONG),
     ).toBeInTheDocument();
     expect(screen.getByText("Something else.")).toBeInTheDocument();
     expect(callNames()).not.toContain("UserMgmt.setGroup");
@@ -307,7 +301,7 @@ describe("Add a group", () => {
     await press(user);
     expect(
       await screen.findByText(
-        /friends.? was added, but not everything was set up\./,
+        /friends.? is added but not fully set up\./,
         {},
         LONG,
       ),
@@ -318,7 +312,7 @@ describe("Add a group", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "The group goes. Its members stay on the NAS, with their own access.",
+      "Its members stay on the NAS with their own access.",
     );
     await user.click(
       within(dialog).getByRole("button", { name: /Delete .?friends.? again/ }),
@@ -337,7 +331,7 @@ describe("Add a group", () => {
     await press(user);
     expect(
       await screen.findByText(
-        /Could not tell whether “Add the group” finished\./,
+        /Cannot tell if “Add the group” finished\./,
         {},
         LONG,
       ),
@@ -369,7 +363,7 @@ describe("Add a group", () => {
     expect(
       (
         await screen.findAllByText(
-          /is the address of “Add a group” in this interface/,
+          /is the address of “Add a group” here/,
           {},
           LONG,
         )

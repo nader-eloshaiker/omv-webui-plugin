@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "Linux and Unix sharing", through the whole app on MSW (phase 5 services design 1;
+// Services > NFS, "Linux sharing", through the whole app on MSW (phase 5 services design 1;
 // P10 to P12, P17): loading, each failed read, the state line in each state, turning it on (a save to
 // the band, refused with no version chosen) and off (a plain confirmation naming the folders), the
 // entries grouped by folder with their words, addresses and notes, sharing a folder from the dialog
@@ -68,7 +68,7 @@ async function page(
   if (scenario === "admin") {
     await screen.findByRole(
       "heading",
-      { level: 1, name: "Linux and Unix sharing" },
+      { level: 1, name: "Linux sharing" },
       LONG,
     );
   }
@@ -91,7 +91,7 @@ const SOME = () => [
   }),
 ];
 
-describe("Linux and Unix sharing", () => {
+describe("Linux sharing", () => {
   it("says it is loading while the settings are on their way", async () => {
     server.use(
       http.post("*/rpc.php", async ({ request }) => {
@@ -111,7 +111,7 @@ describe("Linux and Unix sharing", () => {
       answers: nfsMock().answers,
     });
     expect(
-      await screen.findByText("Loading Linux and Unix sharing…", {}, LONG),
+      await screen.findByText("Loading Linux sharing…", {}, LONG),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
   });
@@ -119,25 +119,25 @@ describe("Linux and Unix sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping the versions", async () => {
     const { user } = await page({ enable: false, running: false });
     const line = await screen.findByText(
-      "Off. No folder can be reached over NFS.",
+      "Linux computers cannot open shared folders.",
       {},
       LONG,
     );
     expect(line.parentElement).toHaveTextContent("Disabled");
-    expect(screen.getByText("Linux and Unix sharing is off.")).toBeVisible();
+    expect(screen.getByText("Linux sharing is off.")).toBeVisible();
     expect(
       screen.getByText("NFS versions offered: NFSv3, NFSv4, NFSv4.1, NFSv4.2."),
     ).toBeVisible();
     expect(
       screen.getByText(
-        "No folder is shared with Linux and Unix computers yet. Share one here, or from its own page.",
+        "No folder is shared. Share one here or on its own page.",
       ),
     ).toBeVisible();
     const button = screen.getByRole("button", { name: "Turn on" });
     await user.click(button);
     expect(
       await screen.findByText(
-        "Linux and Unix sharing will turn on when you apply the changes.",
+        "Saved. Apply the changes to turn it on.",
         {},
         LONG,
       ),
@@ -147,7 +147,7 @@ describe("Linux and Unix sharing", () => {
     ]);
     expect(
       await screen.findByText(
-        "Turned on. It starts when you apply the pending changes.",
+        "Turned on. Apply the changes to start it.",
         {},
         LONG,
       ),
@@ -166,7 +166,7 @@ describe("Linux and Unix sharing", () => {
     const button = await screen.findByRole("button", { name: "Turn on" }, LONG);
     expect(button).toHaveAttribute("aria-disabled", "true");
     expect(button).toHaveAccessibleDescription(
-      "No NFS version is chosen, so it cannot be turned on. Choose them in the classic interface.",
+      "Choose an NFS version in the classic interface to turn it on.",
     );
     await user.click(button);
     expect(callNames()).not.toContain("NFS.setSettings");
@@ -190,12 +190,12 @@ describe("Linux and Unix sharing", () => {
     expect(rows[1]).toHaveTextContent("Computers on 192.0.2.0/24");
     expect(rows[1]).toHaveTextContent("Read only");
     expect(rows[1]).not.toHaveTextContent("nas:/export");
-    expect(rows[2]).toHaveTextContent("Any computer that can reach the NAS");
+    expect(rows[2]).toHaveTextContent("Any computer");
     expect(rows[2]).toHaveTextContent(
-      "Its administrator acts as the NAS's administrator",
+      "Its administrator acts as the NAS administrator",
     );
     expect(rows[2]).toHaveTextContent(
-      "Other NFS options set in the classic interface",
+      "Other options set in the classic interface",
     );
     expect(
       within(rows[0]!).getByRole("button", {
@@ -247,13 +247,13 @@ describe("Linux and Unix sharing", () => {
       await screen.findByRole("button", { name: "Turn off…" }, LONG),
     );
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Turn off Linux and Unix sharing?",
+      name: "Turn off Linux sharing?",
     });
     expect(dialog).toHaveTextContent(
-      "2 folders are shared now (Media, Photos).",
+      "cannot open these folders over NFS: Media, Photos.",
     );
     expect(dialog).toHaveTextContent(
-      "Computers that use these folders may stop responding until they are told the folders are gone. Close their files first.",
+      "Close files on these computers first or they can stop responding.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -262,7 +262,7 @@ describe("Linux and Unix sharing", () => {
     await user.click(within(dialog).getByRole("button", { name: "Turn off" }));
     expect(
       await screen.findByText(
-        "Linux and Unix sharing will turn off when you apply the changes.",
+        "Saved. Apply the changes to turn it off.",
         {},
         LONG,
       ),
@@ -282,17 +282,15 @@ describe("Linux and Unix sharing", () => {
     );
     expect(
       await screen.findByRole("alertdialog", {
-        name: "Turn off Linux and Unix sharing?",
+        name: "Turn off Linux sharing?",
       }),
-    ).toHaveTextContent(
-      "No folder is shared over NFS now. Turning it off stops the NFS service.",
-    );
+    ).toHaveTextContent("No folder is shared over NFS. The NFS service stops.");
   });
 
   it("says when it is on but not running, with the service details", async () => {
     await page({ running: false });
     const line = await screen.findByText(
-      "On, but not running. Folders shared over NFS cannot be reached. The NFS service details may say why.",
+      "On but not running. Computers cannot open shared folders.",
       {},
       LONG,
     );
@@ -308,11 +306,7 @@ describe("Linux and Unix sharing", () => {
       { nfsGetSettings: { status: 500, message: "Settings unreadable." } },
     );
     expect(
-      await screen.findByText(
-        "Could not read whether Linux and Unix sharing is on.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read whether it is on.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Settings unreadable.")).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
@@ -325,11 +319,7 @@ describe("Linux and Unix sharing", () => {
   it("keeps the switch when only the entries cannot be read", async () => {
     await page({}, { nfsGetShareList: "folderGone" });
     expect(
-      await screen.findByText(
-        "Could not read the folders shared with Linux and Unix computers.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read what is shared over NFS.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Turn off…" })).toBeVisible();
@@ -350,7 +340,7 @@ describe("Linux and Unix sharing", () => {
     );
     expect(
       await within(table).findAllByText(
-        "A shared folder this page could not read",
+        "Cannot read this shared folder",
         {},
         LONG,
       ),
@@ -358,9 +348,7 @@ describe("Linux and Unix sharing", () => {
     expect(within(table).queryByRole("link")).toBeNull();
     const add = screen.getByRole("button", { name: "Share a folder…" });
     expect(add).toHaveAttribute("aria-disabled", "true");
-    expect(add).toHaveAccessibleDescription(
-      "Could not read the shared folders.",
-    );
+    expect(add).toHaveAccessibleDescription("Cannot read the shared folders.");
     await user.click(add);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -369,7 +357,7 @@ describe("Linux and Unix sharing", () => {
     await page();
     await screen.findByText("On.", {}, LONG);
     expect(
-      screen.getByRole("link", { name: "What is shared now" }),
+      screen.getByRole("link", { name: "What is shared" }),
     ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
     expect(
       screen.getByRole("link", {
@@ -398,18 +386,18 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     await user.click(add);
     const dialog = await screen.findByRole("dialog", {
-      name: "Share a folder with Linux and Unix computers",
+      name: "Share a folder",
     });
     const folder = within(dialog).getByRole("combobox", { name: "Folder" });
     expect(folder).toHaveTextContent("Photos");
     await user.click(folder);
     const holiday = await screen.findByRole("option", { name: /^Holiday/u });
     expect(holiday).toHaveTextContent(
-      "Its folder on the disk has a space in its name.",
+      "Its folder name on the disk has a space.",
     );
     expect(holiday).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("option", { name: /^Gone/u })).toHaveTextContent(
-      "It cannot be reached now.",
+      "It cannot be opened.",
     );
     await user.click(screen.getByRole("option", { name: /^Media/u }));
     expect(
@@ -424,7 +412,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     expect(
       await screen.findByText(
-        /Media.* is set to be shared with .*192\.0\.2\.20.*\. Apply the changes to share it\./u,
+        /Media.* saved for .*192\.0\.2\.20.*\. Apply the changes to share it\./u,
         {},
         LONG,
       ),
@@ -444,7 +432,7 @@ describe("sharing a folder from this page (1.4)", () => {
     await waitFor(() =>
       expect(
         screen.queryByRole("dialog", {
-          name: "Share a folder with Linux and Unix computers",
+          name: "Share a folder",
         }),
       ).toBeNull(),
     );
@@ -489,7 +477,7 @@ describe("sharing a folder from this page (1.4)", () => {
     await waitFor(
       () =>
         expect(dialog).toHaveTextContent(
-          /192\.0\.2\.0\/24 may already use .*Media.*\. Change that entry instead\./u,
+          /192\.0\.2\.0\/24 can already open .*Media.*\. Change that entry instead\./u,
         ),
       LONG,
     );
@@ -503,9 +491,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     const dialog = await screen.findByRole("dialog");
     expect(
-      within(dialog).getByText(
-        "Linux and Unix sharing is off for the whole NAS. Saving this turns it on.",
-      ),
+      within(dialog).getByText("Saving turns on Linux sharing for the NAS."),
     ).toBeVisible();
     await user.type(
       within(dialog).getByRole("textbox", { name: "Its address or name" }),
@@ -513,7 +499,7 @@ describe("sharing a folder from this page (1.4)", () => {
     );
     expect(
       within(dialog).getByText(
-        "The NAS looks this name up when it starts NFS. If the name changes address later, the new address is not let in until NFS restarts.",
+        "A changed address for this name works only after NFS restarts.",
       ),
     ).toBeVisible();
     await user.click(

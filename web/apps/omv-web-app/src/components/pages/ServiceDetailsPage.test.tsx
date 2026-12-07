@@ -48,9 +48,7 @@ describe("Service details", () => {
 
   it("does not ask for the output of a service that is off", async () => {
     await services("/diagnostics/services/smb");
-    expect(
-      await screen.findByText("SMB/CIFS is off, so there is nothing to show."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("SMB/CIFS is off.")).toBeInTheDocument();
     const heading = screen.getByRole("heading", { level: 2, name: "SMB/CIFS" });
     expect(heading.parentElement).toHaveTextContent("SMB/CIFSDisabledOff");
     // The settings link once, as the empty state's action: the Windows and Mac sharing page.
@@ -91,14 +89,12 @@ describe("Service details", () => {
     await services("/diagnostics/services/ssh", { scenario: "pendingChanges" });
     expect(
       await screen.findByText(
-        /^Changed SSH settings are saved but not applied yet\./,
+        /^Apply the saved SSH changes to see its status\./,
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: "SSH" }).parentElement,
-    ).toHaveTextContent(
-      "Not applied yetChanged settings are waiting to be applied.",
-    );
+    ).toHaveTextContent("Not appliedSaved changes are not applied.");
     expect(callNames()).not.toContain("SSH.getStats");
   });
 
@@ -106,9 +102,7 @@ describe("Service details", () => {
     const { mock, app } = await services("/diagnostics/services/ssh", {
       scenario: "pendingChanges",
     });
-    await screen.findByText(
-      /^Changed SSH settings are saved but not applied yet\./,
-    );
+    await screen.findByText(/^Apply the saved SSH changes to see its status\./);
     mock.dirty = false;
     await act(() => app.queryClient.invalidateQueries());
     await screen.findByRole("region", { name: "Status of SSH" });
@@ -144,14 +138,10 @@ describe("Service details", () => {
     const { user } = await services("/diagnostics/services/smb", {
       scenario: "serviceOutputsEmpty",
     });
-    expect(
-      await screen.findByText(
-        "Nothing to show. No one is connected right now.",
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("No one is connected.")).toBeInTheDocument();
     await user.click(within(tabs()).getByRole("link", { name: "NFS" }));
     expect(
-      await screen.findByText("Nothing is shared over NFS right now."),
+      await screen.findByText("Nothing is shared over NFS."),
     ).toBeInTheDocument();
   });
 
@@ -179,9 +169,9 @@ describe("Service details", () => {
     expect(
       await screen.findByRole("region", { name: "Status of NFS" }),
     ).toHaveTextContent("Service disabled");
-    // Linux and Unix sharing has its page here now (services design 12.3); no classic link.
+    // Linux sharing has its page here now (services design 12.3); no classic link.
     expect(
-      screen.getByRole("link", { name: "Linux and Unix sharing settings" }),
+      screen.getByRole("link", { name: "Linux sharing settings" }),
     ).toHaveAttribute("href", "/ui/services/nfs");
     expect(
       screen.queryByRole("link", { name: /Open NFS settings/u }),
@@ -193,7 +183,7 @@ describe("Service details", () => {
       answers: { sshGetStats: "pendingChanges" },
     });
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not read the status of SSH.");
+    expect(alert).toHaveTextContent("Cannot read the status of SSH.");
     expect(alert).toHaveTextContent(
       "Please apply the configuration changes first.",
     );
@@ -209,7 +199,7 @@ describe("Service details", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read whether SSH is on."),
+      await screen.findByText("Cannot read if SSH is on."),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("region", { name: "Status of SSH" }),

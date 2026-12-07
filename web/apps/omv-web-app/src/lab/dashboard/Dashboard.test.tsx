@@ -207,9 +207,10 @@ describe("tracing by highlighting", () => {
     expect(
       screen.getByRole("button", { name: /^Windows and Mac SMB/u }),
     ).toHaveAttribute("data-trace", "lit");
-    expect(
-      screen.getByRole("button", { name: /^Linux and Unix NFS/u }),
-    ).toHaveAttribute("data-trace", "lit");
+    expect(screen.getByRole("button", { name: /^Linux NFS/u })).toHaveAttribute(
+      "data-trace",
+      "lit",
+    );
     expect(
       screen.getByRole("button", { name: /^Remote sign-in SSH/u }),
     ).toHaveAttribute("data-trace", "dim");

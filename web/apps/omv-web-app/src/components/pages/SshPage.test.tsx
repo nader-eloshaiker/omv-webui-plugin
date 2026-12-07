@@ -35,27 +35,25 @@ describe("the SSH page", () => {
     expect(box("Turn on SSH")).toBeChecked();
     expect(port()).toHaveValue("22");
     expect(port()).toHaveAttribute("inputmode", "numeric");
-    expect(box("Allow signing in with a password")).toBeChecked();
-    expect(box("Allow signing in with a key")).toBeChecked();
-    expect(box("Allow the root account to sign in")).toBeChecked();
+    expect(box("Allow password sign-in")).toBeChecked();
+    expect(box("Allow key sign-in")).toBeChecked();
+    expect(box("Allow root sign-in")).toBeChecked();
     expect(box("Allow port forwarding")).not.toBeChecked();
     expect(box("Compress data")).not.toBeChecked();
-    expect(
-      screen.getByRole("group", { name: "Signing in" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Sign-in" })).toBeInTheDocument();
     expect(
       screen.getByRole("group", { name: "Connection" }),
     ).toBeInTheDocument();
     // OMV's default lets root sign in with a password: honest advice, never a block.
     expect(
-      screen.getByText(/The root account can sign in with only a password/),
+      screen.getByText(/Anyone who guesses the root password controls the NAS/),
     ).toBeInTheDocument();
     // Disabled but focusable, with the reason.
     expect(save()).toHaveAttribute("aria-disabled", "true");
     expect(save()).toHaveAccessibleDescription("No changes to save");
     expect(discard()).toHaveAttribute("aria-disabled", "true");
     // Nothing pending: no mark.
-    expect(screen.queryByText("Not applied yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("Not applied")).not.toBeInTheDocument();
   });
 
   it("keeps the extra lines under a closed Advanced section while they are empty", async () => {
@@ -100,12 +98,12 @@ describe("the SSH page", () => {
 
   it("saves the whole object, then the band and the pending mark appear, and Apply clears them", async () => {
     const { user } = await sshPage();
-    await user.click(box("Allow the root account to sign in"));
+    await user.click(box("Allow root sign-in"));
     expect(save()).not.toHaveAttribute("aria-disabled", "true");
     await user.click(save());
 
     const status = await screen.findByText(
-      "Saved. The changes take effect when you apply them in the band at the top of the page.",
+      "Saved. Apply the changes to use them.",
     );
     expect(status).toHaveAttribute("role", "status");
     expect(seenCalls.find((c) => c.call === "SSH.set")?.params).toEqual({
@@ -120,9 +118,9 @@ describe("the SSH page", () => {
     });
     const band = await screen.findByRole("region", { name: "Pending changes" });
     expect(band).toHaveTextContent(
-      "2 changes waiting to be applied: Network discovery (Zeroconf), SSH",
+      "2 changes to apply: Network discovery (Zeroconf), SSH",
     );
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
     // Focus stays on Save, now disabled but focusable.
     expect(save()).toHaveFocus();
     expect(save()).toHaveAttribute("aria-disabled", "true");
@@ -141,7 +139,7 @@ describe("the SSH page", () => {
       ).not.toBeInTheDocument(),
     );
     await waitFor(() =>
-      expect(screen.queryByText("Not applied yet")).not.toBeInTheDocument(),
+      expect(screen.queryByText("Not applied")).not.toBeInTheDocument(),
     );
     expect(screen.queryByText(/^Saved\./)).not.toBeInTheDocument();
   });
@@ -151,14 +149,14 @@ describe("the SSH page", () => {
     await user.clear(port());
     await user.tab();
     expect(
-      screen.getByText("Enter a port number. The usual one is 22."),
+      screen.getByText("Enter a port number such as 22."),
     ).toBeInTheDocument();
     expect(port()).toHaveAttribute("aria-invalid", "true");
 
     await user.type(port(), "70000");
     await user.tab();
     expect(
-      screen.getByText("Enter a whole number from 1 to 65535."),
+      screen.getByText("Enter a number from 1 to 65535."),
     ).toBeInTheDocument();
 
     await user.clear(port());
@@ -166,7 +164,7 @@ describe("the SSH page", () => {
     await user.click(save());
     expect(
       screen.getByText(
-        "Port 80 is already used by this web interface. Choose another, such as 22.",
+        "This web interface uses port 80. Choose another port such as 22.",
       ),
     ).toBeInTheDocument();
     expect(port()).toHaveFocus();
@@ -186,22 +184,20 @@ describe("the SSH page", () => {
   it("warns, without blocking, about turning SSH off and about signing in", async () => {
     const { user } = await sshPage();
     await user.click(box("Turn on SSH"));
+    expect(screen.getByText(/SSH refuses new connections/)).toBeInTheDocument();
     expect(
-      screen.getByText(/new SSH connections are refused/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("The settings below are used when SSH is on."),
+      screen.getByText("SSH uses these settings when it is on."),
     ).toBeInTheDocument();
     // The fields stay editable while it is off.
     expect(port()).not.toHaveAttribute("readonly");
     await user.click(box("Turn on SSH"));
 
-    await user.click(box("Allow signing in with a password"));
+    await user.click(box("Allow password sign-in"));
     expect(
-      screen.getByText(/Only people with a key on their account/),
+      screen.getByText(/Only people with a key can sign in/),
     ).toBeInTheDocument();
-    await user.click(box("Allow signing in with a key"));
-    expect(screen.getByText(/nobody can sign in over SSH/)).toBeInTheDocument();
+    await user.click(box("Allow key sign-in"));
+    expect(screen.getByText(/Nobody can sign in over SSH/)).toBeInTheDocument();
     expect(save()).not.toHaveAttribute("aria-disabled", "true");
   });
 
@@ -260,9 +256,9 @@ describe("the SSH page", () => {
 
   it("says when saved settings already wait to be applied on arrival", async () => {
     await sshPage({ scenario: "pendingChanges" });
-    expect(screen.getByText("Not applied yet")).toBeInTheDocument();
+    expect(screen.getByText("Not applied")).toBeInTheDocument();
     expect(
-      screen.getByText(/Saved SSH settings are waiting to be applied/),
+      screen.getByText(/These settings are saved but not applied yet/),
     ).toBeInTheDocument();
   });
 
@@ -277,7 +273,7 @@ describe("the SSH page", () => {
       },
     });
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not read the SSH settings.");
+    expect(alert).toHaveTextContent("Cannot read the SSH settings.");
     expect(alert).toHaveTextContent("No database.");
     fail = false;
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
@@ -306,9 +302,7 @@ describe("the SSH page", () => {
       path: "/services/ssh",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     expect(callNames()).not.toContain("SSH.get");
   });

@@ -82,10 +82,8 @@ describe("5: set up a network port", () => {
     const { user, mock } = await open("networkTwo", "port");
     holdNetworkWritesToContract(mock);
     await ready();
-    expect(
-      screen.getByText(/^This page reaches the NAS at/u),
-    ).toHaveTextContent(
-      "This page reaches the NAS at 192.0.2.10 through enp2s0.",
+    expect(screen.getByText(/^This page uses/u)).toHaveTextContent(
+      "This page uses enp2s0 at 192.0.2.10.",
     );
     // Nothing chosen yet: Save says so and moves focus to the choice.
     await user.click(save());
@@ -121,9 +119,7 @@ describe("5: set up a network port", () => {
       comment: "",
     });
     expect(
-      await screen.findByText(
-        /^The settings of .*enp3s0.* are saved\. They take effect when you apply the changes\.$/u,
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeVisible();
     // 5.7: the new row takes focus on the Interfaces page.
     await waitFor(() =>
@@ -150,11 +146,9 @@ describe("5: set up a network port", () => {
 
   it("says when every port is set up already, with the way back", async () => {
     const { user } = await open("networkOne", "port");
-    expect(
-      await screen.findByText("Every network port is set up already."),
-    ).toBeVisible();
+    expect(await screen.findByText("Every port is set up.")).toBeVisible();
     await user.click(
-      screen.getByRole("button", { name: "Back to the network interfaces" }),
+      screen.getByRole("button", { name: "Back to network interfaces" }),
     );
     await screen.findByRole("heading", {
       level: 1,
@@ -170,7 +164,7 @@ describe("5: set up a network port", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read which ports are free."),
+      await screen.findByText("Cannot read which ports are free."),
     ).toBeVisible();
     expect(
       screen.getByText("Failed to read the <b>devices</b>."),
@@ -199,7 +193,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await choose(view.user, "Port", /^enp3s0/u);
     await view.user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^A fixed address I choose/u,
+        name: /^Fixed address/u,
       }),
     );
     return view;
@@ -213,26 +207,26 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       "192.0.2.0",
       "24",
       "",
-      "192.0.2.0 is the address of the network itself. Choose one between 192.0.2.1 and 192.0.2.254.",
+      "192.0.2.0 is the network's own address. Choose one from 192.0.2.1 to 192.0.2.254.",
     ],
     ["127.0.0.1", "8", "", "127.0.0.1 cannot be the NAS's address."],
     [
       "192.0.2.20",
       "33",
       "",
-      "Write a size from 1 to 32, such as 24, or a mask such as 255.255.255.0.",
+      "Write a size from 1 to 32 like 24 or a mask like 255.255.255.0.",
     ],
     [
       "192.0.2.20",
       "24",
       "198.51.100.1",
-      "The router address 198.51.100.1 is not on the network 192.0.2.0/24. Check the address and the network size.",
+      "198.51.100.1 is not on 192.0.2.0/24. Check the address and network size.",
     ],
     [
       "192.0.2.20",
       "24",
       "192.0.2.20",
-      "The router address must be the router's, not the NAS's own.",
+      "Write the address of the router and not of the NAS.",
     ],
     ["192.0.2.10", "24", "", "enp2s0 already uses 192.0.2.10."],
   ])("%s/%s via %s: %s", async (address, size, router, message) => {
@@ -252,7 +246,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.type(v4("Address"), "192.0.2.20");
     await user.type(v4("Network size"), "255.255.255.0");
     expect(sentence(/^Network 192\.0\.2\.0\/24:/u)).toHaveTextContent(
-      "Network 192.0.2.0/24: 192.0.2.1 to 192.0.2.254, 254 addresses for devices",
+      "Network 192.0.2.0/24: 192.0.2.1 to 192.0.2.254, 254 addresses",
     );
   });
 
@@ -264,7 +258,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Add a name server, or the NAS cannot look up names.",
+        "Add a name server or the NAS cannot look up names.",
       ),
     ).toBeVisible();
     // Focus moves to the first refused field.
@@ -283,9 +277,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     );
     await user.tab();
     expect(
-      sentence(
-        "nonsense is not an address. Write each name server's address, such as 192.0.2.1.",
-      ),
+      sentence("nonsense is not an address. Write one such as 192.0.2.1."),
     ).toBeVisible();
     expect(
       sentence("bad_domain! is not a domain such as example.org."),
@@ -297,7 +289,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await ready();
     await user.click(
       within(group("IPv6")).getByRole("radio", {
-        name: /^A fixed address I choose/u,
+        name: /^Fixed address/u,
       }),
     );
     const v6 = (name: string) =>
@@ -311,7 +303,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        "Write a prefix length from 1 to 128; it is almost always 64.",
+        "Write a prefix length from 1 to 128. It is usually 64.",
       ),
     ).toBeVisible();
   });
@@ -342,12 +334,12 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write a size from 576 to 9216 bytes, or choose Standard. With IPv6 on, the smallest is 1280.",
+        "Write a size from 576 to 9216 bytes or choose Standard. The smallest is 1280 when IPv6 is on.",
       ),
     ).toBeVisible();
     expect(
       screen.getByText(
-        "Write six pairs of hexadecimal digits separated by colons, such as 00:00:5e:00:53:01, with an even first pair.",
+        "Write an address like 00:00:5e:00:53:01 with an even first pair.",
       ),
     ).toBeVisible();
     expect(
@@ -377,7 +369,7 @@ describe("6: join a Wi-Fi network", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write the password, 8 to 63 characters (or 64 hexadecimal digits).",
+        "Write the password in 8 to 63 characters or 64 hexadecimal digits.",
       ),
     ).toBeVisible();
     await user.clear(screen.getByLabelText("Wi-Fi password"));
@@ -398,7 +390,7 @@ describe("6: join a Wi-Fi network", () => {
       hidden: false,
     });
     expect(
-      await screen.findByText(/^The Wi-Fi settings of .*wlp4s0/u),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeVisible();
     const caches = JSON.stringify([
       app.queryClient
@@ -417,9 +409,7 @@ describe("6: join a Wi-Fi network", () => {
 
   it("says when there is no free Wi-Fi hardware", async () => {
     await open("networkTwo", "wifi");
-    expect(
-      await screen.findByText("The NAS has no Wi-Fi hardware that is free."),
-    ).toBeVisible();
+    expect(await screen.findByText("No free Wi-Fi hardware.")).toBeVisible();
   });
 });
 
@@ -432,23 +422,21 @@ describe("7: make a bond", () => {
     const own = within(ports).getByRole("checkbox", { name: /^enp2s0/u });
     expect(own).toHaveAttribute("aria-disabled", "true");
     expect(ports).toHaveTextContent(
-      "This page reaches the NAS through it. Connect this computer through another interface first, then change enp2s0 from there.",
+      "This page uses it. Connect through another interface first. Then change enp2s0.",
     );
     expect(screen.getByText(/^The NAS names it/u)).toHaveTextContent(
       "The NAS names it bond0.",
     );
     expect(
       screen.getByText(
-        "The bond uses the hardware address of its first port, so your router usually gives it the address that port had.",
+        "The bond uses the hardware address of its first port. It usually keeps the address of that port.",
       ),
     ).toBeVisible();
     await user.click(save());
     expect(await screen.findByText("Choose at least one port.")).toBeVisible();
     await user.click(within(ports).getByRole("checkbox", { name: /^enp3s0/u }));
     expect(
-      screen.getByText(
-        "A bond of one port does not protect against anything. Choose at least two.",
-      ),
+      screen.getByText("One port gives no protection. Choose two or more."),
     ).toBeVisible();
     await user.click(save());
     expect(await screen.findByText("Choose the main port.")).toBeVisible();
@@ -467,9 +455,7 @@ describe("7: make a bond", () => {
       throw new Error("no Advanced");
     }
     await user.click(timing);
-    expect(
-      screen.getByText("Checks each port's link every 100 ms"),
-    ).toBeVisible();
+    expect(screen.getByText("Checks links every 100 ms")).toBeVisible();
     await user.click(save());
     await screen.findByRole("heading", {
       level: 1,
@@ -486,9 +472,7 @@ describe("7: make a bond", () => {
       bondtransmithashpolicy: "layer2",
     });
     expect(
-      await screen.findByText(
-        "The bond is saved. It takes effect when you apply the changes.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeVisible();
     expect(rowFocusRequest()).toBe("bond0");
   });
@@ -496,9 +480,7 @@ describe("7: make a bond", () => {
   it("says when no port is free for a bond", async () => {
     await open("networkOne", "bond");
     expect(
-      await screen.findByText(
-        "A bond needs at least one network port with no settings.",
-      ),
+      await screen.findByText("A bond needs a port with no settings."),
     ).toBeVisible();
   });
 });
@@ -520,7 +502,7 @@ describe("8: add a VLAN", () => {
     );
     await user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^A fixed address I choose/u,
+        name: /^Fixed address/u,
       }),
     );
     await user.type(
@@ -534,17 +516,17 @@ describe("8: add a VLAN", () => {
     await user.tab();
     expect(
       sentence(
-        "enp2s0 already uses the network 192.0.2.0/24. A VLAN is a separate network; give it addresses of its own.",
+        "enp2s0 already uses 192.0.2.0/24. Give the VLAN its own addresses.",
       ),
     ).toBeVisible();
     await user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^Automatically from the router/u,
+        name: /^From the router/u,
       }),
     );
     expect(
       screen.getByText(
-        "This page may stop responding for a few seconds while the network restarts, then carries on.",
+        "This page stops for a few seconds while the network restarts.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -588,7 +570,7 @@ describe("9: make a bridge", () => {
     );
     expect(
       screen.getByText(
-        "The bridge gets its own hardware address, so your router sees it as a new device and may give it a new address.",
+        "The bridge gets its own hardware address. Your router can give it a new address.",
       ),
     ).toBeVisible();
     await user.click(save());

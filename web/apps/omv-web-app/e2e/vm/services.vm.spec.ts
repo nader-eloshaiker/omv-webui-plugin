@@ -299,7 +299,7 @@ async function deleteFolder(page: Page, name: string) {
   await dialog
     .getByRole("button", { name: copy.shareDelete.files.confirm })
     .click();
-  await expect(page.getByText(/ and its files were deleted\.$/)).toBeVisible({
+  await expect(page.getByText(/ and its files are deleted\.$/)).toBeVisible({
     timeout: 120_000,
   });
 }
@@ -472,13 +472,13 @@ test.describe("services on the VM", () => {
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
     await page
-      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .getByRole("button", { name: `Wipe ${name} and add storage` })
       .click();
-    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    const erase = page.getByRole("alertdialog", { name: `Wipe ${name}?` });
     await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
-    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await erase.getByRole("button", { name: `Wipe ${name} and add` }).click();
     await expect(
       page.getByRole("heading", { name: copy.addStorage.doneTitle }),
     ).toBeVisible({ timeout: 240_000 });

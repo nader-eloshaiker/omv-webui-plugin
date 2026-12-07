@@ -27,7 +27,7 @@ async function groupPage(
     path: `/usermgmt/groups/${group}`,
     answers,
   });
-  await screen.findByRole("heading", { level: 2, name: /^Who is in it/ }, LONG);
+  await screen.findByRole("heading", { level: 2, name: /^Members/ }, LONG);
   await screen.findByRole("switch", { name: /: .?alex.?$/ }, LONG);
   return app;
 }
@@ -38,7 +38,7 @@ const level = async (folder: string, access: string) =>
   within(
     await screen.findByRole(
       "radiogroup",
-      { name: new RegExp(`may do in .?${folder}.?$`) },
+      { name: new RegExp(`can do in .?${folder}.?$`) },
       LONG,
     ),
   ).getByRole("radio", { name: access });
@@ -83,7 +83,7 @@ describe("a group's page (9)", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /can open .?Photos.? to read and change, and .?Documents.? to read only\. 2 people are in it/,
+        /can read and change .?Photos.? and can only read .?Documents.?\. 2 people are in it/,
       ),
     ).toBeVisible();
     expect(box("alex")).toBeChecked();
@@ -145,7 +145,7 @@ describe("a group's page (9)", () => {
     expect(
       (
         await screen.findAllByText(
-          /Saved\. The NAS also lists Windows and Mac sharing/,
+          /Saved\. Apply the changes so connected computers see them/,
           {},
           LONG,
         )
@@ -179,13 +179,8 @@ describe("a group's page (9)", () => {
     await user.click(await level("Kids", "No access"));
     await user.click(saveButton());
     expect(
-      (
-        await screen.findAllByText(
-          /would be left with nobody who can open it/,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/leaves nobody with access to/, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
@@ -207,11 +202,7 @@ describe("a group's page (9)", () => {
     await user.click(box("sam"));
     await user.click(saveButton());
     expect(
-      await screen.findByText(
-        /was changed elsewhere since you opened this page/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Someone else changed/, {}, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
     expect(
@@ -258,7 +249,7 @@ describe("a group's page (9)", () => {
     expect(drew).toBeChecked();
     expect(drew).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getAllByText(/main group, set outside this interface/).length,
+      screen.getAllByText(/It was set outside this interface\./).length,
     ).toBeGreaterThan(0);
     const del = screen.getByRole("button", { name: /Delete .?media.?…/ });
     expect(del).toHaveAttribute("aria-disabled", "true");
@@ -283,7 +274,7 @@ describe("deleting a group (11)", () => {
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
-    expect(dialog).toHaveTextContent(/are taken out of it/);
+    expect(dialog).toHaveTextContent(/leave the group and lose its access/);
     expect(dialog).toHaveTextContent(/Photos.? \(Read and write\)/);
     const off = within(dialog).getByRole("checkbox", {
       name: /Also take .?family.? off the access lists of 2 shared folders/,
@@ -294,7 +285,7 @@ describe("deleting a group (11)", () => {
     );
     expect(
       await screen.findByText(
-        /was deleted\. Its members are still on the NAS\./,
+        /is deleted\. Its members stay on the NAS\./,
         {},
         LONG,
       ),
@@ -316,11 +307,7 @@ describe("deleting a group (11)", () => {
     );
     const dialog = await screen.findByRole("alertdialog", {}, LONG);
     expect(
-      await within(dialog).findByRole(
-        "button",
-        { name: "Apply them now" },
-        LONG,
-      ),
+      await within(dialog).findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(
       within(dialog).queryByRole("button", { name: "Delete group" }),
@@ -341,9 +328,7 @@ describe("deleting a group (11)", () => {
       { name: "Put the members back" },
       LONG,
     );
-    expect(dialog).toHaveTextContent(
-      /Everyone was taken out of .?family.?, but it was not deleted\./,
-    );
+    expect(dialog).toHaveTextContent(/family.? is empty but not deleted\./);
     const emptied = paramsOf("UserMgmt.setGroup")[0];
     expect(emptied?.members).toEqual([]);
     await user.click(putBack);
@@ -355,13 +340,8 @@ describe("deleting a group (11)", () => {
       (paramsOf("UserMgmt.setGroup")[1]?.members as string[]).length,
     ).toBeGreaterThan(0);
     expect(
-      (
-        await screen.findAllByText(
-          /were put back\. It was not deleted\./,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/are back\. It is not deleted\./, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
   });
 });

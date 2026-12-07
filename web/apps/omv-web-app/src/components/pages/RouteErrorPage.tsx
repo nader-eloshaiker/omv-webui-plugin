@@ -22,7 +22,6 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
   return (
     <Page className="max-w-3xl">
       <PageHeader title={<PageTitle>{t("routeError.title")}</PageTitle>}>
-        <p>{t("routeError.body")}</p>
         {isRpcError(error) ? (
           <ServerMessage label={t("app.serverMessage")}>
             {error.message}

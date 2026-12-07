@@ -154,7 +154,7 @@ test.describe("wiping a disk", () => {
       "the VM has a data disk with a mounted file system",
     ).toBeDefined();
     await page.goto(`/ui/storage/disks/${parent?.devicename ?? ""}`);
-    await expect(section(page)).toContainText("which is in use.");
+    await expect(section(page)).toContainText("That file system is in use.");
     await expect(openButton(page)).toHaveAttribute("aria-disabled", "true");
 
     expect(seen.calls).not.toContain("DiskMgmt.wipe");

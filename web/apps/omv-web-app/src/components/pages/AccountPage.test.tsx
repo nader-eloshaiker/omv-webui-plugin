@@ -37,7 +37,7 @@ describe("a normal user's details", () => {
   it("shows who is signed in and lets them edit description and email", async () => {
     await account();
     expect(
-      screen.getByRole("heading", { level: 1, name: "Your account" }),
+      screen.getByRole("heading", { level: 1, name: "Account" }),
     ).toBeInTheDocument();
     expect(
       screen.getByText("example-user", { selector: "code" }),
@@ -89,7 +89,7 @@ describe("a normal user's details", () => {
     await user.tab();
     expect(
       screen.getByText(
-        "Enter an email address like name@example.com, or leave it empty.",
+        "Enter an email address like name@example.com or leave it empty.",
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -147,7 +147,7 @@ describe("changing the password", () => {
     await user.type(repeatPassword(), `${SECRET}!`);
     await user.click(changeButton());
     expect(
-      screen.getByText("The two passwords are not the same. Type them again."),
+      screen.getByText("The passwords are not the same."),
     ).toBeInTheDocument();
     expect(newPassword()).toHaveValue("");
     expect(repeatPassword()).toHaveValue("");
@@ -162,9 +162,7 @@ describe("changing the password", () => {
     await user.click(changeButton());
     expect(await screen.findByText("Password changed.")).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Password changed. Use the new password the next time you sign in.",
-      ),
+      screen.getByText("Password changed. Use it the next time you sign in."),
     ).toBeInTheDocument();
     expect(
       seenCalls.find((c) => c.call === "UserMgmt.setPasswordByContext")?.params,
@@ -175,7 +173,9 @@ describe("changing the password", () => {
     expect(repeatPassword()).toHaveValue("");
     expect(changeButton()).toHaveFocus();
     // A normal user has no band, so nothing is said about applying.
-    expect(screen.queryByText(/waiting to be applied/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Apply the pending changes/),
+    ).not.toBeInTheDocument();
 
     await waitFor(() =>
       expect(app.queryClient.getMutationCache().getAll()).toHaveLength(0),
@@ -240,7 +240,7 @@ describe("changing the password", () => {
         screen.getByRole("heading", { level: 2, name: "Change password" }),
       ).toHaveFocus(),
     );
-    expect(document.title).toBe("Your account – openmediavault");
+    expect(document.title).toBe("Account – openmediavault");
   });
 });
 
@@ -253,7 +253,7 @@ describe("a locked account", () => {
       within(details).getByText("Description").nextElementSibling,
     ).toHaveTextContent("None");
     expect(
-      screen.getAllByText(/Your administrator has locked this account/),
+      screen.getAllByText(/Your administrator locked your details/),
     ).toHaveLength(2);
     expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
   });
@@ -274,7 +274,7 @@ describe("an administrator's account", () => {
     ).toHaveAttribute("href", "/#/system/notification/settings");
     expect(newPassword()).toBeInTheDocument();
     const keys = section("SSH keys");
-    expect(keys).toHaveTextContent("No SSH keys are added to this account.");
+    expect(keys).toHaveTextContent("No SSH keys.");
     expect(
       within(keys).getByRole("link", {
         name: "Add keys under Users in the classic interface (opens in a new tab)",
@@ -299,9 +299,7 @@ describe("an administrator's account", () => {
     await user.type(repeatPassword(), SECRET);
     await user.click(changeButton());
     expect(
-      await screen.findByText(
-        "Changes are now waiting to be applied. Apply them with the band at the top of the page.",
-      ),
+      await screen.findByText("Apply the pending changes to finish."),
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("region", { name: "Pending changes" }),
@@ -350,7 +348,7 @@ describe("SSH keys", () => {
   it("says when there are none, and who adds them", async () => {
     await account();
     expect(section("SSH keys")).toHaveTextContent(
-      "No SSH keys are added to this account.An administrator adds them under Users.",
+      "No SSH keys.An administrator adds them under Users.",
     );
   });
 });

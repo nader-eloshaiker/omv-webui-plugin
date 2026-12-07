@@ -588,7 +588,7 @@ test.describe("ZFS journeys on the VM", () => {
     expect(times(seen, "Zfs.addPool")).toBe(1);
     expect(times(seen, "Zfs.addObject")).toBe(1);
     expect(times(seen, "Config.applyChangesBg")).toBe(1);
-    // "tank/data is mounted and ready for shared folders, with … free."
+    // "tank/data is ready for shared folders with … free."
     await expect(
       page.getByText(copy.zfsCreate.done.fs.split("{{size}}")[0] ?? ""),
     ).toBeVisible();

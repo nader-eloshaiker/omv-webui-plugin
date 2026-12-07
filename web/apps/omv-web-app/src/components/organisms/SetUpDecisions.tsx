@@ -416,7 +416,6 @@ export function SetUpDecisions({
       {/* C. Sleeping disks */}
       <CheckboxField
         label={t("smart.setup.sleep")}
-        hint={t("smart.setup.sleepHint")}
         checked={draft.sleep}
         disabled={unavailable}
         onCheckedChange={(checked: boolean) => edit({ sleep: checked })}

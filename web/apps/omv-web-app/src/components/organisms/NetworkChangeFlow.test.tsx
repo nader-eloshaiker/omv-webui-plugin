@@ -363,12 +363,10 @@ afterEach(() => {
 describe("1.4 step 1: the pre-flight", () => {
   it("refuses to start while other changes are pending, naming them, with Apply and Undo", async () => {
     await openFlow("moved", { dirty: { ssh: "SSH" } });
-    expect(
-      await screen.findByText(/Other changes are waiting to be applied:/u),
-    ).toHaveTextContent("SSH");
-    expect(
-      screen.getByRole("button", { name: "Apply them now" }),
-    ).toBeVisible();
+    expect(await screen.findByText(/Waiting to apply:/u)).toHaveTextContent(
+      "SSH",
+    );
+    expect(screen.getByRole("button", { name: "Apply them" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Undo them" })).toBeVisible();
     expect(
       screen.queryByRole("heading", { name: /^Review the change/u }),
@@ -379,15 +377,15 @@ describe("1.4 step 1: the pre-flight", () => {
 describe("1.4 step 2: the summary and its typed confirmation", () => {
   it("shows the connection, what changes, what it does, and starts with Cancel focused", async () => {
     await summary("moved");
-    expect(screen.getByText(/This page reaches the NAS at/u)).toHaveTextContent(
-      "This page reaches the NAS at 192.0.2.10 through enp2s0.",
+    expect(screen.getByText(/^This page uses/u)).toHaveTextContent(
+      "This page uses enp2s0 at 192.0.2.10.",
     );
     expect(screen.getByRole("table", { name: "What changes" })).toBeVisible();
+    expect(screen.getByText(/Then open the NAS at/u)).toHaveTextContent(
+      "http://192.0.2.20/ui/",
+    );
     expect(
-      screen.getByText(/Open the NAS at its new address afterwards/u),
-    ).toHaveTextContent("http://192.0.2.20/ui/");
-    expect(
-      screen.getByRole("heading", { name: "What it does to other computers" }),
+      screen.getByRole("heading", { name: "Effect on other computers" }),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Copy the current settings" }),
@@ -403,7 +401,7 @@ describe("1.4 step 2: the summary and its typed confirmation", () => {
   it("keeps Save and apply unavailable until the new address is typed, and Enter never confirms", async () => {
     const { user } = await summary("moved");
     const field = screen.getByRole("textbox", {
-      name: "Type the new address to confirm it: 192.0.2.20",
+      name: "Type the new address to confirm: 192.0.2.20",
     });
     await user.type(field, "192.0.2.200");
     expect(saveAndApply()).toHaveAttribute("aria-disabled", "true");
@@ -435,9 +433,9 @@ describe("1.4 step 3: the run", () => {
     w.changedSince = true;
     await confirmAndRun(user, "192.0.2.20");
     expect(
-      await screen.findByText(/was changed since you opened it/u),
+      await screen.findByText(/changed since you opened it/u),
     ).toHaveTextContent(
-      "enp2s0 was changed since you opened it. Review the change again.",
+      "enp2s0 changed since you opened it. Review the change again.",
     );
     expect(callNames()).not.toContain("Network.setEthernetIface");
     expect(callNames()).not.toContain("Config.applyChangesBg");
@@ -446,8 +444,8 @@ describe("1.4 step 3: the run", () => {
   it("saves, applies exactly this change's modules, and reaches the NAS again", async () => {
     const { user } = await summary("same");
     await confirmAndRun(user, "enp2s0");
-    expect(await screen.findByText(/^Connected again\./u)).toHaveTextContent(
-      "Connected again. This page reaches the NAS at 192.0.2.10 through enp2s0.",
+    expect(await screen.findByText(/^Connected again/u)).toHaveTextContent(
+      "Connected again through enp2s0 at 192.0.2.10.",
     );
     const apply = seenCalls.find((c) => c.call === "Config.applyChangesBg");
     expect(apply?.params).toEqual({
@@ -468,8 +466,8 @@ describe("1.5: the reconnect watch", () => {
     await wait(8);
     // Elapsed time, counting up (never a countdown).
     expect(
-      screen.getAllByText(/^Waiting for the NAS to answer…/u).at(-1),
-    ).toHaveTextContent(/^Waiting for the NAS to answer… \d+ seconds$/u);
+      screen.getAllByText(/^Waiting for the NAS…/u).at(-1),
+    ).toHaveTextContent(/^Waiting for the NAS… \d+ seconds$/u);
     // Background reads only while waiting (UI-14).
     const polls = seenCalls.filter(
       (c) => c.call === "System.getInformation" && c.background,
@@ -477,8 +475,8 @@ describe("1.5: the reconnect watch", () => {
     expect(polls.length).toBeGreaterThan(0);
     w.down = false;
     await wait(4);
-    expect(await screen.findByText(/^Connected again\./u)).toBeVisible();
-    expect(screen.queryByText("Applying the change failed")).toBeNull();
+    expect(await screen.findByText(/^Connected again/u)).toBeVisible();
+    expect(screen.queryByText("The change was not applied")).toBeNull();
   });
 
   it("a move: the moved card with the new address as text and a link, since it was typed here (P7)", async () => {
@@ -486,11 +484,11 @@ describe("1.5: the reconnect watch", () => {
     await confirmAndRun(user, "192.0.2.20");
     await screen.findByRole("button", { name: "Stop waiting" });
     await wait(32);
-    expect(await screen.findByText(/^The NAS is now at/u)).toHaveTextContent(
-      "The NAS is now at http://192.0.2.20/ui/.",
+    expect(await screen.findByText(/^The NAS is at/u)).toHaveTextContent(
+      "The NAS is at http://192.0.2.20/ui/.",
     );
     const links = screen.getAllByRole("link", {
-      name: /Open the NAS at its new address/u,
+      name: /Open the new address/u,
     });
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) {
@@ -508,9 +506,11 @@ describe("1.5: the reconnect watch", () => {
     w.down = false;
     await wait(4);
     expect(
-      await screen.findByText(/^The NAS still answers at/u),
+      await screen.findByText(
+        /^The change is probably not applied because the NAS still answers at/u,
+      ),
     ).toHaveTextContent(
-      "The NAS still answers at 192.0.2.10. The change may not have been applied.",
+      "The change is probably not applied because the NAS still answers at 192.0.2.10.",
     );
   });
 
@@ -521,15 +521,15 @@ describe("1.5: the reconnect watch", () => {
     await wait(60);
     expect(
       screen.queryByRole("heading", {
-        name: /may have been given a new address/u,
+        name: /probably gave the NAS a new address/u,
       }),
     ).toBeNull();
     await wait(62);
     const card = await screen.findByRole("region", {
-      name: "The NAS may have been given a new address by your router, and this page cannot know it.",
+      name: "Your router probably gave the NAS a new address.",
     });
     expect(
-      within(card).getByText(/router's list of connected devices/u),
+      within(card).getByText(/device list of your router/u),
     ).toHaveTextContent("http://nas.local/ui/");
     expect(within(card).queryByRole("link")).toBeNull();
     expect(within(card).getByText("omv-firstaid")).toBeVisible();
@@ -542,7 +542,7 @@ describe("1.5: the reconnect watch", () => {
     await user.click(screen.getByRole("button", { name: "Stop waiting" }));
     expect(
       await screen.findByRole("region", {
-        name: "This page cannot reach the NAS since the change.",
+        name: "This page lost the NAS after the change.",
       }),
     ).toBeVisible();
   });
@@ -554,7 +554,7 @@ describe("1.5: the reconnect watch", () => {
     await wait(62);
     expect(
       await screen.findByRole("region", {
-        name: "This page cannot reach the NAS since the change.",
+        name: "This page lost the NAS after the change.",
       }),
     ).toBeVisible();
   });
@@ -575,7 +575,7 @@ describe("1.7: Keep the new settings, or put back how it was", () => {
   it("Keep sends nothing and ends the flow", async () => {
     const { user } = await summary("same");
     await confirmAndRun(user, "enp2s0");
-    await screen.findByText(/^Connected again\./u);
+    await screen.findByText(/^Connected again/u);
     const before = seenCalls.length;
     await user.click(
       screen.getByRole("button", { name: "Keep the new settings" }),
@@ -593,15 +593,13 @@ describe("1.7: Keep the new settings, or put back how it was", () => {
   it("Put back writes the settings as they were and applies them again", async () => {
     const { user } = await summary("same");
     await confirmAndRun(user, "enp2s0");
-    await screen.findByText(/^Connected again\./u);
-    await user.click(
-      screen.getByRole("button", { name: "Put back how it was…" }),
-    );
+    await screen.findByText(/^Connected again/u);
+    await user.click(screen.getByRole("button", { name: "Put it back…" }));
     // happy-dom gives the name's code element a space before the "?" (as WipeSection.test notes).
     const dialog = await screen.findByRole("alertdialog", {
       name: (name) =>
         name.replace(/\s+(?=\?)/gu, "") ===
-        "Put back the previous settings of enp2s0?",
+        "Put back the old settings of enp2s0?",
     });
     await waitFor(() =>
       expect(
@@ -624,21 +622,17 @@ describe("1.7: Keep the new settings, or put back how it was", () => {
   it("Put back is unavailable, with the reason, when other changes became pending", async () => {
     const { user, w } = await summary("same");
     await confirmAndRun(user, "enp2s0");
-    await screen.findByText(/^Connected again\./u);
+    await screen.findByText(/^Connected again/u);
     w.dirty = { ssh: "SSH" };
-    await user.click(
-      screen.getByRole("button", { name: "Put back how it was…" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Put it back…" }));
     await user.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", {
         name: "Put back",
       }),
     );
+    expect(await screen.findByText(/Waiting to apply:/u)).toBeVisible();
     expect(
-      await screen.findByText(/Other changes are waiting to be applied/u),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Put back how it was…" }),
+      screen.getByRole("button", { name: "Put it back…" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
       seenCalls.filter((c) => c.call === "Network.setEthernetIface"),
@@ -649,12 +643,10 @@ describe("1.7: Keep the new settings, or put back how it was", () => {
     const { user, app } = await summary("wifi");
     await confirmAndRun(user, WIFI);
     // A Wi-Fi change may give a new automatic address: the NAS answering says it kept its address.
-    expect(
-      await screen.findByText(/^The NAS kept the address/u),
-    ).toHaveTextContent("The NAS kept the address 192.0.2.10.");
-    await user.click(
-      screen.getByRole("button", { name: "Put back how it was…" }),
+    expect(await screen.findByText(/^The NAS kept/u)).toHaveTextContent(
+      "The NAS kept 192.0.2.10.",
     );
+    await user.click(screen.getByRole("button", { name: "Put it back…" }));
     const dialog = await screen.findByRole("alertdialog");
     const putBack = within(dialog).getByRole("button", { name: "Put back" });
     expect(putBack).toHaveAttribute("aria-disabled", "true");

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The dashboard design in the lab as the owner meets it: the welcome greets the mock's NAS by name with
 // figures counted from its rows, the answer never says everything is working before the disks' health
-// is read and carries the check itself, the strip gives one status per area, "Right now" shows its
+// is read and carries the check itself, the strip gives one status per area, "Live usage" shows its
 // figures, Hide the welcome leaves the answer as the page's heading, tips off means no welcome, and
 // nothing of the generated look, in the page or in the source. Lab fixtures only; nothing here
 // reaches the network.
@@ -41,7 +41,7 @@ describe("the dashboard design", () => {
     expect(
       screen.getByRole("heading", {
         level: 2,
-        name: "No problems found so far.",
+        name: "No problems found.",
       }),
     ).toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe("the dashboard design", () => {
   it("carries the check in the answer, and says everything is working only after it", async () => {
     const user = userEvent.setup();
     open("case=later");
-    expect(h1()).toBe("No problems found so far.");
+    expect(h1()).toBe("No problems found.");
     expect(screen.getByText(/the check waits for you\./u)).toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: /Check disk health/u }),
@@ -77,7 +77,7 @@ describe("the dashboard design", () => {
 
   it("leads with what needs you, worst first", () => {
     open("case=later&nas=needs");
-    expect(h1()).toContain("One thing needs you.");
+    expect(h1()).toContain("One issue needs attention.");
     expect(
       screen.getByRole("region", { name: "What needs you" }),
     ).toHaveTextContent("Data drive is almost full");
@@ -98,25 +98,25 @@ describe("the dashboard design", () => {
               Node.DOCUMENT_POSITION_FOLLOWING,
             ),
         );
-    const foot = ["Disk temperatures", "This NAS", "Shortcuts"];
+    const foot = ["Disk temperatures", "System", "Shortcuts"];
 
-    // Something needs you: the list first, then "Right now", the map's regions, and the foot.
+    // Something needs you: the list first, then "Live usage", the map's regions, and the foot.
     let view = open("case=later&nas=needs");
-    expect(inOrder("What needs you", "Right now", ...foot)).toBe(true);
+    expect(inOrder("What needs you", "Live usage", ...foot)).toBe(true);
     view.unmount();
 
     view = open("case=later");
-    expect(inOrder("Right now", ...foot)).toBe(true);
+    expect(inOrder("Live usage", ...foot)).toBe(true);
     view.unmount();
 
-    // A new NAS: the first steps before "Right now".
+    // A new NAS: the first steps before "Live usage".
     view = open("case=new");
-    expect(inOrder("First steps", "Right now", ...foot)).toBe(true);
+    expect(inOrder("Setup checklist", "Live usage", ...foot)).toBe(true);
     view.unmount();
   });
   it("shows the live figures large, with the charts' text alternatives", () => {
     open("case=later");
-    const now = screen.getByRole("region", { name: "Right now" });
+    const now = screen.getByRole("region", { name: "Live usage" });
     expect(within(now).getAllByRole("img")).toHaveLength(2);
     expect(now.textContent).toMatch(/Processor/u);
     expect(now.textContent).toMatch(/MiB\/s/u);
@@ -130,10 +130,10 @@ describe("the dashboard design", () => {
         name: "Hide the welcome to the new interface",
       }),
     );
-    expect(h1()).toBe("No problems found so far.");
+    expect(h1()).toBe("No problems found.");
     view.unmount();
     open("case=existing&tips=off");
-    expect(h1()).toBe("No problems found so far.");
+    expect(h1()).toBe("No problems found.");
     expect(screen.queryByText(/You could also/u)).toBeNull();
   });
 
@@ -141,7 +141,7 @@ describe("the dashboard design", () => {
     open("case=new");
     expect(h1()).toBe("Welcome to nas.");
     expect(
-      screen.getByRole("heading", { name: /First steps/u }),
+      screen.getByRole("heading", { name: /Setup checklist/u }),
     ).toBeInTheDocument();
   });
 

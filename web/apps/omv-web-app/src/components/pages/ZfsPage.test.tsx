@@ -22,7 +22,7 @@ describe("the ZFS menu item and the not-installed state (0.11)", () => {
     await open("admin");
     expect(
       await screen.findByText(
-        "ZFS needs the openmediavault-zfs plugin, which is not installed on this NAS.",
+        "ZFS needs the openmediavault-zfs plugin.",
         {},
         LONG,
       ),
@@ -84,13 +84,8 @@ describe("the pools list (1)", () => {
       ),
     );
     expect(
-      (
-        await screen.findAllByText(
-          /A disk is missing or has failed\./,
-          {},
-          LONG,
-        )
-      ).length,
+      (await screen.findAllByText(/A disk is missing or failed\./, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
   });
 
@@ -100,16 +95,14 @@ describe("the pools list (1)", () => {
       (await screen.findAllByText(/is being checked/, {}, LONG)).length,
     ).toBeGreaterThan(0);
     expect(
-      await screen.findByText(
-        "Updated every 30 seconds while a pool is being checked or rebuilt.",
-      ),
+      await screen.findByText("Updated every 30 seconds while a pool is busy."),
     ).toBeVisible();
   });
 
   it("offers Create pool from the empty list", async () => {
     await open("zfsNone");
     expect(
-      await screen.findByText(/There are no ZFS pools yet/, {}, LONG),
+      await screen.findByText(/There are no ZFS pools/, {}, LONG),
     ).toBeVisible();
     expect(
       screen.getAllByRole("link", { name: "Create pool" })[0],
@@ -195,11 +188,7 @@ describe("a pool's page (2)", () => {
   it("refuses to change the disks of a pool ZFS names by kernel names (item 9)", async () => {
     await open("zfsKernelNames", "/storage/zfs/pools/tank");
     expect(
-      await screen.findByText(
-        "This pool cannot have its disks changed here",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Its disks cannot be changed here", {}, LONG),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Replace / })).toBeNull();
     expect(screen.queryByRole("button", { name: /offline$/ })).toBeNull();
@@ -208,8 +197,7 @@ describe("a pool's page (2)", () => {
   it("fails closed when the report cannot be read", async () => {
     await open("zfsReportFails", "/storage/zfs/pools/tank");
     expect(
-      (await screen.findAllByText("Could not read its state.", {}, LONG))
-        .length,
+      (await screen.findAllByText("Cannot read its state.", {}, LONG)).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole("button", { name: /^Replace / })).toBeNull();
   });
@@ -217,7 +205,7 @@ describe("a pool's page (2)", () => {
   it("shows the not-found state for a name outside the pattern, without a pool call", async () => {
     await open("zfsMirror", "/storage/zfs/pools/-rf");
     expect(
-      await screen.findByText(/There is no pool with this name/, {}, LONG),
+      await screen.findByText(/No pool has this name/, {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("Zfs.getObjectDetails");
     expect(callNames()).not.toContain("Zfs.getPoolDevices");

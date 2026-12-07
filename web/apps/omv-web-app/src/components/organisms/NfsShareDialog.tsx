@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Share a folder with Linux and Unix computers" from the NFS page (phase 5 services design 1.4): the
+// "Share a folder with Linux computers" from the NFS page (phase 5 services design 1.4): the
 // folder first (the shared folders by name, with their file system; a folder 0.10 refuses is listed
 // unavailable with the reason after it), then the entry form of 2.3. On Save the dialog closes and
 // focus returns to the button that opened it. When NFS is off, the form's last line says saving turns

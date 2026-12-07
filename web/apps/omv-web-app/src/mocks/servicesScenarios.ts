@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The services scenarios of the mock (phase 5 services design 16): Linux and Unix sharing (NFS), the
+// The services scenarios of the mock (phase 5 services design 16): Linux sharing (NFS), the
 // rsync server, copy jobs, and the rest of SMB (the workgroup, recycle bins). Development and test
 // code only (UI-11).
 //

@@ -34,14 +34,14 @@ describe("the workgroup (11.2)", () => {
   it("shows the stored workgroup with what it is, and the new footer line", async () => {
     const { card } = await page();
     expect(card).toHaveTextContent(
-      "The name Windows computers use to group computers on a network. Most networks use WORKGROUP.",
+      "The name that groups Windows computers on a network. Most networks use WORKGROUP.",
     );
     expect(
       within(card).getByRole("textbox", { name: "Workgroup" }),
     ).toHaveValue("WORKGROUP");
     expect(
       screen.getByText(
-        "Home folders, protocol versions and other options are in the classic interface.",
+        "Home folders and other options are in the classic interface.",
       ),
     ).toBeVisible();
   });
@@ -83,7 +83,7 @@ describe("the workgroup (11.2)", () => {
     await user.click(within(card).getByRole("button", { name: "Save" }));
     expect(
       await screen.findByText(
-        "The workgroup is saved. Apply the changes to use it.",
+        "Saved. Apply the changes to use them.",
         {},
         LONG,
       ),
@@ -93,7 +93,7 @@ describe("the workgroup (11.2)", () => {
     expect(body?.enable).toBe(true);
     expect(body).toHaveProperty("serverstring");
     expect(body).toHaveProperty("homesenable");
-    await waitFor(() => expect(card).toHaveTextContent("Not applied yet"));
+    await waitFor(() => expect(card).toHaveTextContent("Not applied"));
     expect(field).toHaveValue("HOME NET");
   }, 30_000);
 

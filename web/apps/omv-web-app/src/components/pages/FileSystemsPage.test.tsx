@@ -62,7 +62,7 @@ const settled = (app: { queryClient: { isFetching(): number } }) =>
 describe("Storage > File systems", () => {
   it("reads the lists and the shared folders on opening, never the candidates task or a report", async () => {
     const { app } = await list();
-    await rowOf("System drive");
+    await rowOf("System disk");
     await settled(app);
     for (const call of [
       "FileSystemMgmt.getList",
@@ -96,10 +96,10 @@ describe("Storage > File systems", () => {
 
   it("answers in a summary: how many, how full the fullest is, and how many more were found", async () => {
     await list();
-    await rowOf("System drive");
+    await rowOf("System disk");
     await waitFor(() =>
       expect(summary()).toHaveTextContent(
-        "2 file systems. The fullest is 10% full. 1 more was found on a disk and is not mounted.",
+        "2 file systems. The fullest is 10% full. 1 more on a disk is not mounted.",
       ),
     );
     expect(screen.getByText(/^Read at \d/)).toBeInTheDocument();
@@ -108,15 +108,13 @@ describe("Storage > File systems", () => {
 
   it("lists one table in two groups, each file system with its facts in words", async () => {
     await list();
-    const system = await rowOf("System drive");
+    const system = await rowOf("System disk");
     expect(within(table()).getByText("Mounted")).toBeInTheDocument();
     expect(
       within(table()).getByText("Found on the disks, not mounted"),
     ).toBeInTheDocument();
     expect(
-      within(table()).getByText(
-        "They are on the disks but not set up on this NAS. Mounting one changes nothing on its disk.",
-      ),
+      within(table()).getByText("Mounting one changes nothing on its disk."),
     ).toBeInTheDocument();
     expect(system).toHaveTextContent("Where openmediavault is installed");
     expect(
@@ -219,7 +217,7 @@ describe("Storage > File systems", () => {
   it("says when the list cannot be read, with the server's words and Try again", async () => {
     await list({ answers: { fileSystemMgmtGetList: NOT_READ } });
     expect(
-      await screen.findByText("Could not read the file systems."),
+      await screen.findByText("Cannot read the file systems."),
     ).toBeInTheDocument();
     expect(screen.getByText(NOT_READ.message)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -232,24 +230,22 @@ describe("Storage > File systems", () => {
     ).toBeVisible();
   });
 
-  it("says there is no storage for shared folders yet, under the system drive", async () => {
+  it("says there is no storage for shared folders yet, under the system disk", async () => {
     await list({
       answers: {
         fileSystemMgmtGetList: { status: 200, value: { total: 0, data: [] } },
       },
     });
     expect(
-      await screen.findByText("There is no storage for shared folders yet"),
+      await screen.findByText("No storage for shared folders"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "The system drive is kept for openmediavault. Add storage turns a disk into space for shared folders.",
-      ),
+      screen.getByText("The system disk is only for openmediavault."),
     ).toBeInTheDocument();
-    await rowOf("System drive");
+    await rowOf("System disk");
     await waitFor(() =>
       expect(summary()).toHaveTextContent(
-        "Only the system drive is mounted. 1 more was found on a disk and is not mounted.",
+        "Only the system disk is mounted. 1 more on a disk is not mounted.",
       ),
     );
   });
@@ -261,40 +257,38 @@ describe("Storage > File systems", () => {
       expect(summary()).toHaveTextContent(
         [
           "13 file systems.",
-          "2 file systems are missing: their disks may be disconnected or have failed.",
-          "not-mounted is not mounted, so its files cannot be reached.",
-          "backups is full: nothing more can be written to it.",
-          "media is 91% full, past its warning level of 85%.",
-          "How full usb-disk is could not be read.",
-          "1 more was found on a disk and is not mounted.",
+          "2 file systems are missing: their disks are not connected or have failed.",
+          "The files on not-mounted cannot be opened because it is not mounted.",
+          "backups is full.",
+          "media is 91% full and past its warning level of 85%.",
+          "Cannot read how full usb-disk is.",
+          "1 more on a disk is not mounted.",
         ].join(" "),
       ),
     );
     const full = await rowOf("backups");
     expect(full).toHaveTextContent("Critical");
-    expect(full).toHaveTextContent("Full. Nothing more can be written to it.");
+    expect(full).toHaveTextContent("Full. No more files fit.");
     const nearly = await rowOf("media");
     expect(nearly).toHaveTextContent("Warning");
     expect(nearly).toHaveTextContent("Past its warning level of 85%.");
     expect(nearly).toHaveTextContent("Media, Photos");
     const unread = await rowOf("usb-disk");
     expect(unread).toHaveTextContent("Unknown");
-    expect(unread).toHaveTextContent("How full it is could not be read.");
+    expect(unread).toHaveTextContent("Cannot read how full it is.");
     const notMounted = await rowOf("not-mounted");
     expect(notMounted).toHaveTextContent("Not mounted");
-    expect(notMounted).toHaveTextContent("Its files cannot be reached.");
+    expect(notMounted).toHaveTextContent("Its files cannot be opened.");
     expect(notMounted).toHaveTextContent("Not read");
     const missing = await rowOf("old-backups");
     expect(missing).toHaveTextContent("Missing");
     expect(missing).toHaveTextContent(
-      "Its disk may be disconnected or have failed.",
+      "Its disk is not connected or has failed.",
     );
     expect(missing).toHaveTextContent("Disk not connected");
     // A missing one recorded by disk ID has no UUID, and so no page.
     const byId = screen
-      .getAllByText(
-        "This file system has no ID this page can use. Manage it in the classic interface.",
-      )
+      .getAllByText("Manage this file system in the classic interface.")
       .map((n) => n.closest("tr"));
     expect(byId).toHaveLength(1);
     const pool = await rowOf("pool");
@@ -313,7 +307,7 @@ describe("Storage > File systems", () => {
     expect(at("not-mounted")).toBeLessThan(at("media"));
     expect(at("old-backups")).toBeLessThan(at("media"));
     expect(at("media")).toBeLessThan(at("usb-disk"));
-    expect(at("usb-disk")).toBeLessThan(at("System drive"));
+    expect(at("usb-disk")).toBeLessThan(at("System disk"));
     // Markup in a label or tags is shown as text; nothing is made of it.
     expect(
       (await within(table()).findAllByText('<img src=x onerror="alert(1)">'))
@@ -328,7 +322,7 @@ describe("Storage > File systems", () => {
       "dir",
       "auto",
     );
-    // A file system that also lists "/" is the system drive's row, once.
+    // A file system that also lists "/" is the system disk's row, once.
     expect(
       within(table()).getAllByText("Where openmediavault is installed"),
     ).toHaveLength(1);
@@ -340,10 +334,8 @@ describe("Storage > File systems", () => {
       name: "Open file system EXT4 on /dev/sdd1",
     });
     const row = link.closest("tr") as HTMLElement;
-    expect(row).toHaveTextContent("Not applied yet");
-    expect(row).toHaveTextContent(
-      "Set up. It is mounted when the changes are applied.",
-    );
+    expect(row).toHaveTextContent("Not applied");
+    expect(row).toHaveTextContent("Set up. Apply the changes to mount it.");
     expect(row).not.toHaveTextContent("Critical");
     // A pending mount is not counted as a problem: the band says it.
     await waitFor(() =>
@@ -383,7 +375,7 @@ describe("Storage > File systems", () => {
         name: "Open file system EXT4 on /dev/sda1",
       })
     ).closest("tr") as HTMLElement;
-    expect(sda1).toHaveTextContent("In use by other settings");
+    expect(sda1).toHaveTextContent("Used by other settings");
   });
 
   it("keeps the table when the shared folders cannot be read, and says so in their column", async () => {
@@ -392,7 +384,7 @@ describe("Storage > File systems", () => {
       name: "Open file system EXT4 on /dev/sda1",
     });
     const row = link.closest("tr") as HTMLElement;
-    await waitFor(() => expect(row).toHaveTextContent("Could not be read"));
+    await waitFor(() => expect(row).toHaveTextContent("Not read"));
     expect(within(row).getByRole("meter")).toBeInTheDocument();
     expect(row).toHaveTextContent("OK");
     expect(await rowOf("cidata")).toHaveTextContent("None");
@@ -400,7 +392,7 @@ describe("Storage > File systems", () => {
 
   it("reads everything again on Refresh, the shared folders too", async () => {
     const { app, user } = await list();
-    await rowOf("System drive");
+    await rowOf("System disk");
     await settled(app);
     const before = callNames().filter((c) => c === "ShareMgmt.getList").length;
     await user.click(screen.getByRole("button", { name: "Refresh" }));
@@ -417,7 +409,7 @@ describe("Storage > File systems", () => {
     );
     const dialog = await screen.findByRole("dialog", { name: "Mount cidata" });
     expect(dialog).toHaveTextContent(
-      "Mounting makes its files reachable, so you can put shared folders on it. Nothing on the disk is changed. It is mounted when you apply the changes.",
+      "Mount it to put shared folders on it. The disk does not change.",
     );
     expect(dialog).toHaveTextContent("CD or DVD");
     expect(dialog).toHaveTextContent("Labelcidata");
@@ -450,11 +442,9 @@ describe("Storage > File systems", () => {
     // A CD's ID is a time stamp, not a UUID, so its row has no page and its name is text.
     const moved = await rowOf("cidata");
     await waitFor(() =>
-      expect(moved.closest("tr")).toHaveTextContent("Not applied yet"),
+      expect(moved.closest("tr")).toHaveTextContent("Not applied"),
     );
-    expect(
-      await screen.findByText(/4 changes waiting to be applied/),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/4 changes to apply/)).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "Mount cidata" })).toBeNull(),
     );
@@ -503,7 +493,7 @@ describe("Storage > File systems", () => {
       const row = await rowOf(name);
       expect(row).toHaveTextContent("ZFS");
       expect(row).toHaveTextContent(
-        "Part of the ZFS pool tank. It is managed with the pool in the classic interface, not here.",
+        "Part of ZFS pool tank. Manage it in the classic interface.",
       );
       expect(row).not.toHaveTextContent(/no ID this page can use/);
       expect(within(row).getByRole("meter")).toHaveAccessibleName(name);
@@ -530,7 +520,7 @@ describe("Storage > File systems", () => {
     await list({ scenario: "fsFoundFail" });
     expect(
       await within(table()).findByText(
-        "Could not look for file systems that are not mounted.",
+        "Cannot look for unmounted file systems.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -557,7 +547,7 @@ describe("Storage > File systems", () => {
     });
     expect(
       await screen.findByText(
-        whole("A file system on /dev/sdd is not mounted yet."),
+        whole("A file system on /dev/sdd is not mounted."),
       ),
     ).toBeInTheDocument();
     expect(
@@ -571,12 +561,10 @@ describe("Storage > File systems", () => {
     act(() => recordCreated(SDA1.uuid));
     await list({ answers: { shareMgmtGetList: "empty" } });
     expect(
-      await screen.findByText(
-        "EXT4 on /dev/sda1 is mounted, but nothing is shared from it yet.",
-      ),
+      await screen.findByText("Nothing on EXT4 on /dev/sda1 is shared."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "See how to share a folder on it" }),
+      screen.getByRole("link", { name: "Share a folder on it" }),
     ).toHaveAttribute("href", `/ui/storage/filesystems/${SDA1.uuid}`);
   });
 });

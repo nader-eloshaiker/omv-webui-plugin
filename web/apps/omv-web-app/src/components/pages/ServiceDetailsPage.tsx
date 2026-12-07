@@ -97,7 +97,7 @@ function SettingsLink({ tab }: { tab: ServiceTab }) {
       </Link>
     );
   }
-  // Linux and Unix sharing has its page here now (services design 12.3); its footer has the classic one.
+  // Linux sharing has its page here now (services design 12.3); its footer has the classic one.
   return (
     <Link to="/services/nfs" className={routerLinkClass}>
       {t("serviceDetails.link.nfsPage")}

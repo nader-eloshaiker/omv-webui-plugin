@@ -421,7 +421,7 @@ test.describe("RAID on the VM", () => {
     expect(count(seen, "FileSystemMgmt.create")).toBe(1);
     expect(count(seen, "Config.applyChangesBg")).toBe(1);
     await expect(
-      // "… with about 8.0 GiB, mounted for shared folders."
+      // "… with about 8.0 GiB. It is mounted for shared folders."
       page.getByText(copy.raidCreate.done.body.split("{{size}}")[1] ?? ""),
     ).toBeVisible();
 
@@ -443,7 +443,7 @@ test.describe("RAID on the VM", () => {
     ).toHaveAttribute("aria-disabled", "true");
     await expect(
       page.getByText(
-        /It holds the file system .*, which is set up on this NAS\./,
+        /It holds the file system .*\. That file system is in use\./,
       ),
     ).toBeVisible();
 

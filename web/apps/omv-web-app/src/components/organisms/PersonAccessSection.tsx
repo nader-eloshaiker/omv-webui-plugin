@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "What {{name}} can open" on a person's page (redesign-users 3.3): the heading with the pending mark
+// "Shared folders" on a person's page (redesign-users 3.3): the heading with the pending mark
 // when this session saved access that is not applied (0.4), one line of what the choices do, the count
 // ("3 of 5 can be opened", from the route that decides each folder), then the folder rows
 // (PersonFolderRows, the same rows as in "Add a person"), and "Why can alex still not open a folder?"
@@ -96,10 +96,7 @@ export function PersonAccessSection({
     const opens = opensOf(folders, name, state);
     body = (
       <>
-        <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="font-semibold text-foreground">
-            {t("personPage.open.head")}
-          </span>
+        <p className="flex justify-end">
           <span className="text-sm text-muted-foreground tabular-nums">
             {t("personPage.open.count", {
               count: opens.rw.length + opens.ro.length,

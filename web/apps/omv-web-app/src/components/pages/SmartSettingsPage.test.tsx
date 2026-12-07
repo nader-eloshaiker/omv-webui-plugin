@@ -27,23 +27,21 @@ describe("Disk health settings", () => {
     await settingsPage();
     expect(watch()).not.toBeChecked();
     expect(
-      screen.getByText(
-        "With this off, no disk is checked and no self-test runs.",
-      ),
+      screen.getByText("No disk is checked and no self-test runs."),
     ).toBeInTheDocument();
     expect(minutes()).toHaveValue("30");
     expect(
       screen.getByRole("radio", {
-        name: "Check it anyway; the check wakes the disk up",
+        name: "Wake it and check it",
       }),
     ).toBeChecked();
     expect(
       screen.getByRole("radio", {
-        name: "Skip the check, so the disk stays asleep (recommended)",
+        name: "Skip the check (recommended)",
       }),
     ).not.toBeChecked();
     expect(
-      screen.getByRole("checkbox", { name: "Warn when a disk gets too hot" }),
+      screen.getByRole("checkbox", { name: "Warn about hot disks" }),
     ).not.toBeChecked();
     expect(screen.queryByRole("textbox", { name: /^Warn at/ })).toBeNull();
     expect(save()).toHaveAttribute("aria-disabled", "true");
@@ -63,20 +61,18 @@ describe("Disk health settings", () => {
     await user.click(watch());
     await user.click(
       screen.getByRole("radio", {
-        name: "Skip the check, so the disk stays asleep (recommended)",
+        name: "Skip the check (recommended)",
       }),
     );
     await user.click(
-      screen.getByRole("checkbox", { name: "Warn when a disk gets too hot" }),
+      screen.getByRole("checkbox", { name: "Warn about hot disks" }),
     );
     const warnAt = screen.getByRole("textbox", { name: /^Warn at/ });
     expect(warnAt).toHaveValue("55");
-    expect(screen.getByText(/and emails you at 60\s°C\./)).toBeInTheDocument();
+    expect(screen.getByText(/emailed at 60\s°C\./)).toBeInTheDocument();
     await user.click(save());
     expect(
-      await screen.findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toHaveAttribute("role", "status");
     expect(
       seenCalls.find((c) => c.call === "Smart.setSettings")?.params,
@@ -89,7 +85,7 @@ describe("Disk health settings", () => {
     });
     const band = await screen.findByRole("region", { name: "Pending changes" });
     expect(band).toBeInTheDocument();
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
   });
 
   it("refuses a number out of range in words and sends nothing", async () => {
@@ -112,7 +108,7 @@ describe("Disk health settings", () => {
     expect(minutes()).toHaveValue("1");
     expect(
       screen.getByText(
-        /Now every 45 seconds, set elsewhere\. Saving rounds it to whole minutes\./,
+        /Now 45 seconds from another setting\. Saving rounds it to minutes\./,
       ),
     ).toBeInTheDocument();
     expect(save()).toHaveAttribute("aria-disabled", "true");
@@ -172,7 +168,7 @@ describe("Disk health settings", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read the monitoring settings."),
+      await screen.findByText("Cannot read the monitoring settings."),
     ).toBeInTheDocument();
     expect(screen.getByText("Cannot read the database.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Try again" }));

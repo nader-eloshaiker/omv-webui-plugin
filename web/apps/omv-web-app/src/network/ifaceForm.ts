@@ -423,7 +423,7 @@ export type Candidate = Pick<
 
 export interface MemberChoice {
   candidate: Candidate;
-  /** Listed but not choosable: this page reaches the NAS through it ("This page reaches the NAS through it."). */
+  /** Listed but not choosable: this page reaches the NAS through it ("This page uses it."). */
   thisPage: boolean;
 }
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "Linux and Unix sharing" (phase 5 services design 1; P10 to P12, P17), for
+// Services > NFS, "Linux sharing" (phase 5 services design 1; P10 to P12, P17), for
 // administrators: whether it is on and working, the one switch, and which folders which computers may
 // reach, built as the Windows and Mac sharing page is (SmbPage) so the two read alike. Turning it on
 // is a save to the band, refused while no NFS version is chosen; turning it off is a plain

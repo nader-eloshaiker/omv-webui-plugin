@@ -72,7 +72,7 @@ test("a group's page saves who is in it and what it opens with one press", async
     .click();
   await page
     .getByRole("radiogroup", {
-      name: named("What ", "family", " may do in .?Homes.?"),
+      name: named("What ", "family", " can do in .?Homes.?"),
     })
     .getByRole("radio", { name: copy.access.ro })
     .click();
@@ -146,7 +146,7 @@ test("turns home folders on in the folder chosen, and off again", async ({
     .getByRole("button", { name: copy.homeFolders.on.confirm })
     .click();
   await expect(
-    page.getByText(/^Each person has a private home folder in /),
+    page.getByText(/^Each person has a private folder in /),
   ).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: copy.homeFolders.turnOff }).click();
   await page
