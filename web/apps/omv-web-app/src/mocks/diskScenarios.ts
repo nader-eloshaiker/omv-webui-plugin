@@ -575,6 +575,38 @@ const healthyInfo = (disk: Disk) =>
     powercycles: "84",
     poweronhours: "26280",
   });
+/**
+ * The default scenario's disks (the VM capture) as the kinds a NAS has, so every picture of the NAS
+ * draws each disk as its kind on the first page (owner, 2026-12-07: "I cannot see it due to the
+ * scenario"): sda and sdb hard disks, sdc and sdd SSDs, by their `rotationrate`, keyed on the capture's serial. sr0 is the VM's CD
+ * drive: no kind, drawn as a plain drive. Only Smart.getInformation changes; the rest stays as captured.
+ */
+const VM_ROTATION: Readonly<Record<string, string>> = {
+  "SERIAL-0002": "7200 rpm",
+  "SERIAL-0003": "7200 rpm",
+  "SERIAL-0004": "Solid State Device",
+  "SERIAL-0005": "Solid State Device",
+};
+
+function vmInfo(params: unknown): Reply | undefined {
+  const devicefile = (params as { devicefile?: unknown } | null)?.devicefile;
+  // The page asks by the disk's by-id path, which ends in the capture's serial.
+  const serial =
+    typeof devicefile === "string"
+      ? /SERIAL-\d+$/u.exec(devicefile)?.[0]
+      : undefined;
+  const rotation = serial === undefined ? undefined : VM_ROTATION[serial];
+  if (rotation === undefined) {
+    return undefined;
+  }
+  return ok({
+    ...INFO_FAILING,
+    devicefile,
+    smartoverallhealthselfassessmenttestresult: "PASSED",
+    rotationrate: rotation,
+  });
+}
+
 const PASSED_LOG = ok([
   {
     num: "1",
@@ -851,7 +883,17 @@ export function diskAnswers(
     smartGetSettings: settings,
     smartGetDeviceSettings: deviceSettings,
     smartGetScheduleList: onNas ? NAS_TESTS : "none",
-    smartGetInformation: detail(healthyInfo, "ataFailing", "nvme"),
+    smartGetInformation: (call: Params): Reply => {
+      const info = detail(healthyInfo, "ataFailing", "nvme");
+      const vm =
+        onNas ||
+        name === "disksHostile" ||
+        name === "disksMany" ||
+        name === "smartDetailsFail"
+          ? undefined
+          : vmInfo(call.params);
+      return vm ?? info(call);
+    },
     smartGetAttributes: detail(() => "ataHealthy", "ataFailing", "nvme"),
     smartGetSelfTestLogs: detail(() => PASSED_LOG, "withFailure", "nvme"),
     smartGetExtendedInformation: detail(() => "nvme", LONG_REPORT, "nvme"),

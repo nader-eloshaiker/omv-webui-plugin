@@ -148,9 +148,8 @@ const baysVariants = cva(cn("m-0 list-none p-0", columns), {
 });
 
 // A bay is a dark opening in the chassis, a guide rail down each inner side (owner, 2026-12-07: the
-// disks "don't look like they are in drive bays"). In it sits the caddy, a sled: its rails up both
-// sides of the disk and its front plate with the handle across its foot, open at the back where the
-// disk shows. Large, the bay keeps a tray's proportion and the disk fills the sled, so the disk grows
+// disks "don't look like they are in drive bays"). In it sits the caddy, a sled: its outline round the
+// disk (dashed before a health check) and its front plate with the handle across its foot. Large, the bay keeps a tray's proportion and the disk fills the sled, so the disk grows
 // with the page; small, it is a fixed height beside an answer.
 const slotVariants = cva(
   cn(
@@ -170,7 +169,7 @@ const slotVariants = cva(
 );
 
 const caddyVariants = cva(
-  "relative z-1 flex min-w-0 flex-col items-center justify-between rounded-t-[3px] rounded-b-(--nf-caddy-radius) border-[1.5px] border-t-0",
+  "relative z-1 flex min-w-0 flex-col items-center justify-between rounded-(--nf-caddy-radius) border-[1.5px]",
   {
     variants: {
       size: {
@@ -186,7 +185,7 @@ const caddyVariants = cva(
         solid: "border-art-line",
         unknown: "border-dashed border-unknown-stroke",
         landing:
-          "border-art-line after:pointer-events-none after:absolute after:-inset-[1.5px] after:top-0 after:rounded-[inherit] after:border-[1.5px] after:border-t-0 after:border-dashed after:border-unknown-stroke",
+          "border-art-line after:pointer-events-none after:absolute after:-inset-[1.5px] after:rounded-[inherit] after:border-[1.5px] after:border-dashed after:border-unknown-stroke",
       },
     },
   },
