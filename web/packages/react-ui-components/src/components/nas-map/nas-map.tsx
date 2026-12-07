@@ -113,6 +113,9 @@ function useMap(): MapContextValue {
   return ctx;
 }
 
+/** How long the trace stays after the pointer or focus leaves a thing, before it lets go. */
+const TRACE_LET_GO_MS = 180;
+
 /** What a thing on the map takes from the map. */
 interface ItemProps {
   ref: (el: HTMLElement | null) => void;
@@ -1684,15 +1687,32 @@ function NasMap({
       elementsRef.current.delete(key);
     }
   }, []);
+  // Leaving a thing lets the trace go only after a moment, and reaching the next thing in that moment
+  // keeps it: the pointer crosses the gaps between rows and cells without the map blinking from lit
+  // to plain and back (owner, 2026-12-07).
+  const letGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdOn = () => {
+    if (letGoRef.current !== null) {
+      clearTimeout(letGoRef.current);
+      letGoRef.current = null;
+    }
+  };
+  React.useEffect(() => holdOn, []);
   const onTrace = React.useCallback(
     (key: string | null) => {
-      setHot(key);
-      if (key !== null) {
-        if (flat.includes(key)) {
-          setActive(key);
-        }
-        onTraced?.();
+      holdOn();
+      if (key === null) {
+        letGoRef.current = setTimeout(() => {
+          letGoRef.current = null;
+          setHot(null);
+        }, TRACE_LET_GO_MS);
+        return;
       }
+      setHot(key);
+      if (flat.includes(key)) {
+        setActive(key);
+      }
+      onTraced?.();
     },
     [flat, onTraced],
   );
