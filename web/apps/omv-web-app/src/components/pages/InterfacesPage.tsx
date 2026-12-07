@@ -24,6 +24,7 @@ import {
   PageHeader,
   PageSection,
   PairStack,
+  RowControl,
   Skeleton,
   Table,
   TableBody,
@@ -358,7 +359,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                 }
               >
                 <span className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">
-                  <IfaceLink devicename={row.devicename} />
+                  <IfaceLink devicename={row.devicename} row />
                   <IfaceKind kind={row.kind} />
                 </span>
                 {row.thisPage ? (
@@ -380,7 +381,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                       <Trans
                         i18nKey="interfaces.partOf"
                         components={{
-                          parent: <IfaceLink devicename={row.partOf} />,
+                          parent: <OtherIfaceLink devicename={row.partOf} />,
                         }}
                       />
                     </span>
@@ -391,7 +392,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                     <Trans
                       i18nKey="interfaces.runsOn"
                       components={{
-                        parent: <IfaceLink devicename={row.runsOn} />,
+                        parent: <OtherIfaceLink devicename={row.runsOn} />,
                       }}
                     />
                   </span>
@@ -423,6 +424,15 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/** Another interface named in a row: its own link, above the row's, so it opens that interface. */
+function OtherIfaceLink({ devicename }: { devicename: string }) {
+  return (
+    <RowControl render={<span />} className="inline">
+      <IfaceLink devicename={devicename} />
+    </RowControl>
   );
 }
 

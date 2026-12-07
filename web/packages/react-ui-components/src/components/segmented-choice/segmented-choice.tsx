@@ -33,7 +33,7 @@ const trackClass = cva(
 const segmentClass = cva(
   // A segment may shrink below its label in a row: that is how "it does not fit" is measured
   // (`overflow-hidden` clips the label, never the segment's own focus ring). It then stacks.
-  "relative flex min-w-0 shrink cursor-default items-center overflow-hidden rounded-sm text-foreground select-none " +
+  "relative flex min-w-0 shrink items-center overflow-hidden rounded-sm text-foreground select-none " +
     "transition-[background-color,color,box-shadow] duration-fast ease-standard hover:bg-muted-strong focus-visible:z-10 " +
     // Checked is more than colour: a raised segment on the surface, the label in Sky's selected ink and
     // semibold, and an inset edge in the same ink (its audited pair on the surface), plus aria-checked.

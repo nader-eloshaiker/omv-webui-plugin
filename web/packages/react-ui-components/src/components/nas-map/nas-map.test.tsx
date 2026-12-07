@@ -164,7 +164,8 @@ describe("NasMap", () => {
     renderMap(baseNas(), { onTraced });
     const music = screen.getByRole("button", { name: /^Music,/ });
     fireEvent.pointerEnter(music);
-    expect(onTraced).toHaveBeenCalled();
+    // Said only when the trace ends, so a tip it closes does not move the rows under the pointer.
+    expect(onTraced).not.toHaveBeenCalled();
     expect(music).toHaveAttribute("data-trace", "lit");
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
     expect(rows()[1]).toHaveAttribute("data-trace", "dim");
@@ -178,6 +179,7 @@ describe("NasMap", () => {
     // It lets go after a moment, so crossing a gap to the next thing does not blink.
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
     await waitFor(() => expect(rows()[0]).not.toHaveAttribute("data-trace"));
+    expect(onTraced).toHaveBeenCalledTimes(1);
   });
 
   it("lights a row from anywhere on it, not only from its things, with the ways in its folders use", async () => {

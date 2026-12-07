@@ -209,6 +209,7 @@ function Overview() {
               <DiskLink
                 devicename={disk.devicename}
                 device={disk.canonicaldevicefile}
+                row
               />
               {disk.model.trim() === "" ? null : (
                 <span dir="auto" className="text-xs text-muted-foreground">

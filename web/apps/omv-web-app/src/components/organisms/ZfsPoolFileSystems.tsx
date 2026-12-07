@@ -19,6 +19,7 @@ import {
   Icon,
   Identifier,
   PageSection,
+  RowLink,
   StatusLabel,
   Table,
   TableBody,
@@ -33,7 +34,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";
 import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import { useZfsWords } from "../../hooks/useZfsWords.tsx";
-import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import {
   hasNoFolder,
@@ -65,14 +65,12 @@ export function FsName({ row }: { row: ZfsObject }) {
     return <span>{name}</span>;
   }
   return (
-    <Link
-      to="/storage/zfs/fs/$"
-      params={{ _splat: row.path }}
+    <RowLink
+      render={<Link to="/storage/zfs/fs/$" params={{ _splat: row.path }} />}
       aria-label={t("zfsPool.fs.open", { fs: row.path })}
-      className={routerLinkClass}
     >
       {name}
-    </Link>
+    </RowLink>
   );
 }
 

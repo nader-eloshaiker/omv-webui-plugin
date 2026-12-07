@@ -16,7 +16,7 @@ import { useShowTips } from "../tip/tips-context";
 // button. The panel floats under the button, so nothing on the page moves.
 
 const panelClass =
-  "flex w-max max-w-[min(20rem,calc(100vw-3rem))] flex-col gap-1.5 rounded-control surface-floating px-3.5 py-3 " +
+  "flex w-max max-w-[min(20rem,calc(100vw-3rem))] flex-col gap-1.5 rounded-control surface-popover px-3.5 py-3 " +
   "text-start text-sm/relaxed text-popover-foreground outline-hidden origin-(--transform-origin) [&_p]:m-0 " +
   "transition-[opacity,scale] duration-fast ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 " +
   "data-ending-style:opacity-0 data-ending-style:ease-exit";

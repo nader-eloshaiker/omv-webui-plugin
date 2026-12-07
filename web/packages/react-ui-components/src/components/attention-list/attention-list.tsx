@@ -117,7 +117,7 @@ function AttentionList({
           onClick={() => {
             setAll(!all);
           }}
-          className="-ms-2 mt-1.5 inline-flex cursor-pointer items-center gap-1 self-start rounded-sm px-2 py-1 text-sm text-link hover:bg-muted-strong [&_svg]:size-4 [&_svg]:transition-[rotate] [&_svg]:duration-base [&_svg]:ease-settle aria-expanded:[&_svg]:rotate-180"
+          className="-ms-2.5 mt-1 -mb-0.5 inline-flex cursor-pointer items-center gap-1 self-start rounded-sm px-2.5 py-1.5 text-sm text-link hover:bg-muted-strong [&_svg]:size-4 [&_svg]:transition-[rotate] [&_svg]:duration-base [&_svg]:ease-settle aria-expanded:[&_svg]:rotate-180"
         >
           <ChevronDown aria-hidden="true" />
           {all ? fewerLabel : moreLabel(more)}

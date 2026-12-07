@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "../../utils";
 import { Button } from "../button/button";
 import { EmptyState } from "../empty-state/empty-state";
+import { RowChevron, RowControl } from "../row-link/row-link";
 import { SearchField } from "../search-field/search-field";
 import {
   SegmentedChoice,
@@ -38,7 +39,9 @@ interface AccessGridNameLinkProps {
   "aria-label": string;
   /** The link's look; pass it on. */
   className: string;
-  /** The name, in the mono face and its own direction. */
+  /** Marks the link as its row's link, so the whole row opens it (`RowLink`); pass it on. */
+  "data-slot": "row-link";
+  /** The name, in the mono face and its own direction, and the row's chevron. */
   children: React.ReactNode;
 }
 
@@ -194,9 +197,9 @@ const PAGE_SIZES = [25, 50, 100] as const;
 const tableClass =
   "grid grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_auto_max-content]";
 const rowGroupClass = "grid @2xl:col-span-3 @2xl:grid-cols-subgrid";
-// The name as a link: Sky's link ink, underlined so it is not colour alone (style guide 6).
-const nameLinkClass =
-  "rounded-sm text-link underline underline-offset-2 hover:no-underline";
+// The name as the row's link (RowLink, css-ui-style src/rows.css): the whole row opens it, it reads as
+// the row's title and only the row answers the pointer; the chevron at the row's end says it opens.
+const nameLinkClass = "rounded-sm text-foreground no-underline";
 const rowClass =
   "relative grid grid-cols-[minmax(0,1fr)_auto] @2xl:col-span-3 @2xl:grid-cols-subgrid";
 
@@ -281,7 +284,13 @@ function GridRow<V extends string>({
           row.nameLink.render({
             "aria-label": row.nameLink["aria-label"],
             className: cn(nameClass, nameLinkClass),
-            children: <Identifier dir="auto">{row.name}</Identifier>,
+            "data-slot": "row-link",
+            children: (
+              <>
+                <Identifier dir="auto">{row.name}</Identifier>
+                <RowChevron />
+              </>
+            ),
           })
         ) : (
           <Identifier dir="auto" className={cn(nameClass, "text-foreground")}>
@@ -339,16 +348,18 @@ function GridRow<V extends string>({
         role="cell"
         className="col-span-2 flex @max-[40rem]:flex h-auto flex-wrap items-center gap-x-3 gap-y-1 pb-2 @2xl:col-span-1 @2xl:py-1.5"
       >
-        <SegmentedChoice<V>
-          size="sm"
-          options={rowOptions}
-          value={row.value}
-          onValueChange={(value) => onChange(row.id, value)}
-          aria-label={rowLabel(row.name)}
-          aria-describedby={describedBy}
-          disabled={unavailable}
-          className="min-w-0 flex-1"
-        />
+        <RowControl className="flex min-w-0 flex-1">
+          <SegmentedChoice<V>
+            size="sm"
+            options={rowOptions}
+            value={row.value}
+            onValueChange={(value) => onChange(row.id, value)}
+            aria-label={rowLabel(row.name)}
+            aria-describedby={describedBy}
+            disabled={unavailable}
+            className="min-w-0 flex-1"
+          />
+        </RowControl>
         {changed ? (
           <span
             id={changedId}

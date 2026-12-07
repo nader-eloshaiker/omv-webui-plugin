@@ -189,9 +189,10 @@ function useRowHover(rowId: string) {
   };
 }
 
-// A plain button on the ground: no box, the focus ring of the system, underline on hover.
+// A plain button on the ground: no box, the focus ring of the system; the trace is its hover.
+// No padding of its own: a thing with a lit fill sets the room around its words (owner, 2026-12-07).
 const plainButton =
-  "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-start text-inherit";
+  "cursor-pointer rounded-sm border-0 bg-transparent text-start text-inherit";
 
 // ─── Connectors ───────────────────────────────────────────────────────────────────────────────
 
@@ -273,7 +274,6 @@ function Slot({
       className={cn(
         className,
         "cursor-pointer border-0 bg-transparent text-inherit",
-        "hover:[&_.font-mono]:underline hover:[&_.font-mono]:underline-offset-3",
         "data-[trace=lit]:bg-selected data-[trace=lit]:[&_.font-mono]:text-selected-label",
         "data-[trace=dim]:[&_*]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45",
       )}
@@ -299,7 +299,7 @@ function Strip({
       data-part="strip"
       className={cn(
         plainButton,
-        "flex max-w-50 flex-col gap-1.5 p-1 text-foreground hover:[&>span:last-child]:underline",
+        "flex max-w-50 flex-col gap-1.5 p-1 text-foreground",
         "data-[trace=dim]:text-tertiary-foreground",
       )}
     >
@@ -526,7 +526,7 @@ function NasMapStorageCell({
       className: cn(
         plainButton,
         mainClass,
-        "hover:[&_[data-part=storage-name]]:underline hover:[&_[data-part=storage-name]]:underline-offset-3 focus-visible:outline-offset-4",
+        "p-0 focus-visible:outline-offset-4",
         action?.className,
       ),
       children: main,
@@ -583,19 +583,22 @@ function StorageCell({
 
 // ─── The shared folders ───────────────────────────────────────────────────────────────────────
 
+// The lit fill stands 10px clear of the chip's words, and a negative margin keeps the words where they
+// were (owner, 2026-12-07: hover fills had no padding). The height leaves 5px above and below. The
+// lit fill is the one hover look: no underline besides it.
 const folderClass = cva(
-  "inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-0.5 text-sm text-foreground compact:min-h-6.5",
+  "-mx-2 inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-2.5 text-sm text-foreground compact:min-h-6.5",
   {
     variants: {
       variant: {
         real:
           plainButton +
-          " transition-colors duration-base hover:[&_[data-part=folder-name]]:underline hover:[&_[data-part=folder-name]]:underline-offset-3 " +
+          " transition-colors duration-base " +
           "data-[trace=lit]:bg-selected data-[trace=lit]:[&_[data-part=folder-name]]:text-selected-label " +
           "data-[trace=dim]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45",
         more:
           plainButton +
-          " text-link hover:underline data-[trace=dim]:text-tertiary-foreground",
+          " p-0 text-link data-[trace=dim]:text-tertiary-foreground",
         ghost: "text-tertiary-foreground",
       },
     },
@@ -812,7 +815,8 @@ function Edge({ tone }: { tone?: NasRowTone | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex items-center self-center transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
+        // Inset from the row's start, so the lit row's fill does not touch the icon.
+        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
         "@max-[37.5rem]/nasmap:absolute @max-[37.5rem]/nasmap:start-0 @max-[37.5rem]/nasmap:top-5.5",
         tone === "warning" && "text-warning-label",
         tone === "critical" && "text-critical-label",
@@ -1062,7 +1066,7 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
           data-part="more-rows"
           className={cn(
             plainButton,
-            "text-sm text-link hover:underline focus-visible:outline-offset-4 data-[trace=dim]:text-tertiary-foreground",
+            "p-0 text-sm text-link focus-visible:outline-offset-4 data-[trace=dim]:text-tertiary-foreground",
           )}
         >
           {link}
@@ -1179,14 +1183,14 @@ const stubBefore =
   "group-data-[lit]/band:before:border-selected-mark @max-[37.5rem]/nasmap:before:hidden";
 
 const bandItemClass = cva(
-  "grid min-h-9.5 w-full grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 rounded-sm px-2 py-1 text-start text-foreground compact:min-h-7.5 compact:py-0.5 " +
+  "-mx-0.5 grid min-h-9.5 w-[calc(100%+0.25rem)] grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 rounded-sm px-2.5 py-1 text-start text-foreground compact:min-h-7.5 compact:py-0.5 " +
     "transition-colors duration-base ease-standard",
   {
     variants: {
       variant: {
         button:
           plainButton +
-          " hover:[&_[data-part=band-name]]:underline hover:[&_[data-part=band-name]]:underline-offset-3 " +
+          " " +
           "data-[trace=lit]:bg-selected data-[trace=lit]:[&_[data-part=band-name]]:text-selected-label " +
           "data-[trace=dim]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45 data-[trace=dim]:[&_*]:text-tertiary-foreground",
         plain: "",
@@ -1701,6 +1705,12 @@ function NasMap({
     }
     return hotRow === null ? null : traceRow(view, hotRow);
   }, [hot, hotRow, view]);
+  React.useEffect(() => {
+    if (trace === null && tracedRef.current) {
+      tracedRef.current = false;
+      onTraced?.();
+    }
+  }, [trace, onTraced]);
   const arrivalRow =
     arrival === null
       ? undefined
@@ -1723,6 +1733,9 @@ function NasMap({
   // to plain and back (owner, 2026-12-07).
   const letGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const rowGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Someone traced: said to the page only when the trace ends, so a tip it closes does not move the
+  // rows under the pointer (owner, 2026-12-07).
+  const tracedRef = React.useRef(false);
   const holdOn = () => {
     if (letGoRef.current !== null) {
       clearTimeout(letGoRef.current);
@@ -1742,21 +1755,18 @@ function NasMap({
     },
     [],
   );
-  const onRow = React.useCallback(
-    (rowId: string | null) => {
-      holdRow();
-      if (rowId === null) {
-        rowGoRef.current = setTimeout(() => {
-          rowGoRef.current = null;
-          setHotRow(null);
-        }, TRACE_LET_GO_MS);
-        return;
-      }
-      setHotRow(rowId);
-      onTraced?.();
-    },
-    [onTraced],
-  );
+  const onRow = React.useCallback((rowId: string | null) => {
+    holdRow();
+    if (rowId === null) {
+      rowGoRef.current = setTimeout(() => {
+        rowGoRef.current = null;
+        setHotRow(null);
+      }, TRACE_LET_GO_MS);
+      return;
+    }
+    setHotRow(rowId);
+    tracedRef.current = true;
+  }, []);
   const onTrace = React.useCallback(
     (key: string | null) => {
       holdOn();
@@ -1771,9 +1781,9 @@ function NasMap({
       if (flat.includes(key)) {
         setActive(key);
       }
-      onTraced?.();
+      tracedRef.current = true;
     },
-    [flat, onTraced],
+    [flat],
   );
   const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     if (current === null) {

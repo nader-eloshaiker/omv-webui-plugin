@@ -152,6 +152,7 @@ function PickerRow<V extends string>({
   return (
     <li
       data-slot="people-picker-row"
+      data-row=""
       data-changed={changed || undefined}
       data-unavailable={unavailable || undefined}
       className={pickerRowClass(changed)}
@@ -190,7 +191,10 @@ function PickerRow<V extends string>({
           </span>
         ) : null}
       </span>
-      <div className="flex min-w-0 @max-[32.5rem]:col-span-full">
+      <div
+        data-slot="row-control"
+        className="flex min-w-0 @max-[32.5rem]:col-span-full"
+      >
         <SegmentedChoice<V>
           size="sm"
           options={rowOptions}

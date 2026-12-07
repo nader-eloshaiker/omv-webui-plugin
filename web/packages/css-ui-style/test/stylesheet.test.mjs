@@ -67,11 +67,11 @@ describe("the token system", () => {
     const expected = {
       "bg-background": "var(--theme-page)",
       "bg-card": "var(--theme-surface)",
-      "bg-popover": "var(--theme-surface)",
+      "bg-popover": "var(--theme-popover)",
       "bg-primary": "var(--theme-action)",
       "text-primary-foreground": "var(--theme-action-foreground)",
       "bg-secondary": "var(--theme-muted)",
-      "bg-accent": "var(--theme-muted)",
+      "bg-accent": "var(--theme-popover-hover)",
       "border-input": "var(--theme-border-control)",
       "outline-ring": "var(--theme-focus-ring)",
     };
@@ -280,6 +280,23 @@ describe("surfaces, elevation and light (foundation 3.4 and 6)", () => {
     assert.match(rule(css, "shadow-control"), /var\(--theme-shadow-control\)/);
   });
 
+  it("raises what floats without a scrim a step above the page, edged and shadowed", () => {
+    const css = build([
+      "surface-popover",
+      "bg-popover-hover",
+      "border-popover-border",
+    ]);
+    assert.match(
+      rule(css, "surface-popover"),
+      /background-color: var\(--theme-popover\);\s*border: 1px solid var\(--theme-popover-border\);\s*box-shadow: var\(--theme-shadow-floating\)/,
+    );
+    assert.match(rule(css, "bg-popover-hover"), /var\(--theme-popover-hover\)/);
+    assert.match(
+      rule(css, "border-popover-border"),
+      /var\(--theme-popover-border\)/,
+    );
+  });
+
   it("paints no glow, no blur and no texture of its own", () => {
     const css = build(["bg-page", "surface-raised", "surface-floating"]);
     assert.doesNotMatch(css, /radial-gradient|backdrop-filter:|filter: blur/);
@@ -405,6 +422,36 @@ describe("the content security policy (UI-1) and local assets (UI-7)", () => {
       css,
       /\.base-ui-disable-scrollbar::-webkit-scrollbar \{\s*display: none;/,
     );
+  });
+
+  it("shows the hand over what acts when pressed, and not-allowed over what is unavailable", () => {
+    const css = build([]);
+    const pointer = css.match(/:where\(([^{]*)\) \{\s*cursor: pointer;/);
+    assert.ok(pointer, "a cursor: pointer base rule");
+    for (const target of [
+      "button:not(:disabled)",
+      '[role="button"]:not([aria-disabled="true"])',
+      '[role="switch"]',
+      '[role="checkbox"]',
+      '[role="radio"]',
+      '[role="option"]',
+      '[role="tab"]',
+      '[role="menuitem"]',
+      "summary",
+      "label:has(input:not(:disabled))",
+      "select:not(:disabled)",
+    ]) {
+      assert.ok(pointer[1].includes(target), target);
+    }
+    const notAllowed = css.match(/:where\(([^{]*)\) \{\s*cursor: not-allowed;/);
+    assert.ok(notAllowed, "a cursor: not-allowed base rule");
+    for (const target of [
+      "button:disabled",
+      "select:disabled",
+      '[aria-disabled="true"]',
+    ]) {
+      assert.ok(notAllowed[1].includes(target), target);
+    }
   });
 
   it("draws the focus ring from the token (style guide 4.6)", () => {

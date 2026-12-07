@@ -324,7 +324,7 @@ const listClass = cva("", {
   variants: {
     variant: {
       chassis: slotGridClass,
-      bare: "flex flex-wrap items-start gap-x-1.5 gap-y-0.5",
+      bare: "-mx-1.5 -my-0.5 flex flex-wrap items-start gap-0",
     },
   },
   defaultVariants: { variant: "chassis" },
@@ -336,7 +336,9 @@ const slotBodyClass = cva(
     variants: {
       variant: {
         chassis: "gap-0.5 rounded-control px-1 pt-1.5 pb-2",
-        bare: "min-w-12 gap-0 rounded-sm p-0.5",
+        // The hover and lit fills stand clear of the words (owner, 2026-12-07); the bay's negative
+        // margin keeps the first slot's words where they were.
+        bare: "min-w-12 gap-0 rounded-sm px-2 py-1",
       },
     },
     defaultVariants: { variant: "chassis" },

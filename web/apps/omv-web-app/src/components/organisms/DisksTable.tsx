@@ -10,6 +10,7 @@ import {
   Button,
   EmptyState,
   Identifier,
+  RowControl,
   Table,
   TableBody,
   TableCell,
@@ -75,6 +76,7 @@ function DiskRow({
         <DiskLink
           devicename={disk.devicename}
           device={disk.canonicaldevicefile}
+          row
         />
       </TableCell>
       <TableCell label={t("disks.col.model")} className="@min-[40rem]:min-w-48">
@@ -99,7 +101,9 @@ function DiskRow({
         {size === null ? "" : formatBytes(size)}
       </TableCell>
       <TableCell label={t("disks.col.use")} className="@min-[40rem]:min-w-56">
-        <DisksUseLines uses={use?.uses} loading={usesLoading} />
+        <RowControl className="w-fit max-w-full">
+          <DisksUseLines uses={use?.uses} loading={usesLoading} />
+        </RowControl>
       </TableCell>
       <TableCell
         label={t("disks.col.health")}

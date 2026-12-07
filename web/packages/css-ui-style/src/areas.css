@@ -13,6 +13,9 @@
  * current menu row); where two closed shapes nest (a chip's die, a card's face) the inner one reads a
  * step deeper. The wash stays for the tiles of a page's picture (FlowPicture).
  *
+ * A row's icon (`RowIcon`, `data-slot="row-icon"`) lost its grey tile the same way (owner,
+ * 2026-12-07): its outline keeps the row's ink and its closed shapes take the enclosing area's fill.
+ *
  * The page's icon (`data-slot="area-tile"`) arrives once per page: it fades in from a little smaller
  * and turns in, short and on the settle curve. Under reduced motion the base rule lands it at once.
  */
@@ -61,7 +64,8 @@
   :is(
       [data-slot="area-tile"],
       [data-slot="section-icon"],
-      [data-slot="area-tile-nav"]
+      [data-slot="area-tile-nav"],
+      [data-slot="row-icon"]
     )
     [data-slot="icon"]
     [data-part="plane"] {
@@ -70,7 +74,8 @@
   :is(
       [data-slot="area-tile"],
       [data-slot="section-icon"],
-      [data-slot="area-tile-nav"]
+      [data-slot="area-tile-nav"],
+      [data-slot="row-icon"]
     )
     svg.lucide
     :is(circle, ellipse, rect, polygon, path[d$="z" i]) {

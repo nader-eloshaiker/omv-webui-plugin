@@ -236,6 +236,30 @@ const PAIRS = [
   // Structure.
   ...onGrounds("theme-border", "deco", "divider (decorative)"),
   ...onGrounds("theme-border-control", "ui", "control outline (1.4.11)"),
+  // Popovers (owner, 2026-12-07): what floats without a scrim stands a step above the page, edged
+  // in popover-border; a highlighted item in it is popover-hover, ringed in the focus ring. A
+  // caption on a highlighted item steps up to muted-foreground, so tertiary there is reported only.
+  ...onGrounds("theme-foreground", "text", "body text on a popover", ["theme-popover", "theme-popover-hover"]),
+  ...onGrounds("theme-muted-foreground", "text", "secondary text on a popover", ["theme-popover", "theme-popover-hover"]),
+  ["theme-tertiary-foreground", "theme-popover", "text", "captions on a popover"],
+  ["theme-tertiary-foreground", "theme-popover-hover", "deco", "captions on a highlighted item (not used: they step up to muted-foreground)"],
+  ["theme-subtle-foreground", "theme-popover", "deco", "placeholder / disabled item on a popover (exempt, 1.4.3)"],
+  ["theme-link", "theme-popover", "text", "a link in an explanation"],
+  ...onGrounds("theme-focus-ring", "ui", "the ring of a highlighted item", ["theme-popover", "theme-popover-hover"]),
+  ["theme-border-control", "theme-popover", "ui", "a control's edge in a popover"],
+  ["theme-selected-label", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item, label"],
+  ["theme-foreground", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item"],
+  ["theme-muted-foreground", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item, its hint"],
+  ...["theme-page", "theme-surface", "theme-popover"].map((g) => ["theme-popover-border", g, "deco", "the popover's edge (decorative: the shadow and the ground step carry it)"]),
+  ...["theme-page", "theme-surface"].map((g) => ["theme-popover", g, "deco", "the popover ground against what it floats over"]),
+  // A row that opens something, pressed on the page ground (foundation 7.2, "Row hover"). Held only
+  // while the pointer is down; a caption there is reported only.
+  ...onGrounds("theme-foreground", "text", "a hovered row's title on a card", ["theme-row-hover"]),
+  ...onGrounds("theme-muted-foreground", "text", "a hovered row's line on a card", ["theme-row-hover"]),
+  ["theme-tertiary-foreground", "theme-row-hover", "deco", "a caption on a hovered row"],
+  ...onGrounds("theme-foreground", "text", "a pressed row's title", ["theme-row-pressed"]),
+  ...onGrounds("theme-muted-foreground", "text", "a pressed row's line", ["theme-row-pressed"]),
+  ["theme-tertiary-foreground", "theme-row-pressed", "deco", "a caption on a pressed row (held only while pressed)"],
   // Action: Cobalt, the accent, "do this". Its fill alone is reported: the primary button clears
   // 3:1 against the ground by its edge, `action-stroke`, which is the fill itself in light.
   ["theme-action-foreground", "theme-action", "text", "words on the primary button"],
@@ -324,6 +348,11 @@ const PAIRS = [
     [`theme-area-${a}`, on("theme-page", "theme-selected"), "ui", `the ${a} menu icon on the current row`],
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "ui", `the ${a} icon on a picture's tile`]),
+    // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
+    ...["theme-page", "theme-surface"].flatMap((g) => [
+      ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", `a secondary row icon's outline over the ${a} fill`],
+    ]),
   ]),
   // Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is read
   // against the rest, so that pair carries the value (1.4.11); there is no edge round the track. Past

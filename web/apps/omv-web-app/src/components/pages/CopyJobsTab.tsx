@@ -23,6 +23,8 @@ import {
   MenuTrigger,
   PageSection,
   PairStack,
+  RowControl,
+  RowLink,
   Skeleton,
   StatusPill,
   Table,
@@ -294,13 +296,13 @@ function JobRow({
     <TableRow>
       <TableCell narrow="title">
         <span className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/services/rsync/jobs/$job"
-            params={{ job: row.uuid }}
-            className={routerLinkClass}
+          <RowLink
+            render={
+              <Link to="/services/rsync/jobs/$job" params={{ job: row.uuid }} />
+            }
           >
             <bdi dir="auto">{name}</bdi>
-          </Link>
+          </RowLink>
           {marked ? <PendingMark /> : null}
         </span>
       </TableCell>
@@ -308,7 +310,13 @@ function JobRow({
         {sides === null ? (
           <FolderNameText value={row.srcname} />
         ) : (
-          <JobSideView side={sides.from} folders={folders} name={row.srcname} />
+          <RowControl render={<span />} className="inline">
+            <JobSideView
+              side={sides.from}
+              folders={folders}
+              name={row.srcname}
+            />
+          </RowControl>
         )}
         <span className="sr-only"> {t("jobs.between")}</span>
       </TableCell>
@@ -316,7 +324,13 @@ function JobRow({
         {sides === null ? (
           <FolderNameText value={row.destname} />
         ) : (
-          <JobSideView side={sides.to} folders={folders} name={row.destname} />
+          <RowControl render={<span />} className="inline">
+            <JobSideView
+              side={sides.to}
+              folders={folders}
+              name={row.destname}
+            />
+          </RowControl>
         )}
       </TableCell>
       <TableCell label={t("jobs.col.when")}>
@@ -342,74 +356,76 @@ function JobRow({
         )}
       </TableCell>
       <TableCell>
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                variant="neutral"
-                size="sm"
-                aria-label={t("jobs.actionsFor", { job: name })}
-              />
-            }
-          >
-            {t("jobs.col.actions")}
-          </MenuTrigger>
-          <MenuContent align="end">
-            <MenuItem
-              disabled={block !== null}
-              onClick={() => {
-                if (sides !== null && block === null) {
-                  onRun({
-                    uuid: row.uuid,
-                    name,
-                    sides,
-                    trialOnly: trial,
-                    deletes: deletion !== "no",
-                    trialKey: trialKey(row),
+        <RowControl className="inline-flex">
+          <Menu>
+            <MenuTrigger
+              render={
+                <Button
+                  variant="neutral"
+                  size="sm"
+                  aria-label={t("jobs.actionsFor", { job: name })}
+                />
+              }
+            >
+              {t("jobs.col.actions")}
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem
+                disabled={block !== null}
+                onClick={() => {
+                  if (sides !== null && block === null) {
+                    onRun({
+                      uuid: row.uuid,
+                      name,
+                      sides,
+                      trialOnly: trial,
+                      deletes: deletion !== "no",
+                      trialKey: trialKey(row),
+                    });
+                  }
+                }}
+              >
+                <span className="flex flex-col">
+                  <span>{t("jobs.action.run")}</span>
+                  {block === null ? null : (
+                    <span className="text-sm text-muted-foreground">
+                      <RunBlockReason block={block} folders={folders} />
+                    </span>
+                  )}
+                </span>
+              </MenuItem>
+              <MenuItem
+                onClick={() => {
+                  requestChange(row.uuid);
+                  void navigate({
+                    to: "/services/rsync/jobs/$job",
+                    params: { job: row.uuid },
                   });
-                }
-              }}
-            >
-              <span className="flex flex-col">
-                <span>{t("jobs.action.run")}</span>
-                {block === null ? null : (
-                  <span className="text-sm text-muted-foreground">
-                    <RunBlockReason block={block} folders={folders} />
-                  </span>
-                )}
-              </span>
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                requestChange(row.uuid);
-                void navigate({
-                  to: "/services/rsync/jobs/$job",
-                  params: { job: row.uuid },
-                });
-              }}
-            >
-              {t("jobs.action.change")}
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem
-              disabled={runningTask !== undefined}
-              onClick={() => {
-                if (runningTask === undefined) {
-                  onDelete({ uuid: row.uuid, name, sides });
-                }
-              }}
-            >
-              <span className="flex flex-col">
-                <span>{t("jobs.action.delete")}</span>
-                {runningTask === undefined ? null : (
-                  <span className="text-sm text-muted-foreground">
-                    {t("deleteJob.running")}
-                  </span>
-                )}
-              </span>
-            </MenuItem>
-          </MenuContent>
-        </Menu>
+                }}
+              >
+                {t("jobs.action.change")}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem
+                disabled={runningTask !== undefined}
+                onClick={() => {
+                  if (runningTask === undefined) {
+                    onDelete({ uuid: row.uuid, name, sides });
+                  }
+                }}
+              >
+                <span className="flex flex-col">
+                  <span>{t("jobs.action.delete")}</span>
+                  {runningTask === undefined ? null : (
+                    <span className="text-sm text-muted-foreground">
+                      {t("deleteJob.running")}
+                    </span>
+                  )}
+                </span>
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </RowControl>
       </TableCell>
     </TableRow>
   );

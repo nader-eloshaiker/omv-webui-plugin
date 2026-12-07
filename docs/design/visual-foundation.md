@@ -31,22 +31,22 @@ document wins.
 
 This document **supersedes** these parts of the [style guide](style-guide.md):
 
-| Style guide | Was | Now |
-| --- | --- | --- |
-| 1 (feel), 1.1 last row (Material dropped for flat) | Calm, appliance-like, "no decoration that moves" | Section 1 and 2 here |
-| 2.1 (colour budget, about 90% neutral by area) | Colour only as signal | Section 3: colour also expresses identity and depth, with rules that keep status honest |
-| 2.1 and 3.3, the identity rows (the sky-blue top bar, `identity` and its ink) | Identity is a bar | Section 3.2: no bar; the brand is the mark, the trace and the focus ring. 3.3's action decision stands |
-| 3.7 neutral ramp values, three text tiers, three grounds | Graphite, flat | Section 3.1: Sky's ramp, four grounds and a readable third tier (`tertiary-foreground`) |
-| 3.10 last bullet (no gradients) | No gradients anywhere | Section 3.4: one gradient, the area under a live line |
-| 3.10 tints as `x/14` alpha classes | Ad hoc alpha | Section 3.3: the audited wash tokens (`warning-wash` and the others) |
-| 3.8 "elevation is a lighter surface plus a hairline" | Flat | Section 6 |
-| 3.11 audit numbers, 4.6 focus-ring numbers | Measured on the old grounds | Section 3.5 |
-| 4.1 scale table | 12 to 30px, 14px body | Section 4 |
-| 4.2 card padding and gaps | Fixed | Section 5 (Sky, plus the compact density) |
-| 4.3 radii, "borders before shadows", three elevation levels | 6 and 8px, flat | Section 6 |
-| 4.5 (motion "never entertains", 120/180/260ms, live values without animation) | Minimal | Section 7 |
-| 5.1 top bar on identity blue; 40-row side navigation | One long text list | Section 10 |
-| Page composition as practised by every slice (stacked prose sections) | Document-like | Section 11 and 12 |
+| Style guide                                                                   | Was                                              | Now                                                                                                    |
+| ----------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| 1 (feel), 1.1 last row (Material dropped for flat)                            | Calm, appliance-like, "no decoration that moves" | Section 1 and 2 here                                                                                   |
+| 2.1 (colour budget, about 90% neutral by area)                                | Colour only as signal                            | Section 3: colour also expresses identity and depth, with rules that keep status honest                |
+| 2.1 and 3.3, the identity rows (the sky-blue top bar, `identity` and its ink) | Identity is a bar                                | Section 3.2: no bar; the brand is the mark, the trace and the focus ring. 3.3's action decision stands |
+| 3.7 neutral ramp values, three text tiers, three grounds                      | Graphite, flat                                   | Section 3.1: Sky's ramp, four grounds and a readable third tier (`tertiary-foreground`)                |
+| 3.10 last bullet (no gradients)                                               | No gradients anywhere                            | Section 3.4: one gradient, the area under a live line                                                  |
+| 3.10 tints as `x/14` alpha classes                                            | Ad hoc alpha                                     | Section 3.3: the audited wash tokens (`warning-wash` and the others)                                   |
+| 3.8 "elevation is a lighter surface plus a hairline"                          | Flat                                             | Section 6                                                                                              |
+| 3.11 audit numbers, 4.6 focus-ring numbers                                    | Measured on the old grounds                      | Section 3.5                                                                                            |
+| 4.1 scale table                                                               | 12 to 30px, 14px body                            | Section 4                                                                                              |
+| 4.2 card padding and gaps                                                     | Fixed                                            | Section 5 (Sky, plus the compact density)                                                              |
+| 4.3 radii, "borders before shadows", three elevation levels                   | 6 and 8px, flat                                  | Section 6                                                                                              |
+| 4.5 (motion "never entertains", 120/180/260ms, live values without animation) | Minimal                                          | Section 7                                                                                              |
+| 5.1 top bar on identity blue; 40-row side navigation                          | One long text list                               | Section 10                                                                                             |
+| Page composition as practised by every slice (stacked prose sections)         | Document-like                                    | Section 11 and 12                                                                                      |
 
 These **survive unchanged** and are normative here too:
 
@@ -114,23 +114,23 @@ hue 246 to 259 with chroma 0.005 to 0.037, leaning toward the brand so greys and
 together. Every ground, line and text tier is one step of the `--color-slate-*` ramp. Light is
 re-derived, not inverted: a cool page and white cards.
 
-| Lab name | Token | Job | Dark | Light |
-| --- | --- | --- | --- | --- |
-| `bg` | `page` | The page, flat: no glow, no texture | `#0a111c` (slate-950) | `#eef3f8` (slate-100) |
-| `s1` | `surface` | Cards, panels, tables, dialogs, menus | `#111a27` (slate-925) | `#ffffff` |
-| `s2` | `muted` | Insets, table heads, neutral hover inside a card | `#16212f` (slate-900) | `#f5f8fb` (slate-50) |
-| `s3` | `muted-strong` | Hover on a control, count badges, tracks | `#1d2939` (slate-850) | `#e8eef4` (slate-200) |
-| `line` | `border` | Dividers (decorative) | `#233042` (slate-800) | `#dbe3eb` (slate-300) |
-| `line-2` | `border-control` | Control edges, 3:1 on every ground | `#7d8b9b` (slate-550) | `#6b7885` (slate-600) |
+| Lab name | Token            | Job                                              | Dark                  | Light                 |
+| -------- | ---------------- | ------------------------------------------------ | --------------------- | --------------------- |
+| `bg`     | `page`           | The page, flat: no glow, no texture              | `#0a111c` (slate-950) | `#eef3f8` (slate-100) |
+| `s1`     | `surface`        | Cards, panels, tables, dialogs, menus            | `#111a27` (slate-925) | `#ffffff`             |
+| `s2`     | `muted`          | Insets, table heads, neutral hover inside a card | `#16212f` (slate-900) | `#f5f8fb` (slate-50)  |
+| `s3`     | `muted-strong`   | Hover on a control, count badges, tracks         | `#1d2939` (slate-850) | `#e8eef4` (slate-200) |
+| `line`   | `border`         | Dividers (decorative)                            | `#233042` (slate-800) | `#dbe3eb` (slate-300) |
+| `line-2` | `border-control` | Control edges, 3:1 on every ground               | `#7d8b9b` (slate-550) | `#6b7885` (slate-600) |
 
 **Text tiers**, measured on all four grounds:
 
-| Lab name | Token | Use | Dark | Light |
-| --- | --- | --- | --- | --- |
-| `ink` | `foreground` | Body, titles, figures | 12.58 to 16.19:1 | 14.96 to 17.49:1 |
-| `ink-2` | `muted-foreground` | Secondary text | 7.12 to 9.17:1 | 6.41 to 7.49:1 |
-| `ink-3` | `tertiary-foreground` | Captions, metadata | 4.68 to 6.02:1 | 5.24 to 6.13:1 |
-| | `subtle-foreground` | Placeholder and disabled only (exempt, WCAG 1.4.3) | 3.26 to 4.19:1 | 2.98 to 3.48:1 |
+| Lab name | Token                 | Use                                                | Dark             | Light            |
+| -------- | --------------------- | -------------------------------------------------- | ---------------- | ---------------- |
+| `ink`    | `foreground`          | Body, titles, figures                              | 12.58 to 16.19:1 | 14.96 to 17.49:1 |
+| `ink-2`  | `muted-foreground`    | Secondary text                                     | 7.12 to 9.17:1   | 6.41 to 7.49:1   |
+| `ink-3`  | `tertiary-foreground` | Captions, metadata                                 | 4.68 to 6.02:1   | 5.24 to 6.13:1   |
+|          | `subtle-foreground`   | Placeholder and disabled only (exempt, WCAG 1.4.3) | 3.26 to 4.19:1   | 2.98 to 3.48:1   |
 
 `ink-3` was raised during the lab's review: the first values gave 4.02 to 4.46:1 in five places and
 captions are read. Dark `tertiary-foreground` sits at APCA Lc 40 to 43, so it is for 12px-and-up
@@ -175,8 +175,8 @@ everything") uses a neutral glyph, never a status hue.
 
 ### 3.4 Gradients and light: one kind
 
-| Kind | Where | Means | Rule |
-| --- | --- | --- | --- |
+| Kind                        | Where                                                           | Means                    | Rule                        |
+| --------------------------- | --------------------------------------------------------------- | ------------------------ | --------------------------- |
 | Area fill under a live line | Sparklines and live charts, from 0.32 alpha to 0 (`trace-area`) | The area of the quantity | Series or trace colour only |
 
 That is the only gradient. The ambient light from above the page, the material light of the
@@ -232,15 +232,15 @@ it at the top of its primitives.
 
 **The scheme, by OKLCH hue:**
 
-| Place | Hue | Who sits there |
-| --- | --- | --- |
-| The base | 240 | Sky blue: brand, links, selection, checked controls, the focus ring, the live trace, usage and the map path. The slate neutrals lean toward it (246 to 259) |
-| The accent | 258 | Cobalt `#0065da`: "do this", the one action expected here (owner, 2026-11-25; below) |
-| The complement | 62 | Warning, OMV's orange `#f78f00` |
-| The split complements | 27 and 87 | Critical `#d01d21`, and pending gold `#ffcd47` |
-| A quarter turn | 151 | OK `#74e791` |
-| The gaps between | 118, 195, 292, 345 | The four chart series: moss, teal, violet, magenta |
-| Ink on a light fill | 243 | Sky's navy, brand-950 `#021d30` |
+| Place                 | Hue                | Who sits there                                                                                                                                              |
+| --------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The base              | 240                | Sky blue: brand, links, selection, checked controls, the focus ring, the live trace, usage and the map path. The slate neutrals lean toward it (246 to 259) |
+| The accent            | 258                | Cobalt `#0065da`: "do this", the one action expected here (owner, 2026-11-25; below)                                                                        |
+| The complement        | 62                 | Warning, OMV's orange `#f78f00`                                                                                                                             |
+| The split complements | 27 and 87          | Critical `#d01d21`, and pending gold `#ffcd47`                                                                                                              |
+| A quarter turn        | 151                | OK `#74e791`                                                                                                                                                |
+| The gaps between      | 118, 195, 292, 345 | The four chart series: moss, teal, violet, magenta                                                                                                          |
+| Ink on a light fill   | 243                | Sky's navy, brand-950 `#021d30`                                                                                                                             |
 
 - **Attention is opposite the brand.** The three colours that ask for attention sit on the blue's
   complementary arc, so they are what the eye goes to on a blue-grey screen. Their lightness falls
@@ -262,20 +262,20 @@ it at the top of its primitives.
 
 **What changed**, light / dark where they differ:
 
-| Token | Was | Now |
-| --- | --- | --- |
-| `pending` (fill, both) | `#f8d400` | `#ffcd47` |
-| `pending-foreground` (both) | `#4d2e25` | `#021d30` (brand-950) |
-| `pending-label` | `#695205` / `#f3d754` | `#021d30` / `#f4d660` |
-| `pending-stroke` (light) | `#8d7100` | `#9e7b0b` |
-| `ok-foreground` (both) | slate-950 | brand-950 |
-| `ok-label`, `ok-stroke` (light) | `#00612c`, `#007938` | `#096a33`, `#1d8545` |
-| `critical-label` (light) | `#a91518` | `#a32321` |
-| `warning-label` (dark) | `#fbb360` | `#ffa659` |
-| `destructive-foreground` (dark) | `#2a0606` | `#021d30` (brand-950) |
-| `series-1..4` (light) | `#6635a3` `#006c6c` `#d4599b` `#62691b` | `#563e98` `#009a9a` `#983c75` `#6f7d1a` |
-| `series-1..4` (dark) | `#9369d4` `#97e9e8` `#e97ab2` `#b5c06b` | `#a58de6` `#70f1da` `#c06099` `#b3c65f` |
-| `terminal-foreground`, `terminal-muted` | `#cde6cf`, `#8c9e8e` | slate-200, slate-500 |
+| Token                                   | Was                                     | Now                                     |
+| --------------------------------------- | --------------------------------------- | --------------------------------------- |
+| `pending` (fill, both)                  | `#f8d400`                               | `#ffcd47`                               |
+| `pending-foreground` (both)             | `#4d2e25`                               | `#021d30` (brand-950)                   |
+| `pending-label`                         | `#695205` / `#f3d754`                   | `#021d30` / `#f4d660`                   |
+| `pending-stroke` (light)                | `#8d7100`                               | `#9e7b0b`                               |
+| `ok-foreground` (both)                  | slate-950                               | brand-950                               |
+| `ok-label`, `ok-stroke` (light)         | `#00612c`, `#007938`                    | `#096a33`, `#1d8545`                    |
+| `critical-label` (light)                | `#a91518`                               | `#a32321`                               |
+| `warning-label` (dark)                  | `#fbb360`                               | `#ffa659`                               |
+| `destructive-foreground` (dark)         | `#2a0606`                               | `#021d30` (brand-950)                   |
+| `series-1..4` (light)                   | `#6635a3` `#006c6c` `#d4599b` `#62691b` | `#563e98` `#009a9a` `#983c75` `#6f7d1a` |
+| `series-1..4` (dark)                    | `#9369d4` `#97e9e8` `#e97ab2` `#b5c06b` | `#a58de6` `#70f1da` `#c06099` `#b3c65f` |
+| `terminal-foreground`, `terminal-muted` | `#cde6cf`, `#8c9e8e`                    | slate-200, slate-500                    |
 
 The status fills, OK, warning, critical and unknown, did not change: OMV's orange already sits on
 the complement and its red on a split complement.
@@ -310,14 +310,14 @@ to take here**. Sky keeps "you can interact with this".
   one. No series moves: Cobalt sits outside the gaps.
 - **Its roles** (`--theme-action-*`; shadcn's `primary` maps here, shadcn's `accent` stays neutral):
 
-  | Role | Light | Dark | Job |
-  | --- | --- | --- | --- |
-  | `action` | cobalt-600 `#0065da` | cobalt-600 | The fill: the primary button, the same button in both themes |
-  | `action-hover` | cobalt-700 `#004faf` | cobalt-700 | A tonal step, not alpha |
-  | `action-foreground` | white | white | Words and icons on the fill |
-  | `action-label` | cobalt-700 | cobalt-400 `#65a3ff` | Accent words on a ground: the outlined next step; the first-steps arc |
-  | `action-stroke` | cobalt-600 | cobalt-500 `#2c84ff` | The edge that clears 3:1: the primary's, the outlined next step's |
-  | `action-wash` | cobalt-600 at 8% | cobalt-500 at 18% | The outlined next step's hover ground |
+  | Role                | Light                | Dark                 | Job                                                                   |
+  | ------------------- | -------------------- | -------------------- | --------------------------------------------------------------------- |
+  | `action`            | cobalt-600 `#0065da` | cobalt-600           | The fill: the primary button, the same button in both themes          |
+  | `action-hover`      | cobalt-700 `#004faf` | cobalt-700           | A tonal step, not alpha                                               |
+  | `action-foreground` | white                | white                | Words and icons on the fill                                           |
+  | `action-label`      | cobalt-700           | cobalt-400 `#65a3ff` | Accent words on a ground: the outlined next step; the first-steps arc |
+  | `action-stroke`     | cobalt-600           | cobalt-500 `#2c84ff` | The edge that clears 3:1: the primary's, the outlined next step's     |
+  | `action-wash`       | cobalt-600 at 8%     | cobalt-500 at 18%    | The outlined next step's hover ground                                 |
 
 - **What takes it** (rethink 1.2): the primary button of a view, dialog or flow (`Button`, one per
   region); the next step on an item that needs the person (filled on the worst, `primaryOutline` on
@@ -376,15 +376,15 @@ paths and addresses, and for live readouts in compact density. The optical-size 
 figures get Inter Display's tighter forms automatically. It costs 73 KB for the Latin subset against
 the weight-only build's 48 KB.
 
-| Step | Token | Size | Weight, tracking, leading | Use |
-| --- | --- | --- | --- | --- |
-| Hero | `text-hero` | 32 to 52px, `clamp(2rem, 1.1rem + 2.6vw, 3.25rem)` (the display step in compact) | 650, -0.03em, 1.04 | The dashboard's one headline: the welcome, and the answer on a later visit (`NasAnswer size="hero"`) |
-| Display | `text-display` | 28 to 40px, `clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem)` | 650, -0.03em, 1.1 | The one headline answer on a top page |
-| Figure | `text-figure` | 30px (26px compact, in mono) | 600, -0.02em, 1.15 | Live values and capacity figures |
-| Page title | `text-title` | 28px | 650, -0.02em, 1.2 | One per page |
-| Section | `text-section` | 17px | 600, -0.01em, 1.35 | Card and section titles |
-| Body | `text-body` | 15px (13px compact) | 400 to 550, 1.5 | Everything read |
-| Caption | `text-caption` | 13px (12px compact) | 500 to 650 | Metadata, units, help lines |
+| Step       | Token          | Size                                                                             | Weight, tracking, leading | Use                                                                                                  |
+| ---------- | -------------- | -------------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Hero       | `text-hero`    | 32 to 52px, `clamp(2rem, 1.1rem + 2.6vw, 3.25rem)` (the display step in compact) | 650, -0.03em, 1.04        | The dashboard's one headline: the welcome, and the answer on a later visit (`NasAnswer size="hero"`) |
+| Display    | `text-display` | 28 to 40px, `clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem)`                             | 650, -0.03em, 1.1         | The one headline answer on a top page                                                                |
+| Figure     | `text-figure`  | 30px (26px compact, in mono)                                                     | 600, -0.02em, 1.15        | Live values and capacity figures                                                                     |
+| Page title | `text-title`   | 28px                                                                             | 650, -0.02em, 1.2         | One per page                                                                                         |
+| Section    | `text-section` | 17px                                                                             | 600, -0.01em, 1.35        | Card and section titles                                                                              |
+| Body       | `text-body`    | 15px (13px compact)                                                              | 400 to 550, 1.5           | Everything read                                                                                      |
+| Caption    | `text-caption` | 13px (12px compact)                                                              | 500 to 650                | Metadata, units, help lines                                                                          |
 
 Each named step carries its own weight, tracking and leading, so `text-title` is the whole style.
 The plain steps (`text-xs` 12, `text-sm` 13, `text-base` 15, `text-lg` 17, `text-xl` 20, `text-2xl`
@@ -409,19 +409,19 @@ in `--font-features`.
   attribute. Any subtree may carry either value (a story shows both side by side). Prefer the tokens
   and utilities below; the `compact:` variant is for what a token cannot express.
 
-| Token | Utility | Comfortable (Sky) | Compact (Instrument) |
-| --- | --- | --- | --- |
-| `--density-card` | `p-card` | 24px | 16px |
-| `--density-grid` | `gap-grid` | 20px | 12px |
-| `--density-cell-y` | `py-cell-y` | 14px | 8px |
-| `--density-head-y` | `py-head-y` | 10px | 6px |
-| `--density-cell-x` | `px-cell-x` | 12px | 10px |
-| `--density-row` | `py-row` | 12px | 8px |
-| `--density-control-sm` | `h-control-sm` | 28px | 24px |
-| `--density-control` | `h-control` | 32px | 28px |
-| `--density-control-lg` | `h-control-lg` | 40px | 36px |
-| `--text-body`, `--text-caption` | `text-body`, `text-caption` | 15px, 13px | 13px, 12px |
-| `--font-readout` | `font-readout` | Inter | Roboto Mono |
+| Token                           | Utility                     | Comfortable (Sky) | Compact (Instrument) |
+| ------------------------------- | --------------------------- | ----------------- | -------------------- |
+| `--density-card`                | `p-card`                    | 24px              | 16px                 |
+| `--density-grid`                | `gap-grid`                  | 20px              | 12px                 |
+| `--density-cell-y`              | `py-cell-y`                 | 14px              | 8px                  |
+| `--density-head-y`              | `py-head-y`                 | 10px              | 6px                  |
+| `--density-cell-x`              | `px-cell-x`                 | 12px              | 10px                 |
+| `--density-row`                 | `py-row`                    | 12px              | 8px                  |
+| `--density-control-sm`          | `h-control-sm`              | 28px              | 24px                 |
+| `--density-control`             | `h-control`                 | 32px              | 28px                 |
+| `--density-control-lg`          | `h-control-lg`              | 40px              | 36px                 |
+| `--text-body`, `--text-caption` | `text-body`, `text-caption` | 15px, 13px        | 13px, 12px           |
+| `--font-readout`                | `font-readout`              | Inter             | Roboto Mono          |
 
 The vertical spacing of pages, sections and tables follows the spacing rule in
 [style guide 4.7](style-guide.md#47-spacing-shows-the-hierarchy) (owner, 2026-11-28). Radii do not change with density (section 6). Every control height stays at or above the 24px
@@ -440,6 +440,16 @@ Three levels, by meaning:
    and hover on a control, count badges and tracks are `muted-strong`.
 3. **Floating**: dialogs, the palette, drawers, menus, popovers and toasts (`surface-floating`, or
    `shadow-floating`). A stronger shadow, over the `scrim` when modal (dark 0.62, light 0.42 alpha).
+   What floats with no scrim (a popover, the (i) explanation, a menu, a select list, the command
+   palette, a toast, a chart's tooltip) is a **popover** (`surface-popover`; owner, 2026-12-07: they
+   blended into the page in dark): its own ground one clear step above the page (`popover`: white in
+   light, slate-850 in dark, two steps above a card), an edge stronger than a divider
+   (`popover-border`: slate-350 light, slate-700 dark) and the floating shadow; an arrow takes the
+   same ground and edge. Its highlighted item is `popover-hover` (slate-100 light, slate-800 dark)
+   with the focus ring inside it. Text on it: body 17.49:1 light and 12.58:1 dark, secondary 7.49 and
+   7.12:1, captions 6.13 and 4.68:1; on the highlighted item body 15.66 and 11.42:1, secondary 6.71
+   and 6.47:1, and a caption there steps up to the secondary ink (the tertiary ink is 4.25:1 on it in
+   dark). A dialog and a drawer keep `surface-floating`: the scrim sets them apart.
 
 Something pressable has `shadow-control` at rest: an inner top highlight in dark, a 1px soft shadow
 in light. The shadow ink in light is slate (`rgb(17 26 39)`), never black. The tokens `shadow-sm`,
@@ -454,20 +464,20 @@ pill, and a status never is.
 
 ### 7.1 Tokens
 
-| Token (lab name) | Utility | Value | For |
-| --- | --- | --- | --- |
-| `--duration-press` (`--d-1`) | `duration-press` | 90ms | Pressed |
-| `--duration-fast` (`--d-2`) | `duration-fast`, the default | 160ms | Hover, focus, small changes of state |
-| `--duration-base` (`--d-3`) | `duration-base` | 240ms | Toggles, menus, exits |
-| `--duration-slow` (`--d-4`) | `duration-slow` | 360ms | Entrances, page change, dialogs, disclosure height |
-| `--duration-glide` (`--d-5`) | `duration-glide` | 640ms | Meters, rings and number glides |
-| `--ease-standard` (`--e-std`) | `ease-standard`, the default | `cubic-bezier(0.2, 0, 0, 1)` | Everything by default |
-| `--ease-enter` (`--e-enter`) | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerate hard |
-| `--ease-exit` (`--e-exit`) | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerate away |
-| `--ease-settle` (`--e-settle`) | `ease-settle` | a spring as CSS `linear()`, 8% overshoot | Things that land: a switch thumb, the pending count, a toast |
-| `--ease-soft` (`--e-soft`) | `ease-soft` | a spring as CSS `linear()`, 1.5% overshoot | Height changes: bars, disclosures, sections |
-| `--motion-stagger` (`--stagger`) | `stagger`, with `--stagger-index` | 45ms per item | List entrance, capped at 10 items |
-| `--motion-rise` (`--rise`) | (in `animate-rise`) | 12px | How far an entering card rises |
+| Token (lab name)                 | Utility                           | Value                                      | For                                                          |
+| -------------------------------- | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
+| `--duration-press` (`--d-1`)     | `duration-press`                  | 90ms                                       | Pressed                                                      |
+| `--duration-fast` (`--d-2`)      | `duration-fast`, the default      | 160ms                                      | Hover, focus, small changes of state                         |
+| `--duration-base` (`--d-3`)      | `duration-base`                   | 240ms                                      | Toggles, menus, exits                                        |
+| `--duration-slow` (`--d-4`)      | `duration-slow`                   | 360ms                                      | Entrances, page change, dialogs, disclosure height           |
+| `--duration-glide` (`--d-5`)     | `duration-glide`                  | 640ms                                      | Meters, rings and number glides                              |
+| `--ease-standard` (`--e-std`)    | `ease-standard`, the default      | `cubic-bezier(0.2, 0, 0, 1)`               | Everything by default                                        |
+| `--ease-enter` (`--e-enter`)     | `ease-enter`                      | `cubic-bezier(0.05, 0.7, 0.1, 1)`          | Things arriving: decelerate hard                             |
+| `--ease-exit` (`--e-exit`)       | `ease-exit`                       | `cubic-bezier(0.3, 0, 0.8, 0.15)`          | Things leaving: accelerate away                              |
+| `--ease-settle` (`--e-settle`)   | `ease-settle`                     | a spring as CSS `linear()`, 8% overshoot   | Things that land: a switch thumb, the pending count, a toast |
+| `--ease-soft` (`--e-soft`)       | `ease-soft`                       | a spring as CSS `linear()`, 1.5% overshoot | Height changes: bars, disclosures, sections                  |
+| `--motion-stagger` (`--stagger`) | `stagger`, with `--stagger-index` | 45ms per item                              | List entrance, capped at 10 items                            |
+| `--motion-rise` (`--rise`)       | (in `animate-rise`)               | 12px                                       | How far an entering card rises                               |
 
 Shared motions ship as utilities with their keyframes: `animate-rise` (fade and rise, on the enter
 curve, for a dialog or an item the person just added), `animate-settle-in` (rise a little and land
@@ -482,29 +492,30 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
 
 ### 7.2 Catalogue
 
-| Motion | What it explains | How | Reduced motion |
-| --- | --- | --- | --- |
-| **Page change** | Where you went | View Transitions API: the shell is named and stays still; the old page fades out in 160ms, the new rises 10px (Instrument), scales from 0.985 (Sky), or slides 32px in the direction of travel (Atlas) | A cut |
-| **Shared element** | That this is the same thing, bigger | The folder tile is named, so it morphs between views | A cut |
-| **List entrance** | That the items just arrived because of the person's action (a search, a filter, an add); never on page load or scroll | Items fade and rise in turn (`--stagger`) | Content is simply there |
-| **Value glide** | That a number changed, and by how much | Tabular figures tween to the new value in 700ms | Jump to the value |
-| **Live line** | What is live and how fast it is sampled | The line moves left by one step over exactly one sampling interval (Web Animations API); no beating head dot. The words under the chart say once how often it updates | The line redraws in place |
-| **Meter and ring fill** | How full, as an amount | Fills grow from zero on entrance, then glide | Drawn at value |
-| **Switch settle** | That the choice took | The thumb travels on the settle spring; pressing stretches it | Moves without travel |
-| **Save settle** | That the save landed | The button's label slides out, a spinner while saving, then a tick draws and the button turns OK green with "Saved" for 1.5s | Words change, no movement |
-| **Pending flight** | Where your change went | A small pending mark flies on an arc from the Save button to the pending indicator, which pops on the settle spring as the count rises; the bar or dock slides in | The indicator and bar appear |
-| **Apply progress** | That work is happening | A progress line runs along the pending bar; on success the bar reads "Applied" and collapses after 1.6s | A static line and the words |
-| **Destructive arm** | That the confirm is now live | Typing the name exactly fills the confirm button with the destructive red from the left | The fill appears |
-| **Dialog and palette** | What is in front now | Rise 8px and scale from 0.97 over a fading scrim | Fade only |
-| **Disclosure** | That more is there, and its size | The height Base UI measures into `--collapsible-panel-height`, on the soft spring (works where `interpolate-size` does not yet); the chevron turns on the settle spring | Opens at once |
-| **Trace** | What depends on this | Pointing at or focusing a map node lights its whole lineage and dims the rest | Same, no transition |
-| **Map draw** | That lines are connections | Lines draw along their length on entrance | Drawn |
-| **Arrival** | Where to look after a jump | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus blue appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats | The ring is shown still for a second, then removed without a fade |
-| **Skeleton** | That this is loading, with its final shape | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer | Same |
-| **Disk failing preview** | What a layout survives | One disk greys and is crossed through; lost blocks go dashed red only where data is lost | Same, no transition |
-| **Copy direction** | Which way files go | A dash travels from source to destination twice on arrival, not in a loop (the job is not running) | Static arrow |
-| **Drives at work** | That a disk is awake and working | In the drawing of the NAS, an awake hard disk's head swings across its platter, stops on a track and seeks the next; an awake SSD's or stick's flash chips brighten one at a time on their own beats, so the order looks random. A change of ink only, no glow. Each drive starts at its own point. Asleep or not read: still | Still |
-| **Working connection** | That a service is on and its line carries work now | Dashes flow along the line from the computer to the NAS (both ways where the work goes both ways) at a steady linear pace, for as long as the service is on. Off, the line stands still and faint, with no dash | Dashes stand still on the line |
+| Motion                   | What it explains                                                                                                      | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Reduced motion                                                    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Page change**          | Where you went                                                                                                        | View Transitions API: the shell is named and stays still; the old page fades out in 160ms, the new rises 10px (Instrument), scales from 0.985 (Sky), or slides 32px in the direction of travel (Atlas)                                                                                                                                                                                                                                                                                                                                                                                                            | A cut                                                             |
+| **Shared element**       | That this is the same thing, bigger                                                                                   | The folder tile is named, so it morphs between views                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | A cut                                                             |
+| **List entrance**        | That the items just arrived because of the person's action (a search, a filter, an add); never on page load or scroll | Items fade and rise in turn (`--stagger`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Content is simply there                                           |
+| **Value glide**          | That a number changed, and by how much                                                                                | Tabular figures tween to the new value in 700ms                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Jump to the value                                                 |
+| **Live line**            | What is live and how fast it is sampled                                                                               | The line moves left by one step over exactly one sampling interval (Web Animations API); no beating head dot. The words under the chart say once how often it updates                                                                                                                                                                                                                                                                                                                                                                                                                                             | The line redraws in place                                         |
+| **Meter and ring fill**  | How full, as an amount                                                                                                | Fills grow from zero on entrance, then glide                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Drawn at value                                                    |
+| **Switch settle**        | That the choice took                                                                                                  | The thumb travels on the settle spring; pressing stretches it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Moves without travel                                              |
+| **Save settle**          | That the save landed                                                                                                  | The button's label slides out, a spinner while saving, then a tick draws and the button turns OK green with "Saved" for 1.5s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Words change, no movement                                         |
+| **Pending flight**       | Where your change went                                                                                                | A small pending mark flies on an arc from the Save button to the pending indicator, which pops on the settle spring as the count rises; the bar or dock slides in                                                                                                                                                                                                                                                                                                                                                                                                                                                 | The indicator and bar appear                                      |
+| **Apply progress**       | That work is happening                                                                                                | A progress line runs along the pending bar; on success the bar reads "Applied" and collapses after 1.6s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | A static line and the words                                       |
+| **Destructive arm**      | That the confirm is now live                                                                                          | Typing the name exactly fills the confirm button with the destructive red from the left                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | The fill appears                                                  |
+| **Dialog and palette**   | What is in front now                                                                                                  | Rise 8px and scale from 0.97 over a fading scrim                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Fade only                                                         |
+| **Disclosure**           | That more is there, and its size                                                                                      | The height Base UI measures into `--collapsible-panel-height`, on the soft spring (works where `interpolate-size` does not yet); the chevron turns on the settle spring                                                                                                                                                                                                                                                                                                                                                                                                                                           | Opens at once                                                     |
+| **Trace**                | What depends on this                                                                                                  | Pointing at or focusing a map node lights its whole lineage and dims the rest                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Same, no transition                                               |
+| **Map draw**             | That lines are connections                                                                                            | Lines draw along their length on entrance                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Drawn                                                             |
+| **Arrival**              | Where to look after a jump                                                                                            | Following "View disk sdb", a search result or a command palette entry scrolls to the thing and a ring in the focus blue appears round it once (`animate-arrive`), holds still for about a second and fades out. It never flashes or repeats                                                                                                                                                                                                                                                                                                                                                                       | The ring is shown still for a second, then removed without a fade |
+| **Skeleton**             | That this is loading, with its final shape                                                                            | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Same                                                              |
+| **Disk failing preview** | What a layout survives                                                                                                | One disk greys and is crossed through; lost blocks go dashed red only where data is lost                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Same, no transition                                               |
+| **Copy direction**       | Which way files go                                                                                                    | A dash travels from source to destination twice on arrival, not in a loop (the job is not running)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Static arrow                                                      |
+| **Drives at work**       | That a disk is awake and working                                                                                      | In the drawing of the NAS, an awake hard disk's head swings across its platter, stops on a track and seeks the next; an awake SSD's or stick's flash chips brighten one at a time on their own beats, so the order looks random. A change of ink only, no glow. Each drive starts at its own point. Asleep or not read: still                                                                                                                                                                                                                                                                                     | Still                                                             |
+| **Row hover**            | That the whole row opens, and that it is this row                                                                     | Event, so once per hover: the fill sweeps in from the row's inline start to its end (`duration-base` on `ease-standard`, slow enough to be seen; `row-hover` on a card, a clear step off it, `muted-strong` on the page) and the chevron at the row's end slides 4px toward the end and goes from the secondary ink to the body ink. On leave the fill fades where it stands, with no sweep back. Pressed, the fill deepens one step (`row-pressed`). Only a row that opens something moves; the link in it has no hover of its own (`RowLink`, css-ui-style `src/rows.css`). No glow, edge, pill, pulse or scale | The fill is there at once; the chevron changes ink without moving |
+| **Working connection**   | That a service is on and its line carries work now                                                                    | Dashes flow along the line from the computer to the NAS (both ways where the work goes both ways) at a steady linear pace, for as long as the service is on. Off, the line stands still and faint, with no dash                                                                                                                                                                                                                                                                                                                                                                                                   | Dashes stand still on the line                                    |
 
 **State or event (owner, 2026-12-07).** Before choosing a motion, ask what it stands for:
 
@@ -538,7 +549,7 @@ words.
 - **Sparkline**: one series, brand trace with its area fill, fixed scale for percentages, a rounded
   "nice" maximum for throughput, a text alternative with now and peak.
 - **Capacity meter**: filled, never outlined: the amount in `usage`, the rest in `usage-empty`
-  (style guide 5.6). Blue until an administrator's threshold; then the warning stroke *with* a status
+  (style guide 5.6). Blue until an administrator's threshold; then the warning stroke _with_ a status
   label ("Almost full"). Instrument segments it (24 or 40 cells) so the amount can be counted; numbers
   always beside it. Every other picture of progress or of an amount of a whole is drawn the same way.
 - **Ring**: for a few capacities side by side (Sky) and for roll-ups (the health ring: one segment
@@ -556,7 +567,7 @@ depends on what, which way a copy goes, what a delete takes away, what to do nex
 **Drawing rules**
 
 - A 4px grid; strokes 1.5px (2 to 2.5px for emphasis), round caps and joins, `vector-effect:
-  non-scaling-stroke` where a drawing scales; corner radius 3 for small parts and 6 for bodies.
+non-scaling-stroke` where a drawing scales; corner radius 3 for small parts and 6 for bodies.
 - Ink from `currentColor` and fills from the stylesheet's `--art-*` and theme properties, so one
   drawing serves both themes and all three directions. No `<style>` inside an SVG; classes from the
   stylesheet or presentation attributes only.
@@ -588,14 +599,14 @@ or third-party asset. lucide stays for small interface icons.
 **The set** (first drawn in `src/lab/art.tsx` and `screens/parts.tsx`, both removed on 2026-11-27;
 see section 15):
 
-| Drawing | Removes the question |
-| --- | --- |
-| Drive bay: the NAS front with one caddy per disk, device, health icon and word, and role | "Which disk is which, and which one is the problem?" |
-| Arrangement: blocks on disks for mirror, stripe and parity, with "Show a disk failing" | "What do I lose if a disk dies?", before anyone commits to a layout |
-| Map: disks, file systems, folders, sharing and people, by rows, traceable | "What depends on this?", "Who can reach this folder, and how?" |
-| Copy direction: from one place to the other, with a travelling dash | "Which way does this job copy?" |
-| Delete picture: the folder crossed, its links cut, what depends on it named | "What exactly goes away?" |
-| Empty pending: a form and the gold band it waits in | "Where do saved settings wait?" |
+| Drawing                                                                                  | Removes the question                                                |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Drive bay: the NAS front with one caddy per disk, device, health icon and word, and role | "Which disk is which, and which one is the problem?"                |
+| Arrangement: blocks on disks for mirror, stripe and parity, with "Show a disk failing"   | "What do I lose if a disk dies?", before anyone commits to a layout |
+| Map: disks, file systems, folders, sharing and people, by rows, traceable                | "What depends on this?", "Who can reach this folder, and how?"      |
+| Copy direction: from one place to the other, with a travelling dash                      | "Which way does this job copy?"                                     |
+| Delete picture: the folder crossed, its links cut, what depends on it named              | "What exactly goes away?"                                           |
+| Empty pending: a form and the gold band it waits in                                      | "Where do saved settings wait?"                                     |
 
 Not yet drawn, same language, for later domains: network topology (this browser → interface → the
 NAS, bonds, VLANs and bridges as layers), service tiles with meaningful glyphs, RAID and ZFS pool
@@ -702,7 +713,7 @@ from above, a health strip of chips) are now out (style guide 10) and are not to
 
 ### 14.1 Instrument
 
-*A well-made piece of test equipment.* Graphite grounds in a tight grid of panels separated by
+_A well-made piece of test equipment._ Graphite grounds in a tight grid of panels separated by
 hairlines; sky blue as the signal light in live traces and segmented meters; mono readouts; 13px
 body, uppercase 12px panel titles. The dashboard opens with a health strip (overall state, then
 disks, file systems, services, network, pending, each a button), then activity with four live
@@ -714,7 +725,7 @@ looking at; the most "pro", and the one most at risk of reading as a generic mon
 
 ### 14.2 Sky
 
-*Your NAS, in plain sight.* Night-sky slate grounds with a soft light from above, raised cards with
+_Your NAS, in plain sight._ Night-sky slate grounds with a soft light from above, raised cards with
 large squircle corners, generous space, 15px body and a big plain-words headline. The dashboard
 opens with a hero that answers in a sentence beside a health ring (one segment per area), then the
 items that need you as cards with their next step, then storage as rings, live activity as soft
@@ -726,7 +737,7 @@ a non-technical owner is most likely to open without being asked; the least dens
 
 ### 14.3 Atlas
 
-*The map of your storage.* An even, near-neutral ground; structure from type, rules and lines
+_The map of your storage._ An even, near-neutral ground; structure from type, rules and lines
 rather than boxes; a 36 to 64px headline; big light-weight figures; numbered sections. The dashboard
 opens with the headline answer and a band of live figures, then what needs you and what is waiting,
 then the map: disks → file systems → shared folders → ways of sharing, which lights a lineage when

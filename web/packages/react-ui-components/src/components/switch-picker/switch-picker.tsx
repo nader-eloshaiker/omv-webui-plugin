@@ -109,6 +109,7 @@ function SwitchRow({
   return (
     <li
       data-slot="switch-picker-row"
+      data-row=""
       data-changed={changed || undefined}
       data-checked={row.checked || undefined}
       data-unavailable={unavailable || undefined}
@@ -154,7 +155,10 @@ function SwitchRow({
         ) : null}
       </span>
       {/* The words name the switch, and pressing them presses it. */}
-      <label className="flex min-h-control-sm cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-foreground @max-[32.5rem]:col-start-2 has-aria-disabled:cursor-not-allowed">
+      <label
+        data-slot="row-control"
+        className="flex min-h-control-sm cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-foreground @max-[32.5rem]:col-start-2 has-aria-disabled:cursor-not-allowed"
+      >
         <Switch
           checked={row.checked}
           aria-label={rowLabel?.(row.name)}

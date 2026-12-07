@@ -146,7 +146,7 @@ function CommandPalette({
           onKeyDown={keepTabInside}
           className={cn(
             "fixed top-[max(1rem,12dvh)] left-1/2 z-50 flex max-h-[min(36rem,calc(100dvh-2rem))] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden",
-            "rounded-card surface-floating text-foreground outline-hidden",
+            "rounded-card surface-popover text-foreground outline-hidden",
             "origin-top transition-[opacity,scale,translate] duration-slow ease-enter",
             "data-starting-style:translate-y-2 data-starting-style:scale-97 data-starting-style:opacity-0",
             "data-ending-style:scale-97 data-ending-style:opacity-0 data-ending-style:duration-base data-ending-style:ease-exit",
@@ -201,7 +201,7 @@ function CommandPalette({
                           value={item}
                           onClick={() => select(item)}
                           className={cn(
-                            "group/command flex min-h-10 cursor-default items-center gap-3 rounded-control px-3 py-1.5 select-none compact:min-h-8",
+                            "group/command flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-3 py-1.5 select-none compact:min-h-8",
                             "transition-colors data-highlighted:bg-selected [scroll-margin-block:0.5rem]",
                           )}
                         >

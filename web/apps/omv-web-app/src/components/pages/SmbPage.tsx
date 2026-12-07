@@ -23,6 +23,7 @@ import {
   Page,
   PageHeader,
   PageSection,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -458,7 +459,7 @@ function SharesTable({
                   {folder === undefined && folders !== undefined ? (
                     <span>{t("smb.shares.gone")}</span>
                   ) : (
-                    <FolderLink uuid={folder?.uuid} name={name} />
+                    <FolderLink uuid={folder?.uuid} name={name} row />
                   )}
                   {share.enable ? null : (
                     <span className="text-sm text-muted-foreground">
@@ -474,15 +475,17 @@ function SharesTable({
                 {address === null ? null : (
                   <span className="flex items-center gap-1">
                     <Identifier>{inertBidi(address)}</Identifier>
-                    <CopyButton
-                      text={address}
-                      label={t("sharedFolder.copyAddress", {
-                        folder: inertBidi(name),
-                      })}
-                      copiedLabel={t("common.copied")}
-                      selectedLabel={t("common.copySelected")}
-                      size="icon-sm"
-                    />
+                    <RowControl className="inline-flex">
+                      <CopyButton
+                        text={address}
+                        label={t("sharedFolder.copyAddress", {
+                          folder: inertBidi(name),
+                        })}
+                        copiedLabel={t("common.copied")}
+                        selectedLabel={t("common.copySelected")}
+                        size="icon-sm"
+                      />
+                    </RowControl>
                   </span>
                 )}
               </TableCell>

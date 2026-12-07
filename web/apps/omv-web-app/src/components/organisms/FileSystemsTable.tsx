@@ -19,6 +19,8 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  RowControl,
+  RowLink,
   StatusLabel,
   Table,
   TableBody,
@@ -191,7 +193,7 @@ export function FileSystemsTable({
               )}
             />
             {mounted.map((item) => (
-              <ListRow
+              <FsRow
                 key={item.key}
                 item={item}
                 disks={disks}
@@ -276,7 +278,7 @@ export function FileSystemsTable({
             </TableStateRow>
           ) : (
             found.map((item) => (
-              <ListRow
+              <FsRow
                 key={item.key}
                 item={item}
                 disks={disks}
@@ -294,7 +296,7 @@ export function FileSystemsTable({
 
 // ---- One row ------------------------------------------------------------------------------------
 
-function ListRow({
+function FsRow({
   item,
   disks,
   kinds,
@@ -350,9 +352,12 @@ function ListRow({
   const reason = <Reason state={item.state} level={item.level} />;
   const progressLink =
     progress === null ? null : (
-      <Link to={progress} className={`${routerLinkClass} text-sm`}>
+      <RowControl
+        render={<Link to={progress} />}
+        className={`${routerLinkClass} text-sm`}
+      >
         {t("filesystems.showProgress")}
-      </Link>
+      </RowControl>
     );
 
   // The second lines under the name: what it is, its tags, why it has no page.
@@ -386,28 +391,25 @@ function ListRow({
 
   const nameView =
     name === null ? <span>{nameText}</span> : <FsNameView name={name} />;
-  const nameClass = `${NAME_LINE} rounded-sm font-medium text-foreground transition-colors duration-fast hover:text-link group-hover/row:text-link`;
   const nameEl =
     zfsPage !== null ? (
-      <Link
-        to="/storage/zfs/fs/$"
-        params={{ _splat: zfsPage }}
+      <RowLink
+        render={<Link to="/storage/zfs/fs/$" params={{ _splat: zfsPage }} />}
         aria-label={t("filesystems.openZfs", { name: zfsPage })}
         title={nameText}
-        className={nameClass}
+        className={NAME_LINE}
       >
         {nameView}
-      </Link>
+      </RowLink>
     ) : address !== null ? (
-      <Link
-        to="/storage/filesystems/$fs"
-        params={{ fs: address }}
+      <RowLink
+        render={<Link to="/storage/filesystems/$fs" params={{ fs: address }} />}
         aria-label={t("filesystems.open", { name: nameText })}
         title={nameText}
-        className={nameClass}
+        className={NAME_LINE}
       >
         {nameView}
-      </Link>
+      </RowLink>
     ) : (
       <span title={nameText} className={`${NAME_LINE} font-medium`}>
         {nameView}
@@ -415,7 +417,7 @@ function ListRow({
     );
 
   return (
-    <TableRow className="group/row">
+    <TableRow>
       <TableCell narrow="title" className="@min-[40rem]:min-w-40">
         <span className="flex items-start gap-2.5">
           <Icon
@@ -461,18 +463,23 @@ function ListRow({
       </TableCell>
       <TableCell label={t("filesystems.col.on")}>
         {item.kind === "system" ? (
-          <FsOnDisks
-            fs={{
-              parentdevicefile: item.fs.parentdevicefile ?? "",
-              canonicaldevicefile: item.fs.canonicaldevicefile,
-              devicefiles: item.fs.devicefiles ?? [],
-              hasmultipledevices: item.fs.hasmultipledevices,
-            }}
-            disks={disks}
-            kinds={kinds}
-          />
+          <RowControl render={<span />} className="block w-fit max-w-full">
+            <FsOnDisks
+              fs={{
+                parentdevicefile: item.fs.parentdevicefile ?? "",
+                canonicaldevicefile: item.fs.canonicaldevicefile,
+                devicefiles: item.fs.devicefiles ?? [],
+                hasmultipledevices: item.fs.hasmultipledevices,
+              }}
+              disks={disks}
+              kinds={kinds}
+            />
+          </RowControl>
         ) : zfs && zfsPlugin ? (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <RowControl
+            render={<span />}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
             <Icon
               name="zfs-pool"
               size={16}
@@ -482,28 +489,34 @@ function ListRow({
               i18nKey="filesystems.zfsOn"
               components={{ pool: <PoolLink pool={zfsPool(fs)} /> }}
             />
-          </span>
+          </RowControl>
         ) : (
-          <FsOnDisks fs={item.fs} disks={disks} kinds={kinds} />
+          <RowControl render={<span />} className="block w-fit max-w-full">
+            <FsOnDisks fs={item.fs} disks={disks} kinds={kinds} />
+          </RowControl>
         )}
       </TableCell>
       <TableCell className="text-end @max-[40rem]:text-end">
         {item.kind === "found" ? (
-          <Button
-            variant="neutral"
-            size="sm"
-            aria-label={t("filesystems.found.mountName", { name: nameText })}
-            onClick={() => onMount(item.fs)}
-          >
-            {t("filesystems.found.mount")}
-          </Button>
+          <RowControl render={<span />} className="inline-flex">
+            <Button
+              variant="neutral"
+              size="sm"
+              aria-label={t("filesystems.found.mountName", { name: nameText })}
+              onClick={() => onMount(item.fs)}
+            >
+              {t("filesystems.found.mount")}
+            </Button>
+          </RowControl>
         ) : address !== null ? (
           // A ZFS file system's actions are with its pool, and one with no page has none here.
-          <RowMenu
-            name={nameText}
-            address={address}
-            folders={used.kind === "shares"}
-          />
+          <RowControl render={<span />} className="inline-flex">
+            <RowMenu
+              name={nameText}
+              address={address}
+              folders={used.kind === "shares"}
+            />
+          </RowControl>
         ) : null}
       </TableCell>
     </TableRow>
@@ -643,8 +656,8 @@ function FoldersCell({ used, name }: { used: UsedBy; name: string }) {
       );
     case "shares":
       return (
-        <Link
-          to="/storage/shared-folders"
+        <RowControl
+          render={<Link to="/storage/shared-folders" />}
           // The visible words first, then which file system (WCAG 2.5.3): every row has such a link.
           aria-label={t("filesystems.folders.label", {
             count: used.folders.length,
@@ -653,7 +666,7 @@ function FoldersCell({ used, name }: { used: UsedBy; name: string }) {
           className={`${routerLinkClass} whitespace-nowrap`}
         >
           {t("filesystems.folders.count", { count: used.folders.length })}
-        </Link>
+        </RowControl>
       );
   }
 }
