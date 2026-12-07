@@ -731,6 +731,31 @@ export function traceOf(view: NasMapView, key: string): NasTrace | null {
   }
 }
 
+/**
+ * What lights while the pointer is on a row but on none of its things: the row, and the ways in
+ * that are on and reach one of its folders.
+ */
+export function traceRow(view: NasMapView, rowId: string): NasTrace | null {
+  const row = view.rows.find((r) => r.id === rowId);
+  if (!row) {
+    return null;
+  }
+  const on = view.ways.on.map((w) => w.id);
+  const via =
+    row.kind === "storage"
+      ? on.filter((w) =>
+          [...row.folders.shown, ...row.folders.hidden].some((f) =>
+            f.ways.includes(w),
+          ),
+        )
+      : [];
+  return {
+    rows: new Set([rowId]),
+    keys: new Set(via.map(wayKey)),
+    ways: new Set(via),
+  };
+}
+
 /** How a thing on the map is shown while something is traced: lit, as it is, or dimmed. */
 export function traceState(
   trace: NasTrace | null,
