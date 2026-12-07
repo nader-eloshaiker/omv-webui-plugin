@@ -18,7 +18,7 @@ type PanelProps = Omit<useRender.ComponentProps<"div">, "title"> &
     note?: React.ReactNode;
     /** The title's level in the page outline: 2 under the page's headline, 3 inside a section. */
     headingLevel?: 2 | 3;
-    /** An icon before the title, on a tile in the area's colour: what the region is, at a glance. */
+    /** An icon before the title, in the area's colour: what the region is, at a glance. */
     icon?: React.ReactElement;
     /** What the region is for, behind an (i) beside the title (owner, 2026-12-07). */
     about?: React.ReactNode;

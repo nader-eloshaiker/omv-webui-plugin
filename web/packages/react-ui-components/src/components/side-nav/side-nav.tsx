@@ -45,9 +45,9 @@ function SideNavList({ className, ...props }: React.ComponentProps<"ul">) {
 interface SideNavGroupProps {
   /** The group's name: System, Network, Storage, Services, Users, Diagnostics. */
   label: React.ReactNode;
-  /** A 16px icon before the name, decorative, on a tile of the group's area colour. */
+  /** An icon before the name, decorative, in the group's area colour (`AreaTile`, size `nav`). */
   icon?: React.ReactElement;
-  /** The group's area, whose hue its icon tile takes (design/tokens.css, "Areas"). */
+  /** The group's area, whose hue its icon takes (design/tokens.css, "Areas"). */
   area?: Area;
   /**
    * The current page is in this group: its name takes the selected blue, and it opens whenever it
@@ -112,7 +112,8 @@ function SideNavGroup({
           "group/nav-trigger flex min-h-9 w-full items-center gap-2.5 rounded-control px-2 py-1 text-start font-semibold text-foreground compact:min-h-8 compact:py-1",
           "transition-colors hover:bg-muted-strong",
           "group-data-current/nav-group:text-selected-label",
-          "[&_svg]:size-4 [&_svg]:shrink-0",
+          // Its own glyph (the chevron); the area icon sizes itself.
+          "[&>svg]:size-4 [&>svg]:shrink-0",
         )}
       >
         {icon ? (
@@ -157,9 +158,9 @@ interface SideNavItemProps extends useRender.ComponentProps<"a"> {
    * and the external mark, so the reader knows before following it that it leaves this interface.
    */
   classicOnly?: { label: string };
-  /** A 16px icon before the label, decorative, on a tile of `area`'s colour. */
+  /** An icon before the label, decorative, in `area`'s colour (`AreaTile`, size `nav`). */
   icon?: React.ReactElement;
-  /** The item's area, whose hue its icon tile takes. */
+  /** The item's area, whose hue its icon takes. */
   area?: Area;
 }
 
@@ -167,7 +168,7 @@ const itemClass =
   "group/nav-item relative flex min-h-8 items-center gap-2 rounded-control px-2.5 py-1 font-medium text-muted-foreground no-underline compact:min-h-7 compact:py-0.5 " +
   "transition-colors hover:bg-muted-strong hover:text-foreground " +
   "aria-[current=page]:bg-selected aria-[current=page]:font-semibold aria-[current=page]:text-selected-label " +
-  "[&_svg]:size-4 [&_svg]:shrink-0";
+  "[&>svg]:size-4 [&>svg]:shrink-0";
 
 /**
  * One destination. Renders an `<a>`; pass `render` to use the router's link. The current item carries
@@ -211,7 +212,7 @@ function SideNavItem({
             {classicOnly ? (
               <span className="flex shrink-0 items-center gap-1 text-xs font-medium text-tertiary-foreground">
                 {classicOnly.label}
-                <ExternalIcon aria-hidden="true" className="size-3" />
+                <ExternalIcon aria-hidden="true" className="size-4" />
               </span>
             ) : null}
           </>

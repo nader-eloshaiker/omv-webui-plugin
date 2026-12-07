@@ -503,6 +503,7 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
 | **Skeleton** | That this is loading, with its final shape | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer | Same |
 | **Disk failing preview** | What a layout survives | One disk greys and is crossed through; lost blocks go dashed red only where data is lost | Same, no transition |
 | **Copy direction** | Which way files go | A dash travels from source to destination twice on arrival, not in a loop (the job is not running) | Static arrow |
+| **Drives at work** | That a disk is awake and working | In the drawing of the NAS, an awake hard disk's head swings across its platter, stops on a track and seeks the next; an awake SSD's or stick's flash chips brighten one at a time on their own beats, so the order looks random. A change of ink only, no glow. Each drive starts at its own point. Asleep or not read: still | Still |
 | **Working connection** | That a service is on and its line carries work now | Dashes flow along the line from the computer to the NAS (both ways where the work goes both ways) at a steady linear pace, for as long as the service is on. Off, the line stands still and faint, with no dash | Dashes stand still on the line |
 
 **State or event (owner, 2026-12-07).** Before choosing a motion, ask what it stands for:

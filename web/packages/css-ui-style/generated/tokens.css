@@ -431,10 +431,13 @@
      draw in it. Identity, never a state, a control or a call to act, and never the only sign of
      anything. The hues are the chart series' places in the scheme (the gaps between the brand and
      the attention arc); the dashboard and diagnostics take the brand, system the slate. Each ink
-     clears 4.5:1 on the page and on a card in its theme, so a word may take it too; the wash is the
-     tile behind the icon and the plane the icon's inner plane.
+     clears 4.5:1 on the page and on a card in its theme, so a word may take it too. An area's icon
+     stands on the page with no tile behind it (owner, 2026-12-07): its outline in the ink, its closed
+     shapes (and a custom icon's plane) filled with the fill, a light tint of the same hue. The wash
+     stays for the tiles of a page's picture (FlowPicture).
        area-<name>        the ink: an icon's outline, a heading's icon
-       area-<name>-wash   the tile behind it */
+       area-<name>-fill   the inside of the icon's closed shapes: decorative, inside its outline
+       area-<name>-wash   a picture's tile behind an icon */
   --theme-area-brand: var(--color-brand-600);
   --theme-area-storage: #047879; /* teal    0.52 0.09 196 */
   --theme-area-network: #674eb0; /* violet  0.50 0.15 292 */
@@ -447,6 +450,12 @@
   --theme-area-users-wash: color-mix(in srgb, #a5397e 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #4e7b1e 12%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #54657a 12%, transparent);
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #047879 20%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #674eb0 20%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #a5397e 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #4e7b1e 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #54657a 22%, transparent);
 
   /* Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is
      --theme-usage, one hue by lightness; the rest is --theme-usage-empty, a slate that clears 3:1
@@ -560,6 +569,12 @@
   --theme-area-users-wash: color-mix(in srgb, #ef8bc5 13%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #a0cb65 13%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #a5bad1 12%, transparent);
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 24%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #51cec7 22%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #b7a0fb 24%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #ef8bc5 22%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #a0cb65 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #a5bad1 20%, transparent);
 
   --theme-usage: var(--color-brand-400);
   --theme-usage-empty: var(--color-slate-750);
@@ -658,6 +673,12 @@
     --theme-area-users-wash: color-mix(in srgb, #ef8bc5 13%, transparent);
     --theme-area-services-wash: color-mix(in srgb, #a0cb65 13%, transparent);
     --theme-area-system-wash: color-mix(in srgb, #a5bad1 12%, transparent);
+    --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-300) 24%, transparent);
+    --theme-area-storage-fill: color-mix(in srgb, #51cec7 22%, transparent);
+    --theme-area-network-fill: color-mix(in srgb, #b7a0fb 24%, transparent);
+    --theme-area-users-fill: color-mix(in srgb, #ef8bc5 22%, transparent);
+    --theme-area-services-fill: color-mix(in srgb, #a0cb65 22%, transparent);
+    --theme-area-system-fill: color-mix(in srgb, #a5bad1 20%, transparent);
     --theme-usage: var(--color-brand-400);
     --theme-usage-empty: var(--color-slate-750);
     --theme-usage-track: var(--color-slate-850);
@@ -732,6 +753,12 @@
   --theme-area-users-wash: color-mix(in srgb, #a5397e 10%, transparent);
   --theme-area-services-wash: color-mix(in srgb, #4e7b1e 12%, transparent);
   --theme-area-system-wash: color-mix(in srgb, #54657a 12%, transparent);
+  --theme-area-brand-fill: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
+  --theme-area-storage-fill: color-mix(in srgb, #047879 20%, transparent);
+  --theme-area-network-fill: color-mix(in srgb, #674eb0 20%, transparent);
+  --theme-area-users-fill: color-mix(in srgb, #a5397e 18%, transparent);
+  --theme-area-services-fill: color-mix(in srgb, #4e7b1e 22%, transparent);
+  --theme-area-system-fill: color-mix(in srgb, #54657a 22%, transparent);
   --theme-usage: var(--color-brand-600);
   --theme-usage-empty: var(--color-slate-350);
   --theme-usage-track: var(--color-slate-200);
@@ -841,6 +868,12 @@
   --color-area-users-wash: var(--theme-area-users-wash);
   --color-area-services-wash: var(--theme-area-services-wash);
   --color-area-system-wash: var(--theme-area-system-wash);
+  --color-area-brand-fill: var(--theme-area-brand-fill);
+  --color-area-storage-fill: var(--theme-area-storage-fill);
+  --color-area-network-fill: var(--theme-area-network-fill);
+  --color-area-users-fill: var(--theme-area-users-fill);
+  --color-area-services-fill: var(--theme-area-services-fill);
+  --color-area-system-fill: var(--theme-area-system-fill);
   --color-usage: var(--theme-usage);
   --color-usage-empty: var(--theme-usage-empty);
   --color-usage-track: var(--theme-usage-track);

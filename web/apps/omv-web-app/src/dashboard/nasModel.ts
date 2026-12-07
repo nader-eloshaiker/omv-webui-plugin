@@ -424,6 +424,7 @@ export function buildDisks(
       id: disk.devicename,
       device: disk.devicename,
       kind,
+      awake: !asleep,
       health: state,
       healthLabel,
       ...(asleep

@@ -73,6 +73,31 @@ function FlowPicture({
   );
 }
 
+/**
+ * The lines of a join. Flowing both ways, a lane each way, like traffic: there to here above, back
+ * below, so the two streams never cross. Otherwise one line down the middle.
+ */
+function lanes(
+  both: boolean,
+  live: boolean | undefined,
+): readonly { key: string; y: number; back: boolean }[] {
+  if (live === false) {
+    return [{ key: "line", y: 6, back: false }];
+  }
+  if (both && live === true) {
+    return [
+      { key: "there", y: 2.5, back: false },
+      { key: "back", y: 9.5, back: true },
+    ];
+  }
+  return both
+    ? [
+        { key: "there", y: 6, back: false },
+        { key: "back", y: 6, back: true },
+      ]
+    : [{ key: "there", y: 6, back: false }];
+}
+
 function FlowPart({
   step,
   index,
@@ -118,58 +143,51 @@ function FlowPart({
         <span
           data-part="join"
           aria-hidden="true"
-          className="relative mt-6 flex min-w-12 flex-1 flex-col items-center"
+          className="relative mt-[1.125rem] flex min-w-12 flex-1 flex-col items-center"
         >
           <svg
             className={cn(
-              "h-2 w-full overflow-visible",
+              "h-3 w-full overflow-visible",
               live === false ? "text-art-faint" : "text-art-line",
             )}
-            viewBox="0 0 100 8"
+            viewBox="0 0 100 12"
             preserveAspectRatio="none"
           >
-            <line
-              x1="0"
-              y1="4"
-              x2="100"
-              y2="4"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              vectorEffect="non-scaling-stroke"
-              strokeDasharray="3 4"
-            />
-            {live === false ? null : (
-              <line
-                data-part="travel"
-                x1={0}
-                y1="4"
-                x2={100}
-                y2="4"
-                pathLength={70}
-                stroke="var(--area)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                className={motion}
-                style={delay(400 + index * 300, index * -400)}
-              />
-            )}
-            {both && live !== false ? (
-              <line
-                data-part="travel"
-                x1={100}
-                y1="4"
-                x2={0}
-                y2="4"
-                pathLength={70}
-                stroke="var(--area)"
-                strokeWidth="3"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                className={motion}
-                style={delay(1100 + index * 300, -1200 - index * 400)}
-              />
-            ) : null}
+            {lanes(both, live).map((lane) => (
+              <g key={lane.key}>
+                <line
+                  x1="0"
+                  y1={lane.y}
+                  x2="100"
+                  y2={lane.y}
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  vectorEffect="non-scaling-stroke"
+                  strokeDasharray="2 4"
+                  opacity={live === true ? 0.5 : 1}
+                />
+                {live === false ? null : (
+                  <line
+                    data-part="travel"
+                    x1={lane.back ? 100 : 0}
+                    y1={lane.y}
+                    x2={lane.back ? 0 : 100}
+                    y2={lane.y}
+                    pathLength={70}
+                    stroke="var(--area)"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                    vectorEffect="non-scaling-stroke"
+                    className={motion}
+                    style={
+                      lane.back
+                        ? delay(1100 + index * 300, -400 - index * 200)
+                        : delay(400 + index * 300, index * -200)
+                    }
+                  />
+                )}
+              </g>
+            ))}
           </svg>
           {join ? (
             <span className="mt-1 text-caption leading-tight whitespace-nowrap text-tertiary-foreground">

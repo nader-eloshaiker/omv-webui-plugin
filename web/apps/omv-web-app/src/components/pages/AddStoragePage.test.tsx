@@ -95,7 +95,7 @@ describe("Add storage: one disk", () => {
     const sdb = await card("/dev/sdb");
     // Said only while it looks.
     expect(screen.queryByText(/^Looking for disks/)).toBeNull();
-    expect(sdb).toHaveAccessibleName(/^8\.0\sGiB disk\s?, \/dev\/sdb$/);
+    expect(sdb).toHaveAccessibleName(/^8\.0\sGiB hard disk\s?, \/dev\/sdb$/);
     expect(sdb).toHaveAccessibleDescription(
       /VMware Virtual SATA Hard Drive.*\/dev\/sdb.*Serial number/,
     );
@@ -215,9 +215,7 @@ describe("Add storage: one disk", () => {
   it("names the loss and the disk, and confirms by the typed device name in a dialog that starts on Cancel", async () => {
     const { user } = await flow();
     await user.click(await card("/dev/sdd"));
-    expect(summary()).toHaveTextContent(
-      /^Wipes sdd, an empty 8\.0\sGiB disk\./,
-    );
+    expect(summary()).toHaveTextContent(/^Wipes sdd, an empty 8\.0\sGiB SSD\./);
     expect(summary()).toHaveTextContent(
       /Makes new storage of 8\.0\sGiB formatted as Standard \(EXT4\)\./,
     );
@@ -229,7 +227,7 @@ describe("Add storage: one disk", () => {
     expect(dialog).toHaveTextContent(
       "Anything left on it is lost. This cannot be undone.",
     );
-    expect(dialog).toHaveTextContent(/\/dev\/sdd, 8\.0\sGiB disk/);
+    expect(dialog).toHaveTextContent(/\/dev\/sdd, 8\.0\sGiB SSD/);
     expect(dialog).toHaveTextContent(
       /VMware Virtual SATA Hard Drive, serial number EXAMPLE-SERIAL-0005, 8\.6\sGB on the label/,
     );

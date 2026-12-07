@@ -43,7 +43,7 @@ interface FirstStepsProps extends Omit<
    * from 60rem of the list's own width; under that, the list. For a region that spans the page.
    */
   layout?: "list" | "across";
-  /** An icon before the heading, on a tile in the area's colour (owner, 2026-12-07). */
+  /** An icon before the heading, in the area's colour (owner, 2026-12-07). */
   icon?: React.ReactElement;
 }
 

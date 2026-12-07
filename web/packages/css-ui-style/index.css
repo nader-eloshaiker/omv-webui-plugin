@@ -25,6 +25,7 @@
 @import "./src/nas-map.css";
 /* The drawing of the NAS's front: its first-visit assembly and a check's result arriving. */
 @import "./src/nas-front.css";
+@import "./src/drive-motion.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
 

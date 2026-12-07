@@ -44,7 +44,7 @@ export function ServicePicture({
       className="max-w-sm"
       label={t(`picture.${service}.label`, { nas })}
       steps={[{ id: "from", ...from }, nasStep]}
-      joins={[t(`picture.${service}.join`)]}
+      joins={[live === false ? t("picture.off") : t(`picture.${service}.join`)]}
       both={service === "rsync" || service === "smb" || service === "nfs"}
       live={live}
     />

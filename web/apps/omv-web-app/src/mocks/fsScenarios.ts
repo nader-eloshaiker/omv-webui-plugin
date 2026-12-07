@@ -906,15 +906,21 @@ export function fsAnswers(
         total: number;
         data: { name: string; enabled: boolean; running: boolean }[];
       }>(CONTRACT_EXAMPLES.servicesGetStatus.sshOnly.value);
-      if (name === "fsSmbOn") {
-        for (const s of value.data) {
-          if (s.name === "samba") {
-            s.enabled = true;
-            s.running = true;
-          }
-        }
-      }
-      return ok(value);
+      // fsSmbOn has SMB on; the default scenario has SMB and NFS on and running, as on a NAS in
+      // use, so their pages show the connection at work (owner, 2026-12-07). A copy: the captured
+      // example is shared.
+      const on: readonly string[] =
+        name === "fsSmbOn"
+          ? ["samba"]
+          : name === "admin"
+            ? ["samba", "nfs"]
+            : [];
+      return ok({
+        ...value,
+        data: value.data.map((s) =>
+          on.includes(s.name) ? { ...s, enabled: true, running: true } : s,
+        ),
+      });
     },
   };
   if (state.zfs === undefined) {

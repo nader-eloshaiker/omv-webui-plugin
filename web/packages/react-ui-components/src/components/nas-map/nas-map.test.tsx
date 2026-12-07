@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import * as React from "react";
 import {
   baseNas,
@@ -152,7 +159,7 @@ describe("NasMap", () => {
     ).toBeInTheDocument();
   });
 
-  it("lights a folder's row and the ways in it reaches, and dims the rest", () => {
+  it("lights a folder's row and the ways in it reaches, and dims the rest", async () => {
     const onTraced = vi.fn();
     renderMap(baseNas(), { onTraced });
     const music = screen.getByRole("button", { name: /^Music,/ });
@@ -168,7 +175,9 @@ describe("NasMap", () => {
       screen.getByRole("button", { name: /^Remote sign-in/ }),
     ).toHaveAttribute("data-trace", "dim");
     fireEvent.pointerLeave(music);
-    expect(rows()[0]).not.toHaveAttribute("data-trace");
+    // It lets go after a moment, so crossing a gap to the next thing does not blink.
+    expect(rows()[0]).toHaveAttribute("data-trace", "lit");
+    await waitFor(() => expect(rows()[0]).not.toHaveAttribute("data-trace"));
   });
 
   it("lights every folder a way in reaches when it is focused", () => {

@@ -42,7 +42,7 @@ export function PageTitle({
   const ref = usePageTitle(
     documentTitle ?? (typeof children === "string" ? children : ""),
   );
-  // A menu page shows its area's tile beside its title: where the reader is, before any words.
+  // A menu page shows its area's icon beside its title: where the reader is, before any words.
   const icon = useRouterState({
     select: (s) => pageIcon(s.location.pathname),
   });

@@ -32,9 +32,9 @@ export interface ScanLineArea {
   targetId: string;
   /** For assistive technology, after the visible words: "Go to the disk temperatures". */
   goTo?: string;
-  /** The area's icon, on a small tile in its hue beside the label (owner, 2026-12-07). */
+  /** The area's icon, in its hue beside the label (owner, 2026-12-07). */
   icon?: React.ReactElement;
-  /** The hue of that tile. */
+  /** The hue of that icon. */
   area?: Area;
 }
 
@@ -87,7 +87,7 @@ function ScanLine({ areas, label, className, ...props }: ScanLineProps) {
       data-slot="scan-line"
       aria-label={label}
       className={cn(
-        "@container/scanline min-w-0 rounded-lg border border-border surface-raised",
+        "@container/scanline min-w-0 overflow-hidden rounded-lg border border-border surface-raised",
         className,
       )}
       {...props}
@@ -104,7 +104,7 @@ function ScanLine({ areas, label, className, ...props }: ScanLineProps) {
               onClick={(event) => {
                 jump(event, area.targetId);
               }}
-              className="flex h-full flex-col gap-1 rounded-lg px-[18px] py-3.5 text-inherit no-underline transition-colors hover:bg-muted-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring compact:px-3 compact:py-2"
+              className="flex h-full flex-col gap-1 px-[18px] py-3.5 text-inherit no-underline transition-colors hover:bg-muted-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus-ring compact:px-3 compact:py-2"
             >
               <span className="flex items-center gap-2 text-caption text-muted-foreground">
                 {area.icon ? (

@@ -540,6 +540,15 @@ const services = (
   ];
   return { status: 200, value: { total: data.length, data } };
 };
+/**
+ * The default scenario's services: SSH, SMB and NFS on and running, as on a NAS in use, so each
+ * service's page shows its connection at work without a change of scenario (owner, 2026-12-07).
+ */
+const DEFAULT_SERVICES = services({
+  samba: { enabled: true, running: true },
+  nfs: { enabled: true, running: true },
+});
+
 const SERVICE_SCENARIOS: Partial<
   Record<ScenarioName, FixedAnswer | "serviceStopped">
 > = {
@@ -1571,7 +1580,10 @@ export function scenarioAnswers(
         ? guarded("missing")
         : diskRead("fileSystemMgmtGetList"),
     smartGetListBg: guarded("smartDevices"),
-    servicesGetStatus: guarded(SERVICE_SCENARIOS[name] ?? "sshOnly"),
+    servicesGetStatus: guarded(
+      SERVICE_SCENARIOS[name] ??
+        (name === "admin" ? DEFAULT_SERVICES : "sshOnly"),
+    ),
     // The byte counters move from reply to reply (liveFigures.ts), so the network chart draws.
     networkEnumerateDevicesList: () => {
       const reply = DASHBOARD_NETWORK[name] ?? "ethernetAndLoopback";
@@ -1723,7 +1735,8 @@ export function scenarioAnswers(
     ]),
     userMgmtGetUserList: guarded("several"),
     userMgmtGetGroupList: guarded("several"),
-    smbGetSettings: guarded("off"),
+    // On in the default scenario, so its page shows sharing at work (owner, 2026-12-07).
+    smbGetSettings: guarded(name === "admin" ? "on" : "off"),
     smbSetSettings: sharesPending("turnedOn", ["samba", "avahi"]),
     smbGetShareList: guarded("none"),
     smbSetShare: sharesPending("created", ["samba", "avahi"]),
@@ -1795,7 +1808,7 @@ export function scenarioAnswers(
     // NFS, the rsync server, copy jobs and the rest of SMB (phase 5 services design 16): stateless
     // captured examples outside the services stories, each write marking what it marks on the VM; the
     // remembering answers below in the services stories.
-    nfsGetSettings: guarded("off"),
+    nfsGetSettings: guarded(name === "admin" ? "on" : "off"),
     nfsSetSettings: ({ params }) =>
       (params as { enable?: unknown } | null)?.enable === true
         ? servicesPending("turnedOn", ["avahi", "nfs"])()
