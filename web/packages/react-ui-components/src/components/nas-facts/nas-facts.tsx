@@ -22,7 +22,7 @@ interface NasFactsProps extends Omit<React.ComponentProps<"section">, "title"> {
    * by the app. A long value takes `span="full"`.
    */
   children: React.ReactNode;
-  /** An icon before the heading, on a tile in the area's colour (owner, 2026-12-07). */
+  /** An icon before the heading, in the area's colour (owner, 2026-12-07). */
   icon?: React.ReactElement;
 }
 

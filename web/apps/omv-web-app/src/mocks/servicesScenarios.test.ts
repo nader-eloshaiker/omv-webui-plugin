@@ -1213,6 +1213,7 @@ describe("the services stories of the mock", () => {
         pos: 0,
       }),
     ).toBe("rsyncRunFinished");
-    expect(s.raw("nfsGetSettings", {})).toBe("off");
+    // On in the default scenario, so its page shows Linux sharing at work.
+    expect(s.raw("nfsGetSettings", {})).toBe("on");
   });
 });

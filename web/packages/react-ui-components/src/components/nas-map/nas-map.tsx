@@ -1566,7 +1566,7 @@ interface NasMapProps extends Omit<
   /** Read a failed lane again; the lanes being read again show their button busy. */
   onRetry?: (lane: NasLane) => void;
   retrying?: readonly NasLane[];
-  /** An icon before the heading, on a tile in the area's colour (owner, 2026-12-07). */
+  /** An icon before the heading, in the area's colour (owner, 2026-12-07). */
   icon?: React.ReactElement;
 }
 

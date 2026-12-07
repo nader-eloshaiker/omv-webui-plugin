@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // How each area and page looks (owner, 2026-12-07: "plainly obvious what you are looking at"): the
-// hue of each menu group (design/tokens.css, "Areas") and the icon each built page shows on its tile
+// hue of each menu group (design/tokens.css, "Areas") and the icon each built page shows
 // beside its title. Presentation only: the icons are the library's own drawings where it has one, and
 // lucide's for the rest.
 import { type Area, Icon } from "@omv-webui/react-ui-components";
@@ -34,7 +34,7 @@ export const GROUP_AREA: Record<NavGroup, Area> = {
   account: "users",
 };
 
-/** Each menu group's icon, on its tile beside the group's name. */
+/** Each menu group's icon, beside the group's name. */
 export const GROUP_ICONS: Record<NavGroup, ReactElement> = {
   system: <Cpu />,
   network: <Network />,
@@ -48,7 +48,7 @@ export const GROUP_ICONS: Record<NavGroup, ReactElement> = {
 export const DASHBOARD_ICON = <LayoutDashboard />;
 export const ADD_ONS_ICON = <Puzzle />;
 
-/** The icon on each built page's tile, beside its title. */
+/** The icon of each built page, beside its title. */
 export const PAGE_ICONS: Record<BuiltRoute, ReactElement> = {
   "/network/general": <Globe />,
   "/network/interfaces": <Icon name="net-ethernet" size={24} />,
@@ -81,7 +81,7 @@ export function areaOf(pathname: string): Area {
     : "brand";
 }
 
-/** The tile icon for a built page's own path, or null for any other path (a detail page). */
+/** The icon for a built page's own path, or null for any other path (a detail page). */
 export function pageIcon(pathname: string): ReactElement | null {
   const path = pathname.replace(/\/+$/, "") as BuiltRoute;
   return path in PAGE_ICONS ? PAGE_ICONS[path] : null;

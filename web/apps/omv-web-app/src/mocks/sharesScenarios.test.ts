@@ -227,7 +227,8 @@ describe("the shares stories of the mock", () => {
     const s = story("admin");
     expect(s.ask("shareMgmtGetCandidates")).toBe("dataOnly");
     expect(s.ask("smbGetShareList", ALL)).toBe("none");
-    expect(s.ask("smbGetSettings")).toBe("off");
+    // On in the default scenario, so its page shows sharing at work.
+    expect(s.ask("smbGetSettings")).toBe("on");
     expect(s.pending()).toEqual([]);
     expect(s.ask("smbSetShare")).toBe("created");
     expect(s.pending()).toEqual(["avahi", "samba"]);

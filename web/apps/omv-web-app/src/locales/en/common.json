@@ -8413,6 +8413,7 @@
   },
   "picture": {
     "nas": "The NAS",
+    "off": "Off",
     "ssh": {
       "from": "Your computer",
       "join": "Commands",

@@ -33,6 +33,8 @@ export interface NasFrontBay {
   summary?: React.ReactNode;
   /** Large size only: its temperature or why there is none, "36 °C", "Asleep". */
   detail?: React.ReactNode;
+  /** Awake: drawn at work (`DrivePicture busy`). Asleep or not read: still. */
+  busy?: boolean;
 }
 
 /** An NVMe stick on the mainboard, in its M.2 slot. */
@@ -45,6 +47,8 @@ export interface NasFrontStick {
    * `<strong>` inside (the storage it holds) is set in the foreground ink.
    */
   detail?: React.ReactNode;
+  /** Awake: its chips light as it works. */
+  busy?: boolean;
 }
 
 type NasFrontSize = "large" | "small";
@@ -321,7 +325,9 @@ function Bay({
           <DrivePicture
             kind={bay.kind}
             size={PICTURE[size]}
+            busy={bay.busy}
             className={bayPictureVariants({ size })}
+            style={{ "--drive-i": index } as React.CSSProperties}
           />
           <span data-part="front" className={frontVariants({ size })}>
             <span data-part="handle" className={handleVariants({ size })} />
@@ -357,6 +363,7 @@ function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
             <DrivePicture
               kind="nvme"
               size={PICTURE[size]}
+              busy={stick.busy}
               orientation="upright"
               className={stickPictureVariants({ size })}
             />

@@ -576,7 +576,7 @@ const healthyInfo = (disk: Disk) =>
     poweronhours: "26280",
   });
 /**
- * The default scenario's disks (the VM capture) as the kinds a NAS has, so every picture of the NAS
+ * The default scenario's (`admin`) disks, the VM capture, as the kinds a NAS has, so every picture of the NAS
  * draws each disk as its kind on the first page (owner, 2026-12-07: "I cannot see it due to the
  * scenario"): sda and sdb hard disks, sdc and sdd SSDs, by their `rotationrate`, keyed on the capture's serial. sr0 is the VM's CD
  * drive: no kind, drawn as a plain drive. Only Smart.getInformation changes; the rest stays as captured.
@@ -885,13 +885,7 @@ export function diskAnswers(
     smartGetScheduleList: onNas ? NAS_TESTS : "none",
     smartGetInformation: (call: Params): Reply => {
       const info = detail(healthyInfo, "ataFailing", "nvme");
-      const vm =
-        onNas ||
-        name === "disksHostile" ||
-        name === "disksMany" ||
-        name === "smartDetailsFail"
-          ? undefined
-          : vmInfo(call.params);
+      const vm = name === "admin" ? vmInfo(call.params) : undefined;
       return vm ?? info(call);
     },
     smartGetAttributes: detail(() => "ataHealthy", "ataFailing", "nvme"),

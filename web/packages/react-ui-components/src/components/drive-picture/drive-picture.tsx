@@ -12,6 +12,12 @@
 // the large one for a disk's own page. Lines and fills are the neutral inks only: the shape says the
 // kind, so no kind takes a colour, and no drive has a light (style guide 10, rule 10). JSX from
 // props, never an SVG string (UI-2). Decorative: the kind is always said in text beside it.
+//
+// `busy`: the disk is awake, a state that holds now, so it is drawn at work for as long as it holds
+// (owner, 2026-12-07; visual foundation 7.2): the hard disk's head swings across the platter and
+// settles, seeking; the flash chips of an SSD or a stick brighten one at a time, out of order. The
+// motion is css-ui-style's `src/drive-motion.css`, keyed on `data-busy`, the size and the parts,
+// with the arm's pivot there per size, so the drawing carries no style. Asleep or not read, the drive is still.
 import type * as React from "react";
 import { Fragment } from "react";
 import { cn } from "../../utils";
@@ -137,19 +143,21 @@ function HardDisk({ size }: { size: DrivePictureSize }) {
         strokeWidth={sw}
       />
       <circle cx={cx} cy={cy} r={large ? 1.4 : 1.1} {...part("ink")} />
-      <path
-        d={`M${String(pivot.x)} ${String(pivot.y)}L${String(head.x)} ${String(head.y)}`}
-        {...part("arm")}
-        strokeWidth={large ? 3 : 2.5}
-      />
-      <rect
-        x={head.x - (large ? 2 : 1.6)}
-        y={head.y - (large ? 2 : 1.6)}
-        width={large ? 4 : 3.2}
-        height={large ? 4 : 3.2}
-        rx={0.6}
-        {...part("ink")}
-      />
+      <g data-part="actuator" className="fill-none">
+        <path
+          d={`M${String(pivot.x)} ${String(pivot.y)}L${String(head.x)} ${String(head.y)}`}
+          {...part("arm")}
+          strokeWidth={large ? 3 : 2.5}
+        />
+        <rect
+          x={head.x - (large ? 2 : 1.6)}
+          y={head.y - (large ? 2 : 1.6)}
+          width={large ? 4 : 3.2}
+          height={large ? 4 : 3.2}
+          rx={0.6}
+          {...part("ink")}
+        />
+      </g>
       <circle
         cx={pivot.x}
         cy={pivot.y}
@@ -519,6 +527,8 @@ interface DrivePictureProps extends Omit<
    * stand upright and ignore it.
    */
   orientation?: DrivePictureOrientation;
+  /** Awake and at work: the head seeks, the chips light. Not for the `marker` size. */
+  busy?: boolean;
 }
 
 /**
@@ -529,6 +539,7 @@ function DrivePicture({
   kind,
   size = "tile",
   orientation = "lying",
+  busy = false,
   className,
   ...props
 }: DrivePictureProps) {
@@ -544,6 +555,7 @@ function DrivePicture({
       data-kind={kind}
       data-size={size}
       data-orientation={kind === "nvme" ? orientation : undefined}
+      data-busy={busy && size !== "marker" ? "" : undefined}
       width={w}
       height={h}
       viewBox={`0 0 ${String(w)} ${String(h)}`}

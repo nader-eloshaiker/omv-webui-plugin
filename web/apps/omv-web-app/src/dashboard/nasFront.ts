@@ -53,12 +53,14 @@ export function nasFrontParts(
     kind: d.kind === "usb" ? "disk" : d.kind,
     summary: d.summary,
     detail: d.detail,
+    busy: d.awake === true,
   }));
   const board = input.disks
     .filter((d) => d.kind === "nvme")
     .map((d): NasFrontStick => ({
       id: d.id,
       device: d.device,
+      busy: d.awake === true,
       detail: words.stick(d.summary, holds(d)?.name),
     }));
   const groups = nasFrontGroups(inBays, (d) => {

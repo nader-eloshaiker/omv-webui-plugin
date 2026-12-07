@@ -47,7 +47,8 @@ describe("Service details", () => {
   });
 
   it("does not ask for the output of a service that is off", async () => {
-    await services("/diagnostics/services/smb");
+    // A NAS whose SMB is off (the default scenario has it on).
+    await services("/diagnostics/services/smb", { scenario: "servicesNoneOn" });
     expect(await screen.findByText("SMB/CIFS is off.")).toBeInTheDocument();
     const heading = screen.getByRole("heading", { level: 2, name: "SMB/CIFS" });
     // The heading's line: the heading, then its status beside it.

@@ -48,6 +48,11 @@ export interface NasDisk {
    * so it does not say USB.
    */
   kind: NasDiskKind;
+  /**
+   * Awake (DiskMgmt.getList `powermode` not standby or sleeping): the drawing of the NAS shows it at
+   * work, its head moving or its chips lighting. Left out or false, it is drawn still.
+   */
+  awake?: boolean;
   /** Smart.getListBg `overallstatus` (GOOD ok, BAD_* warning or critical), `unknown` with no reading. */
   health: NasHealth;
   /** The health in words, from the app's catalogue: "OK", "Warning", "Not checked yet". */
