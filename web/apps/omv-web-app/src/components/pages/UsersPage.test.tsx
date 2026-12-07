@@ -62,7 +62,7 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersSome");
     const line = await summary(/cannot open any shared folder/);
     expect(line).toHaveTextContent(
-      "3 people. 1 is an administrator and 1 can sign in over SSH. 1 person cannot open any shared folder: Cannot open anything.",
+      "3 people. 1 is an administrator and 1 can sign in over SSH. 1 person cannot open any shared folder. Show them",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
@@ -141,7 +141,7 @@ describe("the Users list (redesign-users 2)", () => {
     await user.click(within(filters).getByRole("radio", { name: /^All/ }));
     await summary(/cannot open any shared folder/);
     await user.click(
-      screen.getByRole("button", { name: "Cannot open anything" }),
+      screen.getByRole("button", { name: "Show them" }),
     );
     expect(shownNames()).toEqual(["sam"]);
     expect(
@@ -193,7 +193,7 @@ describe("the Users list (redesign-users 2)", () => {
     expect(line).toHaveTextContent("2 people cannot open any shared folder");
     const jo = await rowOf("jo");
     expect(jo).toHaveTextContent(
-      /System group .?sudo.?: can run anything as the NAS's superuser/,
+      /System group .?sudo.?: can run anything as the superuser/,
     );
     const filters = screen.getByRole("radiogroup", { name: "Show" });
     expect(
@@ -210,13 +210,7 @@ describe("the Users list (redesign-users 2)", () => {
 
   it("says there is nobody yet, with Add a person", async () => {
     await usersPage("usersNone");
-    expect(
-      await screen.findByText(
-        "This NAS has only the built-in admin account.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
+    expect(await screen.findByText("No people added", {}, LONG)).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a person" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/add",
@@ -269,8 +263,9 @@ describe("the Users list (redesign-users 2)", () => {
       within(table()).queryByRole("link", { name: "Open add" }),
     ).not.toBeInTheDocument();
     expect(
-      within(table()).getAllByText(/This page cannot open: the name matches/)
-        .length,
+      within(table()).getAllByText(
+        /This page cannot open because the name matches/,
+      ).length,
     ).toBeGreaterThan(0);
     expect(
       screen.queryByRole("button", { name: "Actions for add" }),

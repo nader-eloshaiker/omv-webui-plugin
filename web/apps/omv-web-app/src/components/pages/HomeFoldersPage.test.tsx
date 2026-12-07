@@ -68,7 +68,8 @@ const stateLine = () =>
   );
 
 /** The answer's pending line (users 0.4). */
-const PENDING_LINE = "Saved. Windows and Mac computers see it after you apply.";
+const PENDING_LINE =
+  "Saved. Windows and Mac computers see the change after you apply it.";
 
 const isInformation = (body: { service?: unknown; method?: unknown }) =>
   body.service === "System" && body.method === "getInformation";
@@ -190,9 +191,7 @@ describe("the home folders page: states (12.7)", () => {
         name: "Open shared folder Photos",
       }),
     ).toHaveAttribute("href", `/ui/storage/shared-folders/${PHOTOS}`);
-    expect(
-      screen.getByText(/^Turning them off keeps their files in/),
-    ).toBeVisible();
+    expect(screen.getByText(/if you turn them off\.$/)).toBeVisible();
     expect(
       screen.getByRole("link", {
         name: /User settings in the classic interface/,
@@ -366,7 +365,7 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Some home folders are possibly set up. Turn them on again to finish.",
+        "Setting up did not finish for every person. Turn home folders on again to finish.",
       ),
     ).toBeVisible();
   });
@@ -557,7 +556,7 @@ describe("turning them off (12.6)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Programs like add-ons that keep files in home folders cannot find them.",
+        "Add-ons and programs that keep files in home folders cannot find them.",
       ),
     ).toBeVisible();
     expect(
@@ -580,7 +579,7 @@ describe("turning them off (12.6)", () => {
       ),
     ).toBeVisible();
     await screen.findByText(
-      /Home folders are off: people have no/,
+      /Home folders are off. Nobody has/,
       { selector: "p" },
       LONG,
     );

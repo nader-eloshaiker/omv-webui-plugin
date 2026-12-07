@@ -82,7 +82,7 @@ describe("AccessGridSection", () => {
       screen.getByText(/^Also gets Read and change through .family.$/),
     ).toBeVisible();
     expect(
-      screen.getByText(/^Blocked: cannot open it even through .family.$/),
+      screen.getByText(/^No access here overrides the access from .family.$/),
     ).toBeVisible();
     expect(screen.getByText("Sam's laptop")).toBeVisible();
     expect(

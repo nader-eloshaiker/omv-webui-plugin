@@ -1123,7 +1123,7 @@
   "ssh": {
     "title": "SSH",
     "intro": "Type commands on the NAS from another computer. Most people do not need it.",
-    "pendingOnArrival": "The form shows saved settings that are not applied.",
+    "pendingOnArrival": "These settings are saved but not applied yet.",
     "enable": "Turn on SSH",
     "enableHint": "Allow SSH for each person in <users>Users</users>.",
     "offNote": "SSH uses these settings when it is on.",
@@ -1686,8 +1686,8 @@
     "ro": "Read only",
     "none": "No access",
     "blocked": "Blocked",
-    "blockedHint": "Blocked: cannot open it even through a group.",
-    "blockedVia": "Blocked: cannot open it even through {{group}}.",
+    "blockedHint": "No access here overrides the access from every group.",
+    "blockedVia": "No access here overrides the access from {{group}}.",
     "viaGroup": "Also gets {{access}} through {{group}}.",
     "rowLabel": "Access for {{name}}",
     "col": {
@@ -1728,7 +1728,7 @@
     "networkLink": "File permissions in the classic interface",
     "loading": "Loading people and groups…",
     "loadFailed": "Cannot read the people and groups.",
-    "empty": "This NAS has only the built-in admin account. Add people and then give them access here.",
+    "empty": "Only the built-in admin account can sign in. Add people and then give them access here.",
     "emptyLink": "Add a person",
     "filtered": "No people or groups match \"{{search}}\".",
     "clearSearch": "Clear the search",
@@ -1757,7 +1757,7 @@
     "groupLine": "{{group}}: {{members}}",
     "groupEmpty": "{{group}}: empty",
     "through": "Also gets {{access}} through {{group}}",
-    "blockedVia": "Blocked: cannot open it even through {{group}}",
+    "blockedVia": "No access here overrides the access from {{group}}",
     "blockedByGroup": "Blocked by {{group}}. The setting here does not change that",
     "asTable": "Show as a table",
     "asRows": "Show as rows",
@@ -2415,7 +2415,7 @@
     "adminNoteLink": "Open Notifications in the classic interface",
     "lockedNote": "Your administrator locked your details and password. Ask them for changes.",
     "password": "Change password",
-    "passwordIntro": "The new password works at once: here, in the classic interface and for shared folders.",
+    "passwordIntro": "The new password works at once here, in the classic interface and for shared folders.",
     "newPassword": "New password",
     "newPasswordHint": "Use a long password that you use nowhere else.",
     "repeatPassword": "Type the new password again",
@@ -5966,7 +5966,7 @@
     "title": "Users",
     "term": {
       "person": "Someone who opens shared folders from their computer. They can sign in here to change their password.",
-      "email": "The NAS sends email for this person to this address. Job messages are one example.",
+      "email": "The NAS sends messages for this person to this address, such as job results.",
       "home": "A private folder for one person. All home folders are in one shared folder.",
       "keys": "A file on a person's computer that lets them sign in over SSH without a password.",
       "admin": "An administrator can change every setting and read and delete every file. Choose only people you trust with everything.",
@@ -5988,8 +5988,8 @@
       "powersNoSsh": "{{admins}}. Nobody can sign in over SSH.",
       "control_one": "<name></name> controls the NAS through the system group {{groups}}.",
       "control_other": "<name></name> controls the NAS through the system groups {{groups}}.",
-      "nothing_one": "1 person cannot open any shared folder: <filter>Cannot open anything</filter>.",
-      "nothing_other": "{{count}} people cannot open any shared folder: <filter>Cannot open anything</filter>."
+      "nothing_one": "1 person cannot open any shared folder. <filter>Show them</filter>",
+      "nothing_other": "{{count}} people cannot open any shared folder. <filter>Show them</filter>"
     },
     "toolbar": "Find people",
     "searchPlaceholder": "Search people",
@@ -6019,8 +6019,8 @@
       "delete": "Delete…"
     },
     "nobody": {
-      "title": "This NAS has only the built-in admin account.",
-      "body": "Add the people who open its shared folders."
+      "title": "No people added",
+      "body": "Only the built-in admin account can sign in. Add the people who open the shared folders."
     },
     "search": "Search people",
     "show": {
@@ -6058,8 +6058,8 @@
       "notDeleted": "<name></name> is still on this NAS. Deleting them did not finish.",
       "staleAccess": "Shared folders still list <name></name> after the deletion: {{folders}}."
     },
-    "savedNote": "Saved and in effect. The email and SSH changes waiting at the top of the page only refresh addresses and keys.",
-    "addNameNoPage": "This page cannot open: the name matches the address of “Add a person”. Open this person in the classic interface.",
+    "savedNote": "Saved and in effect. The pending email and SSH changes only update addresses and keys.",
+    "addNameNoPage": "This page cannot open because the name matches the address of “Add a person”. Open this person in the classic interface.",
     "action": {
       "details": "saving their details",
       "powers": "saving what they can do",
@@ -6102,7 +6102,7 @@
     "copyEmail": "Copy the email address of {{name}}",
     "rename": {
       "why": "Why can't I rename {{name}}?",
-      "body": "The name cannot change because <name></name> signs in with it. Add a new person with the same access instead. Files stay owned by <name></name>."
+      "body": "The name cannot change because <name></name> signs in with it. Add a new person with the same access instead. Existing files stay owned by <name></name>."
     },
     "details": {
       "description": "Description",
@@ -6124,13 +6124,13 @@
         "title": "{{name}} cannot use SSH"
       },
       "noAccess": {
-        "title": "{{name}} cannot open any folder",
+        "title": "{{name}} cannot open any shared folder",
         "body": "Choose their shared folders below.",
         "action": "Choose shared folders"
       },
       "home": {
         "title": "Home folder cannot be opened",
-        "body": "Home folders are in <folder></folder>: {{reason}}",
+        "body": "The home folders are in <folder></folder> but {{reason}}",
         "open": "Open {{folder}}",
         "fsNotMounted": "its file system is not mounted.",
         "fsMissing": "its file system is missing.",
@@ -6148,17 +6148,17 @@
   "personCan": {
     "adminWarn": "Make <name></name> an administrator only if you trust them with everything. They can take your rights away.",
     "adminSelf": "You cannot take away your own administrator rights. Another administrator can.",
-    "adminUnknownSelf": "Cannot find which account you are signed in with. Sign out and sign in again. Then try again.",
-    "adminNoGroup": "Administrator rights cannot be given here: the NAS has no group called openmediavault-admin.",
+    "adminUnknownSelf": "Cannot find which account you are signed in with. Sign in again and then try again.",
+    "adminNoGroup": "Administrator rights cannot be given here because the NAS has no group called openmediavault-admin.",
     "ssh": "Can sign in over SSH",
     "sshHint": "Lets <name></name> type commands on the NAS and copy files with SFTP.",
     "sshWarn": "<name></name> can run programs over SSH and open every file their account can read, not only shared folders.",
-    "sshOff": "No effect while SSH is off on this NAS.",
+    "sshOff": "This has no effect while SSH is off.",
     "sshOffLink": "Open SSH settings",
     "sshKeysOnly": "SSH accepts only keys and <name></name> has none. Add keys in the classic interface.",
     "sshUnread": "Cannot check if SSH is on.",
     "sshRoot": "<name></name> is in the system group root and that also allows SSH. Take them out in the classic interface.",
-    "sshNoGroup": "SSH sign-in cannot be set up here: the NAS has no group called _ssh.",
+    "sshNoGroup": "SSH sign-in cannot be set up here because the NAS has no group called _ssh.",
     "optionFailed": "Cannot check this option.",
     "other": {
       "title": "Other system groups",
@@ -6172,22 +6172,22 @@
       "lastAdmin": "The built-in admin account becomes the only administrator. Make sure you know its password.",
       "allowSsh": "<name></name> can use the NAS's command line over SSH.",
       "removeSsh": "<name></name> cannot use SSH or SFTP. Backups and programs that sign in as <name></name> stop working.",
-      "now": "This works when you save without Apply.",
+      "now": "This takes effect when you save. You do not need to apply it.",
       "cancel": "Cancel",
       "save": "Save changes",
-      "nextSignIn": "This works from their next sign-in. Ask them to sign out and in again.",
-      "sshNow": "SSH sign-in changes when you save without Apply."
+      "nextSignIn": "This takes effect the next time they sign in. Ask them to sign out and sign in again.",
+      "sshNow": "The SSH change takes effect when you save. You do not need to apply it."
     },
-    "savedNoteAdmin": "Saved. Administrator rights work from their next sign-in. The email and SSH changes waiting at the top of the page only refresh addresses and keys."
+    "savedNoteAdmin": "Saved. Administrator rights take effect the next time they sign in. The pending email and SSH changes only update addresses and keys."
   },
   "systemGroup": {
-    "root": "the NAS's superuser group; it also allows SSH sign-in",
-    "sudo": "can run anything as the NAS's superuser",
+    "root": "full control of the NAS and SSH sign-in",
+    "sudo": "can run anything as the superuser",
     "disk": "can read and write every disk directly",
-    "shadow": "can read the NAS's stored passwords",
+    "shadow": "can read the stored passwords",
     "containers": "can start containers and virtual machines with full control",
-    "omv": "the NAS's own groups that its web interface uses",
-    "logs": "can read the NAS's logs"
+    "omv": "groups that the NAS web interface uses",
+    "logs": "can read the system logs"
   },
   "personGroups": {
     "title": "Groups",
@@ -6199,7 +6199,7 @@
       "member": "Groups {{name}} is in"
     },
     "count": "In {{count}} of {{total}} groups.",
-    "reconnect": "Connect again from a computer to use the new groups.",
+    "reconnect": "The new groups apply when they connect again from their computer.",
     "loadFailed": "Cannot read the groups.",
     "empty": "There are no groups.",
     "emptyLink": "Add a group",
@@ -6221,7 +6221,7 @@
     },
     "count": "{{shown}} of {{total}} shared folders.",
     "progress": "Saving access to {{done}} of {{count}} folders…",
-    "saved": "Access of {{name}} saved.",
+    "saved": "Access for {{name}} saved.",
     "lastAccess": "<name></name> is the only one with access to <folder></folder>. Give someone else access first or stop sharing it.",
     "partial": "Access to {{saved}} saved. Access to {{failed}} is not saved: {{message}}",
     "loading": "Loading shared folders…",
@@ -6230,7 +6230,7 @@
     "emptyLink": "Add a shared folder",
     "filtered": "No shared folders match \"{{search}}\".",
     "failed": "Access to {{failed}} is not saved.",
-    "gone": "Access to {{folders}} is not saved: the shared folder does not exist."
+    "gone": "Access to {{folders}} is not saved because the shared folder does not exist."
   },
   "password": {
     "title": "Password",
@@ -6312,12 +6312,12 @@
         "access": "their access to {{folder}}"
       },
       "unknown": "Cannot tell if “{{step}}” finished.",
-      "unknownBody": "The connection stopped before the NAS answered. Check again to continue from the first step not done.",
+      "unknownBody": "The connection stopped before the NAS answered. Check again to continue from the first step that is not done.",
       "pending": "Other changes became pending: <list></list>.",
       "pendingBody": "Apply or undo them first. Nothing was changed.",
       "checkRead": "Cannot check the choices again.",
       "nameUnknown": "Cannot check if the name is free. Nothing was changed.",
-      "passwordAgain": "Type the password again; this page does not keep it.",
+      "passwordAgain": "Type the password again because this page does not keep it.",
       "deleteAgainTitle": "Delete {{name}} again?",
       "deletedAgain": "{{name}} was deleted again.",
       "deleteFailed": "{{name}} is not deleted."
@@ -6353,7 +6353,7 @@
     },
     "goes": {
       "title": "What goes",
-      "account": "Their account and password: <name></name> cannot sign in or open shared folders.",
+      "account": "Their account and password. <name></name> cannot sign in or open shared folders.",
       "admin": "Their administrator rights.",
       "ssh": "Their SSH sign-in.",
       "keys_one": "Their SSH key.",
@@ -6363,14 +6363,14 @@
     },
     "stays": {
       "title": "What stays",
-      "files": "Their files on the NAS, now owned by a number. A person you add later can get that number and own them.",
+      "files": "Their files on the NAS. An account number owns them and a person you add later can get that number.",
       "home": "Their home folder <folder></folder> › <name></name>. A new person with this name gets it but possibly cannot open its files."
     },
     "access_one": "Also take <name></name> off the access list of {{count}} shared folder: {{list}}.",
     "access_other": "Also take <name></name> off the access lists of {{count}} shared folders: {{list}}.",
     "accessHint": "A person you add later with this name gets that access unless you take it away here.",
     "leavesNobody": "Nobody can open {{folders}} after this.",
-    "elsewhere": "Jobs, the rsync server and add-ons that use <name></name> stop working for them. Check the classic interface.",
+    "elsewhere": "Jobs, the rsync server and add-ons stop working where they use <name></name>. Check them in the classic interface.",
     "typePrompt": "Type {{name}} to confirm.",
     "typeHint": "The button works when the name matches.",
     "confirm": "Delete person",
@@ -6386,13 +6386,13 @@
     "failed": {
       "title": "{{name}} was not deleted.",
       "access": "<name></name> is deleted but {{folders}} still list them.",
-      "accessStop": "Saving access on those folders removes the entry.",
+      "accessStop": "Save the access of those folders again to remove the entry.",
       "saveBody": "<name></name> is deleted. The change is not applied yet. Apply it at the top of the page.",
       "save": "Saving the change failed.",
       "stillThere": "{{name}} is still on this NAS."
     },
     "blockedTitle": "Cannot delete {{name}} now",
-    "preflightBody": "Deleting saves its change and other pending changes apply with it. Apply or undo them first.",
+    "preflightBody": "Other pending changes apply together with this deletion. Apply or undo them first.",
     "unknown": "Cannot tell if {{name}} is deleted.",
     "checkAgain": "Check again"
   },
@@ -6408,10 +6408,10 @@
       "count_other": "{{count}} groups",
       "people_one": "1 person",
       "people_other": "{{count}} people",
-      "members_one": ", with {{people}} in it.",
-      "members_other": ", with {{people}} in them.",
-      "nobodyIn_one": ", with nobody in it.",
-      "nobodyIn_other": ", with nobody in them.",
+      "members_one": " with {{people}} in it.",
+      "members_other": " with {{people}} in them.",
+      "nobodyIn_one": " with nobody in it.",
+      "nobodyIn_other": " with nobody in them.",
       "opensNothing_one": "{{count}} group opens no shared folder.",
       "opensNothing_other": "{{count}} groups open no shared folder."
     },
@@ -6439,7 +6439,7 @@
       "delete": "Delete…"
     },
     "noGroup": {
-      "title": "There are no groups.",
+      "title": "No groups",
       "body": "Give a group access to a shared folder and everyone in it gets that access."
     },
     "search": "Search groups",
@@ -6463,7 +6463,7 @@
     "notKnown": "Not known",
     "refresh": "Refresh",
     "foldersFailed": "Cannot read the shared folders.",
-    "addNameNoPage": "This page cannot open: the name matches the address of “Add a group”. Open this group in the classic interface."
+    "addNameNoPage": "This page cannot open because the name matches the address of “Add a group”. Open this group in the classic interface."
   },
   "group": {
     "docTitle": "{{group}} – Groups",
@@ -6514,11 +6514,10 @@
     "running": "Wait for {{action}} to finish.",
     "page": {
       "answer": {
-        "opens": "Everyone in {{group}} can open {{list}}.",
-        "rw": "{{folders}} to read and change",
-        "ro": "{{folders}} to read only",
-        "and": ", and ",
-        "many": "Everyone in {{group}} can open {{count}} shared folders: {{rw}} to read and change, {{ro}} to read only.",
+        "openRw": "Everyone in {{group}} can read and change {{rw}}.",
+        "openRo": "Everyone in {{group}} can only read {{ro}}.",
+        "openBoth": "Everyone in {{group}} can read and change {{rw}} and can only read {{ro}}.",
+        "many": "Everyone in {{group}} can open {{count}} shared folders. They can change files in {{rw}} and only read files in {{ro}}.",
         "manyRw": "Everyone in {{group}} can read and change files in {{count}} shared folders.",
         "manyRo": "Everyone in {{group}} can only read files in {{count}} shared folders.",
         "nothing": "{{group}} opens no shared folder.",
@@ -6541,7 +6540,7 @@
         "stay": "They stay on the NAS"
       },
       "who": {
-        "title": "Who is in it",
+        "title": "Members",
         "label": "Who is in {{group}}",
         "people": "People",
         "count": "{{count}} of {{total}} people are in {{group}}",
@@ -6550,16 +6549,16 @@
         "thisGroup": "the group"
       },
       "open": {
-        "title": "What {{group}} can open",
+        "title": "Shared folders",
         "intro": "Choose which shared folders the members of {{group}} can open.",
         "rowLabel": "What {{group}} can do in {{folder}}",
         "onDrive": "On {{drive}}",
         "notOk": "Nobody can open it now.",
-        "own_one": "{{names}} also has their own choice for this folder. The most access wins; any block keeps them out.",
-        "own_other": "{{names}} also have their own choice for this folder. The most access wins; any block keeps them out.",
+        "own_one": "{{names}} also has their own access to this folder. The highest access applies unless one entry is No access.",
+        "own_other": "{{names}} also have their own access to this folder. The highest access applies unless one entry is No access.",
         "flag": "{{group}} is the only one with access to <folder></folder>. Give someone else access first or stop sharing it.",
         "why": "Why can someone still not open a folder?",
-        "whyBody": "Any block keeps a person out; otherwise the most access wins. File permissions on the NAS can also keep people out."
+        "whyBody": "A person gets the highest access that they or their groups have unless one entry is No access. File permissions on the NAS can also keep them out."
       },
       "details": {
         "title": "Details"
@@ -6578,7 +6577,7 @@
           "both": "Save who is in {{group}} and its description",
           "access": "Save access to {{folder}}"
         },
-        "lastAccess": "Nothing was saved: nobody could then open <folder></folder>.",
+        "lastAccess": "Nothing was saved. The change leaves nobody with access to <folder></folder>.",
         "folderGone": "<folder></folder> does not exist.",
         "saved": "{{group}} saved."
       }
@@ -6643,7 +6642,7 @@
       "apply": "Apply the changes for {{group}}"
     },
     "removed": "{{group}} was deleted again. Its members stay on the NAS.",
-    "openNoPage": "{{group}} has no page here: its name is this page's address. Open it in the classic interface.",
+    "openNoPage": "{{group}} has no page here because its name matches the address of “Add a group”. Open it in the classic interface.",
     "members": {
       "intro": "Everyone in the group gets its access to shared folders."
     },
@@ -6699,8 +6698,8 @@
     "unknown": "Cannot tell if {{group}} is deleted.",
     "blockedTitle": "Cannot delete {{group}} now",
     "gone": "{{group}} is not on this NAS.",
-    "preflightTitle": "Changes are not applied",
-    "preflightBody": "Deleting saves its change and other pending changes apply with it. Apply or undo them first.",
+    "preflightTitle": "Other changes are pending",
+    "preflightBody": "Other pending changes apply together with this deletion. Apply or undo them first.",
     "folderAccess": "{{folder}} ({{access}})",
     "putBackDone": "The members of {{group}} are back. It is not deleted.",
     "stoppedBody": "<group></group> is deleted. The other changes are not applied yet and wait at the top of the page.",
@@ -6710,17 +6709,17 @@
     "title": "Home folders",
     "subtitle": "User settings",
     "state": {
-      "off": "Home folders are off: people have no private folder.",
+      "off": "Home folders are off. Nobody has a private folder.",
       "gone": "Home folders are on but their shared folder does not exist."
     },
     "answer": {
       "on": "Each person has a private folder in <folder></folder> on {{drive}}.",
       "onNoDrive": "Each person has a private folder in <folder></folder>.",
-      "notMounted": "People cannot open their home folders: the file system of <folder></folder> is not mounted.",
-      "missing": "People cannot open their home folders: the file system of <folder></folder> is missing.",
+      "notMounted": "People cannot open their home folders because the file system of <folder></folder> is not mounted.",
+      "missing": "People cannot open their home folders because the file system of <folder></folder> is missing.",
       "notOk": "People cannot open their home folders in <folder></folder>."
     },
-    "pending": "Saved. Windows and Mac computers see it after you apply.",
+    "pending": "Saved. Windows and Mac computers see the change after you apply it.",
     "what": "What is a home folder?",
     "picture": {
       "placeholder": "A shared folder",
@@ -6752,8 +6751,8 @@
     "addFolder": "Add a shared folder for home folders",
     "turnOn": "Turn on home folders…",
     "turnOff": "Turn off home folders…",
-    "onLine": "Turning them off keeps their files in <folder></folder>.",
-    "move": "Use the classic interface to move home folders to another shared folder. Moving the files takes time.",
+    "onLine": "The files stay in <folder></folder> if you turn them off.",
+    "move": "Use the classic interface to move home folders to another shared folder.",
     "classicLink": "User settings in the classic interface",
     "smbYes": "Windows and Mac computers can open home folders. Change this in the classic interface (advanced SMB options).",
     "smbNo": "Windows and Mac computers cannot open home folders. Change this in the classic interface (advanced SMB options).",
@@ -6762,12 +6761,12 @@
       "body_one": "The {{count}} person on this NAS gets a private folder in <folder></folder>. So does everyone you add later.",
       "body_other": "The {{count}} people on this NAS get a private folder in <folder></folder>. So does everyone you add later.",
       "move": "Files in an existing home folder move to the new one.",
-      "wait": "With many people this takes time. Keep this page open.",
+      "wait": "Keep this page open until it finishes.",
       "smb": "Windows and Mac computers can open them after you apply the changes.",
       "confirm": "Turn on",
       "progress": "Setting up home folders for {{count}} people…",
       "done": "{{folder}} now holds the home folders.",
-      "partly": "Some home folders are possibly set up. Turn them on again to finish.",
+      "partly": "Setting up did not finish for every person. Turn home folders on again to finish.",
       "unknown": "Cannot tell if home folders are on.",
       "bodyNoCount": "Each person on this NAS gets a private folder in <folder></folder>. So does everyone you add later."
     },
@@ -6775,7 +6774,7 @@
       "title": "Turn off home folders?",
       "body": "People lose their home folder. The folders and files stay in <folder></folder>.",
       "smb": "Windows and Mac computers cannot open home folders after you apply the changes.",
-      "programs": "Programs like add-ons that keep files in home folders cannot find them.",
+      "programs": "Add-ons and programs that keep files in home folders cannot find them.",
       "confirm": "Turn off",
       "done": "Home folders are off. Their files stay in {{folder}}.",
       "bodyGone": "People lose their home folder. The files stay.",
@@ -8264,32 +8263,30 @@
   },
   "personPage": {
     "jump": {
-      "open": "What {{name}} can open",
+      "open": "Shared folders",
       "groups": "Groups",
-      "powers": "What {{name}} can change",
+      "powers": "Permissions",
       "password": "Password",
       "details": "Details",
       "delete": "Delete"
     },
     "answer": {
-      "opens_one": "{{name}} can open 1 shared folder: {{parts}}.",
-      "opens_other": "{{name}} can open {{count}} shared folders: {{parts}}.",
-      "partRw": "{{list}} to read and change",
-      "partRo": "{{list}} to read only",
-      "manyMixed": "{{name}} can open {{count}} shared folders: {{rw}} to read and change, {{ro}} to read only.",
+      "openRw": "{{name}} can read and change {{rw}}.",
+      "openRo": "{{name}} can only read {{ro}}.",
+      "openBoth": "{{name}} can read and change {{rw}} and can only read {{ro}}.",
+      "manyMixed": "{{name}} can open {{count}} shared folders. They can change files in {{rw}} and only read files in {{ro}}.",
       "manyRw": "{{name}} can read and change files in {{count}} shared folders.",
       "manyRo": "{{name}} can only read files in {{count}} shared folders.",
       "none": "{{name}} cannot open any shared folder.",
       "unread": "Cannot read which shared folders {{name}} can open.",
-      "noAdmin": "They cannot change the NAS's settings.",
+      "noAdmin": "They cannot change any settings.",
       "admin": "They are an administrator with full control of the NAS.",
       "ssh": "They can sign in over SSH.",
       "pending": "Computers see access changes after you apply them."
     },
     "open": {
-      "title": "What {{name}} can open",
+      "title": "Shared folders",
       "intro": "Choose which shared folders {{name}} can open.",
-      "head": "Shared folders",
       "count": "{{count}} of {{total}} can be opened",
       "list": "Shared folders {{name}} can open",
       "rowLabel": "Access to {{folder}}",
@@ -8297,7 +8294,7 @@
       "on": "On {{fs}}",
       "through": "Also gets {{access}} through {{group}}",
       "blockedThrough": "Blocked by {{group}}. Your choice here does not change that.",
-      "blockedOwn": "Blocked: cannot open it even through {{group}}.",
+      "blockedOwn": "No access here overrides the access from {{group}}.",
       "guests": "Anyone on your network can open it without a password.",
       "flag": "{{name}} is the only one with access to {{folder}}.",
       "why": "Why can {{name}} still not open a folder?",
@@ -8320,16 +8317,16 @@
       "opensNone": "Opens no shared folder"
     },
     "powers": {
-      "title": "What {{name}} can change",
+      "title": "Permissions",
       "intro": "Every person can open their shared folders and change their password. These choices give more.",
       "user": "Uses shared folders",
       "userLine": "Opens their shared folders and changes their password.",
       "admin": "Administrator",
       "adminLine": "Can change every setting and read and delete every file. Give this only to someone you trust with everything.",
-      "adminLoading": "Checking if this can be given here…"
+      "adminLoading": "Checking for the administrator group…"
     },
     "password": {
-      "line": "A new password works at once here and on the computers of {{name}}."
+      "line": "The new password works at once here and on every computer {{name}} uses."
     },
     "details": {
       "title": "Details"
@@ -8349,7 +8346,7 @@
         "joined": "joined {{list}}",
         "left": "left {{list}}",
         "makeAdmin": "made an administrator",
-        "removeAdmin": "not an administrator",
+        "removeAdmin": "administrator rights removed",
         "allowSsh": "can sign in over SSH",
         "removeSsh": "SSH sign-in removed",
         "description": "the description",
@@ -8389,7 +8386,7 @@
     "suggested": "A strong password is in both fields. Press Show password to read it.",
     "groupsHead": "Groups",
     "foldersHead": "Shared folders",
-    "foldersIntro": "Each folder starts at No access. Groups chosen above give their access.",
+    "foldersIntro": "Each folder starts at No access. The groups you chose above add their access.",
     "add": "Add {{name}}",
     "sum": {
       "adds": "Adds {{who}} who signs in as {{name}}.",
@@ -8402,14 +8399,14 @@
       "ownAlsoThem": "Can also open {{list}} through access given to them alone.",
       "none": "Cannot open any shared folder.",
       "admin": "Is an administrator with full control of the NAS.",
-      "noAdmin": "Cannot change the NAS's settings.",
+      "noAdmin": "Cannot change any settings.",
       "ssh": "Can use the NAS's command line over SSH.",
-      "home": "A private home folder is made in {{folder}}.",
+      "home": "Gets a private home folder in {{folder}}.",
       "effect": "Takes effect when you press {{action}}."
     },
     "run": {
       "heading": "Adding {{name}}",
-      "endedTitle": "{{name}} is not finished"
+      "endedTitle": "Adding {{name}} did not finish"
     },
     "asSent": "As it was sent"
   }

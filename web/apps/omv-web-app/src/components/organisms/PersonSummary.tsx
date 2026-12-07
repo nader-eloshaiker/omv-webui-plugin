@@ -121,28 +121,18 @@ function OpensSentence({
       </>
     );
   }
-  const parts = [
-    ...(opens.rw.length === 0
-      ? []
-      : [
-          t("personPage.answer.partRw", {
-            list: listWords(opens.rw.map(isolateName)),
-          }),
-        ]),
-    ...(opens.ro.length === 0
-      ? []
-      : [
-          t("personPage.answer.partRo", {
-            list: listWords(opens.ro.map(isolateName)),
-          }),
-        ]),
-  ];
+  const key =
+    opens.ro.length === 0
+      ? "personPage.answer.openRw"
+      : opens.rw.length === 0
+        ? "personPage.answer.openRo"
+        : "personPage.answer.openBoth";
   return (
     <>
-      {t("personPage.answer.opens", {
+      {t(key, {
         name: shown,
-        count,
-        parts: parts.join(", "),
+        rw: listWords(opens.rw.map(isolateName)),
+        ro: listWords(opens.ro.map(isolateName)),
       })}
     </>
   );

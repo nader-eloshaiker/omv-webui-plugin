@@ -203,7 +203,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     ).toBeVisible();
     expect(choose("alex", "Blocked")).toBeChecked();
     expect(
-      screen.getByText(/Blocked: cannot open it even through .family./),
+      screen.getByText(/No access here overrides the access from .family./),
     ).toBeVisible();
     // Blocked is offered only where it is stored.
     expect(
@@ -227,7 +227,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     await folderPage("sharesNoUsers", PHOTOS);
     expect(
       await screen.findByText(
-        /This NAS has only the built-in admin account/,
+        /Only the built-in admin account can sign in/,
         {},
         LONG,
       ),

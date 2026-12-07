@@ -55,7 +55,7 @@ describe("the Groups list (redesign-users 5)", () => {
   it("answers first, and says who is in each group and what it opens", async () => {
     await groupsPage("usersSome");
     expect(await summary(/^2 groups/)).toHaveTextContent(
-      "2 groups, with 2 people in them.",
+      "2 groups with 2 people in them.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(
@@ -85,7 +85,7 @@ describe("the Groups list (redesign-users 5)", () => {
   it("says which groups open nothing and which have nobody in them, and filters them", async () => {
     const { user } = await groupsPage("usersListStates");
     expect(await summary(/open no shared folder/)).toHaveTextContent(
-      "4 groups, with 3 people in them. 2 groups open no shared folder.",
+      "4 groups with 3 people in them. 2 groups open no shared folder.",
     );
     const visitors = await rowOf("visitors");
     expect(visitors).toHaveTextContent("Nobody");
@@ -141,9 +141,7 @@ describe("the Groups list (redesign-users 5)", () => {
 
   it("says there are no groups yet, with Add a group", async () => {
     await groupsPage("usersNone");
-    expect(
-      await screen.findByText("There are no groups.", {}, LONG),
-    ).toBeVisible();
+    expect(await screen.findByText("No groups", {}, LONG)).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a group" })).toBeVisible();
     expect(
       screen.queryByRole("table", { name: "Groups" }),

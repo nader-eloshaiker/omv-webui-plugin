@@ -27,7 +27,7 @@ async function groupPage(
     path: `/usermgmt/groups/${group}`,
     answers,
   });
-  await screen.findByRole("heading", { level: 2, name: /^Who is in it/ }, LONG);
+  await screen.findByRole("heading", { level: 2, name: /^Members/ }, LONG);
   await screen.findByRole("switch", { name: /: .?alex.?$/ }, LONG);
   return app;
 }
@@ -83,7 +83,7 @@ describe("a group's page (9)", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /can open .?Photos.? to read and change, and .?Documents.? to read only\. 2 people are in it/,
+        /can read and change .?Photos.? and can only read .?Documents.?\. 2 people are in it/,
       ),
     ).toBeVisible();
     expect(box("alex")).toBeChecked();
@@ -179,7 +179,8 @@ describe("a group's page (9)", () => {
     await user.click(await level("Kids", "No access"));
     await user.click(saveButton());
     expect(
-      (await screen.findAllByText(/nobody could then open/, {}, LONG)).length,
+      (await screen.findAllByText(/leaves nobody with access to/, {}, LONG))
+        .length,
     ).toBeGreaterThan(0);
     expect(calls("UserMgmt.setGroup")).toHaveLength(0);
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);

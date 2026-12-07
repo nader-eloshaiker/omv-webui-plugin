@@ -52,17 +52,16 @@ function useAnswerWords() {
         ro: ro.length,
       });
     }
-    const parts = [
-      rw.length === 0
-        ? ""
-        : t("group.page.answer.rw", { folders: list(rw.map(isolateName)) }),
+    const key =
       ro.length === 0
-        ? ""
-        : t("group.page.answer.ro", { folders: list(ro.map(isolateName)) }),
-    ].filter(Boolean);
-    return t("group.page.answer.opens", {
+        ? "group.page.answer.openRw"
+        : rw.length === 0
+          ? "group.page.answer.openRo"
+          : "group.page.answer.openBoth";
+    return t(key, {
       group: g,
-      list: parts.join(t("group.page.answer.and")),
+      rw: list(rw.map(isolateName)),
+      ro: list(ro.map(isolateName)),
     });
   };
   const members = (group: string, names: readonly string[]): string => {

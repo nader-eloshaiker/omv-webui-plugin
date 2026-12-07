@@ -22,7 +22,7 @@ async function personPage(scenario: ScenarioName, name: string) {
 
 const accessSection = () =>
   screen
-    .getByRole("heading", { level: 2, name: /What .?sam.? can open/ })
+    .getByRole("heading", { level: 2, name: "Shared folders" })
     .closest("section") as HTMLElement;
 
 describe("shared folders (redesign-users 3.3)", () => {

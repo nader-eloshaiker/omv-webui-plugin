@@ -258,7 +258,7 @@ describe("the SSH page", () => {
     await sshPage({ scenario: "pendingChanges" });
     expect(screen.getByText("Not applied")).toBeInTheDocument();
     expect(
-      screen.getByText(/The form shows saved settings that are not applied/),
+      screen.getByText(/These settings are saved but not applied yet/),
     ).toBeInTheDocument();
   });
 
