@@ -13,6 +13,7 @@ import {
   ServerMessage,
   TaskLog,
 } from "@omv-webui/react-ui-components";
+import { ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";
@@ -50,7 +51,10 @@ export function FsDetails({
   return (
     <PageSection
       heading={t("filesystem.details.title")}
+      icon={<ClipboardList />}
+      // It warns that reading wakes a sleeping disk: kept in view.
       lead={t("filesystem.details.intro")}
+      leadVisible
     >
       {open ? (
         <>

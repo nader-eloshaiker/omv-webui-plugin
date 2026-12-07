@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
 import { FactList } from "../fact-list/fact-list";
 
 interface NasFactsProps extends Omit<React.ComponentProps<"section">, "title"> {
@@ -21,6 +22,8 @@ interface NasFactsProps extends Omit<React.ComponentProps<"section">, "title"> {
    * by the app. A long value takes `span="full"`.
    */
   children: React.ReactNode;
+  /** An icon before the heading, on a tile in the area's colour (owner, 2026-12-07). */
+  icon?: React.ReactElement;
 }
 
 /**
@@ -31,6 +34,7 @@ interface NasFactsProps extends Omit<React.ComponentProps<"section">, "title"> {
 function NasFacts({
   title,
   action,
+  icon,
   layout = "grid",
   headingLevel = 2,
   className,
@@ -47,9 +51,12 @@ function NasFacts({
       {...props}
     >
       <header className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3.5 gap-y-0.5">
-        <Heading id={titleId} className="text-section text-foreground">
-          {title}
-        </Heading>
+        <div className="flex min-w-0 items-center gap-2">
+          {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+          <Heading id={titleId} className="text-section text-foreground">
+            {title}
+          </Heading>
+        </div>
         {action}
       </header>
       <FactList

@@ -10,37 +10,19 @@ import {
   SideNavList,
 } from "@omv-webui/react-ui-components";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  Activity,
-  Cpu,
-  HardDrive,
-  LayoutDashboard,
-  Network,
-  Puzzle,
-  Share2,
-  UserRound,
-  Users,
-} from "lucide-react";
-import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";
 import {
   builtRoute,
   isCurrent,
   isCurrentPage,
-  type NavGroup,
 } from "../../navigation/navigation.ts";
-
-/** Each group's icon: decorative, the group's name says what it is. */
-const GROUP_ICONS: Record<NavGroup, ReactElement> = {
-  system: <Cpu />,
-  network: <Network />,
-  storage: <HardDrive />,
-  services: <Share2 />,
-  usermgmt: <Users />,
-  diagnostics: <Activity />,
-  account: <UserRound />,
-};
+import {
+  ADD_ONS_ICON,
+  DASHBOARD_ICON,
+  GROUP_AREA,
+  GROUP_ICONS,
+} from "../../navigation/pageLook.tsx";
 
 export function MainNav({
   role,
@@ -58,7 +40,8 @@ export function MainNav({
     <>
       <SideNavList className="mb-1">
         <SideNavItem
-          icon={<LayoutDashboard />}
+          icon={DASHBOARD_ICON}
+          area="brand"
           current={pathname === "/"}
           render={<Link to="/" onClick={onNavigate} />}
         >
@@ -70,6 +53,7 @@ export function MainNav({
           key={group}
           label={t(`nav.groups.${group}`)}
           icon={GROUP_ICONS[group]}
+          area={GROUP_AREA[group]}
           current={pages.some((page) => isCurrentPage(pathname, page))}
           // A role that sees one group (a normal user: Account) finds it open.
           defaultOpen={groups.length === 1}
@@ -106,7 +90,8 @@ export function MainNav({
       {role === "admin" ? (
         <SideNavList className="mt-1">
           <SideNavItem
-            icon={<Puzzle />}
+            icon={ADD_ONS_ICON}
+            area="system"
             classicOnly={classic}
             current={pathname === "/add-ons"}
             render={<Link to="/add-ons" onClick={onNavigate} />}

@@ -325,6 +325,8 @@ export function ArrayDeleteSection({
       id="array-delete"
       heading={t("raidDelete.title")}
       lead={t("raidDelete.intro")}
+      // What deleting loses stays in view.
+      leadVisible
       // After a rule: the destructive act sits apart (style guide 5.2).
       className="border-t border-border pt-6"
     >

@@ -1219,7 +1219,6 @@
     },
     "readAt": "Read at {{time}}",
     "refreshing": "Refreshing…",
-    "what": "What is a shared folder?",
     "toolbar": "Find shared folders",
     "technical": "Technical columns",
     "filter": {
@@ -5973,7 +5972,6 @@
       "ssh": "SSH lets a person type commands on the NAS from another computer. Most people never need it.",
       "systemGroup": "Groups made by the NAS and its programs. Some give control over the NAS."
     },
-    "what": "What is a person?",
     "readAt": "Read at {{time}}",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
@@ -6398,7 +6396,6 @@
   },
   "groups": {
     "title": "Groups",
-    "what": "What is a group?",
     "noPowers": "Groups give no other powers on the NAS.",
     "readAt": "Read at {{time}}",
     "refreshing": "Refreshing…",
@@ -6720,7 +6717,6 @@
       "notOk": "People cannot open their home folders in <folder></folder>."
     },
     "pending": "Saved. Windows and Mac computers see the change after you apply it.",
-    "what": "What is a home folder?",
     "picture": {
       "placeholder": "A shared folder",
       "more": "and {{count}} more",
@@ -8409,5 +8405,33 @@
       "endedTitle": "Adding {{name}} did not finish"
     },
     "asSent": "As it was sent"
+  },
+  "explain": {
+    "about": "More about",
+    "more": "More information",
+    "page": "About this page"
+  },
+  "picture": {
+    "nas": "The NAS",
+    "ssh": {
+      "from": "Your computer",
+      "join": "Commands",
+      "label": "Your computer sends commands to {{nas}} over SSH."
+    },
+    "smb": {
+      "from": "Windows and Mac",
+      "join": "Files",
+      "label": "Windows and Mac computers open files on {{nas}}."
+    },
+    "nfs": {
+      "from": "Linux computers",
+      "join": "Files",
+      "label": "Linux computers open files on {{nas}}."
+    },
+    "rsync": {
+      "from": "Another NAS",
+      "join": "Copies",
+      "label": "Another NAS and {{nas}} copy files to each other."
+    }
   }
 }

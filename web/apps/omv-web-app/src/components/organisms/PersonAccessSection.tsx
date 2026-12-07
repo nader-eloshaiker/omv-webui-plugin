@@ -12,6 +12,7 @@ import {
   DisclosurePanel,
   DisclosureTrigger,
   ExternalLink,
+  Icon,
   PageSection,
   Skeleton,
 } from "@omv-webui/react-ui-components";
@@ -140,6 +141,7 @@ export function PersonAccessSection({
     <PageSection
       id={id}
       heading={t("personPage.open.title", { name: shown })}
+      icon={<Icon name="shared-folder" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
       lead={t("personPage.open.intro", { name: shown })}
     >

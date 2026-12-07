@@ -216,7 +216,13 @@ describe("pointing a folder somewhere else (7)", () => {
         name: /Share the whole file system/,
       }),
     ).toHaveFocus();
+    // Each field's explanation is behind its (i), a stop of its own after the field's label.
     await user.tab();
+    while (
+      (document.activeElement as HTMLElement | null)?.dataset.slot === "explain"
+    ) {
+      await user.tab();
+    }
     expect(path).toHaveFocus();
     await user.tab();
     expect(save).toHaveFocus();

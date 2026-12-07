@@ -315,6 +315,11 @@ const PAIRS = [
   ...onGrounds("theme-destructive", "ui", "destructive button edge"),
   // Charts.
   ...[1, 2, 3, 4].flatMap((n) => onGrounds(`theme-series-${n}`, "ui", "chart mark", GROUNDS.slice(0, 3))),
+  // Areas: each area's ink on the grounds, and on its own wash (the icon tile).
+  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
+    ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
+    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "ui", `the ${a} icon on its tile`]),
+  ]),
   // Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is read
   // against the rest, so that pair carries the value (1.4.11); there is no edge round the track. Past
   // a threshold the amount takes the status stroke: the status fills are reported beside it, since

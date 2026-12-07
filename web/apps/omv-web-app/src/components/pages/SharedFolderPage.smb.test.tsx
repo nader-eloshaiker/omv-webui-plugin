@@ -79,8 +79,12 @@ describe("sharing a folder (3.4, 7.3)", () => {
       level: 2,
       name: /^Windows and Mac/,
     });
+    // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied"),
+      () =>
+        expect(heading.parentElement?.parentElement).toHaveTextContent(
+          "Not applied",
+        ),
       LONG,
     );
   });

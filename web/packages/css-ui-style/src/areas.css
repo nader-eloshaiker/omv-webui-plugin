@@ -1,0 +1,71 @@
+/* Areas (owner, 2026-12-07): each area of the menu has its own hue (design/tokens.css, "Areas").
+ * An element with `data-area="<name>"` sets `--area` and `--area-wash` for everything inside it, so a
+ * page, a menu group or a section draws its icons in its area's colour with `text-area` and
+ * `bg-area-wash` and never names the area itself. Outside any area the brand stands in.
+ *
+ * The page's icon tile (`data-slot="area-tile"`) arrives once per page: it grows from a little
+ * smaller and its icon turns in, short and on the settle curve. Under reduced motion the base rule
+ * lands it at once.
+ */
+@theme inline {
+  --color-area: var(--area);
+  --color-area-wash: var(--area-wash);
+}
+
+@layer base {
+  :root,
+  [data-area="brand"] {
+    --area: var(--theme-area-brand);
+    --area-wash: var(--theme-area-brand-wash);
+  }
+  [data-area="storage"] {
+    --area: var(--theme-area-storage);
+    --area-wash: var(--theme-area-storage-wash);
+  }
+  [data-area="network"] {
+    --area: var(--theme-area-network);
+    --area-wash: var(--theme-area-network-wash);
+  }
+  [data-area="users"] {
+    --area: var(--theme-area-users);
+    --area-wash: var(--theme-area-users-wash);
+  }
+  [data-area="services"] {
+    --area: var(--theme-area-services);
+    --area-wash: var(--theme-area-services-wash);
+  }
+  [data-area="system"] {
+    --area: var(--theme-area-system);
+    --area-wash: var(--theme-area-system-wash);
+  }
+}
+
+@layer components {
+  /* Inside an area tile the icon's inner plane takes the area's wash, not the base blue. */
+  [data-slot="area-tile"] [data-slot="icon"] [data-part="plane"] {
+    fill: var(--area-wash);
+  }
+  [data-slot="area-tile"] {
+    animation: area-tile-in var(--duration-slow) var(--ease-settle) both;
+  }
+  [data-slot="area-tile"] > [data-slot="icon"] {
+    animation: area-icon-in var(--duration-slow) var(--ease-settle) 60ms both;
+  }
+  /* A section's icon beside its heading. */
+  [data-slot="section-icon"] [data-slot="icon"] [data-part="plane"] {
+    fill: var(--area-wash);
+  }
+}
+
+@keyframes area-tile-in {
+  from {
+    opacity: 0;
+    scale: 0.82;
+  }
+}
+@keyframes area-icon-in {
+  from {
+    rotate: -14deg;
+    scale: 0.7;
+  }
+}

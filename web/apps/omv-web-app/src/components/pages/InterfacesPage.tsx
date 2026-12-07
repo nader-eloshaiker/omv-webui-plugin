@@ -145,8 +145,10 @@ function Interfaces() {
 
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("interfaces.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("network.term.interface")}</p>
+      <PageHeader
+        title={<PageTitle>{t("interfaces.title")}</PageTitle>}
+        about={t("network.term.interface")}
+      >
         <NetworkConnectionLine connection={connection} />
         {attention.length > 0 ? <AttentionLines lines={attention} /> : null}
       </PageHeader>

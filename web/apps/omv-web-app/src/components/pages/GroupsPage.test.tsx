@@ -58,9 +58,10 @@ describe("the Groups list (redesign-users 5)", () => {
       "2 groups with 2 people in them.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
+    // What a group is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByRole("button", { name: "What is a group?" }),
-    ).toBeVisible();
+      screen.getByText(/^A group is a set of people\. /),
+    ).toBeInTheDocument();
     const family = await rowOf("family");
     expect(family).toHaveTextContent("Everyone at home");
     expect(family).toHaveTextContent(/.?alex.? and .?robin.?/);

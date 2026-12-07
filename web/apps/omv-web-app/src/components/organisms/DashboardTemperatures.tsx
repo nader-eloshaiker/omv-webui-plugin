@@ -10,13 +10,15 @@
 // Smart.getSettings `tempmax`. RAID arrays are not read here, so their disks stand with their kind.
 import { isRpcError } from "@omv-webui/react-api-omv/transport";
 import {
+  AreaTile,
   Button,
   cn,
+  type DiskGroup,
   DiskTemperatures,
   EmptyState,
   Skeleton,
-  type DiskGroup,
 } from "@omv-webui/react-ui-components";
+import { Thermometer } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { useNasWords } from "../../hooks/useNasWords.ts";
@@ -49,7 +51,7 @@ export function DashboardTemperatures({
   onRetry: () => void;
   /** Where the scan line's Disks lands: the section takes focus there. */
   id?: string;
-  /** The ground it stands on, from the page (`panelClass`). */
+  /** Layout from the page. The region stands on the page ground with no frame: a picture of readings. */
   className?: string;
   /**
    * `dashboard`: past eight disks, the groups with a disk over its limit and a sentence for the rest.
@@ -125,10 +127,15 @@ export function DashboardTemperatures({
       aria-labelledby={titleId}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
-      <header className="flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
-        <h2 id={titleId} className="text-section text-foreground">
-          {t("dashboard.temps.title")}
-        </h2>
+      <header className="flex flex-wrap items-center gap-x-3.5 gap-y-0.5">
+        <div className="flex min-w-0 items-center gap-2">
+          <AreaTile size="section" area="storage">
+            <Thermometer />
+          </AreaTile>
+          <h2 id={titleId} className="text-section text-foreground">
+            {t("dashboard.temps.title")}
+          </h2>
+        </div>
         {/* On the Disks page the toolbar already says when the list was read. */}
         {state === "ok" && groups.length > 0 && mode === "dashboard" ? (
           <p className="text-sm text-muted-foreground tabular-nums">

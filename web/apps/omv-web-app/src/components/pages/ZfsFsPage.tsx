@@ -805,6 +805,7 @@ function ZfsFs({ address }: { address: string | null }) {
         facts={<FsFacts row={row} />}
         label={t("zfsFs.details.label", { fs: row.path })}
         intro={t("zfsFs.details.readsPool")}
+        introVisible
         text={typeof details.data === "string" ? details.data : null}
         failed={details.isError}
         error={details.error}
@@ -821,6 +822,8 @@ function ZfsFs({ address }: { address: string | null }) {
         id={FS_SECTIONS.delete}
         heading={t("zfsDelete.fs.title")}
         lead={row.poolroot === true ? undefined : t("zfsDelete.fs.intro")}
+        // What deleting loses stays in view.
+        leadVisible
         className="border-t border-border pt-6"
       >
         {row.poolroot === true ? (

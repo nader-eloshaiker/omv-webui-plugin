@@ -2,14 +2,13 @@
 // The top of a group's page (redesign-users 6.1), composed as a shared folder's: the answer first (what
 // everyone in it can open, then who is in it; nobody in it: that first), the pending line when this
 // session saved and did not apply (users 0.4), "Read at" with Refresh, and the jump links. Beside it at
-// 1024px and wider (under it below that), the group picture on its plate (1.2): the members, the group
+// 1024px and wider (under it below that), the group picture on the page ground (1.2): the members, the group
 // and the folders its own entries open. The answer follows what is stored, from the same reads and
 // rules as the Groups list (groupsTable.ts), so the two agree; the picture follows the page as changed,
 // with what is not saved yet dashed in the pending stroke. The picture claims nothing the sentences and
 // sections do not say, so the library hides it from assistive technology. Server text as text (UI-2).
 import {
   GroupPicture,
-  panelClass,
   type GroupPictureProps,
 } from "@omv-webui/react-ui-components";
 import { useTranslation } from "react-i18next";
@@ -148,21 +147,18 @@ export function GroupOnThisPage({ group }: { group: string }) {
   return <OnThisPage items={items} />;
 }
 
-/** The group picture, on its plate beside the answer (or in the add form's rail). */
+/** The group picture, on the page ground beside the answer (or in the add form's rail): no frame. */
 export function GroupAside({
   picture,
   layout,
 }: {
   picture: GroupPictureProps;
-  /** `column` in the add form's rail: the plate fills the rail. */
+  /** `column` in the add form's rail: the picture fills the rail. */
   layout?: "auto" | "column";
 }) {
   return (
     <div
-      className={panelClass({
-        ground: "plate",
-        className: `flex w-full max-w-full min-w-0 justify-center px-4 pt-5 pb-3 ${layout === "column" ? "" : "lg:w-[31rem]"}`,
-      })}
+      className={`flex w-full max-w-full min-w-0 justify-center ${layout === "column" ? "" : "lg:w-[31rem]"}`}
     >
       <GroupPicture
         {...picture}

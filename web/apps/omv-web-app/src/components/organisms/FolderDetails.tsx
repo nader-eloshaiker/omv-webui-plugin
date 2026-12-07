@@ -21,6 +21,7 @@ import {
   Identifier,
   PageSection,
 } from "@omv-webui/react-ui-components";
+import { FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
@@ -77,6 +78,7 @@ export function FolderDetails({
       <PageSection
         id={id}
         heading={t("sharedFolder.page.details.title")}
+        icon={<FileText />}
         besideHeading={descriptionPending ? <PendingMark /> : undefined}
       >
         <FactList>

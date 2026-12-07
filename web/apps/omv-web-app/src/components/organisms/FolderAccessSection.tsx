@@ -16,6 +16,7 @@ import {
   DisclosurePanel,
   DisclosureTrigger,
   ExternalLink,
+  Icon,
   PageSection,
   Skeleton,
 } from "@omv-webui/react-ui-components";
@@ -106,6 +107,7 @@ export function FolderAccessSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.who.title")}
+      icon={<Icon name="group" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       <div

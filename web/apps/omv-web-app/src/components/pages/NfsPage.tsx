@@ -76,6 +76,8 @@ import { PendingMark } from "../atoms/PendingMark.tsx";
 import { NfsAddressList } from "../molecules/NfsAddressList.tsx";
 import { NfsClientWords } from "../molecules/NfsClientWords.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
+import { serviceLive } from "../molecules/serviceLive.ts";
 import { NfsShareDialog } from "../organisms/NfsShareDialog.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -238,10 +240,9 @@ function Nfs() {
       <PageHeader
         title={<PageTitle>{t("nfs.title")}</PageTitle>}
         subtitle={t("nfs.subtitle")}
+        aside={<ServicePicture service="nfs" live={serviceLive(state.kind)} />}
+        about={`${t("services.term.nfs")} ${t("nfs.intro")}`}
       >
-        <p className="max-w-prose">
-          {t("services.term.nfs")} {t("nfs.intro")}
-        </p>
         {header}
       </PageHeader>
       {content}

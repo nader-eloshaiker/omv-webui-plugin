@@ -138,7 +138,6 @@ export function CopyJobsTab() {
   return (
     <>
       <PageSection>
-        <p className="max-w-prose">{t("services.term.job")}</p>
         {pending?.includes("rsync") ? (
           <InlineAlert tone="neutral">{t("jobs.pendingBlocksRun")}</InlineAlert>
         ) : null}

@@ -213,6 +213,7 @@ function AddressInput({
       {hint ? <FieldHint>{hint}</FieldHint> : null}
       {readout ? (
         <FieldHint
+          visible
           data-slot="address-readout"
           className="text-foreground tabular-nums [overflow-wrap:anywhere]"
         >

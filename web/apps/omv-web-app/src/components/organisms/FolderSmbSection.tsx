@@ -20,6 +20,7 @@ import type {
 import {
   Button,
   ExternalLink,
+  Icon,
   NumberField,
   PageSection,
   Skeleton,
@@ -322,6 +323,7 @@ export function FolderSmbSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.smb.title")}
+      icon={<Icon name="service-smb" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       {body}

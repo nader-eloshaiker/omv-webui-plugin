@@ -9,13 +9,15 @@
 // The charts never fill history backwards and never fetch; a failed poll leaves what they drew.
 import type { NetworkDevice } from "@omv-webui/react-api-omv/generated";
 import {
+  AreaTile,
   cn,
   LIVE_WINDOW_MS,
   LivePair,
-  liveSpan,
   type LiveSpan,
+  liveSpan,
   type LiveSummary,
 } from "@omv-webui/react-ui-components";
+import { Activity } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { liveInterface, liveSeries } from "../../dashboard/nasModel.ts";
@@ -49,7 +51,7 @@ export function DashboardLive({
   updatedAt: number;
   /** The dashboard's instrument panel: large mono figures over filled charts. */
   size?: "default" | "large";
-  /** The ground it stands on, from the page (`panelClass`). */
+  /** Layout from the page. The region stands on the page ground with no frame: a picture of readings. */
   className?: string;
 }) {
   const { t } = useTranslation();
@@ -117,9 +119,14 @@ export function DashboardLive({
       aria-labelledby={titleId}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
-      <h2 id={titleId} className="text-section text-foreground">
-        {t("dashboard.now.title")}
-      </h2>
+      <div className="flex min-w-0 items-center gap-2">
+        <AreaTile size="section" area="brand">
+          <Activity />
+        </AreaTile>
+        <h2 id={titleId} className="text-section text-foreground">
+          {t("dashboard.now.title")}
+        </h2>
+      </div>
       <LivePair
         size={size}
         percent={{

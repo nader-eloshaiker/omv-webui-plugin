@@ -5,7 +5,7 @@
 // state, users 0.3): what they can open, from the route that decides each folder, then whether they
 // can change the NAS's settings and whether they may sign in over SSH, each with its glyph; the pending
 // line when this session saved access that is not applied; "Read at" with Refresh; the jump links.
-// Beside it at 1024px and wider (under it below that), the access picture on its plate. The answer
+// Beside it at 1024px and wider (under it below that), the access picture on the page ground, no frame. The answer
 // follows what is stored; the picture also marks what the draft would change (1.1). The picture
 // claims nothing the sentences do not say, so it is hidden from assistive technology. Server text as
 // text (UI-2); the email address is never a link (UI-3).
@@ -14,7 +14,6 @@ import {
   AccessPicture,
   CopyButton,
   Identifier,
-  panelClass,
   Skeleton,
   type AccessPictureRoute,
 } from "@omv-webui/react-ui-components";
@@ -227,7 +226,7 @@ export function PersonOnThisPage({ name }: { name: string }) {
   return <OnThisPage items={items} />;
 }
 
-/** The access picture, large, on its plate beside the answer. */
+/** The access picture, large, on the page ground beside the answer: no frame round it. */
 export function PersonAside({
   name,
   admin,
@@ -249,13 +248,7 @@ export function PersonAside({
 }) {
   const words = useAccessPictureWords();
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className:
-          "flex w-full max-w-full min-w-0 justify-center px-4 pt-5 pb-3 lg:w-[31rem]",
-      })}
-    >
+    <div className="flex w-full max-w-full min-w-0 justify-center lg:w-[31rem]">
       <AccessPicture
         person={{
           name: inertBidi(name),

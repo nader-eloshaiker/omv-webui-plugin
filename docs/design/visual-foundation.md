@@ -503,9 +503,19 @@ value glides (640ms) and the sample-paced chart scroll are longer, and neither b
 | **Skeleton** | That this is loading, with its final shape | The real layout with its content hidden, static bars, and the region's "Loading …" in words. No breath, no shimmer | Same |
 | **Disk failing preview** | What a layout survives | One disk greys and is crossed through; lost blocks go dashed red only where data is lost | Same, no transition |
 | **Copy direction** | Which way files go | A dash travels from source to destination twice on arrival, not in a loop (the job is not running) | Static arrow |
+| **Working connection** | That a service is on and its line carries work now | Dashes flow along the line from the computer to the NAS (both ways where the work goes both ways) at a steady linear pace, for as long as the service is on. Off, the line stands still and faint, with no dash | Dashes stand still on the line |
 
-The only loop allowed is the spinner, beside words, while work is really happening. Nothing
-pulses, breathes or blinks, and no section or region fades or rises in on load or on scroll. The one
+**State or event (owner, 2026-12-07).** Before choosing a motion, ask what it stands for:
+
+- **A state that holds now** loops for as long as the state holds and stops the moment it ends: a
+  service that is on (its line flows), work that is running (the spinner beside its words). The
+  motion is the state, so it is steady, linear and calm, never a pulse, a blink or a glow.
+- **An event** plays once and comes to rest: something arrived or was rendered, the pointer came
+  over a thing, a press, a save, a result, a jump to a place. Hover and press answer each time they
+  happen, once.
+- A thing whose state is not known, or that is off, does not move.
+
+Nothing pulses, breathes or blinks, and no section or region fades or rises in on load or on scroll. The one
 entrance the owner approved is the NAS assembling on the first visit and on "Show me around"; it
 plays once (journal, 2026-11-25).
 
@@ -552,8 +562,17 @@ depends on what, which way a copy goes, what a delete takes away, what to do nex
 - Status colour on a drawing follows section 3.3: the shape or word carries the state too (a
   caddy edged in its state with its icon and word under it; a crossed disk; dashed lost blocks). No
   LED dots.
-- Motion follows section 7: a state change animates once. Parts enter in order only in the NAS
-  assembling on the first visit and on "Show me around".
+- Motion follows section 7: an event animates once; a state that holds now (a service that is on)
+  moves for as long as it holds. Parts enter in order only in the NAS assembling on the first visit
+  and on "Show me around".
+- **Pictures stand on the page** (owner, 2026-12-07). A picture, a diagram, a map or a chart sits
+  straight on the page ground, with no card, border, fill or padding round it, and takes the
+  column's width. Its parts carry their own outlines, so it keeps its edges in both themes, and
+  space above and below separates it from what is near it. A frame is kept only where it means
+  something: a group of controls saved together, a notice that must be seen, a dialog, the save bar,
+  terminal output.
+- **The thing is the hero.** In a drawing of an object, the object the reader cares about is the
+  largest part (the disks in the NAS, not its case); the case is drawn from its edges only.
 - **Words are HTML beside the drawing**, so they reflow at 390px, zoom with the page and translate.
   Text inside an SVG is limited to labels on fixed-size drawings (block letters, "Copy job") at 12px
   or more. A drawing is either decorative (`aria-hidden`, with the same facts as text beside it) or

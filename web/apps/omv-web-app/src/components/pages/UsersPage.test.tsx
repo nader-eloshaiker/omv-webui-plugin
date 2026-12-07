@@ -66,9 +66,12 @@ describe("the Users list (redesign-users 2)", () => {
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
+    // What a person is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByRole("button", { name: "What is a person?" }),
-    ).toBeVisible();
+      screen.getByText(
+        /^Someone who opens shared folders from their computer\./,
+      ),
+    ).toBeInTheDocument();
     // The card and the intro paragraph are gone.
     expect(
       screen.queryByRole("heading", { name: "Who can control this NAS" }),
@@ -217,7 +220,9 @@ describe("the Users list (redesign-users 2)", () => {
       screen.queryByRole("table", { name: "People" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "What is a person?" }),
+      screen.queryByText(
+        /^Someone who opens shared folders from their computer\./,
+      ),
     ).not.toBeInTheDocument();
   });
 

@@ -208,11 +208,11 @@ function NasAnswer({
       )}
       {hasAside ? (
         // The words, then the drawing at the row's far end from 48rem; under that, under the words.
-        <div className="grid min-w-0 gap-y-3.5 @3xl/nas-answer:grid-cols-[minmax(0,max-content)_minmax(0,1fr)] @3xl/nas-answer:gap-x-8">
+        <div className="grid min-w-0 gap-y-3.5 @3xl/nas-answer:grid-cols-[minmax(0,1fr)_auto] @3xl/nas-answer:gap-x-8">
           {words}
           <div
             data-slot="nas-answer-aside"
-            className="min-w-0 justify-self-start @3xl/nas-answer:self-center @3xl/nas-answer:justify-self-end"
+            className="w-full min-w-0 justify-self-start @3xl/nas-answer:w-auto @3xl/nas-answer:self-center @3xl/nas-answer:justify-self-end"
           >
             {aside}
           </div>

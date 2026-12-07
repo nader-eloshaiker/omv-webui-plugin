@@ -26,9 +26,10 @@ export function SystemLogsPage() {
   }
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("logs.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("logs.intro")}</p>
-      </PageHeader>
+      <PageHeader
+        title={<PageTitle>{t("logs.title")}</PageTitle>}
+        about={t("logs.intro")}
+      />
       <PageSection>
         <LogViewer />
       </PageSection>

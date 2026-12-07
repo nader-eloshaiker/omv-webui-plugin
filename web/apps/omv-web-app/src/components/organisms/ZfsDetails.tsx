@@ -23,6 +23,7 @@ export function ZfsDetails({
   facts,
   label,
   intro,
+  introVisible = false,
   text,
   failed,
   error,
@@ -38,6 +39,8 @@ export function ZfsDetails({
   /** The log's accessible name: "ZFS's report on pool tank". */
   label: string;
   intro: string;
+  /** Keep the intro in view under the heading: it warns that reading wakes disks. */
+  introVisible?: boolean;
   text: string | null;
   failed: boolean;
   error: unknown;
@@ -56,6 +59,7 @@ export function ZfsDetails({
       id={id}
       heading={t("zfsPool.details.title")}
       lead={intro}
+      leadVisible={introVisible}
     >
       {facts}
       {note !== undefined && !open ? (

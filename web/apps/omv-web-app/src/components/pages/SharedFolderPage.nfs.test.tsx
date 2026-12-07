@@ -93,8 +93,12 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       level: 2,
       name: /^Linux and media players/u,
     });
+    // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied"),
+      () =>
+        expect(heading.parentElement?.parentElement).toHaveTextContent(
+          "Not applied",
+        ),
       LONG,
     );
   }, 30_000);

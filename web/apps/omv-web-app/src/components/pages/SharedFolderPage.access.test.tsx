@@ -71,8 +71,12 @@ describe("saving access (3.3, 3.7)", () => {
         ).not.toBeInTheDocument(),
       LONG,
     );
+    // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
-      () => expect(whoHeading().parentElement).toHaveTextContent("Not applied"),
+      () =>
+        expect(whoHeading().parentElement?.parentElement).toHaveTextContent(
+          "Not applied",
+        ),
       LONG,
     );
     expect(choose("robin", "Read only")).toBeChecked();

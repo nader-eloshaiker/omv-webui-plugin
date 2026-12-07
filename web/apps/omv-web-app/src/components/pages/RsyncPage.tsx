@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../../session/sessionContext.ts";
 import { PageTitle } from "../atoms/PageTitle.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export type RsyncTab = "jobs" | "server";
@@ -50,6 +51,10 @@ export function RsyncPage({
           >
             {t("rsync.title")}
           </PageTitle>
+        }
+        aside={<ServicePicture service="rsync" />}
+        about={
+          tab === "jobs" ? t("services.term.job") : t("services.term.rsyncd")
         }
       >
         <PageTabs aria-label={t("rsync.tabs")}>

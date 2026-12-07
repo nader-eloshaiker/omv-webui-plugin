@@ -23,6 +23,7 @@ import {
   CopyButton,
   EmptyState,
   ExternalLink,
+  Icon,
   Identifier,
   InlineAlert,
   Menu,
@@ -169,7 +170,6 @@ export function RsyncServerTab() {
   return (
     <>
       <PageSection>
-        <p className="max-w-prose">{t("services.term.rsyncd")}</p>
         <InlineAlert tone="neutral" icon="warning" role="note">
           {t("rsyncd.noEncryption")}
         </InlineAlert>
@@ -462,7 +462,10 @@ function Modules({
   }
 
   return (
-    <PageSection heading={t("rsyncd.modules.title")}>
+    <PageSection
+      heading={t("rsyncd.modules.title")}
+      icon={<Icon name="shared-folder" size={20} />}
+    >
       <PairStack>
         {rows === undefined ? null : (
           <TableToolbar>

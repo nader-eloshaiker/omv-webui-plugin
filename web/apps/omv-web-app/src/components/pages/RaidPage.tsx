@@ -159,7 +159,7 @@ function Raid() {
 
   return (
     <Page>
-      <PageHeader title={title}>
+      <PageHeader title={title} about={t("raid.intro")}>
         <div className="flex flex-col gap-pair">
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-pair">
             <Summary
@@ -175,7 +175,6 @@ function Raid() {
               refreshing={refreshing}
             />
           </div>
-          <p className="max-w-prose text-muted-foreground">{t("raid.intro")}</p>
           <p role="status" className="sr-only">
             {announcement}
           </p>

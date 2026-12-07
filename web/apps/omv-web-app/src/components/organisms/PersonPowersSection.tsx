@@ -14,6 +14,7 @@ import {
   PageSection,
   Skeleton,
 } from "@omv-webui/react-ui-components";
+import { ShieldCheck } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
@@ -65,6 +66,7 @@ export function PersonPowersSection({
     <PageSection
       id={id}
       heading={t("personPage.powers.title", { name: isolateName(name) })}
+      icon={<ShieldCheck />}
       lead={t("personPage.powers.intro")}
     >
       {groups === undefined ? (

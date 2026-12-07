@@ -15,6 +15,7 @@
 // part's place in the assembly, a bracket's span) is set through React's `style`, which writes the
 // CSSOM and never markup (UI-1).
 import { cva } from "class-variance-authority";
+import { Power } from "lucide-react";
 import type * as React from "react";
 import { cn } from "../../utils";
 import { DrivePicture } from "../drive-picture/drive-picture";
@@ -56,34 +57,79 @@ const rootVariants = cva(
     variants: {
       size: {
         // The large drawing is its own container: under 32rem it tightens (the narrow drawing).
+        // A bay is narrower than it is tall, as a drive tray is, so the chassis has a NAS's
+        // proportions however wide the page.
         large:
-          "@container/nasfront gap-3 [--nf-hdd:62px] [--nf-slot-h:148px] compact:[--nf-hdd:46px] compact:[--nf-slot-h:112px]",
-        small: "w-62 gap-1.5 [--nf-hdd:20px] [--nf-slot-h:72px]",
+          "@container/nasfront max-w-[calc(var(--n)*(var(--nf-bay-w)+0.5rem)+1.5rem)] gap-3 [--nf-bay-w:7.5rem] compact:[--nf-bay-w:6.25rem]",
+        small: "w-80 max-w-full gap-1.5",
       },
     },
   },
 );
 
+// The chassis reads as a NAS (owner, 2026-12-07: "not just a rectangular box") from its edges only:
+// a thick rounded front, a slim strip across its top (the host name, a vent grille, the power light
+// and button), a darker bezel along its foot and two feet. The disks are the picture (owner, the same
+// day: "the disks need to be the hero"), so the chassis keeps its padding thin and its trays close.
 const chassisVariants = cva(
-  "relative border-[1.5px] border-art-line bg-art-chassis-top",
+  cn(
+    "relative border-2 border-art-line bg-art-chassis-top",
+    "before:absolute before:start-[10%] before:top-full before:rounded-b-[0.4rem] before:bg-art-line",
+    "after:absolute after:end-[10%] after:top-full after:rounded-b-[0.4rem] after:bg-art-line",
+  ),
   {
     variants: {
       size: {
         large:
-          "rounded-lg px-[22px] pt-10 pb-[18px] compact:px-[18px] compact:pt-8 compact:pb-3.5 @max-[32rem]/nasfront:px-3 @max-[32rem]/nasfront:pt-9 @max-[32rem]/nasfront:pb-3.5 @max-[32rem]/nasfront:[--nf-hdd:36px] @max-[32rem]/nasfront:[--nf-slot-h:112px]",
-        small: "rounded-md px-2.5 pt-[26px] pb-2.5",
+          "mb-2 rounded-[1.25rem] px-3.5 pt-10 pb-5 shadow-[inset_0_-8px_0_var(--theme-art-chassis-bottom),inset_0_2px_0_var(--theme-art-surface)] before:h-2 before:w-12 after:h-2 after:w-12 @max-[32rem]/nasfront:px-2.5 @max-[32rem]/nasfront:pt-9 @max-[32rem]/nasfront:pb-4",
+        small:
+          "mb-1 rounded-[0.875rem] px-2 pt-[30px] pb-3 shadow-[inset_0_-5px_0_var(--theme-art-chassis-bottom)] before:h-1 before:w-6 after:h-1 after:w-6",
+      },
+    },
+  },
+);
+
+const faceplateVariants = cva(
+  "pointer-events-none absolute inset-x-0 top-0 flex items-center",
+  {
+    variants: {
+      size: {
+        large:
+          "h-10 gap-4 px-4 @max-[32rem]/nasfront:h-9 @max-[32rem]/nasfront:gap-2.5 @max-[32rem]/nasfront:px-3",
+        small: "h-[26px] gap-2 px-2.5",
       },
     },
   },
 );
 
 const hostVariants = cva(
-  "absolute font-mono font-semibold text-muted-foreground",
+  "shrink-0 font-mono font-semibold tracking-wide text-muted-foreground",
   {
     variants: {
       size: {
-        large: "start-[22px] top-3 text-caption",
-        small: "start-3 top-1.5 text-xs",
+        large: "text-caption",
+        small: "text-xs",
+      },
+    },
+  },
+);
+
+const ventVariants = cva("block rounded-full bg-art-line opacity-45", {
+  variants: {
+    size: {
+      large: "h-1 w-5 @max-[32rem]/nasfront:w-3",
+      small: "h-0.5 w-2.5",
+    },
+  },
+});
+
+const powerVariants = cva(
+  "grid shrink-0 place-items-center rounded-full border-art-line bg-art-surface text-art-line",
+  {
+    variants: {
+      size: {
+        large: "size-6 border-[1.5px] [&_svg]:size-3",
+        small: "size-3.5 border [&_svg]:size-2",
       },
     },
   },
@@ -95,33 +141,41 @@ const columns = "grid grid-cols-[repeat(var(--n),minmax(0,1fr))]";
 const baysVariants = cva(cn("m-0 list-none p-0", columns), {
   variants: {
     size: {
-      large: "gap-3 @max-[32rem]/nasfront:gap-1.5",
-      small: "gap-1.5",
+      large: "gap-2 @max-[32rem]/nasfront:gap-1.5",
+      small: "gap-1",
     },
   },
 });
 
-// A bay is the opening in the chassis; the caddy in it carries the disk and a handle at its foot.
+// A bay is a dark opening in the chassis, a guide rail down each inner side (owner, 2026-12-07: the
+// disks "don't look like they are in drive bays"). In it sits the caddy, a sled: its rails up both
+// sides of the disk and its front plate with the handle across its foot, open at the back where the
+// disk shows. Large, the bay keeps a tray's proportion and the disk fills the sled, so the disk grows
+// with the page; small, it is a fixed height beside an answer.
 const slotVariants = cva(
-  "relative grid h-(--nf-slot-h) w-full rounded-md border border-border bg-page",
+  cn(
+    "relative grid w-full overflow-hidden rounded-md bg-art-chassis-bottom shadow-[inset_0_2px_3px_color-mix(in_srgb,var(--theme-art-line)_35%,transparent)]",
+    "before:absolute before:inset-y-[12%] before:start-px before:w-0.5 before:rounded-full before:bg-art-faint",
+    "after:absolute after:inset-y-[12%] after:end-px after:w-0.5 after:rounded-full after:bg-art-faint",
+  ),
   {
     variants: {
       size: {
-        large: "overflow-hidden p-[5px] @max-[32rem]/nasfront:p-[3px]",
-        small: "overflow-visible p-0.5",
+        large:
+          "aspect-[2/3] px-1.5 pt-1.5 @max-[32rem]/nasfront:px-1 @max-[32rem]/nasfront:pt-1",
+        small: "aspect-[2/3] px-0.5 pt-0.5",
       },
     },
   },
 );
 
 const caddyVariants = cva(
-  "relative flex min-w-0 flex-col items-center justify-between rounded-(--nf-caddy-radius) border-[1.5px] bg-art-surface",
+  "relative z-1 flex min-w-0 flex-col items-center justify-between rounded-t-[3px] rounded-b-(--nf-caddy-radius) border-[1.5px] border-t-0",
   {
     variants: {
       size: {
-        large:
-          "px-1.5 pt-3.5 pb-2.5 compact:pt-2.5 compact:pb-2 @max-[32rem]/nasfront:px-[3px] @max-[32rem]/nasfront:pt-2.5 @max-[32rem]/nasfront:pb-2",
-        small: "px-0.5 pt-[7px] pb-[5px]",
+        large: "pt-1 @max-[32rem]/nasfront:pt-0.5",
+        small: "pt-0.5",
       },
       // Whether the disk's health was read: the drawing's own line, or dashed in the Unknown stroke
       // before the check. `landing`: the result arrived on the page. The caddy's own line is already
@@ -132,7 +186,7 @@ const caddyVariants = cva(
         solid: "border-art-line",
         unknown: "border-dashed border-unknown-stroke",
         landing:
-          "border-art-line after:pointer-events-none after:absolute after:-inset-[1.5px] after:rounded-[inherit] after:border-[1.5px] after:border-dashed after:border-unknown-stroke",
+          "border-art-line after:pointer-events-none after:absolute after:-inset-[1.5px] after:top-0 after:rounded-[inherit] after:border-[1.5px] after:border-t-0 after:border-dashed after:border-unknown-stroke",
       },
     },
   },
@@ -141,11 +195,24 @@ const caddyVariants = cva(
 const bayPictureVariants = cva("my-auto h-auto", {
   variants: {
     size: {
-      large: "w-[min(var(--nf-hdd),80%)] compact:w-[min(var(--nf-hdd),70%)]",
-      small: "w-[70%]",
+      large: "min-h-0 w-[88%]",
+      small: "min-h-0 w-[90%]",
     },
   },
 });
+
+// The sled's front plate, across the bay's mouth: the handle and, large, the disk's light.
+const frontVariants = cva(
+  "relative mt-1 flex w-full flex-none items-center justify-center rounded-b-[inherit] border-t-[1.5px] border-art-line bg-art-surface",
+  {
+    variants: {
+      size: {
+        large: "h-[15%] min-h-4 @max-[32rem]/nasfront:mt-0.5",
+        small: "mt-0.5 h-[14%] min-h-2.5",
+      },
+    },
+  },
+);
 
 const handleVariants = cva(
   "block w-[58%] rounded-full border-[1.5px] border-art-line",
@@ -157,20 +224,19 @@ const boardVariants = cva(
   {
     variants: {
       size: {
-        large: "mt-4 gap-3 pt-3.5 @max-[32rem]/nasfront:gap-1.5",
-        small: "mt-2 gap-1.5 pt-1.5",
+        large: "mt-3 gap-2 pt-3 @max-[32rem]/nasfront:gap-1.5",
+        small: "mt-2 gap-1 pt-1.5",
       },
     },
   },
 );
 
-// The stick's mount, drawn as the bays are: an opening a bay wide and tall, in it the stretch of
-// mainboard the stick sits on drawn as a caddy is, the M.2 socket at its foot that takes the stick's
-// contacts and the standoff screw at its head holding the notched end.
-const m2Variants = cva(
-  "grid h-(--nf-slot-h) overflow-hidden rounded-md border border-border bg-page",
-  { variants: { size: { large: "p-[5px]", small: "p-0.5" } } },
-);
+// The stick's mount, straight on the mainboard (owner, 2026-12-07: not "encompassed by a drive
+// bay"): a bay's column wide, the M.2 socket at its foot that takes the stick's contacts and the
+// standoff screw at its head holding the notched end.
+const m2Variants = cva("grid", {
+  variants: { size: { large: "py-1", small: "py-0.5" } },
+});
 
 const screwVariants = cva(
   "relative z-1 block flex-none rounded-full border-art-line bg-art-surface after:absolute after:top-1/2 after:-translate-y-1/2 after:bg-art-line",
@@ -191,19 +257,20 @@ const socketVariants = cva(
     variants: {
       size: {
         // As wide as the stick's picture and a little more, so its contacts sit inside it.
-        large:
-          "-mt-[5px] h-[9px] w-[calc(var(--nf-hdd)*20/52_+_8px)] border-[1.5px]",
-        small: "-mt-[3px] h-1.5 w-[calc(var(--nf-hdd)*16/40_+_5px)] border",
+        large: "-mt-[5px] h-[9px] w-[calc(88%*20/52_+_8px)] border-[1.5px]",
+        small: "-mt-[3px] h-1.5 w-[calc(90%*20/52_+_5px)] border",
       },
     },
   },
 );
 
+// The stick is a quarter of a hard disk's width (20 by 72 to 52 by 72), so large it takes that part
+// of the tray the disks fill.
 const stickPictureVariants = cva("my-auto h-auto", {
   variants: {
     size: {
-      large: "w-[calc(var(--nf-hdd)*20/52)]",
-      small: "w-[calc(var(--nf-hdd)*16/40)]",
+      large: "w-full",
+      small: "w-full",
     },
   },
 });
@@ -213,8 +280,8 @@ const wordsVariants = cva(cn("m-0 list-none p-0", columns), {
     size: {
       // Inset by the chassis's padding and edge, so each column sits under its bay.
       large:
-        "gap-x-3 px-[23.5px] compact:px-[19.5px] @max-[32rem]/nasfront:gap-x-1.5 @max-[32rem]/nasfront:px-[13.5px]",
-      small: "gap-1.5 px-[11.5px]",
+        "gap-x-2 px-4 @max-[32rem]/nasfront:gap-x-1.5 @max-[32rem]/nasfront:px-3",
+      small: "gap-1 px-2.5",
     },
   },
 });
@@ -227,6 +294,8 @@ const deviceVariants = cva("font-mono text-foreground", {
     },
   },
 });
+
+const VENTS = ["a", "b", "c", "d", "e", "f"] as const;
 
 const factClass = "text-caption leading-[1.3] text-muted-foreground";
 
@@ -255,7 +324,15 @@ function Bay({
             size={PICTURE[size]}
             className={bayPictureVariants({ size })}
           />
-          <span data-part="handle" className={handleVariants({ size })} />
+          <span data-part="front" className={frontVariants({ size })}>
+            <span data-part="handle" className={handleVariants({ size })} />
+            {size === "large" ? (
+              <span
+                data-part="bay-light"
+                className="absolute end-1.5 top-1/2 block size-1 -translate-y-1/2 rounded-full bg-art-line"
+              />
+            ) : null}
+          </span>
         </span>
       </span>
     </li>
@@ -269,11 +346,14 @@ function Stick({ stick, size }: { stick: NasFrontStick; size: NasFrontSize }) {
       className="col-span-full grid min-w-0 grid-cols-subgrid items-center"
     >
       <span data-part="m2" aria-hidden="true" className={m2Variants({ size })}>
-        <span className="flex min-w-0 flex-col items-center justify-center rounded-(--nf-caddy-radius) border-[1.5px] border-art-line bg-art-surface">
+        <span className="flex min-w-0 flex-col items-center justify-center">
           <span data-part="screw" className={screwVariants({ size })} />
           <span
             data-part="stick-picture"
-            className="flex min-w-0 flex-col items-center justify-between"
+            className={cn(
+              "flex min-h-0 min-w-0 flex-col items-center justify-between",
+              size === "large" ? "w-[calc(88%*20/52)]" : "w-[calc(90%*20/52)]",
+            )}
           >
             <DrivePicture
               kind="nvme"
@@ -437,11 +517,31 @@ function NasFront({
     >
       <div data-part="chassis" className={chassisVariants({ size })}>
         <span
-          data-part="host"
+          data-part="faceplate"
           aria-hidden="true"
-          className={hostVariants({ size })}
+          className={faceplateVariants({ size })}
         >
-          {host}
+          <span data-part="host" className={hostVariants({ size })}>
+            {host}
+          </span>
+          <span
+            data-part="vents"
+            className="flex min-w-0 flex-1 justify-center gap-1 overflow-hidden"
+          >
+            {VENTS.map((v) => (
+              <span key={v} className={ventVariants({ size })} />
+            ))}
+          </span>
+          <span
+            data-part="power-light"
+            className={cn(
+              "block shrink-0 rounded-full bg-brand",
+              small ? "size-1" : "size-1.5",
+            )}
+          />
+          <span data-part="power" className={powerVariants({ size })}>
+            <Power strokeWidth={2.5} />
+          </span>
         </span>
         <ol
           data-part="bays"

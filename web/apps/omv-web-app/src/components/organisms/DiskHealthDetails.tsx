@@ -43,6 +43,7 @@ import {
   TableRow,
   TaskLog,
 } from "@omv-webui/react-ui-components";
+import { ClipboardList } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { SLOT, splitSlots } from "../../disks/disksList.ts";
@@ -629,6 +630,7 @@ export function DiskHealthDetails({ disk }: { disk: DiskDevice }) {
     <PageSection
       id="disk-health-details"
       heading={t("disk.details.title")}
+      icon={<ClipboardList />}
       className="min-w-0"
     >
       {read ? null : (

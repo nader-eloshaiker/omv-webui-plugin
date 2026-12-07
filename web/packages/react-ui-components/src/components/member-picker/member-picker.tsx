@@ -199,12 +199,17 @@ function PickerRow({
           ) : null}
         </div>
         {row.description ? (
-          <FieldHint dir="auto" className="ps-6 [overflow-wrap:anywhere]">
+          <FieldHint
+            visible
+            dir="auto"
+            className="ps-6 [overflow-wrap:anywhere]"
+          >
             {row.description}
           </FieldHint>
         ) : null}
         {ownReason ? (
           <FieldHint
+            visible
             data-slot="member-picker-reason"
             className="ps-6 [overflow-wrap:anywhere] text-foreground"
           >

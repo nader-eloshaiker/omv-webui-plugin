@@ -20,6 +20,7 @@ import {
   PageSection,
   StatusPill,
 } from "@omv-webui/react-ui-components";
+import { Maximize2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import {
@@ -177,7 +178,11 @@ export function GrowSection({
   }
 
   return (
-    <PageSection heading={t("fsGrow.title")} lead={t("fsGrow.intro")}>
+    <PageSection
+      heading={t("fsGrow.title")}
+      icon={<Maximize2 />}
+      lead={t("fsGrow.intro")}
+    >
       {phase?.kind === "running" ? (
         <p role="status" className="flex flex-wrap items-center gap-2">
           <StatusPill status="running">{t("tasks.running")}</StatusPill>

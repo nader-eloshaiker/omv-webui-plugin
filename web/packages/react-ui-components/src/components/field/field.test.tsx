@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
   Field,
@@ -34,6 +35,52 @@ describe("Field", () => {
     expect(error).not.toBeNull();
     expect(describedBy).toContain(error?.id);
     expect(input).toHaveAttribute("aria-invalid", "true");
+  });
+});
+
+describe("a tucked hint", () => {
+  it("sits behind the label's (i), named after the label, and stays linked to the control", async () => {
+    const user = userEvent.setup();
+    render(
+      <Field>
+        <FieldLabel>Port</FieldLabel>
+        <FieldControl defaultValue="22" />
+        <FieldHint>SSH programs connect to this port.</FieldHint>
+      </Field>,
+    );
+    const hint = screen.getByText("SSH programs connect to this port.");
+    expect(hint).toHaveClass("sr-only");
+    expect(
+      screen
+        .getByRole("textbox", { name: "Port" })
+        .getAttribute("aria-describedby"),
+    ).toContain(hint.id);
+    const button = screen.getByRole("button", { name: "More about Port" });
+    await user.click(button);
+    expect(
+      await screen.findAllByText("SSH programs connect to this port."),
+    ).toHaveLength(2);
+  });
+
+  it("stays in view when marked visible, and with no label to sit beside", () => {
+    render(
+      <>
+        <Field>
+          <FieldLabel>Port</FieldLabel>
+          <FieldControl defaultValue="22" />
+          <FieldHint visible>Changes with the value.</FieldHint>
+        </Field>
+        <Field>
+          <FieldControl aria-label="Name" defaultValue="" />
+          <FieldHint>No label here.</FieldHint>
+        </Field>
+      </>,
+    );
+    expect(screen.getByText("Changes with the value.")).not.toHaveClass(
+      "sr-only",
+    );
+    expect(screen.getByText("No label here.")).not.toHaveClass("sr-only");
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 

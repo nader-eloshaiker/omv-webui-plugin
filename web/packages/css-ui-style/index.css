@@ -20,6 +20,7 @@
 @import "./src/shell.css";
 /* The icon set's two tones and the motions of action icons (rethink 5.2 and 7.7). */
 @import "./src/icons.css";
+@import "./src/areas.css";
 /* The NAS map's assembly, a problem arriving and a ghost becoming real (rethink 6.8, 7.2, 7.6). */
 @import "./src/nas-map.css";
 /* The drawing of the NAS's front: its first-visit assembly and a check's result arriving. */

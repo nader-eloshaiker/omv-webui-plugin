@@ -70,6 +70,8 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
+import { serviceLive } from "../molecules/serviceLive.ts";
 import { SmbWorkgroupCard } from "../organisms/SmbWorkgroupCard.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -208,10 +210,9 @@ function Smb() {
       <PageHeader
         title={<PageTitle>{t("smb.title")}</PageTitle>}
         subtitle={t("smb.subtitle")}
+        aside={<ServicePicture service="smb" live={serviceLive(state.kind)} />}
+        about={`${t("shares.term.smb")} ${t("smb.intro")}`}
       >
-        <p className="max-w-prose">
-          {t("shares.term.smb")} {t("smb.intro")}
-        </p>
         {header}
       </PageHeader>
       {content}

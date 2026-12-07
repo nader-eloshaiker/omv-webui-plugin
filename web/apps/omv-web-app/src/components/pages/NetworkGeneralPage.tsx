@@ -168,8 +168,10 @@ function General() {
 
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("netGeneral.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("network.term.hostname")}</p>
+      <PageHeader
+        title={<PageTitle>{t("netGeneral.title")}</PageTitle>}
+        about={t("network.term.hostname")}
+      >
         {change === null && openedByName(connection) !== null ? (
           <NetworkConnectionLine connection={connection} />
         ) : null}
