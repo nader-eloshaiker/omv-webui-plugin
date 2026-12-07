@@ -180,6 +180,24 @@ describe("NasMap", () => {
     await waitFor(() => expect(rows()[0]).not.toHaveAttribute("data-trace"));
   });
 
+  it("lights a row from anywhere on it, not only from its things, with the ways in its folders use", async () => {
+    renderMap(baseNas());
+    // The row itself, between its things.
+    fireEvent.pointerEnter(rows()[0]!);
+    expect(rows()[0]).toHaveAttribute("data-trace", "lit");
+    expect(rows()[1]).toHaveAttribute("data-trace", "dim");
+    expect(
+      screen.getByRole("button", { name: /^Linux and Unix, NFS/ }),
+    ).toHaveAttribute("data-trace", "lit");
+    // Onto the next row: no plain moment between them.
+    fireEvent.pointerLeave(rows()[0]!);
+    fireEvent.pointerEnter(rows()[1]!);
+    expect(rows()[1]).toHaveAttribute("data-trace", "lit");
+    expect(rows()[0]).toHaveAttribute("data-trace", "dim");
+    fireEvent.pointerLeave(rows()[1]!);
+    await waitFor(() => expect(rows()[1]).not.toHaveAttribute("data-trace"));
+  });
+
   it("lights every folder a way in reaches when it is focused", () => {
     renderMap(baseNas());
     act(() => {

@@ -27,6 +27,7 @@ import {
   stripCounts,
   stripKey,
   traceOf,
+  traceRow,
   traceState,
   wayKey,
   waysRunning,
@@ -97,6 +98,8 @@ interface MapContextValue {
   trace: NasTrace | null;
   current: string | null;
   onTrace: (key: string | null) => void;
+  /** The pointer is on a row, anywhere on it (null: it left). */
+  onRow: (rowId: string | null) => void;
   register: (key: string, el: HTMLElement | null) => void;
   onOpen: (item: NasMapItem) => void;
   items: NasMapView["items"];
@@ -168,6 +171,22 @@ function rowTrace(trace: NasTrace | null, rowId: string) {
     return undefined;
   }
   return trace.rows.has(rowId) ? "lit" : "dim";
+}
+
+/**
+ * The whole row answers the pointer, not only the things on it: anywhere on a row lights that row
+ * (owner, 2026-12-07: the gaps between the things on a row were dead).
+ */
+function useRowHover(rowId: string) {
+  const { onRow } = useMap();
+  return {
+    onPointerEnter: () => {
+      onRow(rowId);
+    },
+    onPointerLeave: () => {
+      onRow(null);
+    },
+  };
 }
 
 // A plain button on the ground: no box, the focus ring of the system, underline on hover.
@@ -824,6 +843,7 @@ function StorageRowView({
   reads: NasMapView["reads"];
 }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const folders = [...row.folders.shown, ...row.folders.hidden];
   const label = words.rowLabel({
     name: row.storage.name,
@@ -847,6 +867,7 @@ function StorageRowView({
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="storage"
       data-tone={row.tone ?? undefined}
       data-trace={rowTrace(trace, row.id)}
@@ -885,10 +906,12 @@ function RaidRowView({
   reads,
 }: RowCommon & { row: NasRaidRow; reads: NasMapView["reads"] }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const devices = row.disks.map((d) => d.device);
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="raid"
       data-tone={row.tone ?? undefined}
       data-trace={rowTrace(trace, row.id)}
@@ -964,10 +987,12 @@ function UnusedRowView({
   reads: NasMapView["reads"];
 }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const devices = row.disks.map((d) => d.device);
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="unused"
       data-trace={rowTrace(trace, row.id)}
       data-fresh={fresh || undefined}
@@ -1006,6 +1031,7 @@ function UnusedRowView({
 
 function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const item = useItem(MORE_ROWS_KEY, row.id);
   const names = row.hidden.map((r) => r.storage.name);
   const disks = row.hidden.reduce((n, r) => n + r.disks.length, 0);
@@ -1018,6 +1044,7 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="more"
       data-trace={rowTrace(trace, row.id)}
       aria-label={link}
@@ -1628,6 +1655,7 @@ function NasMap({
   const loading = readOf(view.reads, "storage") === "loading";
   const storageFailed = readOf(view.reads, "storage") === "failed";
   const [hot, setHot] = React.useState<string | null>(null);
+  const [hotRow, setHotRow] = React.useState<string | null>(null);
   const [active, setActive] = React.useState<string | null>(null);
   const elementsRef = React.useRef(new Map<string, HTMLElement>());
 
@@ -1666,10 +1694,13 @@ function NasMap({
   const flat = grid.flat(2);
   const current =
     active !== null && flat.includes(active) ? active : (flat[0] ?? null);
-  const trace = React.useMemo(
-    () => (hot === null ? null : traceOf(view, hot)),
-    [hot, view],
-  );
+  // A thing under the pointer traces its own reach; else the row under it lights, with its ways in.
+  const trace = React.useMemo((): NasTrace | null => {
+    if (hot !== null) {
+      return traceOf(view, hot);
+    }
+    return hotRow === null ? null : traceRow(view, hotRow);
+  }, [hot, hotRow, view]);
   const arrivalRow =
     arrival === null
       ? undefined
@@ -1691,13 +1722,41 @@ function NasMap({
   // keeps it: the pointer crosses the gaps between rows and cells without the map blinking from lit
   // to plain and back (owner, 2026-12-07).
   const letGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdOn = () => {
     if (letGoRef.current !== null) {
       clearTimeout(letGoRef.current);
       letGoRef.current = null;
     }
   };
-  React.useEffect(() => holdOn, []);
+  const holdRow = () => {
+    if (rowGoRef.current !== null) {
+      clearTimeout(rowGoRef.current);
+      rowGoRef.current = null;
+    }
+  };
+  React.useEffect(
+    () => () => {
+      holdOn();
+      holdRow();
+    },
+    [],
+  );
+  const onRow = React.useCallback(
+    (rowId: string | null) => {
+      holdRow();
+      if (rowId === null) {
+        rowGoRef.current = setTimeout(() => {
+          rowGoRef.current = null;
+          setHotRow(null);
+        }, TRACE_LET_GO_MS);
+        return;
+      }
+      setHotRow(rowId);
+      onTraced?.();
+    },
+    [onTraced],
+  );
   const onTrace = React.useCallback(
     (key: string | null) => {
       holdOn();
@@ -1733,6 +1792,7 @@ function NasMap({
     trace,
     current,
     onTrace,
+    onRow,
     register,
     onOpen,
     items: view.items,
