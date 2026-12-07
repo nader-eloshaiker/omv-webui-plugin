@@ -1,5 +1,5 @@
 /* Areas (owner, 2026-12-07): each area of the menu has its own hue (design/tokens.css, "Areas").
- * An element with `data-area="<name>"` sets `--area`, `--area-fill` and `--area-wash` for everything
+ * An element with `data-area="<name>"` sets `--area` and `--area-fill` for everything
  * inside it, so a page, a menu group or a section draws its icons in its area's colour with
  * `text-area` and never names the area itself. Outside any area the brand stands in.
  *
@@ -11,7 +11,8 @@
  * arc such as a person's shoulders) would fill as the chord across its ends, so it stays a line.
  * The fill is translucent, so it reads on every ground the icon stands on (the page, a card, the
  * current menu row); where two closed shapes nest (a chip's die, a card's face) the inner one reads a
- * step deeper. The wash stays for the tiles of a page's picture (FlowPicture).
+ * step deeper. The things in a page's picture (`FlowPicture`) lost their tiles too and fill the same
+ * way.
  *
  * A row's icon (`RowIcon`, `data-slot="row-icon"`) lost its grey tile the same way (owner,
  * 2026-12-07): its outline keeps the row's ink and its closed shapes take the enclosing area's fill.
@@ -22,7 +23,6 @@
 @theme inline {
   --color-area: var(--area);
   --color-area-fill: var(--area-fill);
-  --color-area-wash: var(--area-wash);
 }
 
 @layer base {
@@ -30,32 +30,26 @@
   [data-area="brand"] {
     --area: var(--theme-area-brand);
     --area-fill: var(--theme-area-brand-fill);
-    --area-wash: var(--theme-area-brand-wash);
   }
   [data-area="storage"] {
     --area: var(--theme-area-storage);
     --area-fill: var(--theme-area-storage-fill);
-    --area-wash: var(--theme-area-storage-wash);
   }
   [data-area="network"] {
     --area: var(--theme-area-network);
     --area-fill: var(--theme-area-network-fill);
-    --area-wash: var(--theme-area-network-wash);
   }
   [data-area="users"] {
     --area: var(--theme-area-users);
     --area-fill: var(--theme-area-users-fill);
-    --area-wash: var(--theme-area-users-wash);
   }
   [data-area="services"] {
     --area: var(--theme-area-services);
     --area-fill: var(--theme-area-services-fill);
-    --area-wash: var(--theme-area-services-wash);
   }
   [data-area="system"] {
     --area: var(--theme-area-system);
     --area-fill: var(--theme-area-system-fill);
-    --area-wash: var(--theme-area-system-wash);
   }
 }
 
@@ -65,7 +59,8 @@
       [data-slot="area-tile"],
       [data-slot="section-icon"],
       [data-slot="area-tile-nav"],
-      [data-slot="row-icon"]
+      [data-slot="row-icon"],
+      [data-slot="flow-picture"] [data-part="device"]
     )
     [data-slot="icon"]
     [data-part="plane"] {
@@ -75,7 +70,8 @@
       [data-slot="area-tile"],
       [data-slot="section-icon"],
       [data-slot="area-tile-nav"],
-      [data-slot="row-icon"]
+      [data-slot="row-icon"],
+      [data-slot="flow-picture"] [data-part="device"]
     )
     svg.lucide
     :is(circle, ellipse, rect, polygon, path[d$="z" i]) {

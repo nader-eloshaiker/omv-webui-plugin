@@ -294,6 +294,18 @@ const PAIRS = [
   ["theme-selected-label", on("theme-page", "theme-selected"), "text", "current side-navigation item"],
   ["theme-foreground", on("theme-page", "theme-selected"), "text", "current side-navigation item, ink"],
   ["theme-foreground", "theme-selection", "text", "selected text"],
+  // The System map's row in focus (owner, 2026-12-07): the row's selected tint, a plate of it again
+  // on each thing that opens something, and the target's fill of it once more. Captions there take
+  // the secondary ink, so the tertiary tier is not used on them.
+  ...[
+    ["plate", on("theme-page", "theme-selected", "theme-selected")],
+    ["target", on("theme-page", "theme-selected", "theme-selected", "theme-selected")],
+  ].flatMap(([part, ground]) => [
+    ["theme-selected-label", ground, "text", `the map's ${part}, the thing's name`],
+    ["theme-foreground", ground, "text", `the map's ${part}, its words and chevron`],
+    ["theme-muted-foreground", ground, "text", `the map's ${part}, its captions`],
+    ["theme-link", ground, "text", `the map's ${part}, "N more"`],
+  ]),
   // Brand: the mark and the health ring; and the live trace with its area fill.
   ...onGrounds("theme-brand", "ui", "the mark and the health ring"),
   ["theme-brand", on("theme-page", "theme-selected"), "ui", "the mark on its plate (the top bar)"],
@@ -341,17 +353,17 @@ const PAIRS = [
   ...[1, 2, 3, 4].flatMap((n) => onGrounds(`theme-series-${n}`, "ui", "chart mark", GROUNDS.slice(0, 3))),
   // Areas: each area's ink on the grounds. Its icon stands on the page, a card, the current menu row
   // and a hovered one, with no tile (owner, 2026-12-07); the outline is read against its own fill
-  // too, as the trace is against its area. The wash is a picture's tile (FlowPicture).
+  // too, as the trace is against its area. The things in a page's picture (FlowPicture) stand the
+  // same way: the one the reader acts on takes the ink, the others the secondary ink of a row's icon.
   ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
     ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
     [`theme-area-${a}`, "theme-muted-strong", "ui", `the ${a} menu icon on a hovered row`],
     [`theme-area-${a}`, on("theme-page", "theme-selected"), "ui", `the ${a} menu icon on the current row`],
     ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
-    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-wash`), "ui", `the ${a} icon on a picture's tile`]),
     // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
     ...["theme-page", "theme-surface"].flatMap((g) => [
       ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],
-      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", `a secondary row icon's outline over the ${a} fill`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", `a secondary row icon's (or a picture's other thing's) outline over the ${a} fill`],
     ]),
   ]),
   // Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is read

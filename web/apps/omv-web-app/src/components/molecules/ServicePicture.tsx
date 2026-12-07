@@ -10,9 +10,10 @@ import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 export type PictureService = "ssh" | "smb" | "nfs" | "rsync";
 
 /**
- * `live`: whether the service is on and running. On, the line between the computer and the NAS flows for as long
- * as the page shows it on; off, it stands still. Left out (rsync, whose copies run now and then), a
- * dash travels once as the page opens.
+ * `live`: whether the service is on and running. On, packets travel along the cable between the
+ * computer and the NAS and the port lights flicker for as long as the page shows it on; off, all
+ * stands still. Left out (rsync, whose copies run now and then), one packet travels once as the page
+ * opens. The packets are documents for the file services and prompts for SSH.
  */
 export function ServicePicture({
   service,
@@ -46,6 +47,7 @@ export function ServicePicture({
       steps={[{ id: "from", ...from }, nasStep]}
       joins={[live === false ? t("picture.off") : t(`picture.${service}.join`)]}
       both={service === "rsync" || service === "smb" || service === "nfs"}
+      carries={service === "ssh" ? "commands" : "files"}
       live={live}
     />
   );

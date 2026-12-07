@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import * as React from "react";
+import { expect, fireEvent, within } from "storybook/test";
 import { StoryMeter } from "../../fixtures/nas-dashboard";
 import {
   baseNas,
@@ -85,6 +86,27 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Rows: Story = {};
+
+/**
+ * The row in focus (owner, 2026-12-07): the pointer is on Data drive's row, between its things. The
+ * row comes forward and the others recede; its disk, its storage and each folder show a plate, and
+ * the storage, which the row's own space belongs to, is the one target: the full fill swept in from
+ * its start and the chevron at its end. Move the pointer onto a folder to make it the target.
+ */
+export const RowInFocus: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [list] = canvas.getAllByRole("list", {
+      name: "Your storage, a row each",
+    });
+    const row = within(list as HTMLElement).getAllByRole("listitem")[0];
+    fireEvent.pointerEnter(row as HTMLElement);
+    await expect(row).toHaveAttribute("data-focus", "in");
+    await expect(
+      (row as HTMLElement).querySelector('[data-slot="nas-map-storage"]'),
+    ).toHaveAttribute("data-target", "");
+  },
+};
 
 /** A failing disk: its row first, its icon at the start, its connectors and storage in its tone. */
 export const ADiskFailing: Story = { args: { input: diskCriticalNas() } };
