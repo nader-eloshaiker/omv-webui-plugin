@@ -140,9 +140,7 @@ describe("the Users list (redesign-users 2)", () => {
     expect(shownNames()).toEqual(["robin"]);
     await user.click(within(filters).getByRole("radio", { name: /^All/ }));
     await summary(/cannot open any shared folder/);
-    await user.click(
-      screen.getByRole("button", { name: "Show them" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Show them" }));
     expect(shownNames()).toEqual(["sam"]);
     expect(
       within(filters).getByRole("radio", { name: /^Cannot open anything/ }),
