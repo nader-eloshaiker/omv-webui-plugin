@@ -505,6 +505,26 @@ export function rowKeys(row: NasRow, addable: boolean): string[][] {
   }
 }
 
+/**
+ * What a row's own space opens, the thing that stands as the target while the pointer is on the row
+ * but on none of its things (owner, 2026-12-07): a storage row's storage; an unused row's "Add
+ * storage" when it is offered; any other row's one thing, if it has exactly one. Null: the row's
+ * space opens nothing.
+ */
+export function rowTarget(row: NasRow, addable: boolean): string | null {
+  switch (row.kind) {
+    case "storage":
+      return storageKey(row.storage.id);
+    case "unused":
+      return addable ? ADD_STORAGE_KEY : null;
+    case "raid":
+    case "more": {
+      const keys = rowKeys(row, addable).flat();
+      return keys.length === 1 ? (keys[0] ?? null) : null;
+    }
+  }
+}
+
 /** What the map shows: its rows, and the band of ways in and the network under them. */
 export function nasMapView(
   input: NasMapInput,

@@ -29,7 +29,7 @@ async function loadStylesheet(id, base) {
 }
 
 const AREAS = ["brand", "storage", "network", "users", "services", "system"];
-const SLOTS = String.raw`:is\(\s*\[data-slot="area-tile"\],\s*\[data-slot="section-icon"\],\s*\[data-slot="area-tile-nav"\],\s*\[data-slot="row-icon"\]\s*\)`;
+const SLOTS = String.raw`:is\(\s*\[data-slot="area-tile"\],\s*\[data-slot="section-icon"\],\s*\[data-slot="area-tile-nav"\],\s*\[data-slot="row-icon"\],\s*\[data-slot="flow-picture"\] \[data-part="device"\]\s*\)`;
 
 let css;
 before(async () => {
@@ -45,9 +45,9 @@ before(async () => {
 });
 
 describe("an area's icon", () => {
-  it("takes each area's ink, fill and wash from its tokens", () => {
+  it("takes each area's ink and fill from its tokens", () => {
     for (const area of AREAS) {
-      for (const part of ["", "-fill", "-wash"]) {
+      for (const part of ["", "-fill"]) {
         assert.match(
           css,
           new RegExp(
@@ -57,6 +57,8 @@ describe("an area's icon", () => {
         );
       }
     }
+    // The wash went with the tiles of a page's picture (FlowPicture, 2026-12-07).
+    assert.doesNotMatch(css, /area-wash|area-[a-z]+-wash/);
   });
 
   it("fills a custom icon's plane with the area's fill", () => {

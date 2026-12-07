@@ -26,6 +26,8 @@
 /* The drawing of the NAS's front: its first-visit assembly and a check's result arriving. */
 @import "./src/nas-front.css";
 @import "./src/drive-motion.css";
+/* A page's picture at work: packets along the cable, the port lights (foundation 7.2). */
+@import "./src/flow-picture.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
 /* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
