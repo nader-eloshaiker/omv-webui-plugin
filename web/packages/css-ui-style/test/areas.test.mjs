@@ -29,7 +29,7 @@ async function loadStylesheet(id, base) {
 }
 
 const AREAS = ["brand", "storage", "network", "users", "services", "system"];
-const SLOTS = String.raw`:is\(\s*\[data-slot="area-tile"\],\s*\[data-slot="section-icon"\],\s*\[data-slot="area-tile-nav"\]\s*\)`;
+const SLOTS = String.raw`:is\(\s*\[data-slot="area-tile"\],\s*\[data-slot="section-icon"\],\s*\[data-slot="area-tile-nav"\],\s*\[data-slot="row-icon"\]\s*\)`;
 
 let css;
 before(async () => {

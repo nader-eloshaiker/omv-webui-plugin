@@ -108,9 +108,14 @@ interface TableRowProps extends React.ComponentProps<"tr"> {
 }
 
 /**
- * Hover is the neutral step on body rows; selected is the "selected" tint (3.10). No zebra stripes.
- * Row height follows the density through the cells' "py-cell-y" (foundation 5); a cell's padding is
- * never overridden, so one disk stays apart from the next (spacing rule, style guide 4.7).
+ * Selected is the "selected" tint (3.10). No zebra stripes. Row height follows the density through
+ * the cells' "py-cell-y" (foundation 5); a cell's padding is never overridden, so one disk stays apart
+ * from the next (spacing rule, style guide 4.7).
+ *
+ * A row that opens something holds a "RowLink" in its title cell: the whole row is then the link's
+ * target, fills on hover (the fill sweeps in once) and shows the chevron at its end, with room kept
+ * for it after the last cell. Any other control in the row goes in a "RowControl". A row with no
+ * "RowLink" opens nothing and has no hover at all (owner, 2026-12-07).
  */
 function TableRow({
   selected,
@@ -123,11 +128,14 @@ function TableRow({
       data-slot="table-row"
       // The role is explicit: some browsers drop it when the table stacks as blocks.
       role="row"
+      data-row=""
       data-selected={selected || undefined}
       data-size={size}
       className={cn(
-        // Hover only on body rows: the header row is not a target.
-        "border-t border-border first:border-t-0 transition-colors duration-fast ease-standard [tbody>&]:hover:bg-muted data-selected:bg-selected",
+        "border-t border-border first:border-t-0 transition-colors duration-fast ease-standard data-selected:bg-selected",
+        // A row that opens something keeps room for its chevron after the last cell (src/rows.css).
+        "@min-[40rem]:has-[[data-slot=row-link]]:[&>:last-child]:pe-[calc(var(--density-cell-x)+1.5rem)]",
+        "@max-[40rem]:has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)]",
         "data-[size=touch]:*:h-11",
         // Stacked: the title and its aside on the first line, every other cell a line under them,
         // the row's own padding around the whole block.

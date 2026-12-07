@@ -324,6 +324,20 @@
   --theme-surface: #ffffff;
   --theme-muted: var(--color-slate-50);
   --theme-muted-strong: var(--color-slate-200);
+  /* Popovers (owner, 2026-12-07: the (i) panel and the menus blended into the page): what floats
+     over the page without a scrim (a popover, a menu, a select list, the command palette, a toast, a
+     chart's tooltip) stands one clear step above the page, with a stronger edge than a divider and
+     the floating shadow (`surface-popover`). A highlighted item inside it steps up again. In light
+     the popover is white like a card, so its edge and shadow part it from a card under it. */
+  --theme-popover: #ffffff;
+  --theme-popover-hover: var(--color-slate-100); /* the highlighted item of a menu or a list */
+  --theme-popover-border: var(--color-slate-350); /* the popover's edge and its arrow's */
+  /* A row that opens something, pressed, on the page ground, where its hover is already muted-strong:
+     one step deeper (foundation 7.2, "Row hover"). On a card the hover is row-hover, a clear step
+     off the card (owner, 2026-12-07: a muted hover did not show), and the press row-pressed. Held
+     only while pressed. */
+  --theme-row-hover: var(--color-slate-100);
+  --theme-row-pressed: var(--color-slate-300);
 
   /* Text tiers */
   --theme-foreground: var(--color-slate-925); /* body, titles, figures */
@@ -501,6 +515,14 @@
   --theme-surface: var(--color-slate-925);
   --theme-muted: var(--color-slate-900);
   --theme-muted-strong: var(--color-slate-850);
+  /* Popovers: two steps above a card, so a menu over a card still reads as on top. Captions on a
+     highlighted item step up to muted-foreground (tertiary stays under 4.5:1 on popover-hover). */
+  --theme-popover: var(--color-slate-850);
+  --theme-popover-hover: var(--color-slate-800);
+  --theme-popover-border: var(--color-slate-700);
+  --theme-row-hover: var(--color-slate-800);
+  /* Halfway to slate-750: a row's grey line keeps 4.5:1 while pressed. */
+  --theme-row-pressed: color-mix(in srgb, var(--color-slate-800), var(--color-slate-750));
 
   --theme-foreground: var(--color-slate-200);
   --theme-muted-foreground: var(--color-slate-400);

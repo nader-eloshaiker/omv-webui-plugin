@@ -17,6 +17,8 @@ import {
   InlineAlert,
   JobResult,
   ProgressBar,
+  RowControl,
+  RowLink,
   ServerMessage,
   StatusLabel,
   Table,
@@ -509,14 +511,17 @@ export function ArrayDisks({
                     />
                     {disk !== undefined &&
                     disk.canonicaldevicefile === m.device ? (
-                      <Link
-                        to="/storage/disks/$disk"
-                        params={{ disk: disk.devicename }}
+                      <RowLink
+                        render={
+                          <Link
+                            to="/storage/disks/$disk"
+                            params={{ disk: disk.devicename }}
+                          />
+                        }
                         aria-label={t("disks.openDisk", { device: m.device })}
-                        className={routerLinkClass}
                       >
                         <Identifier>{shortDevice(m.device)}</Identifier>
-                      </Link>
+                      </RowLink>
                     ) : (
                       <Identifier>{shortDevice(m.device)}</Identifier>
                     )}
@@ -592,17 +597,19 @@ export function ArrayDisks({
                 {/* Stacked, "Take out…" is a line of its own; with no button the line is left out. */}
                 <TableCell className="@max-[40rem]:empty:hidden">
                   {decision?.allowed === true ? (
-                    <Button
-                      variant="neutral"
-                      size="sm"
-                      aria-label={t("array.disks.takeOutName", {
-                        device: m.device,
-                        array: row.devicefile,
-                      })}
-                      onClick={(event) => open(m, event.currentTarget)}
-                    >
-                      {t("array.disks.takeOut")}
-                    </Button>
+                    <RowControl className="inline-flex">
+                      <Button
+                        variant="neutral"
+                        size="sm"
+                        aria-label={t("array.disks.takeOutName", {
+                          device: m.device,
+                          array: row.devicefile,
+                        })}
+                        onClick={(event) => open(m, event.currentTarget)}
+                      >
+                        {t("array.disks.takeOut")}
+                      </Button>
+                    </RowControl>
                   ) : null}
                 </TableCell>
               </TableRow>

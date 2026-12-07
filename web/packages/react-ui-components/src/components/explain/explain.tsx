@@ -12,7 +12,7 @@ import { useUiWords } from "../ui-provider/ui-words";
 // screen reader hears it in reading order without opening anything.
 
 const panelClass = cn(
-  "flex w-max max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-1.5 rounded-control surface-floating px-3.5 py-3",
+  "flex w-max max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-1.5 rounded-control surface-popover px-3.5 py-3",
   "text-start text-sm/relaxed text-popover-foreground outline-hidden origin-(--transform-origin) [&_p]:m-0",
   "transition-[opacity,scale,translate] duration-fast ease-enter",
   "data-starting-style:scale-90 data-starting-style:opacity-0 data-starting-style:-translate-y-0.5",
@@ -76,8 +76,10 @@ function Explain({ children, nameId, label, className }: ExplainProps) {
           className="z-50"
         >
           <Popover.Popup data-slot="explain-panel" className={panelClass}>
+            {/* The arrow is the popover's own ground and edge: its two outer sides are edged, its
+                inner half covers the popover's edge where it joins, so the two read as one shape. */}
             <Popover.Arrow className="size-3 data-[side=bottom]:-top-1.5 data-[side=top]:-bottom-1.5">
-              <span className="block size-3 rotate-45 rounded-[2px] bg-popover" />
+              <span className="block size-3 rotate-45 rounded-[2px] border-popover-border bg-popover in-data-[side=bottom]:border-s in-data-[side=bottom]:border-t in-data-[side=top]:border-e in-data-[side=top]:border-b" />
             </Popover.Arrow>
             {children}
           </Popover.Popup>

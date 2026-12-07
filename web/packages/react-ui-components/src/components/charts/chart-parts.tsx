@@ -65,7 +65,7 @@ export function ChartTooltipCard({
   return (
     <div
       data-slot="chart-tooltip"
-      className="min-w-36 rounded-control px-2.5 py-2 text-xs leading-relaxed text-foreground surface-floating"
+      className="min-w-36 rounded-control px-2.5 py-2 text-xs leading-relaxed text-foreground surface-popover"
     >
       <p className="flex justify-between gap-3 font-semibold tabular-nums">
         <span>{title}</span>

@@ -43,7 +43,7 @@ function Toaster({ closeLabel, regionLabel, className }: ToasterProps) {
               toast={toast}
               data-slot="toast"
               className={cn(
-                "rounded-card surface-floating text-popover-foreground",
+                "rounded-card surface-popover text-popover-foreground",
                 // Entry from nothing (Base UI's starting style, CSS @starting-style semantics): it
                 // rises and lands on the settle spring; it leaves faster on the exit curve
                 // (foundation 7.2). Reduced motion: it is simply there.

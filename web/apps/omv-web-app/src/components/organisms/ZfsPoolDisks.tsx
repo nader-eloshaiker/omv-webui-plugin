@@ -13,6 +13,8 @@ import {
   Icon,
   Identifier,
   PageSection,
+  RowControl,
+  RowLink,
   ServerMessage,
   StatusLabel,
   Table,
@@ -121,14 +123,14 @@ function DiskName({ d, disk }: { d: PoolDisk; disk: DiskDevice | undefined }) {
     );
   }
   return (
-    <Link
-      to="/storage/disks/$disk"
-      params={{ disk: disk.devicename }}
+    <RowLink
+      render={
+        <Link to="/storage/disks/$disk" params={{ disk: disk.devicename }} />
+      }
       aria-label={t("disks.openDisk", { device: disk.canonicaldevicefile })}
-      className={routerLinkClass}
     >
       <Identifier>{disk.canonicaldevicefile}</Identifier>
-    </Link>
+    </RowLink>
   );
 }
 
@@ -410,7 +412,7 @@ export function ZfsPoolDisks({
                 : "@max-[40rem]:hidden"
             }
           >
-            <span className="flex flex-wrap gap-2">
+            <RowControl render={<span />} className="flex flex-wrap gap-2">
               {decisions.replace.allowed ? (
                 <Button
                   variant="neutral"
@@ -441,7 +443,7 @@ export function ZfsPoolDisks({
                   {t("zfsOnline.button")}
                 </Button>
               ) : null}
-            </span>
+            </RowControl>
           </TableCell>
         </TableRow>,
       );

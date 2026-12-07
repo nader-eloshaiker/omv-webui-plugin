@@ -23,6 +23,7 @@ import {
   PageHeader,
   PageSection,
   PairStack,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -491,7 +492,7 @@ function SharesTable({
                     <span>{t("nfs.shares.unreadFolder")}</span>
                   ) : (
                     <span className="flex flex-wrap items-center gap-2">
-                      <FolderLink uuid={folder?.uuid} name={name} />
+                      <FolderLink uuid={folder?.uuid} name={name} row />
                       {pendingFolder(folderUuid) ? <PendingMark /> : null}
                     </span>
                   )}
@@ -517,11 +518,13 @@ function SharesTable({
                   className="@min-[40rem]:max-w-72 @min-[40rem]:min-w-48"
                 >
                   {index > 0 || hostname === undefined ? null : (
-                    <NfsAddressList
-                      hostname={hostname}
-                      folder={name}
-                      versions={versions}
-                    />
+                    <RowControl className="w-fit max-w-full">
+                      <NfsAddressList
+                        hostname={hostname}
+                        folder={name}
+                        versions={versions}
+                      />
+                    </RowControl>
                   )}
                 </TableCell>
                 <TableCell

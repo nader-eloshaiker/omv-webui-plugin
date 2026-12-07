@@ -33,6 +33,7 @@ import {
   MenuTrigger,
   PageSection,
   PairStack,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -542,7 +543,7 @@ function ModuleRow({
             {folder === undefined && folders !== undefined ? (
               <span>{t("rsyncd.folderGone")}</span>
             ) : (
-              <FolderLink uuid={folder?.uuid} name={name} />
+              <FolderLink uuid={folder?.uuid} name={name} row />
             )}
             {pending ? <PendingMark /> : null}
           </span>
@@ -559,13 +560,15 @@ function ModuleRow({
         ) : (
           <span className="flex items-center gap-1">
             <Identifier>{inertBidi(address)}</Identifier>
-            <CopyButton
-              text={address}
-              label={t("rsyncd.copyAddress", { name: inertBidi(row.name) })}
-              copiedLabel={t("common.copied")}
-              selectedLabel={t("common.copySelected")}
-              size="icon-sm"
-            />
+            <RowControl className="inline-flex">
+              <CopyButton
+                text={address}
+                label={t("rsyncd.copyAddress", { name: inertBidi(row.name) })}
+                copiedLabel={t("common.copied")}
+                selectedLabel={t("common.copySelected")}
+                size="icon-sm"
+              />
+            </RowControl>
           </span>
         )}
       </TableCell>
@@ -601,31 +604,33 @@ function ModuleRow({
         <RsyncWhoText who={moduleWho(row)} />
       </TableCell>
       <TableCell>
-        <Menu>
-          <MenuTrigger
-            ref={triggerRef}
-            render={
-              <Button
-                variant="neutral"
-                size="sm"
-                aria-label={t("rsyncd.actionsFor", {
-                  folder: inertBidi(name),
-                })}
-              />
-            }
-          >
-            {t("rsyncd.col.actions")}
-          </MenuTrigger>
-          <MenuContent align="end">
-            <MenuItem onClick={() => onChange(triggerRef.current)}>
-              {t("module.action.change")}
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem onClick={() => onStop(triggerRef.current)}>
-              {t("module.action.stop")}
-            </MenuItem>
-          </MenuContent>
-        </Menu>
+        <RowControl className="inline-flex">
+          <Menu>
+            <MenuTrigger
+              ref={triggerRef}
+              render={
+                <Button
+                  variant="neutral"
+                  size="sm"
+                  aria-label={t("rsyncd.actionsFor", {
+                    folder: inertBidi(name),
+                  })}
+                />
+              }
+            >
+              {t("rsyncd.col.actions")}
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem onClick={() => onChange(triggerRef.current)}>
+                {t("module.action.change")}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem onClick={() => onStop(triggerRef.current)}>
+                {t("module.action.stop")}
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </RowControl>
       </TableCell>
     </TableRow>
   );

@@ -14,7 +14,6 @@ import {
   EmptyState,
   ExternalLink,
   Icon,
-  IconPlate,
   InlineAlert,
   Menu,
   MenuContent,
@@ -22,6 +21,9 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
+  RowIcon,
+  RowLink,
   SearchField,
   ServerMessage,
   Skeleton,
@@ -297,26 +299,29 @@ function GroupRow({ item }: { item: GroupItem }) {
   const name = inertBidi(item.name);
   const linked = groupHasPage(item.name);
   return (
-    <TableRow className="group/row">
+    <TableRow>
       <TableCell narrow="title" className="@min-[40rem]:min-w-48">
-        <span className="flex items-start gap-3">
-          <IconPlate name="group" className="mt-0.5" />
+        <span className="flex items-start gap-2.5">
+          <RowIcon>
+            <Icon name="group" size={24} motion="none" />
+          </RowIcon>
           <span className="flex min-w-0 flex-col gap-0.5">
             {linked ? (
-              <Link
-                to="/usermgmt/groups/$group"
-                params={{ group: item.name }}
+              <RowLink
+                render={
+                  <Link
+                    to="/usermgmt/groups/$group"
+                    params={{ group: item.name }}
+                  />
+                }
                 aria-label={t("groups.open", { group: name })}
                 dir="auto"
-                className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast [overflow-wrap:anywhere] hover:text-link hover:decoration-current group-hover/row:text-link"
+                className="self-start"
               >
                 {name}
-              </Link>
+              </RowLink>
             ) : (
-              <span
-                dir="auto"
-                className="font-semibold [overflow-wrap:anywhere]"
-              >
+              <span dir="auto" className="font-medium [overflow-wrap:anywhere]">
                 {name}
               </span>
             )}
@@ -353,7 +358,11 @@ function GroupRow({ item }: { item: GroupItem }) {
         <OpensCell item={item} />
       </TableCell>
       <TableCell narrow="aside" className="text-end">
-        {linked ? <RowMenu name={item.name} /> : null}
+        {linked ? (
+          <RowControl className="inline-flex">
+            <RowMenu name={item.name} />
+          </RowControl>
+        ) : null}
       </TableCell>
     </TableRow>
   );

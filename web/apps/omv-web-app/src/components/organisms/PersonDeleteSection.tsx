@@ -66,7 +66,7 @@ export function PersonDeleteSection({
   return (
     <PageSection id={id} heading={t("personPage.delete.title")}>
       <ActionRow
-        icon={<Trash2 aria-hidden="true" className="size-5" />}
+        icon={<Trash2 aria-hidden="true" />}
         title={t("personPage.delete.row", { name: isolateName(name) })}
         line={
           <Trans

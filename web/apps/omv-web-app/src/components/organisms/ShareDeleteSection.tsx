@@ -13,9 +13,15 @@ import type {
   SharedFolder,
   SmbShareRow,
 } from "@omv-webui/react-api-omv/generated";
-import { Button, PageSection } from "@omv-webui/react-ui-components";
+import { Button, PageSection, RowIcon } from "@omv-webui/react-ui-components";
 import { Trash2, Unlink } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useShareDeleteCheck } from "../../hooks/useShareDeleteCheck.tsx";
 import type { ServiceReads } from "../../services/folderUses.ts";
@@ -135,7 +141,7 @@ export function ShareDeleteSection({
     >
       <div className="flex max-w-[44rem] flex-col">
         <GoneRow
-          icon={<Unlink aria-hidden="true" className="size-5" />}
+          icon={<Unlink aria-hidden="true" />}
           title={t("sharedFolder.page.gone.keepTitle")}
           line={
             <Trans
@@ -170,8 +176,7 @@ export function ShareDeleteSection({
           }
         />
         <GoneRow
-          warn
-          icon={<Trash2 aria-hidden="true" className="size-5" />}
+          icon={<Trash2 aria-hidden="true" />}
           title={t("sharedFolder.page.gone.filesTitle")}
           line={
             <Trans
@@ -240,23 +245,18 @@ function GoneRow({
   blocked,
   blockedId,
   button,
-  warn = false,
 }: {
-  icon: ReactNode;
+  /** One icon with no size of its own: the row sets it. */
+  icon: ReactElement;
   title: string;
   line: ReactNode;
   blocked: ReactNode;
   blockedId: string;
   button: ReactNode;
-  warn?: boolean;
 }) {
   return (
     <div className="grid grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 border-t border-border py-3.5 first:border-t-0 first:pt-0 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
-      <span
-        className={`grid size-9 place-items-center rounded-md bg-muted-strong ${warn ? "text-warning-stroke" : "text-muted-foreground"}`}
-      >
-        {icon}
-      </span>
+      <RowIcon size="lg">{icon}</RowIcon>
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold text-foreground">{title}</span>
         <p className="text-sm text-muted-foreground">{line}</p>

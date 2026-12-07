@@ -22,6 +22,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
   SearchField,
   ServerMessage,
   Skeleton,
@@ -413,7 +414,7 @@ function PersonRow({
           <PersonAvatar name={user.name} />
           <span className="flex min-w-0 flex-col gap-line pt-1">
             <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <PersonLink name={user.name} className="font-semibold" />
+              <PersonLink name={user.name} row />
               {self ? (
                 <span className="text-sm text-muted-foreground">
                   {t("users.you")}
@@ -468,7 +469,11 @@ function PersonRow({
         </TableCell>
       ) : null}
       <TableCell narrow="aside" className="text-end">
-        {hasOwnPage(user.name) ? <RowMenu name={user.name} /> : null}
+        {hasOwnPage(user.name) ? (
+          <RowControl className="inline-flex">
+            <RowMenu name={user.name} />
+          </RowControl>
+        ) : null}
       </TableCell>
     </TableRow>
   );

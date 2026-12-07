@@ -27,6 +27,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
   Table,
   TableBody,
   TableCell,
@@ -264,6 +265,7 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
                 <DiskLink
                   devicename={row.disk.devicename}
                   device={row.disk.canonicaldevicefile}
+                  row
                 />
                 {row.disk.model.trim() === "" ? null : (
                   <span
@@ -307,21 +309,23 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
         </TableCell>
         {/* Stacked, the actions are a line of their own under the facts. */}
         <TableCell className="text-end">
-          <ActionsMenu
-            row={row}
-            onRun={() =>
-              setRun({
-                entry: row.entry,
-                devicename: row.disk?.devicename ?? null,
-              })
-            }
-            onEdit={() => openEdit(row)}
-            onDelete={() => {
-              remove.reset();
-              setSavedNotice(false);
-              setDeleting(row);
-            }}
-          />
+          <RowControl className="inline-flex">
+            <ActionsMenu
+              row={row}
+              onRun={() =>
+                setRun({
+                  entry: row.entry,
+                  devicename: row.disk?.devicename ?? null,
+                })
+              }
+              onEdit={() => openEdit(row)}
+              onDelete={() => {
+                remove.reset();
+                setSavedNotice(false);
+                setDeleting(row);
+              }}
+            />
+          </RowControl>
         </TableCell>
       </TableRow>
     ));

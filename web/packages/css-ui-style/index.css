@@ -28,6 +28,8 @@
 @import "./src/drive-motion.css";
 /* The form pattern: "1 changed" arriving, the run's ring and check, the erase picture emptying. */
 @import "./src/forms.css";
+/* Rows that open something: the stretched link, its fill sweeping in, its chevron (foundation 7.2). */
+@import "./src/rows.css";
 
 /* Inter and Roboto Mono, bundled (UI-7). Each subset is a separate file with a unicode-range, so a
    page downloads only the scripts it shows. The family names are in --font-sans and --font-mono.
@@ -69,18 +71,19 @@
    accent, Cobalt ("do this"); `accent` and `secondary` are neutral here: shadcn's `accent` is the
    hover ground of a menu item, and a hue there would paint every hover as a call to act. `inline`
    so each utility reads the `--theme-*` variable where it is used and a `.dark` or `.light`
-   subtree flips. */
+   subtree flips. `popover` is its own ground, a step above the page (owner, 2026-12-07), and
+   `accent`, the highlighted item of a menu, the step above that. */
 @theme inline {
   --color-background: var(--theme-page);
   --color-card: var(--theme-surface);
   --color-card-foreground: var(--theme-foreground);
-  --color-popover: var(--theme-surface);
+  --color-popover: var(--theme-popover);
   --color-popover-foreground: var(--theme-foreground);
   --color-primary: var(--theme-action);
   --color-primary-foreground: var(--theme-action-foreground);
   --color-secondary: var(--theme-muted);
   --color-secondary-foreground: var(--theme-foreground);
-  --color-accent: var(--theme-muted);
+  --color-accent: var(--theme-popover-hover);
   --color-accent-foreground: var(--theme-foreground);
   --color-input: var(--theme-border-control);
   --color-ring: var(--theme-focus-ring);
@@ -232,6 +235,18 @@
   box-shadow: var(--theme-shadow-floating);
 }
 
+/* What floats over the page with no scrim: popovers, the (i) explanation, menus, select lists, the
+   command palette, toasts, a chart's tooltip (owner, 2026-12-07: they blended into the page in dark).
+   A ground one clear step above the page in both themes (two above a card in dark), an edge stronger
+   than a divider, and the floating shadow. An arrow takes `bg-popover` and `border-popover-border`. A
+   dialog or a drawer keeps `surface-floating`: the scrim already sets it apart, and its forms are
+   drawn for the surface ground. */
+@utility surface-popover {
+  background-color: var(--theme-popover);
+  border: 1px solid var(--theme-popover-border);
+  box-shadow: var(--theme-shadow-floating);
+}
+
 /* ─── Base rules: written once, for every surface ─────────────────────────────────────────────── */
 @layer base {
   /* Native controls, scrollbars and form widgets follow the same theme as the tokens. */
@@ -275,6 +290,38 @@
   }
   :root {
     caret-color: var(--theme-selected-mark);
+  }
+
+  /* The hand over everything that acts when pressed (owner, 2026-12-07: buttons showed the arrow),
+     including Base UI's switch, checkbox and radio (spans with their role), a select's trigger and
+     its options, tabs, menu items, a disclosure's summary and a label whose control is live. A
+     control that is unavailable says so with the "not allowed" cursor. Zero specificity with
+     `:where()`, so a component's own `cursor-*` utility still wins. */
+  :where(
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    [role="switch"]:not([aria-disabled="true"], [data-disabled]),
+    [role="checkbox"]:not([aria-disabled="true"], [data-disabled]),
+    [role="radio"]:not([aria-disabled="true"], [data-disabled]),
+    [role="option"]:not([aria-disabled="true"], [data-disabled]),
+    [role="tab"]:not([aria-disabled="true"], [data-disabled]),
+    [role="menuitem"]:not([aria-disabled="true"], [data-disabled]),
+    [role="menuitemcheckbox"]:not([aria-disabled="true"], [data-disabled]),
+    [role="menuitemradio"]:not([aria-disabled="true"], [data-disabled]),
+    summary,
+    label:has(input:not(:disabled)),
+    select:not(:disabled)
+  ) {
+    cursor: pointer;
+  }
+  :where(
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [role]:is([aria-disabled="true"], [data-disabled])
+  ) {
+    cursor: not-allowed;
   }
 
   /* The floor for every interactive element (style guide 4.6): a 2px ring with a 2px offset. A

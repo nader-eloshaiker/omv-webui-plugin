@@ -11,6 +11,7 @@ import {
   Button,
   ConfirmDialog,
   Icon,
+  RowIcon,
   ServerMessage,
   useToast,
 } from "@omv-webui/react-ui-components";
@@ -133,12 +134,9 @@ export function HomeFoldersTurnOff({
 
   return (
     <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
-      <span
-        aria-hidden="true"
-        className="grid size-9 place-items-center rounded-md bg-muted-strong text-muted-foreground"
-      >
-        <Icon name="home-folder" size={20} motion="none" />
-      </span>
+      <RowIcon size="lg">
+        <Icon name="home-folder" size={24} motion="none" />
+      </RowIcon>
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold text-foreground">
           {t("homeFolders.offRow")}

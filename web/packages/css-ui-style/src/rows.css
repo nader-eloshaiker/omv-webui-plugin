@@ -1,0 +1,144 @@
+/* Rows that open something (owner, 2026-12-07; foundation 7.2, "Row hover").
+ *
+ * A table row or a list row whose name opens its page is one target: the name is a real link
+ * (react-ui-components `RowLink`, `data-slot="row-link"`) stretched over the whole row by its
+ * `::after`, so middle-click, a modified click and the link's accessible name all still work. The
+ * row is the link's containing block: a row component marks itself with `data-row`, and a row that
+ * holds a row link turns `relative` and isolates, so the link's pseudo-elements stand on the row and
+ * nothing between the row and its link may be positioned. Other controls in the row (a switch, a
+ * segmented choice, a button, a second link) sit above the overlay (`RowControl`, `relative z-1`) and
+ * keep working without opening the row.
+ *
+ * Only the row answers the pointer: the link shows no hover of its own. Hover is an event, so it
+ * plays once and rests (foundation 7.2, "State or event"): the fill sweeps in from the row's inline
+ * start on the enter curve and the chevron at the row's end slides 4px toward the end and takes the
+ * body ink. On leave the fill fades where it stands, with no sweep back. Pressed, the fill deepens
+ * one step. The fill is the link's `::before`, under the row's content in the row's own stacking
+ * context. Under reduced motion (the system setting, or `data-motion="reduced"`) the fill is there
+ * at once and the chevron does not move. No glow, no edge, no pill, no pulse, no scale of the row.
+ *
+ * A row on a card (a table) fills with `row-hover` and presses to `row-pressed`; the sweep takes
+ * `--duration-base` so it is seen. A row on the page
+ * ground (`ListRow`, the pickers' rows) sets `--row-fill: var(--theme-muted-strong)` and
+ * `--row-fill-pressed: var(--theme-row-pressed)`, and `--row-bleed` to let the fill and the focus
+ * ring stand clear of its words. A row with no row link has no hover fill at all.
+ *
+ * Focus: the link's own outline is off; the overlay draws the ring round the whole row, inside it,
+ * so the table's edge does not clip it.
+ */
+
+@layer components {
+  [data-row]:has([data-slot="row-link"]) {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The link at rest: the row's title, not a link look. */
+  [data-slot="row-link"] {
+    color: inherit;
+    text-decoration-line: none;
+  }
+  [data-slot="row-link"]:focus-visible {
+    outline-style: none;
+  }
+
+  /* The overlay that makes the whole row the target, and the fill under the row's content. Both
+     reach past the row's inline edges by --row-bleed. */
+  [data-slot="row-link"]::before,
+  [data-slot="row-link"]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: calc(-1 * var(--row-bleed, 0px));
+    border-radius: var(--row-radius, 0px);
+  }
+  [data-slot="row-link"]::after {
+    z-index: 0;
+  }
+  [data-slot="row-link"]:focus-visible::after {
+    outline: 2px solid var(--theme-focus-ring);
+    outline-offset: -2px;
+  }
+
+  /* The fill at rest: swept to nothing from the inline start. Leaving fades it where it stands,
+     then folds it away once it is invisible, so it never sweeps back. */
+  [data-slot="row-link"]::before {
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--row-fill, var(--theme-row-hover));
+    transform-origin: 0 50%;
+    scale: 0 1;
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) var(--ease-standard),
+      scale 0s linear var(--duration-fast),
+      background-color var(--duration-press) var(--ease-standard);
+  }
+  [data-slot="row-link"]:dir(rtl)::before {
+    transform-origin: 100% 50%;
+  }
+  :where([data-row]:hover) [data-slot="row-link"]::before,
+  [data-slot="row-link"]:hover::before {
+    scale: 1 1;
+    opacity: 1;
+    transition:
+      scale var(--duration-base) var(--ease-standard),
+      opacity 0s,
+      background-color var(--duration-press) var(--ease-standard);
+  }
+  [data-slot="row-link"]:active::before {
+    scale: 1 1;
+    opacity: 1;
+    background-color: var(--row-fill-pressed, var(--theme-row-pressed));
+  }
+
+  /* The chevron: the at-rest sign that the row opens, at the row's inline end, centred on it. */
+  [data-slot="row-link"] [data-part="row-chevron"] {
+    position: absolute;
+    inset-inline-end: var(--row-chevron-end, var(--density-cell-x));
+    top: 50%;
+    display: grid;
+    place-items: center;
+    translate: 0 -50%;
+    color: var(--theme-muted-foreground);
+    pointer-events: none;
+    transition:
+      translate var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+  }
+  :where([data-row]:hover) [data-slot="row-link"] [data-part="row-chevron"],
+  [data-slot="row-link"]:is(:hover, :focus-visible) [data-part="row-chevron"] {
+    translate: 0.25rem -50%;
+    color: var(--theme-foreground);
+  }
+  :where([data-row]:hover)
+    [data-slot="row-link"]:dir(rtl)
+    [data-part="row-chevron"],
+  [data-slot="row-link"]:dir(rtl):is(:hover, :focus-visible)
+    [data-part="row-chevron"] {
+    translate: -0.25rem -50%;
+  }
+  [data-slot="row-link"]:dir(rtl) [data-part="row-chevron"] > svg {
+    scale: -1 1;
+  }
+
+  /* A control in the row stands above the overlay, so pressing it does not open the row. */
+  [data-slot="row-control"] {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Reduced motion: the fill is there at once and the chevron changes ink without moving. */
+  [data-motion="reduced"] [data-slot="row-link"]::before {
+    transition: none;
+  }
+  [data-motion="reduced"] [data-slot="row-link"] [data-part="row-chevron"] {
+    transition: color var(--duration-fast) var(--ease-standard);
+    translate: 0 -50% !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="row-link"] [data-part="row-chevron"] {
+      translate: 0 -50% !important;
+    }
+  }
+}
