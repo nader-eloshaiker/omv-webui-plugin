@@ -7,7 +7,7 @@
 // and interface replies, each a background call (UI-14). While this region is on screen the shell
 // reads every 2 seconds, on other pages every 10, never while the tab is hidden (live/liveDemand.ts).
 // The charts never fill history backwards and never fetch; a failed poll leaves what they drew.
-import type { NetworkDevice } from "@omv-webui/react-api-omv/generated";
+import type { NetworkDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   AreaTile,
   cn,
@@ -16,7 +16,7 @@ import {
   type LiveSpan,
   liveSpan,
   type LiveSummary,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Activity } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

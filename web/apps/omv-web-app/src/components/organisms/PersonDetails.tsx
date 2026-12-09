@@ -9,7 +9,7 @@
 import type {
   SharedFolder,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   Disclosure,
@@ -26,7 +26,7 @@ import {
   FieldLabel,
   Identifier,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { IdCard } from "lucide-react";
 import type { ReactNode } from "react";

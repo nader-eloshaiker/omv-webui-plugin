@@ -13,8 +13,8 @@
 // A 401 ends the session for the whole interface: the transport and the application handle it once
 // (the sign-in page, with the route kept in memory), so the watch only records it. The watch stops when
 // the component that started it goes (leaving the page stops the checks; the apply goes on, N7).
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   elapsedSeconds,

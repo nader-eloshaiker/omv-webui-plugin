@@ -8,7 +8,7 @@ import {
   Button,
   MotionScope,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { RotateCcw } from "lucide-react";
 import {
   use,

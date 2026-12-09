@@ -7,8 +7,8 @@
 // search and "Show: Everyone / Members". A switch is a change, never a save: the page's one save bar
 // counts and saves it (6.5), and the add form's run writes it (users 10). Controlled; server text as
 // text (UI-2).
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Icon,
@@ -18,7 +18,7 @@ import {
   Skeleton,
   SwitchPicker,
   type SwitchPickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -3,8 +3,8 @@
 // test VM showed it. Create makes a mount candidate, setting up its mount adds the row and the entry and
 // marks the four modules pending, the apply mounts it, an undo forgets the entry, and unmounting returns
 // it to the candidates with the three modules pending.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 import { FS_HANDLES } from "./fsScenarios.ts";
 import {

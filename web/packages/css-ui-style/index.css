@@ -1,4 +1,4 @@
-/* @omv-webui/css-ui-style: the Tailwind v4 entry stylesheet for the interface and for Storybook.
+/* @atrium-ui/css-ui-style: the Tailwind v4 entry stylesheet for the interface and for Storybook.
  *
  * Every colour, size and duration comes from design/tokens.css, through generated/tokens.css
  * (scripts/tokens.mjs; `pnpm test` fails if that copy is stale). This file declares none of its own.

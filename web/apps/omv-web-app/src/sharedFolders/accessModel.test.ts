@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import { ShareMgmtSetPrivilegesRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import { ShareMgmtSetPrivilegesRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   SharedFolderPrivileges,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   accessCounts,

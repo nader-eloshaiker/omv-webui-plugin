@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // mke2fs's progress counters written with backspaces (observed on the VM) read as a terminal shows
 // them.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { describe, expect, it } from "vitest";
 import { replayBackspaces, taskLines } from "./terminal.ts";
 

@@ -3,7 +3,7 @@
 // words: the library's ConnectionLine (a `status` line with the neutral Monitor icon, a fact and not
 // a warning) with the `network.connection.*` sentence of each conclusion. The interface's name comes
 // from the NAS: it is text, isolated, with any bidirectional control shown (UI-2).
-import { ConnectionLine } from "@omv-webui/react-ui-components";
+import { ConnectionLine } from "@atrium-ui/react-ui-components";
 import { Trans } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import type { Connection } from "../../network/connection.ts";

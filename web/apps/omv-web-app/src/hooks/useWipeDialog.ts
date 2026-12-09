@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wipe dialog's state and its first check (phase 5 disks design 3.2), and the disk's size as the
 // confirmation names it (D20).
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SessionMarks } from "../disks/diskUse.ts";

@@ -3,7 +3,7 @@
 // by every path the app or a library could take. Each test takes the record itself, which stops
 // setup's own afterEach failing it for the request it sent on purpose. The refusals happen inside
 // the process: the patched connect makes no syscall, so "ECONNREFUSED" here never touched a socket.
-import { systemGetInformation } from "@omv-webui/react-api-omv/generated";
+import { systemGetInformation } from "@atrium-ui/react-api-omv/generated";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   failOnLeakedRequests,

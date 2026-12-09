@@ -2,7 +2,7 @@
 // Each disk's kind, kept in OMV's per-user store (journal 2026-11-28 and 2026-12-04): a sleeping disk
 // is drawn as its stored kind, a stored kind is never read again, and what an awake disk's read gives
 // is stored, under a hash and never a serial number. A store that fails to answer is never written.
-import { createQueryClient } from "@omv-webui/react-api-omv/query";
+import { createQueryClient } from "@atrium-ui/react-api-omv/query";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -84,7 +84,7 @@ describe("a disk's kind", () => {
     for (const write of writes()) {
       expect(write.params).toMatchObject({
         devicetype: "desktop",
-        key: "omvwebui_drivekinds",
+        key: "atriumui_drivekinds",
       });
       expect(JSON.stringify(write.params)).not.toMatch(/SERIAL/);
     }

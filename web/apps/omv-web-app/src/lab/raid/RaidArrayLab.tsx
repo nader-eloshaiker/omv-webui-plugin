@@ -37,7 +37,7 @@ import {
   TableHeader,
   TableRow,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState, type ReactNode } from "react";
 import {
   ArrayPicture,

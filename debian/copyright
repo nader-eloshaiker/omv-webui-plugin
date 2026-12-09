@@ -1,8 +1,8 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: openmediavault-webui
-Source: https://github.com/nader-eloshaiker/omv-webui-plugin
+Upstream-Name: openmediavault-atrium-ui
+Source: https://github.com/nader-eloshaiker/openmediavault-atrium-ui
 Comment:
- The interface in /var/www/openmediavault-webui is a built bundle. Its source, and the
+ The interface in /var/www/openmediavault-atrium-ui is a built bundle. Its source, and the
  lockfile naming every bundled library at its exact version, are in the source repository
  (web/pnpm-lock.yaml). The bundled libraries and fonts are listed below by licence.
 
@@ -10,7 +10,7 @@ Files: *
 Copyright: 2026 Nader Eloshaiker
 License: GPL-3+
 
-Files: var/www/openmediavault-webui/assets/*.js
+Files: var/www/openmediavault-atrium-ui/assets/*.js
 Copyright: the authors of each library, as named in the library's own licence
 License: GPL-3+ and MIT and ISC and Apache-2.0 and Unlicense
 Comment:
@@ -25,12 +25,12 @@ Comment:
  Apache-2.0: class-variance-authority (Joe Bell).
  Unlicense: isbot.
 
-Files: var/www/openmediavault-webui/assets/*.css
+Files: var/www/openmediavault-atrium-ui/assets/*.css
 Copyright: Tailwind Labs, Inc.
 License: GPL-3+ and MIT
 Comment: The style sheet includes generated code from Tailwind CSS (MIT).
 
-Files: var/www/openmediavault-webui/assets/inter-*.woff2
+Files: var/www/openmediavault-atrium-ui/assets/inter-*.woff2
 Copyright: 2016 The Inter Project Authors (https://github.com/rsms/inter)
 License: OFL-1.1
  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

@@ -1,4 +1,4 @@
-openmediavault-webui (8.0.0~dev1) stable; urgency=low
+openmediavault-atrium-ui (8.0.0~dev1) stable; urgency=low
 
   * Development build, not a release: the new interface at /ui/ with the
     dashboard and set-up checklist, SSH settings, shared folders and the

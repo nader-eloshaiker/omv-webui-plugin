@@ -463,7 +463,7 @@ A card `section` "Right now" with three tiles. Each tile: the name (`text-sm`, m
 `muted-foreground`), the `LiveFigure` (main entry, no Recharts), the plot, and one secondary sub-line.
 
 - **The plots are lazy.** `dashboard/liveCharts.tsx` is the only module of this page that imports
-  `@omv-webui/react-ui-components/charts`. It exports `ProcessorChart`, `MemoryChart`,
+  `@atrium-ui/react-ui-components/charts`. It exports `ProcessorChart`, `MemoryChart`,
   `NetworkChart` and `LiveReadings`; the page takes each with `React.lazy(() =>
   import("../../dashboard/liveCharts.tsx").then((m) => ({ default: m.ProcessorChart })))`, so they
   share one chunk. Each sits in `Suspense` whose fallback is a `Skeleton` of the plot's exact height

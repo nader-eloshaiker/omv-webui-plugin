@@ -8,7 +8,7 @@
 //
 //   node tools/contract-capture/network.mjs --ssh <destination> --ports <port>,<port>
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. --ports names the two spare Ethernet ports it may use for ports, bonds, VLANs and bridges;
 // the port the VM is reached through (the one holding NAS_HOST) is never one of them, and nothing
 // this tool sends names it. It refuses to start while configuration changes are pending or a job is

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "openmediavault-webui contract",
+    "title": "openmediavault-atrium-ui contract",
     "version": "0.0.0",
     "description": "The backend methods the openmediavault web interface calls, described from OMV's source and from replies captured on a test system. Nothing on the server reads this document.",
     "license": {
@@ -2092,7 +2092,7 @@
         "operationId": "webGuiGetLocalStorageItems",
         "tags": ["WebGui"],
         "summary": "The signed-in user's stored interface settings",
-        "description": "Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key \"omvwebui_drivekinds\"), so a sleeping disk is drawn as its kind without being woken.",
+        "description": "Every key in the signed-in user's own store for one device type, a JSON file per user kept by OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no disk and changes nothing. This interface keeps each disk's kind there (key \"atriumui_drivekinds\"), so a sleeping disk is drawn as its kind without being woken.",
         "x-omv-rpc": {
           "service": "WebGui",
           "method": "getLocalStorageItems"
@@ -9931,7 +9931,7 @@
       },
       "WebGuiLocalStorageItems": {
         "type": "object",
-        "description": "The signed-in user's store for one device type: each key the stock interface or this one has set, with its value. OMV sends an empty list for an empty store. Values are whatever was stored: the stock interface's own settings, and this interface's keys (prefix \"omvwebui_\"), each a JSON string.",
+        "description": "The signed-in user's store for one device type: each key the stock interface or this one has set, with its value. OMV sends an empty list for an empty store. Values are whatever was stored: the stock interface's own settings, and this interface's keys (prefix \"atriumui_\"), each a JSON string.",
         "additionalProperties": true
       },
       "WebGuiLocalStorageItemRequest": {
@@ -19534,7 +19534,7 @@
         "summary": "Observed on the test VM (OMV 8.6.1): the disk kinds this interface stores, for a hard disk and an SSD of the documentation (model and serial number hashed, never in clear)",
         "x-omv-status": 200,
         "value": {
-          "omvwebui_drivekinds": "{\"v\":1,\"kinds\":{\"19dlkvk59fx\":\"hdd\",\"2dvqlvl3150\":\"ssd\"}}"
+          "atriumui_drivekinds": "{\"v\":1,\"kinds\":{\"19dlkvk59fx\":\"hdd\",\"2dvqlvl3150\":\"ssd\"}}"
         }
       },
       "userMgmtSetUserByContext.saved": {

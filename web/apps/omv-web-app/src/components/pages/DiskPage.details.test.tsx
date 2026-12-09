@@ -3,8 +3,8 @@
 // that disks are not woken on their own: no read that runs smartctl is made on page load, on window
 // focus, on reconnecting, after a background task ends (which invalidates every query), or on coming
 // back to the page; only the reader's press reads, for that disk only, and the result is kept.
-import { configApplyChangesBg } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
+import { configApplyChangesBg } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";

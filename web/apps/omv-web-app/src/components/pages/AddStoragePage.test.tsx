@@ -6,7 +6,7 @@
 // names, every step in order with nothing erased before the re-check, each failure plan (R6, R7, R10)
 // in the rail, the end with "Share a folder on it", the disk handed over from its page in memory only,
 // and a run that outlives its page.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";

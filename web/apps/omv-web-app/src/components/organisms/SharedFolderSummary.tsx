@@ -9,14 +9,14 @@
 import type {
   ConfiguredFilesystem,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   HelpPopover,
   Identifier,
   ReachPicture,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useReachWords } from "../../hooks/useReachWords.ts";

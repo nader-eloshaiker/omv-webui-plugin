@@ -5,12 +5,12 @@
 // the dashboard; its result is kept here, in memory, with the time it was read, and feeds the card and
 // the attention list. The handle never leaves the task helper (UI-5): only the registry's id is kept.
 // A reload or a new sign-in forgets it (UI-13).
-import type { SmartDeviceList } from "@omv-webui/react-api-omv/generated";
+import type { SmartDeviceList } from "@atrium-ui/react-api-omv/generated";
 import {
   taskRegistry,
   type TaskRegistry,
-} from "@omv-webui/react-api-omv/tasks";
-import type { RpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/tasks";
+import type { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { createMemoryStore } from "../shell/memoryStore.ts";
 
 export interface DiskHealthState {

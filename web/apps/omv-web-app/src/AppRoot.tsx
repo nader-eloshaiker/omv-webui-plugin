@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The providers every screen sits in: Base UI inside CSPProvider disableStyleElements (UI-1, D7),
 // the "Animations" and "Show tips" preferences, the query client, the session, the router.
-import { UiProvider } from "@omv-webui/react-ui-components";
+import { UiProvider } from "@atrium-ui/react-ui-components";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { ReactNode } from "react";

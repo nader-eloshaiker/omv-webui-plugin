@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { Page, PageHeader } from "@omv-webui/react-ui-components";
+import { Page, PageHeader } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "../atoms/PageTitle.tsx";

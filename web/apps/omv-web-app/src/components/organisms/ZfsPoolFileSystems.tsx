@@ -9,7 +9,7 @@
 import type {
   SharedFolder,
   ZfsObject,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   buttonClass,
@@ -27,7 +27,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

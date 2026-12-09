@@ -6,9 +6,9 @@
 import type {
   LogFileGetListRequest,
   LogRow,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { stripControl } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { stripControl } from "@atrium-ui/react-ui-components";
 import { naturalCompare } from "../format/format.ts";
 
 /** The stock logs, in the picker's two groups (design 2.3). No id ever comes from anywhere else. */

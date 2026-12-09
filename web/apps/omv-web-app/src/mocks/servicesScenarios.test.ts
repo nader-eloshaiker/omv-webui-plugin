@@ -4,9 +4,9 @@
 // captured examples' fields, every request sent here passes the contract's form schema, and the answers
 // remember what the pages do, with the pending modules, refusals, messages and task outputs the test VM
 // showed.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 // Test code only: the contract's tables and the transport's own reply steps, to check every reply as
 // the pages receive it.

@@ -14,7 +14,7 @@
 //
 // Every region takes the whole row. At 1440 the answer, the strip, what needs you and "Right now"
 // are above the fold on a later visit.
-import type { AttentionItem } from "@omv-webui/react-ui-components";
+import type { AttentionItem } from "@atrium-ui/react-ui-components";
 import {
   AttentionList,
   Button,
@@ -25,7 +25,7 @@ import {
   NasFacts,
   Shortcuts,
   ShortcutsItem,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ExternalLink as ExternalIcon, Play } from "lucide-react";
 import { useId, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

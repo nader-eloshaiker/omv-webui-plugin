@@ -8,8 +8,8 @@
 // selection and no row action: a pool's actions are on its page. Narrower than 40rem it stacks
 // (style guide 5.2): the name as the title, the status word beside it, why on a line of its own, each
 // other column a labelled line.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -27,7 +27,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

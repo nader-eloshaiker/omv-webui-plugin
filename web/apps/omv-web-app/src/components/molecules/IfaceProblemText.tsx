@@ -3,7 +3,7 @@
 // field. The values in it (an address typed, an interface's name, a network) are text in the
 // identifier style, isolated and left to right; a name from the NAS shows its bidirectional controls
 // (UI-2).
-import { IsolatedIdentifier } from "@omv-webui/react-ui-components";
+import { IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import type { FormProblem } from "../../network/ifaceForm.ts";

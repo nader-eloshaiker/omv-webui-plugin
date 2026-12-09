@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A file system's name (phase 5 file-systems design 0.1): its label as text in its own direction, else
 // "EXT4 on /dev/sdb1" with the device in the mono face, breaking anywhere. Rendered as text (UI-2).
-import { Identifier } from "@omv-webui/react-ui-components";
+import { Identifier } from "@atrium-ui/react-ui-components";
 import { Trans } from "react-i18next";
 import { fsTypeKey, type FsName } from "../../filesystems/fsModel.ts";
 import { useFsWords } from "../../hooks/useFsWords.ts";

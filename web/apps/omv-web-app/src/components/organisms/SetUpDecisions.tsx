@@ -7,8 +7,8 @@ import type {
   EmailNotificationSettings,
   SmartDevice,
   SmartScheduleEntry,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   ServerMessage,
   StatusPill,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { diskState } from "../../dashboard/dashboard.ts";

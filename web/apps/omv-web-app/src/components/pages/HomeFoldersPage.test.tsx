@@ -6,9 +6,9 @@
 // against readings of the pending modules from before the save, and a normal user kept off the page
 // without a call (UI-4). The shares stories give the folders; the setting is answered here until the
 // users stories are ready.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import { getSystemGetInformationQueryKey } from "@omv-webui/react-api-omv/generated";
-import { replyOf, type Answers } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import { getSystemGetInformationQueryKey } from "@atrium-ui/react-api-omv/generated";
+import { replyOf, type Answers } from "@atrium-ui/react-api-omv/mocks";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { describe, expect, it } from "vitest";

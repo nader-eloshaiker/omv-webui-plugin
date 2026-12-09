@@ -5,7 +5,7 @@ import type {
   DiskDevice,
   DiskMgmtSetHdParmRequest,
   HdParm,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { NEW_OBJECT_UUID } from "./diskWords.ts";
 
 /** "Spin down after": Never, then the Minutes and Hours groups, in OMV's standby encoding. */

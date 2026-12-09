@@ -10,7 +10,7 @@
 // computers (7.3), the save bar marks this section as an error summary marks a field: the critical
 // rule, one line, and the cards' and rows' rules in the critical stroke. Nothing is chosen for the
 // reader.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   Disclosure,
   DisclosurePanel,
@@ -19,7 +19,7 @@ import {
   Icon,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { CircleAlert } from "lucide-react";
 import type { Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";

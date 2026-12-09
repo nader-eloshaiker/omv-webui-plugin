@@ -9,8 +9,8 @@ import type {
   SharedFolder,
   ZfsObject,
   ZfsSnapshot,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
   TableSkeletonRows,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";

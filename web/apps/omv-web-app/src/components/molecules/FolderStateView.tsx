@@ -2,8 +2,8 @@
 // A shared folder's state on its page (phase 5 shares design 0.3, 2.2 item 3): the worse of the
 // folder's own status and its file system's, as the fixed pill with its reason in words beside it,
 // never colour alone. A code this interface does not know is shown as itself (UI-2: as text).
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import { StatusPill } from "@omv-webui/react-ui-components";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import { StatusPill } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import type { FolderState } from "../../sharedFolders/shareActions.ts";
 import { FsNameSlot } from "../atoms/FsNameSlot.tsx";

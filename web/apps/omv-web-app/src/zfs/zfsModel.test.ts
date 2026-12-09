@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The ZFS slice's rules on the test VM's captured replies (phase 5 ZFS design 0.2 to 0.12), and on
 // hand-written reports in ZFS's format for what the VM cannot show.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ZfsObject,
   ZfsPoolDevice,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   checkDecision,

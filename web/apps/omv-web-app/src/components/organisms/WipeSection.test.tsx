@@ -4,8 +4,8 @@
 // dialog checks again on open and once more on "Wipe disk", serial number included, and only the
 // typed device name confirms. DiskMgmt.wipe is called only after all of it, with the fresh row's
 // stable device file. The running panel, stopping a secure wipe, and the results.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { Answers, FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { Answers, FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { http } from "msw";
 import { describe, expect, it } from "vitest";

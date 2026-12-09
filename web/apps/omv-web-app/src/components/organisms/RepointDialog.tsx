@@ -16,8 +16,8 @@ import type {
   ConfiguredFilesystem,
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
@@ -39,7 +39,7 @@ import {
   ServerMessage,
   Skeleton,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";

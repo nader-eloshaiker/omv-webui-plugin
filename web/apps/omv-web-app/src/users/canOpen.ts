@@ -5,7 +5,7 @@
 // shares list's (accessModel.ts letsIn): a 0 for the person or any of their groups refuses, else their
 // own entry or a group's 7 or 5 lets them in. So this list and the Shared folders list's "Who can open
 // it" always agree. Guest access is not counted: it lets in anyone, not a person. Pure.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   letsIn,
   storedByAccount,

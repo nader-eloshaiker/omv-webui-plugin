@@ -300,7 +300,7 @@ const CASES = [
     expected: [
       [
         "UI-11",
-        'contains "EXAMPLE-SESSION-ID": the contract examples, @omv-webui/react-api-omv/examples (UI-11)',
+        'contains "EXAMPLE-SESSION-ID": the contract examples, @atrium-ui/react-api-omv/examples (UI-11)',
       ],
     ],
   },

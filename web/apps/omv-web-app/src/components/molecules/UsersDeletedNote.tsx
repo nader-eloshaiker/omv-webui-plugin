@@ -3,7 +3,7 @@
 // accounts no list shows) adds, for each account this session deleted, "{{name}} was deleted in this
 // session." so the reader knows why the entry is stale. Read from the session store (usersSession);
 // nothing is said about accounts this session did not delete.
-import type { SharedFolderPrivilege } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolderPrivilege } from "@atrium-ui/react-api-omv/generated";
 import { Trans } from "react-i18next";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
 import { deletedInSession, usersSession } from "../../users/usersSession.ts";

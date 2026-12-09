@@ -6,11 +6,11 @@
 // (useSystemInformation, useNetworkInterfaces) and sees the shell's replies through the cache. Both
 // reads are background calls (`updatelastaccess: false`), so watching a chart never keeps an idle
 // session alive and the idle sign-out still works (UI-14). app.ts records each reply as a sample.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 import {
   useNetworkEnumerateDevicesList,
   useSystemGetInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useEffect, useSyncExternalStore } from "react";
 import { ALL_INTERFACES } from "../hooks/useMonitoringReads.ts";
 import { useMemoryStore } from "../shell/memoryStore.ts";

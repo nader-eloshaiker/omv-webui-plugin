@@ -10,7 +10,7 @@ import type {
   NfsShare,
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { fsState } from "../filesystems/fsModel.ts";
 import { openersOf, type PeopleIndex } from "./accessModel.ts";
 import { guestMode, shareOf, type Read } from "./smbModel.ts";

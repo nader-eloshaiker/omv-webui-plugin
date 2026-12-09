@@ -19,7 +19,7 @@ import type {
   SmartSettings,
   ZfsPoolDevice,
   ZfsPoolStatus,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 
 export const NBSP = "\u00a0";

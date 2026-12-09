@@ -6,7 +6,7 @@
 // with the file-permissions sentence and its classic link. Its states: the reads (loading, failed with
 // the server's words and Try again), and no shared folders ("Add a shared folder"). The rows are the
 // page's draft; the page's one save bar saves them.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   Disclosure,
   DisclosurePanel,
@@ -15,7 +15,7 @@ import {
   Icon,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";

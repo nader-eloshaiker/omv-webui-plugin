@@ -7,9 +7,9 @@
 // deletion as a task, and the change saved (R10); a failure stays here with the server's words, the
 // checkpoint with "Try again" first (R7). Focus starts on Cancel, Enter never confirms, the scrim does
 // not close it, and nothing closes it while a step runs.
-import type { ZfsDeleteObjectRequest } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ZfsDeleteObjectRequest } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -26,7 +26,7 @@ import {
   TypeToConfirmField,
   typedMatches,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import {
   useEffect,

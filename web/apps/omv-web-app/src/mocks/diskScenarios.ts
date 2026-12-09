@@ -9,14 +9,14 @@
 // The answers hold no state between calls beyond what a scenario needs to tell a story: the last wipe
 // started (quick or secure, and how far its output has got) and how many polls a self-test start
 // has had.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
   SmartScheduleEntry,
-} from "@omv-webui/react-api-omv/generated";
-import type { ExampleName, FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { ExampleName, FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { isAwake } from "../dashboard/nasModel.ts";
 import {
   DRIVE_KINDS_KEY,

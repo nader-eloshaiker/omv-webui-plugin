@@ -10,7 +10,7 @@ import {
   FormHeader,
   Icon,
   Page,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { usePageTitle } from "../../hooks/usePageTitle.ts";

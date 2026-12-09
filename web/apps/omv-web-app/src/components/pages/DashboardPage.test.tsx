@@ -3,8 +3,8 @@
 // scenarios: the answer and what needs you (fail closed), This NAS, the first steps and hiding them,
 // the welcome and "Start the tour", a failed background poll, the normal user's view, and nothing
 // secret or state-changing on the way (UI-4, UI-6).
-import { getSystemGetInformationQueryKey } from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { getSystemGetInformationQueryKey } from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { liveDemand } from "../../live/liveDemand.ts";
@@ -209,7 +209,7 @@ describe("the answer", () => {
       expect(write.call).toBe("WebGui.setLocalStorageItem");
       expect(write.params).toMatchObject({
         devicetype: "desktop",
-        key: "omvwebui_drivekinds",
+        key: "atriumui_drivekinds",
       });
       expect(JSON.stringify(write.params)).not.toMatch(/SERIAL/);
     }

@@ -3,7 +3,7 @@
 // generated client, with development-build response validation reporting no mismatch. The reads
 // Phases 3 and 5 added are checked the same way.
 //
-// Credentials come from $OMV_WEBUI_ENV and are never printed. The disks and disk-health reads of
+// Credentials come from $ATRIUM_UI_ENV and are never printed. The disks and disk-health reads of
 // Phase 5 only read; none of their writes is called here, nor any file-system write (creating,
 // mounting, growing or unmounting is captured by tools/contract-capture/filesystem.mjs instead). The only writes send the SSH
 // settings back unchanged, then apply or revert them, and force a redeploy of one harmless module
@@ -12,7 +12,7 @@
 import type {
   FilesystemCandidateList,
   SmartDeviceList,
-} from "@omv-webui/ts-api-omv";
+} from "@atrium-ui/ts-api-omv";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -84,7 +84,7 @@ import {
 import { RpcError } from "../src/transport/RpcError.ts";
 
 const envFile =
-  process.env.OMV_WEBUI_ENV ?? join(homedir(), ".config/omv-webui/test.env");
+  process.env.ATRIUM_UI_ENV ?? join(homedir(), ".config/atrium-ui/test.env");
 const env = Object.fromEntries(
   readFileSync(envFile, "utf8")
     .split("\n")
@@ -178,7 +178,7 @@ describe("as an administrator", () => {
 
   it("keeps the disk kinds in its own store and reads them back, then puts back what was there", async () => {
     const store = { devicetype: "desktop" } as const;
-    const key = "omvwebui_drivekinds";
+    const key = "atriumui_drivekinds";
     const before = await webGuiGetLocalStorageItems(store);
     expect(Array.isArray(before)).toBe(false);
     const previous = before[key];
@@ -483,7 +483,7 @@ describe("as a user", () => {
     const items = await webGuiGetLocalStorageItems({ devicetype: "desktop" });
     expect(Array.isArray(items)).toBe(false);
     expect(items).not.toHaveProperty(
-      "omvwebui_drivekinds",
+      "atriumui_drivekinds",
       '{"v":1,"kinds":{"vmcheck0001":"hdd"}}',
     );
   });

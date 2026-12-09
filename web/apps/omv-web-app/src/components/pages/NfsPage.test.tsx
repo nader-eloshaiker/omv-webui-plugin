@@ -5,9 +5,9 @@
 // entries grouped by folder with their words, addresses and notes, sharing a folder from the dialog
 // (its folder choice with the refused folders, turning NFS on in the same save), backend text as text,
 // and a normal user kept off the page without a call. The NFS answers remember (test/nfsAnswers.ts).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";

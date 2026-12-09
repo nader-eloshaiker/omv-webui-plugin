@@ -3,8 +3,8 @@
 // report's roles and what uses it, from the shared cache entries, and the one poll while an array is
 // busy (P9). A 404 from MdMgmt means the plugin is not installed (0.10): the pages then show that and
 // make no other RAID call.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useMemo } from "react";
 import { isRaidPluginMissing } from "../disks/diskWords.ts";
 import {

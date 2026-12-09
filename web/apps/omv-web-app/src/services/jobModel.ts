@@ -13,7 +13,7 @@
 // A job's options set in the classic interface are kept on every write. This interface never writes
 // extra options, but reads them: an option that deletes makes the job a deleting one everywhere, and
 // a trial option makes it trial-only (0.6).
-import { RsyncSetRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { RsyncSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   ConfiguredFilesystem,
   RsyncJob,
@@ -23,8 +23,8 @@ import type {
   RsyncSetPushRequest,
   RsyncSetRequest,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import type { ScheduleFieldValue } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import type { ScheduleFieldValue } from "@atrium-ui/react-ui-components";
 import { isSameOrInside } from "../sharedFolders/nameRules.ts";
 import { folderFs, folderState } from "../sharedFolders/shareActions.ts";
 import {

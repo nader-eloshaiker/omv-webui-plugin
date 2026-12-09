@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The public surface of @omv-webui/react-ui-components. App-agnostic: nothing here knows the API, the
+// The public surface of @atrium-ui/react-ui-components. App-agnostic: nothing here knows the API, the
 // router or an OMV concept beyond the style guide's vocabulary, and no component carries its own words.
 export * from "./components/access-grid/access-grid";
 export * from "./components/address-fields/address-fields";

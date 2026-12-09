@@ -8,9 +8,9 @@
 // name typed (exact, spaces around ignored). Focus starts on Cancel; Enter never confirms. Confirming
 // checks once more ("Checking again…"), then the step list runs here (deletePersonFlow.ts). Nothing
 // closes the dialog while a step runs.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -28,7 +28,7 @@ import {
   TypeToConfirmDialog,
   type JobStep,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   useEffect,
   useEffectEvent,

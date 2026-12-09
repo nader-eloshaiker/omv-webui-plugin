@@ -7,7 +7,7 @@
 //
 // The view (search, filter, page) is the page's, held in memory only, never in the address (UI-4) or
 // storage (UI-13). Everything from the server is text (UI-2).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
@@ -37,7 +37,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Ellipsis, Trash2 } from "lucide-react";
 import { useRef, type ReactNode } from "react";

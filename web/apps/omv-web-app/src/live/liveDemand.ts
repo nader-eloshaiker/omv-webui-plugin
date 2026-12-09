@@ -7,7 +7,7 @@
 // The demand is an external store: how many charts are mounted (each chart registers through
 // useLiveSamples) and whether the tab is visible. The visibility listener is attached on the first
 // subscriber and removed with the last, so importing this module does nothing.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 
 /** While a chart is on screen. */
 export const LIVE_CHART_MS = 2_000;

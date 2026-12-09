@@ -2,8 +2,8 @@
 // The wipe's decisions (phase 5 disks design 3; owner, P1 to P9), kept out of the components so each
 // is tested by itself: which state the checked dialog is in after a re-read, and what the running
 // panel shows for the task's state and output. Nothing here starts a wipe.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import type { TaskSnapshot } from "@omv-webui/react-api-omv/tasks";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import type { TaskSnapshot } from "@atrium-ui/react-api-omv/tasks";
 import type { Recheck } from "../hooks/useDiskReads.ts";
 import type { FsRef, WipeBlocker } from "./diskUse.ts";
 import { wipeProgress } from "./diskWords.ts";

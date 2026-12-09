@@ -9,7 +9,7 @@ import {
   PageHeader,
   panelClass,
   type GroupPictureProps,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import {
   GROUPS,

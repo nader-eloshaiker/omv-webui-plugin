@@ -23,7 +23,7 @@ Your guidelines:
 4. Design all four async states, every control's states, the save-then-apply loop, tasks, and
    destructive confirmations that name the object and what is lost. Check both themes, keyboard,
    320px and 200% zoom.
-5. Reuse and extend `@omv-webui/react-ui-components`; contribute new patterns back with all states
+5. Reuse and extend `@atrium-ui/react-ui-components`; contribute new patterns back with all states
    and both themes.
 6. Deliver real copy: plain words, verbs on buttons, units shown, every string ready for the
    catalogue. Where a domain has destructive actions, the owner agrees the design before it is built.

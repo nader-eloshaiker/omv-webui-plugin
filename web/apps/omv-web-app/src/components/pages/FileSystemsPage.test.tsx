@@ -4,7 +4,7 @@
 // the title; one table in two groups, sorted status first and then the fullest; each row's status,
 // space, shared folders and disks in words; "Mount…" and the mount dialog; the unfinished-work
 // notices; every state; backend text as text; and a normal user kept off the page without a call.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { recordCreated, recordCreatedOn } from "../../filesystems/fsSession.ts";

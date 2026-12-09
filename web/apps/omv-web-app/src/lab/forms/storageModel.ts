@@ -11,7 +11,7 @@
 // `FileSystemMgmt.enumerateFilesystems`; the array from `MdMgmt.enumerateDevices`; which devices are
 // offered from `FileSystemMgmt.getCandidatesBg` with the disk-use model (phase-5 6.3). The space a new
 // file system gives is an estimate made in the browser and said with "about" (phase-5 D18).
-import type { DrivePictureShape } from "@omv-webui/react-ui-components";
+import type { DrivePictureShape } from "@atrium-ui/react-ui-components";
 import { listWords, type Sentence } from "./model.ts";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────────────────────

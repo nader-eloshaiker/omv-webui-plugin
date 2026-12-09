@@ -5,8 +5,8 @@
 // disk DiskMgmt.getList reports asleep), Smart.getSettings for the alert limit, and with the ZFS
 // plugin each pool's disks once per visit. The arrays, the pools' status and the configured file
 // systems are the cache entries the page's inventory already reads, so they cost no second call.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import type { DiskGroup } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import type { DiskGroup } from "@atrium-ui/react-ui-components";
 import { temperatureGroups } from "../dashboard/nasModel.ts";
 import {
   useConfiguredFs,

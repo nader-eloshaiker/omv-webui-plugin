@@ -9,7 +9,7 @@ import {
   Page,
   PageHeader,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSmartPending } from "../../hooks/useSmartPending.ts";

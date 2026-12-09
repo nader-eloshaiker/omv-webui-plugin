@@ -4,8 +4,8 @@
 // reads, placed by storageChoices (the stricter wins). The task reads the disks, so it runs only here;
 // it is read-only and its handle stays in the task helper (UI-5). Fail closed: any failed input offers
 // nothing.
-import type { FilesystemCandidate } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
+import type { FilesystemCandidate } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { diskSession } from "../disks/diskSession.ts";

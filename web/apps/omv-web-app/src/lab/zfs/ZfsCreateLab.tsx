@@ -8,7 +8,7 @@
 // blocks in its band, the pool and the file system it makes, and says, loss first, what pressing the
 // button does; the button opens Add storage's erase confirmation, and the run follows in place. The
 // lab never writes (UI-4): pressing runs a simulated job.
-import type { Consequence, RunStep } from "@omv-webui/react-ui-components";
+import type { Consequence, RunStep } from "@atrium-ui/react-ui-components";
 import {
   ActionBar,
   Button,
@@ -33,7 +33,7 @@ import {
   RunSteps,
   StatementRow,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { FileCheck, Info, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LayoutGlyph } from "../../components/atoms/LayoutGlyph.tsx";

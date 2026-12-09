@@ -6,7 +6,7 @@
 // "Add another group", or where the run stopped. The run lives in memory for the session (addGroupFlow.ts), so this view shows it again
 // when the reader comes back. Nothing retries by itself (UI-14), and Undo is never offered once the
 // group exists (V4): the way back is "Delete {{group}} again", behind a plain confirmation.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -20,7 +20,7 @@ import {
   type RunStep,
   type RunStepState,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

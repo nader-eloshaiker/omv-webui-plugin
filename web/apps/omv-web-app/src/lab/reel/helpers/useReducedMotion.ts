@@ -7,7 +7,7 @@ export {
   REDUCED_MOTION_TOKENS as REDUCED_TOKENS,
   systemReducedMotion,
   useSystemReducedMotion,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 export {
   reducedMotionAt,
   useReducedMotion,

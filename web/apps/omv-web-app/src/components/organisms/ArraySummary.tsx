@@ -4,8 +4,8 @@
 // it with when it was read, jump links to the sections, and the array drawn beside it: its disks side
 // by side, each as its kind and wearing its role, under the level's bracket. When the report gives no
 // roles the disks are drawn as outlines that claim nothing.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import { ProgressBar, StatusIcon } from "@omv-webui/react-ui-components";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import { ProgressBar, StatusIcon } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import type { ArrayView } from "../../hooks/useRaidView.ts";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";

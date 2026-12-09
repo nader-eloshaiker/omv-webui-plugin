@@ -7,7 +7,7 @@
 // 1's re-check. Any CSP or Trusted Types violation, console error, page error or request to another
 // origin fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways
 // scroll.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";

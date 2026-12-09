@@ -5,7 +5,7 @@
 // 3 to 6); they can open no shared folder at all; their home folder's shared folder cannot be reached.
 // One sentence and its link, or the button that moves focus to the shared folders' rows (no step
 // number: a one-step notice, redesign-users 10).
-import { Button, ExternalLink } from "@omv-webui/react-ui-components";
+import { Button, ExternalLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

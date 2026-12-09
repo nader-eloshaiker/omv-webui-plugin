@@ -23,7 +23,7 @@ import {
   TopBarBrand,
   UiProvider,
   useSystemReducedMotion,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Activity,
   HardDrive,

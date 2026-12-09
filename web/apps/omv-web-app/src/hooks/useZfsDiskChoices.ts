@@ -3,8 +3,8 @@
 // candidates (Zfs.getEmptyCandidates, read when the form opens and on "Try again" or "Look for new
 // disks") and the disk-use inputs with the pools' own disks, placed by zfsChoices (the stricter wins).
 // Fail closed: any failed input offers nothing.
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useState } from "react";
 import { diskSession } from "../disks/diskSession.ts";
 import type { SessionMarks } from "../disks/diskUse.ts";

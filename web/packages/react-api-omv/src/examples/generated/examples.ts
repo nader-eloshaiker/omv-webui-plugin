@@ -2449,7 +2449,7 @@ export const CONTRACT_EXAMPLES = {
     driveKinds: {
       status: 200,
       value: {
-        omvwebui_drivekinds:
+        atriumui_drivekinds:
           '{"v":1,"kinds":{"19dlkvk59fx":"hdd","2dvqlvl3150":"ssd"}}',
       },
     },

@@ -12,7 +12,7 @@ import type {
   NasReads,
   NasStorage,
   NasWay,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { formatBytes } from "../../format/format.ts";
 import type { CaseId, CheckState } from "./states.ts";
 

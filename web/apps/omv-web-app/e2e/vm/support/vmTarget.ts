@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The disposable test VM the VM browser test runs against, and its accounts, read from the env file
-// (`$OMV_WEBUI_ENV`, default ~/.config/omv-webui/test.env; docs/07 ground rule 2). Nothing here is
+// (`$ATRIUM_UI_ENV`, default ~/.config/atrium-ui/test.env; docs/07 ground rule 2). Nothing here is
 // ever printed: a missing key is reported by its name only. Without the file the whole suite is
 // skipped. Never point this at the owner's server.
 //
@@ -22,7 +22,7 @@ export interface TwoFactorAccount extends Account {
 }
 
 export interface VmTarget {
-  /** `http://NAS_HOST` (or https, with OMV_WEBUI_VM_SCHEME=https). */
+  /** `http://NAS_HOST` (or https, with ATRIUM_UI_VM_SCHEME=https). */
   origin: string;
   admin: Account;
   user: Account;
@@ -32,7 +32,7 @@ export interface VmTarget {
 }
 
 export const ENV_FILE =
-  process.env.OMV_WEBUI_ENV ?? join(homedir(), ".config/omv-webui/test.env");
+  process.env.ATRIUM_UI_ENV ?? join(homedir(), ".config/atrium-ui/test.env");
 
 function parseEnvFile(text: string): ReadonlyMap<string, string> {
   const entries = new Map<string, string>();
@@ -60,7 +60,7 @@ function schemeOf(value: string | undefined): "http" | "https" {
   if (value === "https") {
     return "https";
   }
-  throw new Error("OMV_WEBUI_VM_SCHEME must be http or https.");
+  throw new Error("ATRIUM_UI_VM_SCHEME must be http or https.");
 }
 
 function optionalTwoFactorAdmin(
@@ -96,7 +96,7 @@ export function readVmTarget(file: string = ENV_FILE): VmTarget | null {
     password: required(env, password),
   });
   return {
-    origin: `${schemeOf(process.env.OMV_WEBUI_VM_SCHEME)}://${host}`,
+    origin: `${schemeOf(process.env.ATRIUM_UI_VM_SCHEME)}://${host}`,
     admin: account("OMV_ADMIN_USER", "OMV_ADMIN_PASSWORD"),
     user: account("OMV_USER", "OMV_USER_PASSWORD"),
     twoFactor: {

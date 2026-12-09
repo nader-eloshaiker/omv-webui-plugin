@@ -6,7 +6,7 @@
 // and how large it may grow. Replace a disk: which disk goes and which takes its place, and the pool
 // as it will be. What a form can start is built here, so the run is given exactly what the summary
 // said. Pure.
-import type { DiskDevice, ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice, ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import type { PoolMember } from "../components/molecules/PoolPicture.tsx";
 import { naturalCompare } from "../format/format.ts";
 import { bytesOf } from "../raid/raidChoices.ts";

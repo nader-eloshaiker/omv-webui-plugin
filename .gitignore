@@ -9,7 +9,7 @@ playwright-report/
 test-results/
 
 # debhelper build output
-debian/openmediavault-webui/
+debian/openmediavault-atrium-ui/
 debian/.debhelper/
 debian/files
 debian/*.debhelper

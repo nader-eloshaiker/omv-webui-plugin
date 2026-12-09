@@ -8,7 +8,7 @@
 // The figures are DiskMgmt.getList's, which never wakes a disk, so a sleeping disk has none; its kind
 // is from Smart.getInformation, read only while it was awake (journal 2026-11-27). The alert limit is
 // Smart.getSettings `tempmax`. RAID arrays are not read here, so their disks stand with their kind.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AreaTile,
   Button,
@@ -17,7 +17,7 @@ import {
   DiskTemperatures,
   EmptyState,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Thermometer } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

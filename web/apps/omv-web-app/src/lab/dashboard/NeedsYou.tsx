@@ -4,8 +4,8 @@
 // one filled accent and the others outlined, three then "N more"; a new row rises in, one that no
 // longer needs the person leaves. The lab maps its fixtures onto the library's items. Development only
 // (UI-11).
-import type { AttentionItem } from "@omv-webui/react-ui-components";
-import { AttentionList } from "@omv-webui/react-ui-components";
+import type { AttentionItem } from "@atrium-ui/react-ui-components";
+import { AttentionList } from "@atrium-ui/react-ui-components";
 import type { Attention } from "./model.ts";
 import { HEALTH_WORD } from "./model.ts";
 

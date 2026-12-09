@@ -7,7 +7,7 @@
 import {
   InlineAlert,
   IsolatedIdentifier,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Monitor } from "lucide-react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

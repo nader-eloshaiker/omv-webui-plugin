@@ -2,7 +2,7 @@
 // The RAID forms' rules (docs/design/redesign-raid.md 4, 5; phase-5-raid.md 0.4, 0.9, 4.3; P3, D15):
 // the level that follows the disks and is never Stripe, what a press refuses, what the run is given,
 // which disk is taken as chosen, and the array as it will be.
-import type { DiskDevice, MdArray } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice, MdArray } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import type { PictureMember } from "./arrayPicture.ts";
 import type { RaidDiskChoice } from "./raidChoices.ts";

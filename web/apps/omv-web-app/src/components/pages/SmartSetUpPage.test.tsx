@@ -4,7 +4,7 @@
 // changes from elsewhere stop it first (R1); the form's defaults and the sleeping-disks table; the
 // summary; the run's calls in order with their exact parameters; each failure and its choices
 // (R6, R7, R10); and the result. No retry happens by itself (UI-14).
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { hourName } from "../../disks/setupPlan.ts";

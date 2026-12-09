@@ -21,7 +21,9 @@ Every decision that shapes the build, with its reason. Dated entries were decide
 
 ## D2. One plugin, named for what the user gets
 
-*2026-11-19.* Package `openmediavault-webui`, repository `omv-webui-plugin`, described as "A new web interface for openmediavault". One package, never split into pieces a user must choose between.
+*2026-11-19.* Package `openmediavault-atrium-ui`, repository `openmediavault-atrium-ui`, described as "A new web interface for openmediavault". One package, never split into pieces a user must choose between.
+
+*2026-12-09 (owner).* Named **Atrium UI**: an atrium is the open, well-lit way in to a building, and "UI" says what the plugin is. Before, the package was `openmediavault-webui` and the repository `omv-webui-plugin`; both are now `openmediavault-atrium-ui`. The internal names follow: the workspace scope `@atrium-ui/`, the `ATRIUM_UI_*` environment variables, browser storage keys `atrium-ui.*` and the stock-menu file `atrium-ui.yaml`.
 
 ## D3. Served from OMV's own site, under `/ui/`
 
@@ -56,8 +58,8 @@ React, TypeScript, Vite, TanStack Router and Query, Tailwind v4, shadcn-style co
 |-------|-----------|------|-----|
 | HTTP client | axios, inside the hand-written mutator | `fetch`, inside the transport module, with the same mutator signature | The generated hooks never import the HTTP library, so nothing else changes. One less runtime dependency (UI-11) and exactly one network call site (UI-10) |
 | Contract location | Inside the spec package | Same: `web/packages/spec-api-omv/src/`, bundled to `web/packages/spec-api-omv/generated/openapi.json` | Mirrors the reference; no separate top-level folder and no re-export layer |
-| Shared tooling | `ts-app-tooling` package (ESLint, Prettier, tsconfig base) | Same: `@omv-webui/ts-app-tooling` | Mirrors the reference |
-| Package scope | `@wheelhub/` | `@omv-webui/` | `@omv/` is not ours to claim on npm, and D12 keeps publishing open |
+| Shared tooling | `ts-app-tooling` package (ESLint, Prettier, tsconfig base) | Same: `@atrium-ui/ts-app-tooling` | Mirrors the reference |
+| Package scope | `@wheelhub/` | `@atrium-ui/` | `@omv/` is not ours to claim on npm, and D12 keeps publishing open |
 | Not taken | Cognito / OIDC / jose, Stripe, d3, embla, QR codes, date picker, TanStack Start, runtime `config.js`, the mock-identity packages | — | No use here; the endpoints are constants (UI-3) |
 | Fonts | Fontsource package | Fontsource packages for Inter and Roboto Mono | Bundled in the package (UI-7); SIL Open Font License |
 | Example responses | Written; the schema decides and a capture only drafts | Captured from a test VM, scrubbed, then reviewed | The backend is not ours, so a capture is the only evidence of its shape. Taken from the reference: a capture drafts an example and is never re-run over committed ones |

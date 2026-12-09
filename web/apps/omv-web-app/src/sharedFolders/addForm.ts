@@ -8,7 +8,7 @@ import type {
   ConfiguredFilesystem,
   SharedFolder,
   SharedFolderPrivilegeEntry,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { parseByteCount } from "../format/format.ts";
 import { checkComputer } from "../services/clientRules.ts";
 import { anyAccess, initialChoices } from "./accessChoice.ts";

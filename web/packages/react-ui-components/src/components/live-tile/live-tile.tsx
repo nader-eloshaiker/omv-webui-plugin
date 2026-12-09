@@ -30,7 +30,7 @@ interface LiveTileProps
   /** The newest reading: one `LiveFigure`, or two `size="readout"` side by side for In and Out. */
   figure: React.ReactNode;
   /**
-   * The plot: a `LiveChart size="tile"` from `@omv-webui/react-ui-components/charts`, loaded lazily,
+   * The plot: a `LiveChart size="tile"` from `@atrium-ui/react-ui-components/charts`, loaded lazily,
    * in a `Suspense` whose fallback is a `LivePlotSkeleton`, so nothing moves when the chunk lands.
    */
   plot: React.ReactNode;

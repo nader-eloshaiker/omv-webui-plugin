@@ -2,13 +2,13 @@
 // A task step's running time (not announced) and its output on the terminal pair, behind a disclosure
 // that opens by itself when the step failed (UX audit R5). Flow A and the RAID flows use it. The task is
 // the registry's, by its id: the handle stays in the task helper (UI-5).
-import { useTask } from "@omv-webui/react-api-omv/tasks";
+import { useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";

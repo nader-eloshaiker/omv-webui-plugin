@@ -1,5 +1,5 @@
 /* The app's stylesheet: the design system, plus the trees whose classes Tailwind must see. */
-@import "@omv-webui/css-ui-style";
+@import "@atrium-ui/css-ui-style";
 
 @source ".";
 /* The design lab is development only; its words must not become production utilities. */

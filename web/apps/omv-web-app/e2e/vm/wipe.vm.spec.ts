@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Wiping a disk on the test VM (phase 5 disks design 3). Read-only by default: the system disk and the
 // disk holding the VM's mounted file system are refused in words, and a free disk's dialog runs its
-// checks and is cancelled, so nothing is wiped. A real wipe runs ONLY when OMV_WEBUI_VM_WIPE_DISK names
+// checks and is cancelled, so nothing is wiped. A real wipe runs ONLY when ATRIUM_UI_VM_WIPE_DISK names
 // a disk (a kernel name such as "sdd") AND the interface itself shows that disk as free to wipe;
 // otherwise that test is skipped with the reason. Any CSP or Trusted Types report, console error, page
 // error or request to another origin fails a test (support/vmFixtures.ts).
@@ -14,7 +14,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
@@ -215,14 +215,14 @@ test.describe("wiping a disk", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("wipes the disk named by OMV_WEBUI_VM_WIPE_DISK, only when the interface shows it as free", async ({
+  test("wipes the disk named by ATRIUM_UI_VM_WIPE_DISK, only when the interface shows it as free", async ({
     page,
     vm,
   }) => {
-    const name = process.env.OMV_WEBUI_VM_WIPE_DISK?.trim() ?? "";
+    const name = process.env.ATRIUM_UI_VM_WIPE_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "OMV_WEBUI_VM_WIPE_DISK does not name a disk (such as sdd); no disk is wiped.",
+      "ATRIUM_UI_VM_WIPE_DISK does not name a disk (such as sdd); no disk is wiped.",
     );
     test.setTimeout(120_000);
     const seen = watch(page);

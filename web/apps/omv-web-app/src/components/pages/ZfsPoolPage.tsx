@@ -18,7 +18,7 @@ import {
   Page,
   PageHeader,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
 import { Fragment, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

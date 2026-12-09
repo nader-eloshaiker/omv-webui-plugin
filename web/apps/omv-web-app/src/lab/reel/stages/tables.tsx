@@ -14,7 +14,7 @@ import {
   StatusLabel,
   useFlip,
   useLeavingItems,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ArrowUp, Ellipsis } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";

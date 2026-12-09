@@ -11,7 +11,7 @@
 import type {
   NfsShareRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   Icon,
@@ -20,7 +20,7 @@ import {
   PageSection,
   SegmentedChoice,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactElement, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

@@ -7,7 +7,7 @@ import {
   CheckboxField,
   CheckboxListField,
   IsolatedIdentifier,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import {

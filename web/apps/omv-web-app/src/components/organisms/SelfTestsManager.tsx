@@ -7,14 +7,14 @@
 import type {
   DiskDevice,
   SmartScheduleEntry,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetDeviceSettingsQueryKey,
   getSmartGetScheduleListQueryKey,
   useSmartDeleteScheduledTest,
   useSmartGetScheduledTest,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -37,7 +37,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";

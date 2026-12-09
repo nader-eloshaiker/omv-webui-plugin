@@ -24,12 +24,12 @@ import type {
   RsyncSetRequest,
   SharedFolder,
   SshCertificateListDataItem,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   taskRegistry,
   type TaskRegistry,
-} from "@omv-webui/react-api-omv/tasks";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/tasks";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { otherModules } from "../filesystems/fsModel.ts";
 import { isCut, startTask } from "../filesystems/fsTasks.ts";
 import type { FsApi } from "../hooks/useFsApi.ts";

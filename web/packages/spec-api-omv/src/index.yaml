@@ -3,7 +3,7 @@
 # method, POST /rpc/{Service}/{method}; the transport maps each to an rpc.php request.
 openapi: 3.0.3
 info:
-  title: openmediavault-webui contract
+  title: openmediavault-atrium-ui contract
   version: 0.0.0
   description: >-
     The backend methods the openmediavault web interface calls, described from OMV's source and

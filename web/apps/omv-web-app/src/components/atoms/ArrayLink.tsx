@@ -3,7 +3,7 @@
 // accessible name "Open RAID /dev/md0". The address is taken from the reply's device file only when it
 // passes the address pattern; otherwise the name stays text, with no link. With `row`, it is its row's
 // link (RowLink): the whole row opens the array.
-import { Identifier, RowLink } from "@omv-webui/react-ui-components";
+import { Identifier, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";

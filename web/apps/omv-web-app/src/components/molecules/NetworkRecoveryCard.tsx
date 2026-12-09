@@ -8,7 +8,7 @@
 import {
   RecoveryCard,
   type RecoverySteps,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import type { RecoveryStep, RecoveryVariant } from "../../network/recovery.ts";
 

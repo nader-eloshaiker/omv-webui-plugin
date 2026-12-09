@@ -7,7 +7,7 @@
 import type {
   SharedFolder,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { accessOf, entriesOf } from "../sharedFolders/accessModel.ts";
 
 const collator = new Intl.Collator(undefined, {

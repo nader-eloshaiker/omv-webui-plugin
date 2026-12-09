@@ -16,7 +16,7 @@ import {
   DialogTitle,
   TypeToConfirmField,
   typedMatches,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 

@@ -3,7 +3,7 @@
 // "Could not update since …" with Try again; while a pool is busy, the poll's sentence under it. With
 // `onRefresh`, Refresh beside it, as the RAID list has. Not a live region: a poll moves the time every
 // 30 seconds and must not be heard (1.7); the page announces its own Refresh.
-import { Button } from "@omv-webui/react-ui-components";
+import { Button } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "../../format/useFormat.ts";
 

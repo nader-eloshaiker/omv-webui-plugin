@@ -7,7 +7,7 @@
 //   node tools/contract-capture/filesystem.mjs --device /dev/sdd [--busy-ssh <ssh destination>]
 //     [--btrfs /dev/sdb,/dev/sdc]
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending, and refuses any device the
 // server's own candidate list (FileSystemMgmt.getCandidatesBg) does not offer: that list leaves out
 // the system disk, read-only disks and every disk that holds a partition table, a file system or a

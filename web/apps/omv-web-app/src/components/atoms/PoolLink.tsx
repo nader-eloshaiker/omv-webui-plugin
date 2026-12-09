@@ -2,7 +2,7 @@
 // A ZFS pool's name as a router link to its page (phase 5 ZFS design 0.7), in the mono face; as text
 // when the name is outside the address pattern (no page) or the plugin is not known to be installed.
 // With `row`, it is its row's link (RowLink): the whole row opens the pool.
-import { Identifier, RowLink } from "@omv-webui/react-ui-components";
+import { Identifier, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { routerLinkClass } from "../../shell/linkClass.ts";

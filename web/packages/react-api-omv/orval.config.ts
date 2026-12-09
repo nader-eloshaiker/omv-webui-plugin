@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The workspace's one orval run (docs/04, "The pipeline"). Reads the bundled contract, writes the
-// TanStack Query hooks into ./src/generated and the DTOs into @omv-webui/ts-api-omv, and wires the
+// TanStack Query hooks into ./src/generated and the DTOs into @atrium-ui/ts-api-omv, and wires the
 // transport module as the mutator. Output is committed; regenerate with `pnpm api:react:build`.
 import { readFileSync } from "node:fs";
 import { defineConfig } from "orval";
@@ -39,7 +39,7 @@ export default defineConfig({
       schemas: {
         path: "../../../ts-api-omv/src/generated/models",
         type: "typescript",
-        importPath: "@omv-webui/ts-api-omv",
+        importPath: "@atrium-ui/ts-api-omv",
       },
       indexFiles: true,
       client: "react-query",

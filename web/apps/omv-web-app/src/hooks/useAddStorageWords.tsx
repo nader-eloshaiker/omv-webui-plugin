@@ -9,8 +9,8 @@ import type {
   DrivePictureKind,
   DrivePictureShape,
   ErasedDisk,
-} from "@omv-webui/react-ui-components";
-import { DrivePicture, Icon } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { DrivePicture, Icon } from "@atrium-ui/react-ui-components";
 import { Gauge, Info, ShieldCheck, Tag } from "lucide-react";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

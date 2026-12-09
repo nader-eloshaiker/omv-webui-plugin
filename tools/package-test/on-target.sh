@@ -16,13 +16,13 @@
 # step: status, headers (less the ones that change on every request) and a hash of the body.
 set -eu
 
-PKG=openmediavault-webui
-WEBROOT=/var/www/openmediavault-webui
-SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf
-SHARE=/usr/share/openmediavault-webui
-NAV=/usr/share/openmediavault/workbench/navigation.d/webui.yaml
+PKG=openmediavault-atrium-ui
+WEBROOT=/var/www/openmediavault-atrium-ui
+SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf
+SHARE=/usr/share/openmediavault-atrium-ui
+NAV=/usr/share/openmediavault/workbench/navigation.d/atrium-ui.yaml
 NAVJSON=/var/www/openmediavault/assets/navigation-config.json
-WORK=$(mktemp -d /tmp/omv-webui-package-test.XXXXXX)
+WORK=$(mktemp -d /tmp/atrium-ui-package-test.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 export DEBIAN_FRONTEND=noninteractive
 
@@ -103,7 +103,7 @@ pkg_status() { dpkg-query -W -f='${db:Status-Abbrev}' "$PKG" 2>/dev/null || echo
 installed_checks() {
     check "package configured (ii)" sh -c "[ \"\$(dpkg-query -W -f='\${db:Status-Abbrev}' $PKG)\" = 'ii ' ]"
     check "dpkg --verify: every file as shipped" sh -c "[ -z \"\$(dpkg --verify $PKG)\" ]"
-    check "snippet is the package's link" sh -c "[ \"\$(readlink $SNIPPET)\" = $SHARE/nginx/openmediavault-webui.conf ]"
+    check "snippet is the package's link" sh -c "[ \"\$(readlink $SNIPPET)\" = $SHARE/nginx/openmediavault-atrium-ui.conf ]"
     check "web root owned by root, dirs 0755, files 0644" sh -c "
         [ -z \"\$(find $WEBROOT ! -user root -o ! -group root)\" ] &&
         [ -z \"\$(find $WEBROOT -type d ! -perm 0755)\" ] &&
@@ -150,7 +150,7 @@ repack() { # repack <deb> <out> <version> [extra-asset|break-snippet]
             chmod 0644 "$WORK/repack$WEBROOT/assets/package-test-old.js"
             ;;
         break-snippet)
-            printf '\nthis_is_not_an_nginx_directive;\n' >>"$WORK/repack$SHARE/nginx/openmediavault-webui.conf"
+            printf '\nthis_is_not_an_nginx_directive;\n' >>"$WORK/repack$SHARE/nginx/openmediavault-atrium-ui.conf"
             ;;
     esac
     (cd "$WORK/repack" && find . -type f ! -path './DEBIAN/*' -exec md5sum {} + | sed 's| \./| |' >DEBIAN/md5sums)

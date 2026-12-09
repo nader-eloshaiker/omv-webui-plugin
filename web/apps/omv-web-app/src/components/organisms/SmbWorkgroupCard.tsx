@@ -2,8 +2,8 @@
 // The workgroup on Services > SMB/CIFS (phase 5 services design 11.2; 0.10, 0.11; P15): the stored
 // value in a text field, checked on blur and on Save against OMV's NetBIOS-name rule, and Save, which
 // re-reads SMB.getSettings and sends the whole reply with only `workgroup` changed. To the band.
-import type { SmbSettings } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SmbSettings } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import {
   InlineAlert,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";

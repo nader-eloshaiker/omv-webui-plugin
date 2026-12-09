@@ -5,8 +5,8 @@
 // array and pool as a group under them; then the same on the Disks page (owner, round four: by kind on both).
 // The dashboard keeps it short past eight disks: the groups with a disk over its limit, and the rest
 // behind a disclosure (model.ts, dashboardSplit). Development only (UI-11).
-import type { IconName } from "@omv-webui/react-ui-components";
-import { Icon, StatusIcon } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
+import { Icon, StatusIcon } from "@atrium-ui/react-ui-components";
 import type { ItemProps } from "../dashboard/Bay.tsx";
 import { SlotTile } from "../dashboard/Bay.tsx";
 import type { Layout, MapDisk } from "../dashboard/model.ts";

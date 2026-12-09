@@ -8,7 +8,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { CircleAlert } from "lucide-react";
 import { useId, type ReactNode } from "react";
 

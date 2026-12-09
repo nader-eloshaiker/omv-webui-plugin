@@ -2,7 +2,7 @@
 // What the reel's stages share that is not a component: the page's `still=1`, and a figure that
 // glides. The glide itself and the path that draws on a change are the library's `useGlide` and
 // `useDrawPath`. Development only (UI-11).
-import { useGlide } from "@omv-webui/react-ui-components";
+import { useGlide } from "@atrium-ui/react-ui-components";
 import { createContext, use } from "react";
 import { useReducedMotion } from "../../hooks/useMotionPreference.ts";
 

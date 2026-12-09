@@ -2,7 +2,7 @@
 // The pieces the two RAID form prototypes share (docs/design/redesign-raid.md 4, 5): the disks that
 // cannot be used, the form's header, and Add storage's erase confirmation (redesign-add-storage 1.5)
 // for the chosen disks. Development only (UI-11). Every value is drawn as text (UI-2).
-import type { ErasedDisk } from "@omv-webui/react-ui-components";
+import type { ErasedDisk } from "@atrium-ui/react-ui-components";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -14,7 +14,7 @@ import {
   Icon,
   Identifier,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import {
   listWords,

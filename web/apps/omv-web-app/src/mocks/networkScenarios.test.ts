@@ -5,9 +5,9 @@
 // pages do with the pending modules of design 0.7, apply and undo behave as the test VM showed (the
 // queued job outlives undo, 10.4), the networkApply stories lose the connection in their four ways
 // (1.5), and each story says where the page appears to be opened (D17).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
-import { replyOf, type FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
+import { replyOf, type FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { afterEach, describe, expect, it, vi } from "vitest";
 // Test code only: the contract's tables and the transport's own reply steps, to check every reply as
 // the pages receive it.

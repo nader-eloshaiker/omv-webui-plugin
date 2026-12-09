@@ -1,27 +1,27 @@
 #!/bin/sh
 #
-# This file is part of openmediavault-webui.
+# This file is part of openmediavault-atrium-ui.
 #
-# openmediavault-webui is free software: you can redistribute it and/or modify it under the terms of
+# openmediavault-atrium-ui is free software: you can redistribute it and/or modify it under the terms of
 # the GNU General Public License as published by the Free Software Foundation, either version 3 of
 # the License, or any later version.
 #
-# openmediavault-webui is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# openmediavault-atrium-ui is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 # without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU General Public License for more details.
 #
 # You should have received a copy of the GNU General Public License along with
-# openmediavault-webui. If not, see <http://www.gnu.org/licenses/>.
+# openmediavault-atrium-ui. If not, see <http://www.gnu.org/licenses/>.
 
 set -e
 
-SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf
-SOURCE=/usr/share/openmediavault-webui/nginx/openmediavault-webui.conf
+SNIPPET=/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf
+SOURCE=/usr/share/openmediavault-atrium-ui/nginx/openmediavault-atrium-ui.conf
 
 reload_nginx() {
     if [ -d /run/systemd/system ] && systemctl is-active --quiet nginx.service; then
         deb-systemd-invoke reload nginx.service || \
-            echo "openmediavault-webui: nginx did not reload; run: systemctl reload nginx" >&2
+            echo "openmediavault-atrium-ui: nginx did not reload; run: systemctl reload nginx" >&2
     fi
 }
 
@@ -42,12 +42,12 @@ case "$1" in
                 rm -f "${SNIPPET}"
                 if nginx -t -q 2>/dev/null; then
                     reload_nginx
-                    echo "openmediavault-webui: nginx refused this package's snippet, so it was removed" >&2
+                    echo "openmediavault-atrium-ui: nginx refused this package's snippet, so it was removed" >&2
                     echo "and /ui/ is not served. openmediavault's own interface is unchanged." >&2
                 else
-                    echo "openmediavault-webui: the nginx configuration fails its test even without" >&2
+                    echo "openmediavault-atrium-ui: the nginx configuration fails its test even without" >&2
                     echo "this package's snippet. Fix it first (see nginx -t above), then run:" >&2
-                    echo "dpkg --configure openmediavault-webui" >&2
+                    echo "dpkg --configure openmediavault-atrium-ui" >&2
                 fi
                 exit 1
             fi

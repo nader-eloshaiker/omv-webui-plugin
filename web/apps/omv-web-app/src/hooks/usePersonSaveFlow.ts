@@ -16,8 +16,8 @@ import type {
   SharedFolder,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
-import { useToast } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { useToast } from "@atrium-ui/react-ui-components";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../format/isolate.ts";

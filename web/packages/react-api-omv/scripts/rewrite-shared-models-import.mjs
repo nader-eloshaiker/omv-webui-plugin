@@ -12,9 +12,9 @@ const INDEX = path.resolve(
 const text = fs.readFileSync(INDEX, "utf8");
 const rewritten = text.replace(
   /export \* from ['"](?:\.\.\/)+ts-api-omv\/src\/generated\/models['"];?/,
-  'export * from "@omv-webui/ts-api-omv";',
+  'export * from "@atrium-ui/ts-api-omv";',
 );
-if (!rewritten.includes('export * from "@omv-webui/ts-api-omv";')) {
+if (!rewritten.includes('export * from "@atrium-ui/ts-api-omv";')) {
   console.error(
     "rewrite-shared-models-import: no DTO re-export found in src/generated/index.ts",
   );

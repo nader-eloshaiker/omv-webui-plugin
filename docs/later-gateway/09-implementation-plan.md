@@ -93,7 +93,7 @@ Tasks:
 
 ## Phase 4 — Packaging as a plugin
 
-**Goal:** `apt install ./openmediavault-webui_*.deb` on a clean OMV 8 gives a working, disabled-by-default plugin that the administrator can enable from the stock interface in one step (including the one-click self-signed certificate), after which the settings page shows the address of the new interface.
+**Goal:** `apt install ./openmediavault-atrium-ui_*.deb` on a clean OMV 8 gives a working, disabled-by-default plugin that the administrator can enable from the stock interface in one step (including the one-click self-signed certificate), after which the settings page shows the address of the new interface.
 
 Tasks:
 

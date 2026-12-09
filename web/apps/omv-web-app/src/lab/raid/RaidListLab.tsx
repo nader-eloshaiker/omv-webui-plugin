@@ -27,7 +27,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { LevelGlyph } from "../../components/atoms/LevelBlocks.tsx";
 import { ArrayDisksLine } from "../../components/molecules/ArrayDisksLine.tsx";

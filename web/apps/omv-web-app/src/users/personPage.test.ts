@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { describe, expect, it, vi } from "vitest";
 import {
   emailProblem,

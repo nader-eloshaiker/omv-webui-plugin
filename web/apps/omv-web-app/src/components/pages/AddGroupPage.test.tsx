@@ -5,7 +5,7 @@
 // with and without access (the checkpoint only when access was given), a name taken before the run,
 // the failures of step 2 with Change choices back to the answers, a cut request, and hostile text
 // rendered as text.
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";

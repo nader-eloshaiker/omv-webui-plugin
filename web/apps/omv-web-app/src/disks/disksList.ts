@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Disks list's small rules (phase 5 disks design 1.3, 1.5): its sort, which disks a rescan found,
 // and how a file system is named in the "Used for" column. Pure, so each is tested by itself.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import { naturalCompare, parseByteCount } from "../format/format.ts";
 import type { FsRef } from "./diskUse.ts";
 

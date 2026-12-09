@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The NFS model (phase 5 services design 0.3, 0.5, 0.10, 0.11, 1, 2, 12.1) on the contract's captured
 // examples, and every write body checked against the contract's request schema.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import {
   NfsSetSettingsRequestSchema,
   NfsSetShareRequestSchema,
-} from "@omv-webui/react-api-omv/forms";
+} from "@atrium-ui/react-api-omv/forms";
 import type {
   NfsShare,
   NfsShareRow,
   ServiceStatus,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   changedShareRequest,

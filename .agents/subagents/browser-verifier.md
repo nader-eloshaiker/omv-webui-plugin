@@ -14,12 +14,12 @@ You run on the fast model tier on purpose. Move fast, batch, and do not delibera
 
 - **Targets**: the mock dev server (`pnpm dev:mock`) or the disposable OMV 8 **test VM** at
   `$NAS_HOST`. The owner's own server only when the request names it, and then **read-only**: sign in
-  with the account in `$OMV_WEBUI_OWNER_ENV` (the owner's administrator account) from a fresh browser
+  with the account in `$ATRIUM_UI_OWNER_ENV` (the owner's administrator account) from a fresh browser
   context, never the owner's browser profile, look, and save nothing, apply
   nothing, submit no form other than the sign-in (ground rule 2 of `docs/07-implementation-plan.md`).
   If the target is none of these, or `$NAS_HOST` is unset, stop and say so.
-- **Credentials come from the env files** (`$OMV_WEBUI_ENV` for the VM, default
-  `~/.config/omv-webui/test.env`; `$OMV_WEBUI_OWNER_ENV` for the owner's server).
+- **Credentials come from the env files** (`$ATRIUM_UI_ENV` for the VM, default
+  `~/.config/atrium-ui/test.env`; `$ATRIUM_UI_OWNER_ENV` for the owner's server).
   Prefer sign-in by a script that reads it. You may type a password or one-time code from the file
   into a sign-in page of a test target without asking. If the file or credential is missing, stop and
   say so. Never print one.

@@ -21,7 +21,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { ExternalLink as ExternalIcon, UserRound } from "lucide-react";
 import { useState } from "react";

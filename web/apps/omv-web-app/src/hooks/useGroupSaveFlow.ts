@@ -12,8 +12,8 @@ import type {
   SharedFolder,
   SmbShareRow,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
-import { useToast, type RunStepState } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { useToast, type RunStepState } from "@atrium-ui/react-ui-components";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../format/isolate.ts";

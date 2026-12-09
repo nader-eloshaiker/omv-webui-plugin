@@ -53,8 +53,8 @@
 // checks every reply against the contract's schemas. No value comes from a real system: addresses from
 // 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24 and 2001:db8::/32, hardware addresses from
 // 00:00:5e:00:53:00/24, the NAS "nas", the domain example.org, UUIDs documentation values.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
 import type {
   IptablesRule,
   NetworkDeviceInformation,
@@ -62,12 +62,12 @@ import type {
   NetworkGeneralSettings,
   NetworkInterfaceStored,
   NetworkProxyServerStored,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import type {
   Answer,
   Answers,
   FixedAnswer,
-} from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/mocks";
 import type { PageLocation } from "../network/connection.ts";
 import { NEW_OBJECT, SHARES_MODULES } from "./sharesScenarios.ts";
 

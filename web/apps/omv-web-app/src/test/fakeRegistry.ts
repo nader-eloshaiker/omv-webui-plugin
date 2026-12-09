@@ -4,8 +4,8 @@
 import type {
   TaskRegistry,
   TaskSnapshot,
-} from "@omv-webui/react-api-omv/tasks";
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/tasks";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 
 export function fakeRegistry(
   outcome: () => "done" | "failed" = () => "done",

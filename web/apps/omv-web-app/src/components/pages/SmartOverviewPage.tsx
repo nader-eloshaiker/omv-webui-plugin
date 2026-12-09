@@ -8,8 +8,8 @@ import type {
   DiskDevice,
   SmartScheduleEntry,
   SmartSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { useEmailNotificationGet } from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
+import { useEmailNotificationGet } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   ExternalLink,
@@ -24,7 +24,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { byDeviceOrder } from "../../disks/diskUse.ts";
 import { degrees, tempStatus } from "../../disks/diskWords.ts";

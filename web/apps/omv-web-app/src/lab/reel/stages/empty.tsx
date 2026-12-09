@@ -2,7 +2,7 @@
 // The reel's empty states (rethink 7.3): the ghost row handing over to the first folder made, and the
 // rows coming back when a search is cleared. The empty picture itself does not assemble: an
 // entrance nobody caused (style guide 10, rule 19). Development only (UI-11).
-import { Button } from "@omv-webui/react-ui-components";
+import { Button } from "@atrium-ui/react-ui-components";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { useReducedMotion } from "../../../hooks/useMotionPreference.ts";

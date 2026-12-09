@@ -4,8 +4,8 @@
 // them now" and "Undo them" behind the band's own confirmations. Flow A, the RAID flows and the
 // network change flow use it. Its apply is the band's (useBandActions): with a network module pending
 // it runs the network check and waits for the NAS as the band does (phase 5 network design 1.4, 1.8).
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
-import { PreflightNotice } from "@omv-webui/react-ui-components";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { PreflightNotice } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useBandActions } from "../../hooks/useBandActions.ts";

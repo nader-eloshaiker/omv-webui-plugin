@@ -5,7 +5,7 @@
 // disk, as drive cards. The rail draws the array as it will be, the new disk joining it or standing
 // apart as a spare, and says, loss first, what pressing the button does; the button opens Add
 // storage's erase confirmation. The lab never writes (UI-4).
-import type { Consequence } from "@omv-webui/react-ui-components";
+import type { Consequence } from "@atrium-ui/react-ui-components";
 import {
   ActionBar,
   ChoiceCard,
@@ -19,7 +19,7 @@ import {
   Page,
   StatementRow,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Info, ShieldCheck } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { ArrayPicture } from "../../components/molecules/ArrayPicture.tsx";

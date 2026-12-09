@@ -16,7 +16,7 @@ import {
   useFsTabGetByFsName,
   useServicesGetStatus,
   useShareMgmtGetList,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { ALL_ROWS } from "../sharedFolders/table.ts";
 import { ALL_DISKS, ON_OPEN, ON_REQUEST } from "./useDiskReads.ts";
 import {

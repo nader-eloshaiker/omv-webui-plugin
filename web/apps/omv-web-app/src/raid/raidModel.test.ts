@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The RAID slice's rules on the test VM's captured replies (phase 5 RAID design 0.1 to 0.11), and on
 // hand-written ones for what the VM cannot show.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   addDecision,

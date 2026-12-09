@@ -6,7 +6,7 @@
 // and says what pressing the button does. Nothing is erased, so there is no typed confirmation: the
 // button runs 4.2's steps in the rail (ZfsRunView). Refused while the pool is Unknown, cannot be used
 // or is full, or is being changed by this session.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import {
   ActionBar,
   ChoiceCard,
@@ -23,7 +23,7 @@ import {
   FormSection,
   SizeField,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

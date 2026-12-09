@@ -6,7 +6,7 @@ import type {
   RsyncJob,
   RsyncJobRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useTranslation } from "react-i18next";
 import { remoteWords, sidesOf, type Side } from "../services/jobModel.ts";
 import { jobName } from "../services/jobName.ts";

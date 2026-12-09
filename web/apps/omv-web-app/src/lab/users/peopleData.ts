@@ -12,7 +12,7 @@ import type {
   AccessPictureFolder,
   AccessPictureLevel,
   AccessPictureRoute,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 
 export type Level = AccessPictureLevel;
 /** What a stored entry can be: read and change, read only, or 0 (blocked). */

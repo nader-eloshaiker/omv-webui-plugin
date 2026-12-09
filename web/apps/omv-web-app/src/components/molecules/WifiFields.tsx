@@ -17,7 +17,7 @@ import {
   RadioOption,
   SecretField,
   SegmentedChoice,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { WifiBand } from "../../network/dto.ts";

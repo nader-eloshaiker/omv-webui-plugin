@@ -12,7 +12,7 @@ import {
   HelpPopover,
   RadioGroupField,
   RadioOption,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { Region, Specimen } from "./Region.tsx";
 import { termLabel } from "./tipWords.ts";

@@ -5,7 +5,7 @@
 // the pattern makes no call at all; one that names no connected disk shows the not-found state and makes
 // no disk-specific call. A normal user gets the "only administrators" page, and nothing is called first.
 // The serial number is shown on the page only; it is never in the address or the document title.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -15,7 +15,7 @@ import {
   Page,
   PageHeader,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";

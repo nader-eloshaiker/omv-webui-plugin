@@ -6,7 +6,7 @@
 // opens, on Refresh and after an action; nothing polls (D13). Unfinished work from this session (R8) is
 // offered as its next step. A normal user gets the "only administrators" page, and nothing is called
 // first (UI-4).
-import type { DetectedFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { DetectedFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   buttonClass,
@@ -19,7 +19,7 @@ import {
   PairStack,
   StatusIcon,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

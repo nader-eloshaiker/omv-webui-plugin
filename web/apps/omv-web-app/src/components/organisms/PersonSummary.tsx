@@ -9,14 +9,14 @@
 // follows what is stored; the picture also marks what the draft would change (1.1). The picture
 // claims nothing the sentences do not say, so it is hidden from assistive technology. Server text as
 // text (UI-2); the email address is never a link (UI-3).
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import {
   AccessPicture,
   CopyButton,
   Identifier,
   Skeleton,
   type AccessPictureRoute,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ShieldUser, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";

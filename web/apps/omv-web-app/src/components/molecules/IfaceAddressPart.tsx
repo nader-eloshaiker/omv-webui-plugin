@@ -10,7 +10,7 @@ import {
   type AddressFieldsErrors,
   type AddressFieldsLabels,
   type AddressFieldsValue,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useFormat } from "../../format/useFormat.ts";

@@ -20,7 +20,7 @@ import {
   SwitchPicker,
   useFormLayoutWide,
   type PeoplePickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ShieldUser } from "lucide-react";
 import type { CSSProperties, RefObject } from "react";
 import { useId, useRef, useState } from "react";

@@ -5,7 +5,7 @@
 import {
   useSessionLogin,
   type SessionLoginReply,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   Field,
@@ -13,7 +13,7 @@ import {
   FieldError,
   FieldLabel,
   InlineAlert,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { SignInNotice } from "../../session/sessionStore.ts";

@@ -4,7 +4,7 @@
 // to the ends. The chosen one is in the selection ink and medium weight with the selection mark under
 // it, so it is never colour alone; the count is plain secondary text after the word, never a badge,
 // and a filter for a problem keeps its status icon before the word while it counts any.
-import { StatusIcon } from "@omv-webui/react-ui-components";
+import { StatusIcon } from "@atrium-ui/react-ui-components";
 import { useRef, type KeyboardEvent } from "react";
 import { filterKeyTarget } from "../../shell/filterKeyTarget.ts";
 

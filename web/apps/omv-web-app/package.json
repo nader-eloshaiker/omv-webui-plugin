@@ -20,9 +20,9 @@
     "test:browser:vm": "playwright test --config e2e/vm/playwright.config.ts"
   },
   "dependencies": {
-    "@omv-webui/css-ui-style": "workspace:*",
-    "@omv-webui/react-api-omv": "workspace:*",
-    "@omv-webui/react-ui-components": "workspace:*",
+    "@atrium-ui/css-ui-style": "workspace:*",
+    "@atrium-ui/react-api-omv": "workspace:*",
+    "@atrium-ui/react-ui-components": "workspace:*",
     "@tanstack/react-query": "catalog:tanstack",
     "@tanstack/react-router": "catalog:tanstack",
     "i18next": "catalog:i18n",

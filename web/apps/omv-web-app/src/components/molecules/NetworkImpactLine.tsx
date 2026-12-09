@@ -3,7 +3,7 @@
 // with its own icon shape (the library's ImpactLine), then the specific line of each finding
 // (`netChange.effect.*`). Under a form it is a polite live region and part of the Save button's
 // description (useReviewButton's `impactLineId`); in the review summary it does not change.
-import { ImpactLine, IsolatedIdentifier } from "@omv-webui/react-ui-components";
+import { ImpactLine, IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import { Fragment, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

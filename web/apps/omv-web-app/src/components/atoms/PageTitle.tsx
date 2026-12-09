@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one page title per page (style guide 5.1). It names the browser tab, and after a navigation it
 // takes focus, so the reader starts at the top of the new page (pageFocus.ts).
-import { AreaTile } from "@omv-webui/react-ui-components";
+import { AreaTile } from "@atrium-ui/react-ui-components";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { usePageTitle } from "../../hooks/usePageTitle.ts";

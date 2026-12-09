@@ -6,7 +6,7 @@
 // saved to the band; one that May cut this page goes through the change flow (1.4), in place of the
 // list; a Refused one is not saved, with the reason. Every save reads the connection and the rules
 // again first (0.4, R4) and is refused when the rules changed since the page read them.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -21,7 +21,7 @@ import {
   type FirewallAction,
   type FirewallRuleRow,
   type NowAfterRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

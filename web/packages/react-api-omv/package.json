@@ -1,10 +1,10 @@
 {
-  "name": "@omv-webui/react-api-omv",
+  "name": "@atrium-ui/react-api-omv",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "license": "GPL-3.0-or-later",
-  "description": "The generated TanStack Query client for the openmediavault-webui contract, and the transport module: the only code that knows rpc.php.",
+  "description": "The generated TanStack Query client for the openmediavault-atrium-ui contract, and the transport module: the only code that knows rpc.php.",
   "exports": {
     "./generated": "./src/generated/index.ts",
     "./examples": "./src/examples/index.ts",
@@ -22,13 +22,13 @@
     "test:vm": "vitest run --config vitest.vm.config.ts"
   },
   "dependencies": {
-    "@omv-webui/ts-api-omv": "workspace:*",
+    "@atrium-ui/ts-api-omv": "workspace:*",
     "@tanstack/react-query": "catalog:tanstack",
     "react": "catalog:react",
     "valibot": "catalog:forms"
   },
   "devDependencies": {
-    "@omv-webui/spec-api-omv": "workspace:*",
+    "@atrium-ui/spec-api-omv": "workspace:*",
     "@testing-library/react": "catalog:testing",
     "@types/react": "catalog:react",
     "happy-dom": "catalog:testing",

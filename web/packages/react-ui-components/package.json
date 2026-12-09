@@ -1,5 +1,5 @@
 {
-  "name": "@omv-webui/react-ui-components",
+  "name": "@atrium-ui/react-ui-components",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:ui",
-    "@omv-webui/css-ui-style": "workspace:*",
+    "@atrium-ui/css-ui-style": "workspace:*",
     "class-variance-authority": "catalog:ui",
     "clsx": "catalog:ui",
     "lucide-react": "catalog:ui",

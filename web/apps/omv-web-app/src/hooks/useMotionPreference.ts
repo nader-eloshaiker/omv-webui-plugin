@@ -6,7 +6,7 @@
 import {
   reducedMotionAt as libraryReducedMotionAt,
   useReducedMotion as useLibraryReducedMotion,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useMotionStore } from "../stores/useMotionStore.ts";
 
 /** The stored "Animations" preference is Reduced: the value for `<MotionProvider reduced>`. */

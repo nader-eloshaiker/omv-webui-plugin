@@ -14,7 +14,7 @@
 import type {
   DiskDevice,
   GetListRequest,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   getDiskMgmtGetListQueryOptions,
   getFileSystemMgmtEnumerateFilesystemsQueryOptions,
@@ -27,9 +27,9 @@ import {
   useSmartGetDeviceSettings,
   useSmartGetScheduleList,
   useSmartGetSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { diskSession } from "../disks/diskSession.ts";

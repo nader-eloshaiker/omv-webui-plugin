@@ -11,8 +11,8 @@
 // The table's page, filter, search and columns live in memory for the session (tableStore.ts), never
 // in the address (UI-4). Everything from the server is text (UI-2); an address is text to copy, never
 // a link (UI-3).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
@@ -55,7 +55,7 @@ import {
   TableStateRow,
   TableToolbar,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Copy, Ellipsis, FolderMinus, Trash2 } from "lucide-react";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The entry module. In order: the stylesheet, the stored theme and density on <html> before anything
 // renders, the catalogue, then (dev:mock only) the mock, then the session, then the app.
-import { UiProvider } from "@omv-webui/react-ui-components";
+import { UiProvider } from "@atrium-ui/react-ui-components";
 import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { AppRoot } from "./AppRoot.tsx";

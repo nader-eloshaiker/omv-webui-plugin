@@ -2,12 +2,12 @@
 // sharedFolders/accessChoice.ts: the three cards of "Access" (redesign-shares 3.3, 4), on a
 // new folder and on stored entries: the card a new folder opens at, the card the rows match, the card
 // shown after the rows change, what each card sets, and whether anyone can open it.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   SharedFolderPrivileges,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   anyAccess,

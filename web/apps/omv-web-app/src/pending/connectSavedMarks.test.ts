@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The saved marks fed from a real query client's pending-modules entry, with each reply let go by the
 // test: a reply asked for before the save forgets nothing, whenever it lands.
-import { getSystemGetInformationQueryKey } from "@omv-webui/react-api-omv/generated";
+import { getSystemGetInformationQueryKey } from "@atrium-ui/react-api-omv/generated";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { connectSavedMarks } from "./connectSavedMarks.ts";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The router's error state: a plain sentence, the backend's message as text, and nothing from any
 // other kind of error (UI-9).
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   createMemoryHistory,
   createRootRoute,

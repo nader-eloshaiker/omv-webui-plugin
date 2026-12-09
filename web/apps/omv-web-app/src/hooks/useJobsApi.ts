@@ -16,7 +16,7 @@ import {
   useRsyncSet,
   type RsyncJobStored,
   type RsyncSetRequest,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient } from "@tanstack/react-query";
 import type { JobFlowApi } from "../services/addJobFlow.ts";
 import { useFsApi } from "./useFsApi.ts";

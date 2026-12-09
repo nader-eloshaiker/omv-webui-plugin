@@ -4,7 +4,7 @@
 // under the line when there is one, and its button at the end (under the words below 640px). The
 // button is the caller's, so it keeps its own ref, its dialog and its unavailable state. The row
 // opens nothing, so it has no hover.
-import { RowIcon } from "@omv-webui/react-ui-components";
+import { RowIcon } from "@atrium-ui/react-ui-components";
 import type { ReactElement, ReactNode } from "react";
 
 export function ActionRow({

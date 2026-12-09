@@ -98,11 +98,11 @@ export const FORBIDDEN_MARKERS = [
   { text: "[MSW]", what: "MSW's console messages (UI-11)" },
   {
     text: "must never be shown",
-    what: "the mock's error trace, @omv-webui/react-api-omv/mocks (UI-11)",
+    what: "the mock's error trace, @atrium-ui/react-api-omv/mocks (UI-11)",
   },
   {
     text: "EXAMPLE-SESSION-ID",
-    what: "the contract examples, @omv-webui/react-api-omv/examples (UI-11)",
+    what: "the contract examples, @atrium-ui/react-api-omv/examples (UI-11)",
   },
   { text: "EXAMPLE-SERIAL-", what: "scrubbed example data (UI-11)" },
   { text: "nas.example.org", what: "scrubbed example data (UI-11)" },
@@ -326,11 +326,11 @@ export function firstLoadScripts(dist) {
 export const LAZY_ONLY = [
   {
     text: "recharts-wrapper",
-    what: "Recharts, the chart library of @omv-webui/react-ui-components/charts",
+    what: "Recharts, the chart library of @atrium-ui/react-ui-components/charts",
   },
   {
     text: "recharts-surface",
-    what: "Recharts, the chart library of @omv-webui/react-ui-components/charts",
+    what: "Recharts, the chart library of @atrium-ui/react-ui-components/charts",
   },
 ];
 

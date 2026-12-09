@@ -4,9 +4,9 @@
 // disk-use inputs, placed by raidChoices (the stricter wins). Fail closed: any failed input offers
 // nothing. A 404 means the plugin is not installed. A form that opens on a run of this session does
 // not look (`look: false`) until it is used again: "Try again" and "Look for new disks" still read.
-import { getMdMgmtGetCandidatesQueryOptions } from "@omv-webui/react-api-omv/generated";
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { getMdMgmtGetCandidatesQueryOptions } from "@atrium-ui/react-api-omv/generated";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { diskSession } from "../disks/diskSession.ts";

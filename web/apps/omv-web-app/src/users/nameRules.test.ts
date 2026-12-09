@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { UserMgmtSetUserRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { UserMgmtSetUserRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import { describe, expect, it } from "vitest";
 import {
   descriptionProblem,

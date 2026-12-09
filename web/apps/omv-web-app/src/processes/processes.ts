@@ -2,7 +2,7 @@
 // The Processes page (phase 5 design 3): System.getTopInfo's strings read as numbers, and the process
 // table searched, sorted and paged in the browser. Every value arrives as a string (observed); one
 // that does not parse is "Not reported" for that fact or cell only. Pure, so each rule is tested.
-import type { TopInfo, TopProcess } from "@omv-webui/react-api-omv/generated";
+import type { TopInfo, TopProcess } from "@atrium-ui/react-api-omv/generated";
 import { naturalCompare, parseDecimal, percentOf } from "../format/format.ts";
 
 const MIB = 1024 * 1024;

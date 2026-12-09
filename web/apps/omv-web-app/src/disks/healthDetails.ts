@@ -5,7 +5,7 @@
 import type {
   SmartAttribute,
   SmartInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { attributeValue, diskKind, hoursOf } from "./diskWords.ts";
 
 export type HoursUnit = "years" | "days" | "hours";

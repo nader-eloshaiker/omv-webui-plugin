@@ -7,7 +7,7 @@
 // outcome with the level's blocks in its band and says, loss first, what pressing the button does;
 // the button opens Add storage's erase confirmation, and the run follows in place. The lab never
 // writes (UI-4): pressing runs a simulated job.
-import type { Consequence, RunStep } from "@omv-webui/react-ui-components";
+import type { Consequence, RunStep } from "@atrium-ui/react-ui-components";
 import {
   ActionBar,
   Button,
@@ -27,7 +27,7 @@ import {
   RunSteps,
   StatementRow,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Gauge, Info, RefreshCw, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import {

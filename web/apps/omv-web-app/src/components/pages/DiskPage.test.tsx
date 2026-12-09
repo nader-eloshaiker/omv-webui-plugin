@@ -3,7 +3,7 @@
 // selects a disk, which the page finds in DiskMgmt.getList and then names by the row's stable device
 // file in every call (UI-3, UI-4); a value that fails the pattern makes no call; the summary card's
 // facts; and a normal user kept off the page without a call.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";

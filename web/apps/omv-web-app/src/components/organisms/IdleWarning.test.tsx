@@ -2,7 +2,7 @@
 // The idle warning on fake time: it follows the calls the server counts (foreground ones), not
 // background polling (UI-14); "Stay signed in" is one foreground call; when the time is up it asks
 // with a background call and shows sign-in if the server has ended the session.
-import { configIsDirty } from "@omv-webui/react-api-omv/generated";
+import { configIsDirty } from "@atrium-ui/react-api-omv/generated";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findDashboard } from "../../test/dashboard.ts";

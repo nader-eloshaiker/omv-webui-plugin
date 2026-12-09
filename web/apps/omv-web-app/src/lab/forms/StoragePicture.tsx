@@ -7,7 +7,7 @@
 //
 // It is aria-hidden: the consequence summary says the same facts. JSX from
 // props, never an SVG string (UI-2); geometry reaches the CSS as custom properties (UI-1).
-import { DrivePicture, Icon } from "@omv-webui/react-ui-components";
+import { DrivePicture, Icon } from "@atrium-ui/react-ui-components";
 import { fit, useLight } from "./lineage.ts";
 import { Line, Node } from "./LineageStrip.tsx";
 import type { Format, StorageDevice, Way } from "./storageModel.ts";

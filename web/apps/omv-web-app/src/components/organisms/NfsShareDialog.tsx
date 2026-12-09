@@ -7,12 +7,12 @@
 import type {
   NfsSettings,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

@@ -5,20 +5,20 @@
 // file systems' labels) through the app's own `temperatureGroups`, and This NAS from
 // System.getInformation. Development only (UI-11): the lab boots no mock, so the replies are taken
 // from the scenario builders directly, with no network.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DiskDevice,
   SystemInformation,
   ZfsPoolDevice,
   ZfsPoolStatus,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import {
   driveKindOf,
   type DiskGroup,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { temperatureGroups } from "../../dashboard/nasModel.ts";
 import { dashboardAnswers } from "../../mocks/dashboardScenarios.ts";
 

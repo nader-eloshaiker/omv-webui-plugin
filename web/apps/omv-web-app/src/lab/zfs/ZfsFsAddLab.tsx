@@ -6,7 +6,7 @@
 // system as a dashed part, over the whole free space or the limit's width, and says what pressing the
 // button does. Nothing is erased, so there is no typed confirmation: the button runs old 4.2's steps
 // in the rail. The lab never writes (UI-4): pressing runs a simulated job.
-import type { Consequence, RunStep } from "@omv-webui/react-ui-components";
+import type { Consequence, RunStep } from "@atrium-ui/react-ui-components";
 import {
   ActionBar,
   buttonClass,
@@ -27,7 +27,7 @@ import {
   RunSteps,
   SizeField,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { FileCheck, Gauge, Info } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { PoolSpaceBar } from "../../components/molecules/PoolSpaceBar.tsx";

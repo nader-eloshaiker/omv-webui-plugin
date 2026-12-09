@@ -3,11 +3,11 @@
 // while nothing waits, the pending gold with the count once something does, popping as the count rises.
 // The pending flight lands here (pending/flight.ts). Pressing it brings the reader to the band: to the
 // top of the page, where the band comes back out of the pill, with focus on the band.
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
 import {
   PendingPill,
   prefersReducedMotion,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";

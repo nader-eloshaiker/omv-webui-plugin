@@ -7,7 +7,7 @@
 //
 // The steps are numbered because their order is the content (style guide 10, rule 9): each ends in
 // the button that does it, when there is one.
-import { StatusIcon } from "@omv-webui/react-ui-components";
+import { StatusIcon } from "@atrium-ui/react-ui-components";
 import { Info } from "lucide-react";
 import { useId, type ReactNode } from "react";
 

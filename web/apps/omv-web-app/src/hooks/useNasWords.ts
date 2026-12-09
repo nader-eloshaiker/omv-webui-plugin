@@ -12,7 +12,7 @@ import type {
   NasRead,
   PoolLayout,
   RestSummary,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import type { NasModelWords } from "../dashboard/nasModel.ts";
 import { useFormat } from "../format/useFormat.ts";

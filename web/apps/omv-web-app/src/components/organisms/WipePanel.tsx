@@ -4,9 +4,9 @@
 // time updates each second without being announced; the result is announced and stays until
 // dismissed. A secure wipe can be stopped after a plain confirmation; a quick one has no stop. Nothing
 // here starts a wipe by itself: "Wipe again…" reopens the whole checked flow (UI-14).
-import type { TaskSnapshot } from "@omv-webui/react-api-omv/tasks";
-import { useTask } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { TaskSnapshot } from "@atrium-ui/react-api-omv/tasks";
+import { useTask } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -18,7 +18,7 @@ import {
   JobResult,
   StatusPill,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import type { WipeRecord } from "../../disks/diskSession.ts";

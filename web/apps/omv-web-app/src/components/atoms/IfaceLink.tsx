@@ -3,7 +3,7 @@
 // name in mono, isolated, with any bidirectional control shown (UI-2). The address takes the name from
 // a reply only when it passes the route's pattern (D3); otherwise the name stays text, with no link.
 // With `row`, it is its row's link (RowLink): the whole row opens the interface.
-import { IsolatedIdentifier, RowLink } from "@omv-webui/react-ui-components";
+import { IsolatedIdentifier, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { inertBidi } from "../../format/isolate.ts";
 import { isInterfaceName } from "../../network/ifaceName.ts";

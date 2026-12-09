@@ -19,7 +19,7 @@ import {
   ChoiceCards,
   PeoplePicker,
   type PeoplePickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";

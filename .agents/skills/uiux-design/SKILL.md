@@ -143,7 +143,7 @@ alternative; sign-in that allows paste and password managers.
 
 ## 9. Consistency
 
-- Check `@omv-webui/react-ui-components` before designing a control; extend the system rather than
+- Check `@atrium-ui/react-ui-components` before designing a control; extend the system rather than
   fork a one-off.
 - The same concept looks the same everywhere: one status label (its icon and word, no capsule),
   one meter, one confirmation, one banner.

@@ -6,7 +6,7 @@ import type {
   ConfiguredFilesystem,
   SharedFolderPrivileges,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { fsAddress, isZfs } from "../filesystems/fsModel.ts";
 import type { ServiceUse, ServiceUses } from "../services/folderUses.ts";
 import { isFsAddress as isZfsFsAddress } from "../zfs/zfsModel.ts";

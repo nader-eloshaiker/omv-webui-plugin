@@ -12,7 +12,7 @@ body:
     id: versions
     attributes:
       label: Plugin and openmediavault versions
-      placeholder: "openmediavault-webui 8.0.0, OMV 8.6.1"
+      placeholder: "openmediavault-atrium-ui 8.0.0, OMV 8.6.1"
     validations:
       required: true
   - type: input

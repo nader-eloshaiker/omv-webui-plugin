@@ -5,10 +5,10 @@
 // watch's outcomes on fake time (connected again, still at the old address, the moved card with a link
 // only for what was typed here, the recovery card, Stop waiting, a 401), Put back and its
 // availability, and no Wi-Fi password anywhere in the caches after a Wi-Fi Put back (UI-6).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { NetworkInterface } from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
-import { UiProvider } from "@omv-webui/react-ui-components";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { NetworkInterface } from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
+import { UiProvider } from "@atrium-ui/react-ui-components";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider } from "@tanstack/react-router";
 import { act, render, screen, waitFor, within } from "@testing-library/react";

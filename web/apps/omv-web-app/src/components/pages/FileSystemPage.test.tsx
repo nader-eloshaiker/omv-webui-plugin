@@ -4,7 +4,7 @@
 // and tags with the re-read before saving, the technical details read only on request, grow with its
 // re-check and every result, and unmount and removal with every refusal, the pre-flight, the step list,
 // R10 and the results. Backend text is text.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { MockSession, ScenarioName } from "../../mocks/scenarios.ts";

@@ -111,7 +111,7 @@ Rules:
 - **The surfaces nobody drew are still ours to theme**: text selection (`selection`), the caret, the
   focus ring, link underline offset. Give each a `--theme-*` pair for both themes and apply it once in
   the base layer.
-- `css-ui-style` is built from `design/tokens.css` (`pnpm --filter @omv-webui/css-ui-style tokens`
+- `css-ui-style` is built from `design/tokens.css` (`pnpm --filter @atrium-ui/css-ui-style tokens`
   writes its `generated/tokens.css`; `pnpm test` fails on a stale copy); `design/preview.html`
   mirrors the tokens for a no-build specimen. A token change updates both and the style guide's
   quoted numbers.

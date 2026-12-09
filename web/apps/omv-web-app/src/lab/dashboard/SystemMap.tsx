@@ -14,14 +14,14 @@
 // only (UI-11). Connectors are CSS borders between neighbours on one row, so none can cross another;
 // motion runs through CSS keyframes, and geometry from data (a row's place in the assembly) reaches
 // the CSS as custom properties through the CSSOM, never a style attribute in markup (UI-1).
-import type { IconName } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
 import {
   Button,
   CapacityMeter,
   Icon,
   Skeleton,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { House, RotateCw } from "lucide-react";
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import {

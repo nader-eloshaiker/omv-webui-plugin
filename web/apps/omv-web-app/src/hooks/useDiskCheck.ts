@@ -4,8 +4,8 @@
 // disk's health with Smart.getListBg, which wakes sleeping disks, so it starts only on the reader's
 // press; its result is kept in memory for the session (dashboard/diskHealth.ts), so a check started
 // anywhere fills every view.
-import type { SmartDevice } from "@omv-webui/react-api-omv/generated";
-import { useSmartGetListBg } from "@omv-webui/react-api-omv/generated";
+import type { SmartDevice } from "@atrium-ui/react-api-omv/generated";
+import { useSmartGetListBg } from "@atrium-ui/react-api-omv/generated";
 import { useTranslation } from "react-i18next";
 import { diskHealth, startDiskCheck } from "../dashboard/diskHealth.ts";
 import { useMemoryStore } from "../shell/memoryStore.ts";

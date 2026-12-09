@@ -26,7 +26,7 @@ import {
   SelectLabel,
   SelectTrigger,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
 import { EraseDialog } from "./EraseDialog.tsx";
 import type { FormIconName } from "./FormIcon.tsx";

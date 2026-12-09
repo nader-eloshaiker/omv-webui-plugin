@@ -7,8 +7,8 @@
 // A read the server still cannot send has its own state (isLogTooLong). The view lives in memory
 // (logsViewStore.ts), never in the address (UI-4). Every log line is shown as text (UI-2), in its own
 // direction.
-import type { LogRow } from "@omv-webui/react-api-omv/generated";
-import { useLogFileGetList } from "@omv-webui/react-api-omv/generated";
+import type { LogRow } from "@atrium-ui/react-api-omv/generated";
+import { useLogFileGetList } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   EmptyState,
@@ -31,7 +31,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatEpochSeconds } from "../../format/format.ts";

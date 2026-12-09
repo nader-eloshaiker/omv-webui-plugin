@@ -3,7 +3,7 @@
 // each of its cases, the disks table (health from the session's check only, temperature against the
 // limits, watched in words, the first scheduled test), every read failure, no waking read on opening,
 // and a normal user kept off without a call.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";

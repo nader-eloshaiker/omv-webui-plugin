@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one network boundary of the app's tests: an MSW server answering rpc.php with the contract's
-// examples (@omv-webui/react-api-omv/mocks). A request no handler answers is let through to the
+// examples (@atrium-ui/react-api-omv/mocks). A request no handler answers is let through to the
 // network guard, which refuses it and fails the test (setup.ts).
 import {
   createRpcHandlers,
   type Answers,
-} from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/mocks";
 import { setupServer } from "msw/node";
 
 export const server = setupServer();

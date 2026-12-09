@@ -5,7 +5,7 @@
 import type {
   ConfiguredFilesystem,
   MountEntry,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useRef, useState } from "react";
 import { actionOf, isBusy } from "../filesystems/fsActions.ts";
 import {

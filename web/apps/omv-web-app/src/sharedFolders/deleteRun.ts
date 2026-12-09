@@ -14,9 +14,9 @@
 // the page does not stop it, and coming back shows it. While a step runs the folder is marked as being
 // changed by this session (sharesSession), which every other action on it refuses (0.9). Nothing
 // retries by itself (UI-14).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import type { TaskRegistry } from "@omv-webui/react-api-omv/tasks";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import type { TaskRegistry } from "@atrium-ui/react-api-omv/tasks";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { otherModules } from "../filesystems/fsModel.ts";
 import { isCut, startTask } from "../filesystems/fsTasks.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";

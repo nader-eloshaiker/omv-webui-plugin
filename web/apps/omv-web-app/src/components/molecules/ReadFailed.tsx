@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A read that failed with nothing to show (phase 3 design 0.3): our sentence, the backend's message as
 // text and nothing else from the error (UI-9), and "Try again", a foreground read.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { Button, EmptyState } from "@omv-webui/react-ui-components";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { Button, EmptyState } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 
 export function ReadFailed({

@@ -11,11 +11,11 @@
 // (the web administrator account, a name the static "add" routes take, one outside OMV's pattern) is
 // text. The empty state leads to "Add a person". Controlled: the caller holds the choices (accessModel's `Choices`) and saves them; the grid
 // keeps only its search, filter and page.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AccessGrid,
   type AccessGridNameLink,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { inertBidi, isolate, isolateName } from "../../format/isolate.ts";

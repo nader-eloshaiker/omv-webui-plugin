@@ -6,7 +6,7 @@
 // case, the sign-in and its warning, who may connect, the password typed twice), changing one with a
 // sign-in (the password asked again, cleared after the request whatever its result), the read-only case
 // for several sign-ins, stopping, and no password in the query cache.
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";

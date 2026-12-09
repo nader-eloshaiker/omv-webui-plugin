@@ -3,7 +3,7 @@
 // SSH for every computer (the IPv4 rules, and the IPv6 rules when this page uses IPv6), "The firewall
 // blocks SSH for every computer." with a router link to the firewall page. Reads only; nothing is
 // shown while they are on their way, when one fails, or when SSH is off.
-import { InlineAlert } from "@omv-webui/react-ui-components";
+import { InlineAlert } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useFirewallContext } from "../../hooks/useFirewallContext.ts";

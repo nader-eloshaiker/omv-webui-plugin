@@ -3,7 +3,7 @@
 // already read for its state, shown on request; for a file system, read only on the reader's press,
 // because it reads every property from the pool, which may wake its disks. The report can name damaged
 // files and serial numbers: it stays in the session's memory and is never put in a title or a toast.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Disclosure,
@@ -13,7 +13,7 @@ import {
   PageSection,
   ServerMessage,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { reportLines } from "../../zfs/zfsChoices.ts";

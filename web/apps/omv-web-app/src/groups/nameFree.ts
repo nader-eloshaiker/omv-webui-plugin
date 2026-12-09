@@ -4,7 +4,7 @@
 // exist." / "The group '<name>' does not exist.". Only that refusal, for that name, says the name is
 // free; any other answer (a reply, another error, a cut request) stops a flow, so nothing is ever
 // written over an existing account or group. Pure.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 
 const refusal = (kind: "user" | "group", name: string) =>
   `The ${kind} '${name}' does not exist.`;

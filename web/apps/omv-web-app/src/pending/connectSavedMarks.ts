@@ -7,7 +7,7 @@
 import {
   getSystemGetInformationQueryKey,
   type SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import type { Query, QueryClient } from "@tanstack/react-query";
 import { pendingModules } from "./modules.ts";
 import { savedMarks, type SavedMarks } from "./savedMarks.ts";

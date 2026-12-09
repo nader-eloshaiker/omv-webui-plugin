@@ -3,8 +3,8 @@
 // their own: "Got it" and the name that says which tip it hides, "Show tips" and its hint, the
 // palette's entry, the "Hide tips too?" offer, and a glossary term's name. Development only (UI-11);
 // the interface's catalogue takes them when the tips reach a page.
-import type { CommandItem } from "@omv-webui/react-ui-components";
-import { tipsCommand } from "@omv-webui/react-ui-components";
+import type { CommandItem } from "@atrium-ui/react-ui-components";
+import { tipsCommand } from "@atrium-ui/react-ui-components";
 
 /** A tip's dismiss button: "Got it", named for what the tip is about ("the yellow bar"). */
 export function gotIt(about: string): {
