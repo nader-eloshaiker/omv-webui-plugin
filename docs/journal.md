@@ -1387,3 +1387,12 @@ always taking space; and a NAS drawing that looks like a NAS. Decided:
 - **A state loops; an event plays once.** A service that is on flows along its line for as long as
   it is on, and stands still when off; arrival, hover, press, save and result motions run once
   (visual foundation 7.2, style guide 4.5).
+
+## 2026-12-09 — The test VM moved to UTM (owner)
+
+The disposable OMV 8 test VM now runs in UTM on Apple silicon. The VMware Fusion VM of 2026-11-19 and its snapshots are deleted. Its address is still `NAS_HOST` in the env file, and the test accounts are unchanged.
+
+- **A fresh build**: Debian 13, OMV 8.8.3, omv-extras and the two-factor plugin. The session timeout is 5 minutes.
+- **Five blank data disks** (`sda` to `sde`, 8 GB each); the system disk is NVMe.
+- **Not installed**: openmediavault-md, openmediavault-zfs and this plugin's package. No file system or shared folder exists. A test installs or creates what it needs.
+- **One snapshot, "fresh"**, taken in the state above. Snapshots are taken and restored only while the VM is stopped.
