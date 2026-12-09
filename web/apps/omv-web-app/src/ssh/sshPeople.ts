@@ -2,7 +2,7 @@
 // Who may sign in over SSH, for the line under "Turn on SSH" (phase 5 users design 13.2): the account
 // part of 0.3 only (in `_ssh` or `root`), from UserMgmt.getUserList, at most five names in natural
 // order and how many more (0.2). Pure.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import { naturalCompare } from "../format/format.ts";
 import { sshAllowed } from "../users/userModel.ts";
 

@@ -9,8 +9,8 @@ import type {
   ConfiguredFilesystem,
   DiskDevice,
   MountEntry,
-} from "@omv-webui/react-api-omv/generated";
-import { Button, Icon, PageSection } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { Button, Icon, PageSection } from "@atrium-ui/react-ui-components";
 import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

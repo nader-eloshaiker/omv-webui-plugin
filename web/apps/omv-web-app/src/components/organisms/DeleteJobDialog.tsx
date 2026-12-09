@@ -2,17 +2,17 @@
 // Deleting a copy job (phase 5 services design 8): a plain confirmation, since a job is configuration
 // and no file is lost (Undo in the band brings it back before Apply). Rsync.delete is marked
 // x-omv-dirty, so the band appears through the central wiring; the toast says when it takes effect.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   getRsyncGetListQueryKey,
   useRsyncDelete,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   ConfirmDialog,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";

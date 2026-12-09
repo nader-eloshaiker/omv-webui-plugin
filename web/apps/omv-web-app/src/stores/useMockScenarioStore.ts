@@ -18,7 +18,7 @@ export const useMockScenarioStore = create<MockScenarioState>()(
       setScenario: (scenario) => set({ scenario }),
     }),
     {
-      name: "omv-webui.dev-mock-scenario",
+      name: "atrium-ui.dev-mock-scenario",
       version: 1,
       storage: createJSONStorage(() => sessionStorage),
       partialize: (state) => ({ scenario: state.scenario }),

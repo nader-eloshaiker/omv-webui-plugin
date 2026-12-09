@@ -38,7 +38,7 @@ import {
   TableRow,
   TaskLog,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Fragment, type ReactNode, useId, useState } from "react";
 import { PoolSpaceBar } from "../../components/molecules/PoolSpaceBar.tsx";
 import { SnapshotLine } from "../../components/molecules/SnapshotLine.tsx";

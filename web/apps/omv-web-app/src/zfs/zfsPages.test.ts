@@ -2,8 +2,8 @@
 // The ZFS pages' pure parts (docs/design/redesign-zfs.md 1 to 3, 5) on the test VM's captured replies
 // and on hand-written reports in ZFS's format: a pool drawn as its disks, the disks' counts, the space
 // split by file system, what a pool holds, the list's order and its summary.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   parsePoolReport,

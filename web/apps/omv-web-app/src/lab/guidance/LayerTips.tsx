@@ -20,7 +20,7 @@ import {
   Tip,
   useCurrentTip,
   useShowTips,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ExternalLink } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { endTip } from "../../hooks/useTipsPreference.ts";

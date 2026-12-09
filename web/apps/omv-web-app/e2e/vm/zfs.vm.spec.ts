@@ -2,7 +2,7 @@
 // A ZFS pool on the test VM, read-only (the ZFS design 10): with OpenZFS and the openmediavault-zfs
 // plugin, OMV's file-system lists report each ZFS file system with no UUID (null). The dashboard, File
 // systems and Disks pages load, show the pool's file systems with their usage and no page of their own,
-// and name the pool's disks as part of it. Runs ONLY when OMV_WEBUI_VM_ZFS_POOL names a pool made on the
+// and name the pool's disks as part of it. Runs ONLY when ATRIUM_UI_VM_ZFS_POOL names a pool made on the
 // VM beforehand (such as "tank", with at least one file system inside it such as "tank/media");
 // otherwise every test is skipped with the reason. Nothing here changes anything on the VM.
 //
@@ -25,12 +25,12 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 // A pool name as ZFS allows it: a letter, then letters, digits, "_", "-", ":" or ".".
 const POOL_NAME = /^[A-Za-z][A-Za-z0-9_.:-]{0,63}$/;
-const POOL = process.env.OMV_WEBUI_VM_ZFS_POOL?.trim() ?? "";
+const POOL = process.env.ATRIUM_UI_VM_ZFS_POOL?.trim() ?? "";
 
 /** A failed rpc.php reply, logged by Chromium as a failed resource without the method's name. */
 const rpcFailure = (status: number) => ({
@@ -170,7 +170,7 @@ const CHANGES = [
 test.describe("a ZFS pool on the VM", () => {
   test.skip(
     !POOL_NAME.test(POOL),
-    "OMV_WEBUI_VM_ZFS_POOL does not name a ZFS pool on the VM (such as tank); these tests are skipped.",
+    "ATRIUM_UI_VM_ZFS_POOL does not name a ZFS pool on the VM (such as tank); these tests are skipped.",
   );
   test("the dashboard, File systems and Disks load and show the pool, changing nothing", async ({
     page,
@@ -284,7 +284,7 @@ test.describe("a ZFS pool on the VM", () => {
 
 // ---- The ZFS journeys (ZFS design 15.2), on four scratch disks ---------------------------------
 //
-// They run ONLY when OMV_WEBUI_VM_ZFS_DISKS names four scratch disks (kernel names such as
+// They run ONLY when ATRIUM_UI_VM_ZFS_DISKS names four scratch disks (kernel names such as
 // "sdb,sdc,sdd,sde"), none of them sda or nvme0n1, AND nothing is pending, AND the create form offers
 // all four (as empty disks or under "Erase and reuse"). They erase those disks. Each journey ends with
 // its pools deleted, the disks wiped and nothing pending. Otherwise they are skipped with the reason.
@@ -295,18 +295,18 @@ const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
 const NEVER = new Set(["sda", "nvme0n1"]);
 
 function zfsDisks(): { disks: string[] } | { skip: string } {
-  const names = (process.env.OMV_WEBUI_VM_ZFS_DISKS ?? "")
+  const names = (process.env.ATRIUM_UI_VM_ZFS_DISKS ?? "")
     .split(",")
     .map((n) => n.trim())
     .filter((n) => n !== "");
   if (names.length !== 4 || !names.every((n) => DISK_NAME.test(n))) {
     return {
-      skip: "OMV_WEBUI_VM_ZFS_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
+      skip: "ATRIUM_UI_VM_ZFS_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
     };
   }
   if (names.some((n) => NEVER.has(n)) || new Set(names).size !== 4) {
     return {
-      skip: "OMV_WEBUI_VM_ZFS_DISKS names a disk that is never used; nothing is created.",
+      skip: "ATRIUM_UI_VM_ZFS_DISKS names a disk that is never used; nothing is created.",
     };
   }
   return { disks: names.map((n) => `/dev/${n}`) };

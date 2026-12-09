@@ -13,7 +13,7 @@ import {
   FieldHint,
   FieldLabel,
   SegmentedChoice,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import type { ReactElement, ReactNode, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";

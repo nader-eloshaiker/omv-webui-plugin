@@ -129,7 +129,7 @@ These were absent from the proposal and are not prompted by a single finding.
 
 Open questions for the owner. None blocks Phase 0.
 
-1. *(Closed 2026-11-19.)* **Name.** The repository is `omv-webui-plugin` and the package `openmediavault-webui`: users are installing a new web interface and it is named as that. "Gateway" stays an internal name.
+1. *(Closed 2026-11-19.)* **Name.** The repository is `openmediavault-atrium-ui` and the package `openmediavault-atrium-ui`: users are installing a new web interface and it is named as that. "Gateway" stays an internal name.
 2. *(Closed 2026-11-19.)* **One package.** The interface and the gateway always ship together as one plugin. Two packages would confuse installation and could fall out of step.
 3. *(Answered 2026-11-19.)* **Port.** The owner asked to use OMV's already configured port. Sharing it while the stock interface is served would undo D6, so the default stays a separate port; a "replace mode" that takes over OMV's HTTPS port once the stock interface is switched off is planned, subject to assumption `A15`. See [08](08-plugin-packaging.md#why-not-omvs-configured-port).
 4. **First-login notification e-mail.** The legacy layer e-mails the user when a new browser logs in and sends that mail from PHP. The gateway has no mail path and no network. Options: a small engined RPC in the plugin's own service that sends it, or dropping the feature. The plan assumes the former in Phase 2.

@@ -6,7 +6,7 @@ Do not open a public issue, discussion or pull request for a security problem.
 
 Report it through GitHub's private vulnerability reporting:
 
-1. Open this repository's **Security** tab and choose **Report a vulnerability**, or go straight to [the report form](https://github.com/nader-eloshaiker/omv-webui-plugin/security/advisories/new).
+1. Open this repository's **Security** tab and choose **Report a vulnerability**, or go straight to [the report form](https://github.com/nader-eloshaiker/openmediavault-atrium-ui/security/advisories/new).
 2. Describe the problem: what is affected (the interface, the package or the nginx rules), the version or commit, what an attacker could do, and how to see it happen.
 3. Submit. You need only a GitHub account. No email address or other contact details are exchanged.
 

@@ -18,8 +18,8 @@ import {
   useWebGuiDismissWelcomeMessage,
   useWebGuiGetSettings,
   type SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
-import { useToast, type FirstStep } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { useToast, type FirstStep } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {

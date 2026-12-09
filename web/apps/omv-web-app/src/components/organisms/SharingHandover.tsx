@@ -3,8 +3,8 @@
 // card with one sentence and one button that opens "Add a shared folder" with this file system chosen.
 // The file system is handed over in memory (sharesSession), never in the address (UI-4); the flow
 // checks it again and simply does not choose it when it is no longer offered.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import { buttonClass, Card } from "@omv-webui/react-ui-components";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import { buttonClass, Card } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useId } from "react";
 import { Trans, useTranslation } from "react-i18next";

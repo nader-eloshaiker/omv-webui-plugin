@@ -12,14 +12,14 @@ import type {
   SmartAttribute,
   SmartInformation,
   SmartSelfTestLogEntry,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   useSmartGetAttributes,
   useSmartGetExtendedInformation,
   useSmartGetInformation,
   useSmartGetSelfTestLogs,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Disclosure,
@@ -42,7 +42,7 @@ import {
   TableHeader,
   TableRow,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ClipboardList } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

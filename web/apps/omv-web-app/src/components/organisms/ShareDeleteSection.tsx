@@ -12,8 +12,8 @@ import type {
   ConfiguredFilesystem,
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
-import { Button, PageSection, RowIcon } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { Button, PageSection, RowIcon } from "@atrium-ui/react-ui-components";
 import { Trash2, Unlink } from "lucide-react";
 import {
   useId,

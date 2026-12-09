@@ -6,7 +6,7 @@
 // with its toast, changed elsewhere (5.8), OMV's refusals (400 and 500) as text, the Wi-Fi password
 // asked on every save and never in the summary, the page or a cache, a bond on this page's path, a
 // failed read, and hostile values as inert text.
-import { Toaster, UiProvider } from "@omv-webui/react-ui-components";
+import { Toaster, UiProvider } from "@atrium-ui/react-ui-components";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterContextProvider } from "@tanstack/react-router";
 import { render, screen, waitFor, within } from "@testing-library/react";

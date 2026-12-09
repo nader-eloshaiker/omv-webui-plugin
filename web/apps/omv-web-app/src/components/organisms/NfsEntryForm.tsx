@@ -12,8 +12,8 @@
 //
 // Used in place on a shared folder's page and inside the NFS page's "Share a folder" dialog, which
 // puts its folder choice first (`children`).
-import type { NfsShareRow } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { NfsShareRow } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ClientField,
@@ -22,7 +22,7 @@ import {
   ServerMessage,
   buttonRowClass,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type ReactNode, type Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";

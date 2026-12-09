@@ -16,13 +16,13 @@ import {
   useSmartSetScheduledTest,
   useSmartSetSettings,
   type SmartDevice,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   taskRegistry,
   type TaskSnapshot,
-} from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -2,8 +2,8 @@
 // How the NAS tells the reader about a failing disk (phase 5 disks design 4.4, the Email row; 7.3 E):
 // whether email is set up, with the classic links to set it up and to the notification events. Email
 // stays in the classic interface (D10). The address is the reply's, rendered as text.
-import type { EmailNotificationSettings } from "@omv-webui/react-api-omv/generated";
-import { ExternalLink, Skeleton } from "@omv-webui/react-ui-components";
+import type { EmailNotificationSettings } from "@atrium-ui/react-api-omv/generated";
+import { ExternalLink, Skeleton } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { emailSetUp } from "../../disks/smartSettingsForm.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";

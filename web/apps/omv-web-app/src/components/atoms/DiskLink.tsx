@@ -3,7 +3,7 @@
 // The address takes the disk's kernel name from a reply only when it passes the address pattern;
 // otherwise (a hardware RAID name such as "cciss!c0d0") the device stays text, with no link. With
 // `row`, it is its row's link (RowLink): the whole table row opens the disk.
-import { Identifier, RowLink } from "@omv-webui/react-ui-components";
+import { Identifier, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { isDiskName } from "../../disks/diskWords.ts";

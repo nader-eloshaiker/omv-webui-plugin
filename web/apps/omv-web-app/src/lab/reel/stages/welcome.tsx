@@ -9,7 +9,7 @@ import {
   curveAt,
   durationAt,
   useDrawPath,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { CSSProperties } from "react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "../../../hooks/useMotionPreference.ts";

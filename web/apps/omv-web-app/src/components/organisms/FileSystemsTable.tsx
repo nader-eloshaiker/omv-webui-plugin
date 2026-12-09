@@ -9,8 +9,8 @@ import type {
   DetectedFilesystem,
   DiskDevice,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -32,7 +32,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Ellipsis } from "lucide-react";
 import type { ReactNode } from "react";

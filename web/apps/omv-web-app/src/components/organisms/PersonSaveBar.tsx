@@ -10,15 +10,15 @@
 //
 // `PersonPowersDialog` is users 3.5's confirmation, opened by Save when the role or SSH changes, with
 // the other changes of the save named under it ("Also saves: access to Photos and Music.").
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
   ErrorSummary,
   RunSteps,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";

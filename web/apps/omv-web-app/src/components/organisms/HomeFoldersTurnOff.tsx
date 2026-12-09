@@ -5,8 +5,8 @@
 // reads the setting again and sends UserMgmt.setSettings with `enable` false and the folder's `uuid`
 // kept (OMV stores both, so turning them on again offers the same folder first). Also the only action
 // when their shared folder no longer exists (12.7). Nothing retries by itself (UI-14).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -14,7 +14,7 @@ import {
   RowIcon,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";

@@ -3,8 +3,8 @@
 // "only administrators" page, and nothing is called first (UI-4). The page marks itself pending while
 // `ssh` has saved changes waiting; the band does the rest. When the stored firewall rules block SSH
 // for every computer, a line says so with a link to the firewall page (phase 5 network design 13.4).
-import { useSshGet } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { useSshGet } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -13,7 +13,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSystemInformation } from "../../hooks/useSystemInformation.ts";

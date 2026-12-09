@@ -33,7 +33,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleDashed, Link2, Monitor, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";

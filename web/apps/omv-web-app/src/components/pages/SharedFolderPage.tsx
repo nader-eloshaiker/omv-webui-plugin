@@ -14,7 +14,7 @@
 // not read again on window focus, Refresh asks first, and leaving asks through the router's block.
 // After a deletion its result takes the place of the page's content. The folder's name is shown with
 // its bidirectional controls as "�" in the breadcrumb, the title and the document title.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -26,7 +26,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Trans, useTranslation } from "react-i18next";

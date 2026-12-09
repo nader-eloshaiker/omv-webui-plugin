@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A copy job read, checked and written (phase 5 services design 0.6, 0.10, 0.11, 5.3, section 6), on
 // the contract's captured jobs.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import { RsyncSetRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import { RsyncSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import type {
   RsyncJob,
   RsyncJobRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import { defaultScheduleValue } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { defaultScheduleValue } from "@atrium-ui/react-ui-components";
 import { describe, expect, it } from "vitest";
 import {
   changeNeed,

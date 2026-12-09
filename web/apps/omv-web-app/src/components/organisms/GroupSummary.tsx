@@ -10,7 +10,7 @@
 import {
   GroupPicture,
   type GroupPictureProps,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { GROUP_SECTIONS } from "../../groups/groupSections.ts";

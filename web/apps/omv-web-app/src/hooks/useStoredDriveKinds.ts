@@ -8,8 +8,8 @@ import {
   getWebGuiGetLocalStorageItemsQueryKey,
   useWebGuiGetLocalStorageItems,
   webGuiSetLocalStorageItem,
-} from "@omv-webui/react-api-omv/generated";
-import type { DrivePictureKind } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import {

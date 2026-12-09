@@ -3,7 +3,7 @@
 // its report read into a tree and a state, and the one poll while a pool is checked or rebuilt (P13).
 // A 404 from Zfs means the plugin is not installed (0.11): the pages then show that and make no other
 // ZFS call.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { useMemo } from "react";
 import { useMemoryStore } from "../shell/memoryStore.ts";
 import { deleteRunOf, zfsActions } from "../zfs/zfsActions.ts";

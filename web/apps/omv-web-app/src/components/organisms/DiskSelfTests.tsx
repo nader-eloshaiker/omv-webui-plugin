@@ -2,8 +2,8 @@
 // A disk's scheduled self-tests (phase 5 disks design 2.6): the Self-tests page's table for this disk
 // only, without its Disk column, with the same row actions and dialogs, and "Add a self-test" with
 // this disk chosen.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { PageSection } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { PageSection } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { SelfTestsManager } from "./SelfTestsManager.tsx";
 

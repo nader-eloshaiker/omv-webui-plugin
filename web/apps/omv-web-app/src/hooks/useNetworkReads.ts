@@ -39,7 +39,7 @@ import {
   type NetworkInterface,
   type NetworkInterfaceRow,
   type SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import type { PageLocation } from "../network/connection.ts";

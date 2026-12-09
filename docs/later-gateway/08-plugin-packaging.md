@@ -2,13 +2,13 @@
 
 How the interface and its gateway are delivered as one openmediavault plugin, without modifying openmediavault.
 
-The package is `openmediavault-webui`. Internal identifiers (the daemon, its system user and group, unit names, directories, the `conf.service.gateway` datamodel) keep the name `gateway`. This is deliberate: OMV's own web account is called `openmediavault-webgui`, and a system user named `openmediavault-webui` beside it would invite exactly the group mix-up SR-ISO-2 forbids. Nothing a user reads says "gateway": the plugin list, the settings page title ("New web interface") and the documentation all describe the interface.
+The package is `openmediavault-atrium-ui`. Internal identifiers (the daemon, its system user and group, unit names, directories, the `conf.service.gateway` datamodel) keep the name `gateway`. This is deliberate: OMV's own web account is called `openmediavault-webgui`, and a system user named `openmediavault-atrium-ui` beside it would invite exactly the group mix-up SR-ISO-2 forbids. Nothing a user reads says "gateway": the plugin list, the settings page title ("New web interface") and the documentation all describe the interface.
 
 ## Package
 
 | Field | Value |
 |-------|-------|
-| Source / binary package | `openmediavault-webui`. One package containing the interface and the gateway; never split |
+| Source / binary package | `openmediavault-atrium-ui`. One package containing the interface and the gateway; never split |
 | Short description | "A new web interface for openmediavault" |
 | Architecture | `any` (the gateway is a compiled binary); built for `amd64`, `arm64`, `armhf` |
 | Depends | `openmediavault (>= 8.6)`, `nginx`, `${shlibs:Depends}`, `${misc:Depends}` |
@@ -294,7 +294,7 @@ They ship as one package. The design keeps them separable, so that someone else 
 - **The contract is published.** The bundled `openapi.json` is installed at `/usr/share/openmediavault-gateway/openapi.json` and versioned ([07](07-api-contract.md#versioning)). An alternative interface generates its client from it.
 - **The interface is a directory of static files.** The nginx site serves whatever is in the configured document root (`uiroot`, default `/var/www/openmediavault-gateway`). Another interface is another package that installs its files elsewhere and is selected in the settings.
 - **The source tree keeps the boundary.** `gateway/` and `contract/` do not import or reference anything under `web/`. CI builds and tests the gateway without the `web/` workspace present.
-- **The Debian source can produce two binary packages** from the same tree later (`openmediavault-webui-gateway` plus an interface package depending on it), with `openmediavault-webui` remaining as the name users install. Not done now.
+- **The Debian source can produce two binary packages** from the same tree later (`openmediavault-atrium-ui-gateway` plus an interface package depending on it), with `openmediavault-atrium-ui` remaining as the name users install. Not done now.
 
 What an alternative interface must accept, because the security model depends on it:
 

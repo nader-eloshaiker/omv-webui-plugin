@@ -14,7 +14,7 @@ import {
   smartGetScheduleList,
   smartGetSelfTestLogs,
   smartGetSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it, vi } from "vitest";
 import { answer } from "../test/server.ts";
 import { DISK_SCENARIOS } from "./diskScenarios.ts";

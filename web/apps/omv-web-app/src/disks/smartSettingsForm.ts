@@ -7,7 +7,7 @@ import type {
   SmartSetSettingsRequest,
   SmartSetSettingsRequestPowermode,
   SmartSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 export const POWER_MODES = ["never", "sleep", "standby", "idle"] as const;
 export type PowerMode = (typeof POWER_MODES)[number];

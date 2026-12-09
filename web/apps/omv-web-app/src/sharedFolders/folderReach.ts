@@ -6,12 +6,12 @@
 import type {
   NfsShareRow,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import type {
   ReachPictureProps,
   ReachPictureWay,
   ReachWayState,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { inertBidi } from "../format/isolate.ts";
 import { entryClient } from "../services/nfsModel.ts";
 import {

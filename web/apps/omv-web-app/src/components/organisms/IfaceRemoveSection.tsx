@@ -7,7 +7,7 @@
 // lost. When the page cannot tell which interface it uses, the removal May cut this page off (0.5), so
 // it goes through the change flow instead. Every rule is checked again from fresh reads just before
 // the call (0.8); the write goes through useNetworkApi with the removal's class (for the band, 1.8).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -15,7 +15,7 @@ import {
   IsolatedIdentifier,
   useToast,
   type NowAfterRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

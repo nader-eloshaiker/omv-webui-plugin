@@ -7,7 +7,7 @@
 // Filled, never outlined (style guide 5.6). At most four series (style guide, charts), each named
 // directly in the legend with its own marker shape, so colour is never the only link. The bar is
 // aria-hidden; the legend and the figures say everything it shows. Widths are SVG attributes (UI-1).
-import { cn } from "@omv-webui/react-ui-components";
+import { cn } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import {
   spaceLayout,

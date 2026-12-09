@@ -3,12 +3,12 @@
 // groups as folding groups, the current page's group open and the others folded, then Add-ons. Used
 // beside the content from 1024px and in the drawer below it. Pages built here link to their own
 // route; pages that exist only in the classic interface stay listed, in the secondary ink, and say so.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 import {
   SideNavGroup,
   SideNavItem,
   SideNavList,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";

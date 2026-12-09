@@ -8,7 +8,7 @@
 // read again every 30 seconds, in the background (P13). Each disk's kind is the one kept in OMV's
 // per-user store; this page reads no disk for it. Unfinished work from this session (R8) is offered as
 // its next step. A normal user gets the "only administrators" page, and nothing is called first (UI-4).
-import { useEmailNotificationGet } from "@omv-webui/react-api-omv/generated";
+import { useEmailNotificationGet } from "@atrium-ui/react-api-omv/generated";
 import {
   buttonClass,
   ExternalLink,
@@ -20,7 +20,7 @@ import {
   PairStack,
   StatusIcon,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

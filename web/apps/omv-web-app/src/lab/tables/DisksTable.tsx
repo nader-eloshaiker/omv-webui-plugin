@@ -5,7 +5,7 @@
 // slot. "Check health" runs a simulated check in memory (sleeping disks wake first, each disk's
 // health icon traces as it is read, and its slot and row change together); nothing is written to
 // the backend (UI-4).
-import type { DriveKind, DriveSlot } from "@omv-webui/react-ui-components";
+import type { DriveKind, DriveSlot } from "@atrium-ui/react-ui-components";
 import {
   Button,
   CopyButton,
@@ -32,7 +32,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Tip } from "../forms/parts.tsx";
 import { LabCauses } from "./FoldersTable.tsx";

@@ -7,7 +7,7 @@ import type {
   NfsShareRow,
   RsyncdModuleRow,
   RsyncJobRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 /** One named use, in Used by's order: the rsync server folder first, then the jobs as listed. */
 export type ServiceUse =

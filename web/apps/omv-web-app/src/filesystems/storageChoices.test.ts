@@ -2,14 +2,14 @@
 // Which devices Flow A offers (phase 5 file-systems design 6.3; owner, P1): the stricter of the server's
 // list and the disk-use model wins, and nothing is offered while an input is missing. Finding the new
 // file system, the usable space of each way of combining disks, and the typed names.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
   FilesystemCandidate,
   MdArray,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   btrfsUsable,

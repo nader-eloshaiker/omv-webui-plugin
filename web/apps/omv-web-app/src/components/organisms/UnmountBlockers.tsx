@@ -3,7 +3,7 @@
 // file-systems design 5.1; owner, P9). The links lead to removing the blocker: each shared folder's own
 // page, where it can be removed (shares design 9.1), never round it: the classic File systems page
 // refuses the same unmount while it is used.
-import { ExternalLink } from "@omv-webui/react-ui-components";
+import { ExternalLink } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import type { UnmountBlocker } from "../../filesystems/fsModel.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";

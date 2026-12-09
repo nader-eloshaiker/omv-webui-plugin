@@ -8,7 +8,7 @@ import {
   TipsProvider,
   Toaster,
   UiProvider,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";

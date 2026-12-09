@@ -7,7 +7,7 @@ import {
   Page,
   PageHeader,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";

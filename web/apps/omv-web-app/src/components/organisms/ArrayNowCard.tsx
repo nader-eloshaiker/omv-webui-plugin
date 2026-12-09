@@ -6,12 +6,12 @@
 // number, with the drive drawn beside the words, so the label on the disk is what they match. The
 // steps are numbered and each ends in its button. It never claims a disk is failing from anything but
 // its role or the session's health check.
-import type { DiskDevice, MdDisk } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice, MdDisk } from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   buttonClass,
   Identifier,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

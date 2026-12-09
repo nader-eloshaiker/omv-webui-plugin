@@ -2,7 +2,7 @@
 // The SSH form's rules (phase 3 design 3.3): one blocking check (the port) and four warnings that
 // never block. Pure, so each rule is tested by itself. The form edits the port as text, so an empty
 // or half-typed value can be shown and refused in words; everything else is the contract's DTO.
-import type { SshSettings } from "@omv-webui/react-api-omv/generated";
+import type { SshSettings } from "@atrium-ui/react-api-omv/generated";
 
 export type SshDraft = Omit<SshSettings, "port"> & { port: string };
 

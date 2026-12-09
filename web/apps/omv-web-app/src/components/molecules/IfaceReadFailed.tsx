@@ -2,12 +2,12 @@
 // A read about one interface failed (phase 5 network design 4.3): our sentence naming the interface
 // (isolated, any bidirectional control shown), the backend's message as text and nothing else from
 // the error (UI-9), and "Try again", a foreground read.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
   IsolatedIdentifier,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 

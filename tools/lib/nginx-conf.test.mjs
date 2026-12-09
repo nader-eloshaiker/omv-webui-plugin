@@ -11,7 +11,7 @@ import {
 } from "./nginx-conf.mjs";
 
 const SNIPPET = new URL(
-  "../../etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf",
+  "../../etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf",
   import.meta.url,
 );
 
@@ -153,7 +153,7 @@ const tree = parseNginxConf(readFileSync(SNIPPET, "utf8"));
 const SERVING = {
   app: findLocation(tree, ["^~", "/ui/"]),
   assets: findLocation(tree, ["^~", "/ui/assets/"]),
-  missing: findLocation(tree, ["@openmediavault_webui_missing"]),
+  missing: findLocation(tree, ["@openmediavault_atrium_ui_missing"]),
 };
 
 for (const [which, location] of Object.entries(SERVING)) {
@@ -210,7 +210,7 @@ test("snippet: routing is what the browser test's server reproduces", () => {
   ]);
   assert.deepEqual(directiveArgs(SERVING.assets, "error_page"), [
     "404",
-    "@openmediavault_webui_missing",
+    "@openmediavault_atrium_ui_missing",
   ]);
   assert.deepEqual(directiveArgs(SERVING.missing, "return"), [
     "404",

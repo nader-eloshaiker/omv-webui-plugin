@@ -4,8 +4,8 @@
 // search, grouping by storage, paging over the whole list, the row's menu, the empty states, the
 // errors, the SMB share list's failure, this session's unfinished work and pending marks, backend text
 // as text (UI-2), no write on load and a normal user kept off the page without a call (UI-4).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {

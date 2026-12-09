@@ -12,7 +12,7 @@
 //
 // The lines are read as text only and never rendered from here (UI-2); the page shows them through
 // the TaskLog or as text nodes.
-import { stripControl } from "@omv-webui/react-ui-components";
+import { stripControl } from "@atrium-ui/react-ui-components";
 
 /** What one line of the output is. */
 export type TrialLineKind =

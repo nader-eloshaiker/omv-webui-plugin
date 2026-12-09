@@ -4,12 +4,12 @@
 // says the disks are woken and kept busy for hours. On confirm the array is read again (still idle, or
 // still checking), then MdMgmt.setSyncAction. No repair. When a check this session started has ended,
 // where its finding is written.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   PageSection,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

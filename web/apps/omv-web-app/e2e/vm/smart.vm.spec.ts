@@ -13,7 +13,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 /**

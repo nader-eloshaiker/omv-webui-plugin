@@ -2,7 +2,7 @@
 // A shared folder's file system by name (phase 5 shares design 0.2, 2.3): the file-systems slice's
 // name rule, as a router link to its page when it has one (a ZFS file system to its ZFS page), else as
 // text. The address is the row's own identifier, never text typed or taken from this page's address.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

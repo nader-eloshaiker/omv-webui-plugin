@@ -181,7 +181,7 @@ importers:
 
   .:
     devDependencies:
-      '@omv-webui/ts-app-tooling':
+      '@atrium-ui/ts-app-tooling':
         specifier: workspace:*
         version: link:packages/ts-app-tooling
       eslint:
@@ -199,13 +199,13 @@ importers:
 
   apps/omv-web-app:
     dependencies:
-      '@omv-webui/css-ui-style':
+      '@atrium-ui/css-ui-style':
         specifier: workspace:*
         version: link:../../packages/css-ui-style
-      '@omv-webui/react-api-omv':
+      '@atrium-ui/react-api-omv':
         specifier: workspace:*
         version: link:../../packages/react-api-omv
-      '@omv-webui/react-ui-components':
+      '@atrium-ui/react-ui-components':
         specifier: workspace:*
         version: link:../../packages/react-ui-components
       '@tanstack/react-query':
@@ -305,7 +305,7 @@ importers:
 
   packages/react-api-omv:
     dependencies:
-      '@omv-webui/ts-api-omv':
+      '@atrium-ui/ts-api-omv':
         specifier: workspace:*
         version: link:../ts-api-omv
       '@tanstack/react-query':
@@ -318,7 +318,7 @@ importers:
         specifier: catalog:forms
         version: 1.5.0(typescript@6.0.3)
     devDependencies:
-      '@omv-webui/spec-api-omv':
+      '@atrium-ui/spec-api-omv':
         specifier: workspace:*
         version: link:../spec-api-omv
       '@testing-library/react':
@@ -351,7 +351,7 @@ importers:
       '@base-ui/react':
         specifier: catalog:ui
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@omv-webui/css-ui-style':
+      '@atrium-ui/css-ui-style':
         specifier: workspace:*
         version: link:../css-ui-style
       class-variance-authority:

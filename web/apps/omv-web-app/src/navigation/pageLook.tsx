@@ -3,7 +3,7 @@
 // hue of each menu group (design/tokens.css, "Areas") and the icon each built page shows
 // beside its title. Presentation only: the icons are the library's own drawings where it has one, and
 // lucide's for the rest.
-import { type Area, Icon } from "@omv-webui/react-ui-components";
+import { type Area, Icon } from "@atrium-ui/react-ui-components";
 import {
   Activity,
   Cpu,

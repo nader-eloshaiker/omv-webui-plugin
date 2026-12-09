@@ -2,7 +2,7 @@
 // The RAID refusals in words (phase 5 RAID design 4.1, 5.1): why a disk cannot be added to an array or
 // taken out of it now, each sentence with what to wait for. A disk the server names sits in the
 // sentence as text (Slotted, UI-2).
-import { Identifier } from "@omv-webui/react-ui-components";
+import { Identifier } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { Slotted } from "../components/atoms/Slotted.tsx";
 import type { AddBlocker, RemoveBlocker } from "../raid/raidModel.ts";

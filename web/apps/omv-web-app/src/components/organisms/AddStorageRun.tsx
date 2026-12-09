@@ -5,7 +5,7 @@
 // other changes became pending (R10), and the end: the new storage ready, with "Share a folder on it"
 // and "Open the file system", or where the run stopped. The run lives in memory for the session
 // (flowRun.ts), so the rail shows it again when the reader comes back.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -17,7 +17,7 @@ import {
   type RunStep,
   type RunStepState,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

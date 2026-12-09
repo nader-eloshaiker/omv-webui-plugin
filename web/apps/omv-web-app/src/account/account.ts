@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The account page's rules (phase 3 design 5): who may edit the details, how the details are checked
 // before they are sent, and how a stored SSH key is shown. Pure, so each rule is tested by itself.
-import { UserMgmtSetUserByContextRequestSchema } from "@omv-webui/react-api-omv/forms";
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import { UserMgmtSetUserByContextRequestSchema } from "@atrium-ui/react-api-omv/forms";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 
 /**
  * The details can be edited only by a normal user whose account is not locked: OMV refuses the change

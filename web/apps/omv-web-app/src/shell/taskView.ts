@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // How a task from the registry is shown: its state as one of the style guide's task words (5.7), and
 // how long it ran.
-import type { TaskSnapshot, TaskState } from "@omv-webui/react-api-omv/tasks";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+import type { TaskSnapshot, TaskState } from "@atrium-ui/react-api-omv/tasks";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 
 export const TASK_STATUS: Record<TaskState, TaskStatus> = {
   running: "running",

@@ -4,12 +4,12 @@
 // guests warning, and when it takes effect, always last), the rail's picture, each problem's words
 // and the run's step labels. Every name from the NAS is set in its own isolated slot (Slotted), so
 // nothing of it is read as markup or reorders the sentence (UI-2).
-import type { ReachPictureProps } from "@omv-webui/react-ui-components";
+import type { ReachPictureProps } from "@atrium-ui/react-ui-components";
 import {
   CopyButton,
   Icon,
   type Consequence,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Globe, Info, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

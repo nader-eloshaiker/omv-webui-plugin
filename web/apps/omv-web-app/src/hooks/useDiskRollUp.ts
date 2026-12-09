@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The roll-up of a disk-health check (phase 5 monitoring design 1.3.4; disks design 1.4): the worst
 // state of the disks and how many share it, in words.
-import type { SmartDevice } from "@omv-webui/react-api-omv/generated";
-import { rollUp } from "@omv-webui/react-ui-components";
+import type { SmartDevice } from "@atrium-ui/react-api-omv/generated";
+import { rollUp } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { diskState } from "../dashboard/dashboard.ts";
 

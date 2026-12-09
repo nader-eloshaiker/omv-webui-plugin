@@ -10,7 +10,7 @@
 // figures agree with one another. No value comes from a running NAS: the host is the examples'
 // `nas`, serial numbers, WWNs and UUIDs are documentation values. scenarios.ts wraps every answer
 // here in the sign-in guard.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DiskDevice,
@@ -22,8 +22,8 @@ import type {
   SmbShareRow,
   ZfsPoolDevice,
   ZfsPoolStatus,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { delay, http } from "msw";
 
 export const DASHBOARD_SCENARIOS = [

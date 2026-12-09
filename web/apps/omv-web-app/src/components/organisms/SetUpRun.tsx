@@ -5,8 +5,8 @@
 import type {
   EmailNotificationSettings,
   SmartDevice,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -18,7 +18,7 @@ import {
   JobStepList,
   type JobStep,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

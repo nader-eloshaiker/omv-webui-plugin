@@ -5,7 +5,7 @@
 //
 // Not a zustand store: zustand is for preferences. This is a small external store around a pure
 // reducer, so the transitions are tested without React.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 
 /** Why the sign-in form is showing, when there is something to say. */
 export type SignInNotice = "ended" | "signedOut" | "challengeExpired";

@@ -5,7 +5,7 @@
 // Windows and Mac and Linux sections and its delete section, nothing saved), and the add form's
 // questions, left without creating. The existing shared folder and its file system are never changed.
 //
-// A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
+// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it and
 // hands over to "Add a shared folder", which makes a shared folder there with the test person given
 // Read and change and shares it with Windows and Mac computers (turning SMB on when it is off); its
@@ -27,7 +27,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
@@ -306,14 +306,14 @@ test.describe("shares on the VM", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("makes, shares, changes, stops and deletes shared folders on OMV_WEBUI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
+  test("makes, shares, changes, stops and deletes shared folders on ATRIUM_UI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
     page,
     vm,
   }) => {
-    const name = process.env.OMV_WEBUI_VM_SCRATCH_DISK?.trim() ?? "";
+    const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "OMV_WEBUI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
     );
     test.setTimeout(900_000);
     const device = `/dev/${name}`;

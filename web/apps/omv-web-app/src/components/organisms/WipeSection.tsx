@@ -6,9 +6,9 @@
 // not run, nothing can be wiped (fail closed). The button opens a dialog that checks again before it
 // offers the typed confirmation, and checks once more before the wipe starts. While a wipe of this disk
 // runs, or has ended and is not dismissed, the section shows it instead.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
-import { Button, Icon, PageSection } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { Button, Icon, PageSection } from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { diskSession, forgetWipe } from "../../disks/diskSession.ts";

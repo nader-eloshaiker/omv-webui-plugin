@@ -14,7 +14,7 @@
 import type {
   ConfiguredFilesystem,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   ExternalLink,
   HomesPicture,
@@ -24,7 +24,7 @@ import {
   Skeleton,
   StatusIcon,
   type HomesPictureProps,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

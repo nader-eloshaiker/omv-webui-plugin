@@ -4,8 +4,8 @@
 // word. No row is selectable and there is no row action: each disk's actions are on its page. The rows
 // keep the device order unless the reader sorts by Disk or Size. A narrow table stacks: the disk's name
 // on top, each other column a line under it after its word.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -19,7 +19,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {

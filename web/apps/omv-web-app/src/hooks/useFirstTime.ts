@@ -2,7 +2,7 @@
 // A first-time flourish or tip (rethink P.3 layer G2, 7.1 rule 4), bound to this browser's first-time
 // flags (useSeenStore, whose names are a fixed list, UI-13): the library's `useFirstTime` with the
 // flag read from and written to the store.
-import { useFirstTime as useLibraryFirstTime } from "@omv-webui/react-ui-components";
+import { useFirstTime as useLibraryFirstTime } from "@atrium-ui/react-ui-components";
 import { useCallback } from "react";
 import type { SeenKey } from "../stores/useSeenStore.ts";
 import { hasSeen, useSeenStore } from "../stores/useSeenStore.ts";
@@ -27,7 +27,7 @@ export function forgetFirstTime(key: SeenKey): void {
 
 /**
  * The dashboard's first visit (rethink 6.8, owner decision 10): the map assembling and the welcome,
- * on its own flag (useWelcomeStore, `omv-webui.seen.dashboard-welcome`). The map takes `!first` as
+ * on its own flag (useWelcomeStore, `atrium-ui.seen.dashboard-welcome`). The map takes `!first` as
  * `seen` and `done` as `onSeen`.
  */
 export function useDashboardFirstVisit(): { first: boolean; done: () => void } {

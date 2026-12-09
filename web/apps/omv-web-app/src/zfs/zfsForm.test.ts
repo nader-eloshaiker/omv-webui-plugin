@@ -3,7 +3,7 @@
 // P3, P4, P6): the layout that follows the disks and is never Stripe or Triple parity, the pool's
 // first free name, what a press refuses, what the run is given, which disk is taken as the new one,
 // and the pool as it will be once a disk is replaced.
-import type { DiskDevice, ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice, ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import type { PoolMember } from "../components/molecules/PoolPicture.tsx";
 import type { ZfsDiskChoice } from "./zfsChoices.ts";

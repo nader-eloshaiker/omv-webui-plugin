@@ -6,7 +6,7 @@
 // changes under a selection loses it. Before reading, the page checks what it already knows, so it
 // does not ask for an output that cannot come: nothing is called while the module is pending or the
 // service is off. Output is shown as text on the terminal pair, unwrapped (D14).
-import type { ServiceStatus } from "@omv-webui/react-api-omv/generated";
+import type { ServiceStatus } from "@atrium-ui/react-api-omv/generated";
 import {
   getNfsGetStatsQueryOptions,
   getSmbGetStatsQueryOptions,
@@ -14,7 +14,7 @@ import {
   useNfsGetStats,
   useSmbGetStats,
   useSshGetStats,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   EmptyState,
@@ -27,7 +27,7 @@ import {
   Skeleton,
   StatusPill,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

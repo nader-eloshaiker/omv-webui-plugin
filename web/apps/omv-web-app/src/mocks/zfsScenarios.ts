@@ -28,9 +28,9 @@
 // their kernel names, a pool OMV does not know yet, a shared folder on a ZFS file system, 500
 // snapshots) are WRITTEN BY HAND and say so in their labels. No value comes from a real system: serial
 // numbers, GUIDs and UUIDs are documentation values, and the host is "nas".
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import type { ExampleName, FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import type { ExampleName, FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 
 export const ZFS_SCENARIOS = [
   "zfsNone",

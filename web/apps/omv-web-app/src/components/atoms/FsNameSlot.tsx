@@ -2,7 +2,7 @@
 // A file system's name in a translated sentence, through a `<Trans>` slot (phase 5 shares design 0.2):
 // its name rule's words, its bidirectional controls shown as "�", isolated from the sentence around it. The row is a prop, not children:
 // `<Trans>` replaces a component's children with the slot's own (empty) content. Rendered as text.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import { inertBidi } from "../../format/isolate.ts";
 import { shownFsName } from "../../sharedFolders/shownNames.ts";
 import { FsNameView } from "./FsNameView.tsx";

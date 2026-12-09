@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Every rule of phase 5 services design 0.4, table by table, and agreement with the contract's own
 // pattern (NetworkClient): whatever the browser accepts, the contract accepts too.
-import { NfsSetShareRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { NfsSetShareRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import { describe, expect, it } from "vitest";
 import {
   addressCount,

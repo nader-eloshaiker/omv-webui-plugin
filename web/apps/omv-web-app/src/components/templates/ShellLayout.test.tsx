@@ -3,7 +3,7 @@
 // that only the classic interface has, the pending-changes band (apply and undo as tasks, a failed
 // apply), the tasks menu, the background poll (UI-14), the HTTP notice (UI-12), not-found, focus
 // after navigation, and no state-changing call on load (UI-4).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import {
   act,
   fireEvent,
@@ -590,7 +590,7 @@ describe("the top bar's pending pill and density switch", () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement.dataset.density).toBe("compact");
-    expect(Object.keys(storageSnapshot().local)).toEqual(["omv-webui.density"]);
+    expect(Object.keys(storageSnapshot().local)).toEqual(["atrium-ui.density"]);
     await user.click(toggle);
     expect(document.documentElement.hasAttribute("data-density")).toBe(false);
     uninstall();

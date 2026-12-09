@@ -24,7 +24,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { Monitor } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";

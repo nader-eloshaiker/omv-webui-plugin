@@ -3,12 +3,12 @@
 // the reader's press. Nothing the query client does by itself starts it: not mounting, window focus,
 // reconnecting, a pending-changes signal, a finished task (query.ts invalidates every query then),
 // or coming back to the page. The pages' own tests prove the same through the interface.
-import { useSmartGetInformation } from "@omv-webui/react-api-omv/generated";
+import { useSmartGetInformation } from "@atrium-ui/react-api-omv/generated";
 import {
   connectQueryClient,
   createQueryClient,
-} from "@omv-webui/react-api-omv/query";
-import { createTaskRegistry } from "@omv-webui/react-api-omv/tasks";
+} from "@atrium-ui/react-api-omv/query";
+import { createTaskRegistry } from "@atrium-ui/react-api-omv/tasks";
 import {
   focusManager,
   onlineManager,

@@ -10,7 +10,7 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

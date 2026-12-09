@@ -2,7 +2,7 @@
 // A folder's NFS address (phase 5 services design 0.2, D9): `NAS_HOST:/export/{{folder}}` and, when
 // an NFSv4 version is offered, `NAS_HOST:/{{folder}}` labelled NFSv4. Text to copy, never a link
 // (UI-3), each with its own copy button whose name says which address it copies.
-import { CopyButton, Identifier } from "@omv-webui/react-ui-components";
+import { CopyButton, Identifier } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { nfsAddresses } from "../../services/nfsModel.ts";

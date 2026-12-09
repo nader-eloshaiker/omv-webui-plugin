@@ -7,8 +7,8 @@
 import type {
   Consequence,
   DrivePictureKind,
-} from "@omv-webui/react-ui-components";
-import { Icon, Identifier } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { Icon, Identifier } from "@atrium-ui/react-ui-components";
 import { FileCheck, Gauge, Info, RefreshCw, ShieldCheck } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { StrongText } from "../components/atoms/StrongText.tsx";

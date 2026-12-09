@@ -3,13 +3,13 @@
 // session's one disk-health check, read only on the reader's press, because it wakes any sleeping
 // disk; the sentence saying so comes before the button. The button keeps its place, so focus stays on
 // it while it turns into "Checking…" and then "Check again".
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   InlineAlert,
   ServerMessage,
   StatusPill,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFormat } from "../../format/useFormat.ts";

@@ -3,7 +3,7 @@
 // password, too many attempts, the one-time-code step (and the silence it needs between login and
 // verify), a second factor of another kind, the session ending, signing out, and what is left in
 // form state and browser storage afterwards (UI-3, UI-6, UI-9, UI-13, UI-14).
-import { MOCK_TRACE } from "@omv-webui/react-api-omv/mocks";
+import { MOCK_TRACE } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { clearStorage, storageSnapshot } from "../../stores/storageSnapshot.ts";

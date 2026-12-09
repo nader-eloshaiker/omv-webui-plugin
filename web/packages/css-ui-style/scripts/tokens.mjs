@@ -145,7 +145,7 @@ export function generate(source) {
 
   return [
     "/* GENERATED from design/tokens.css by web/packages/css-ui-style/scripts/tokens.mjs. Do not edit:",
-    "   change design/tokens.css and run `pnpm --filter @omv-webui/css-ui-style tokens`. The source is",
+    "   change design/tokens.css and run `pnpm --filter @atrium-ui/css-ui-style tokens`. The source is",
     "   copied verbatim first; the four derived blocks follow it. */",
     "",
     source.trimEnd(),
@@ -192,7 +192,7 @@ function main() {
     if (current !== output) {
       console.error(
         "css-ui-style: generated/tokens.css is out of date with design/tokens.css.\n" +
-          "Run `pnpm --filter @omv-webui/css-ui-style tokens` and commit the result.",
+          "Run `pnpm --filter @atrium-ui/css-ui-style tokens` and commit the result.",
       );
       process.exit(1);
     }

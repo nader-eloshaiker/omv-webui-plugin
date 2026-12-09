@@ -7,8 +7,8 @@
 // design 13.1). OMV's `_used` is a yes-or-no (B10): when it is true and none of the reads finds the
 // folder, it is an add-on's setting, said as one sentence with no classic link (P15). A failed read is
 // the retry form, never "nothing".
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { UsedByPanel, type Referrer } from "@omv-webui/react-ui-components";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { UsedByPanel, type Referrer } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

@@ -32,7 +32,7 @@ Components in the app live under `src/components/` in tiers:
 - **`pages/`**: route targets; compose the tiers and wire route params to props.
 
 Generic primitives (button, field, table, dialog, banner, toast, meter, pill anatomy) belong in
-`@omv-webui/react-ui-components`, not in the app. Something that knows an OMV concept (a disk, a
+`@atrium-ui/react-ui-components`, not in the app. Something that knows an OMV concept (a disk, a
 share, a pending module) is an app atom composed from library primitives.
 
 - Function components and hooks only. One component per file; the file, component and test share a
@@ -58,7 +58,7 @@ bug.
 
 ## 3. Data and the contract
 
-- All server data flows through the generated hooks in `@omv-webui/react-api-omv/generated`. Never
+- All server data flows through the generated hooks in `@atrium-ui/react-api-omv/generated`. Never
   call `fetch`, never build a `{service, method}` pair, never import the transport module from a
   page (UI-10).
 - Never declare a server-shaped type; import the generated DTO.
@@ -129,7 +129,7 @@ bug.
 
 ## 10. Playbook
 
-1. **Place it**: the right tier; check `@omv-webui/react-ui-components` first.
+1. **Place it**: the right tier; check `@atrium-ui/react-ui-components` first.
 2. **Type it**: generated DTOs for anything server-shaped; only view-local types by hand.
 3. **Wire data**: generated hooks; decide URL, local or preference state deliberately.
 4. **Style it**: semantic tokens, both themes, obvious affordance.

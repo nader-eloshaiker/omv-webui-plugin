@@ -3,7 +3,7 @@
 // redesign-raid 2): the empty state's picture greyed, the words that say what is missing and where to
 // install it, and the classic Plugins page as a fixed link (UI-3). No other call is made and no array
 // is resolved.
-import { ExternalLink } from "@omv-webui/react-ui-components";
+import { ExternalLink } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { NAV_PAGES } from "../../navigation/navigation.ts";
 import { RaidGhostPicture } from "./RaidGhostPicture.tsx";

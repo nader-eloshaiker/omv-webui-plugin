@@ -13,7 +13,7 @@ import {
   StatusLabel,
   useDrawPath,
   useGlide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "../../../hooks/useMotionPreference.ts";

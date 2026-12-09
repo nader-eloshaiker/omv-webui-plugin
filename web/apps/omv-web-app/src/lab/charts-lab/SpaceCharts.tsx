@@ -12,7 +12,7 @@ import {
   SegmentBar as LibrarySegmentBar,
   SEGMENT_SHARE,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import type { Space } from "./model.ts";
 import { NBSP, OVER_WORD, pct } from "./model.ts";

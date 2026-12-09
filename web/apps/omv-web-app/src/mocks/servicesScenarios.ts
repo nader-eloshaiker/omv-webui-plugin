@@ -44,7 +44,7 @@
 // labels. No
 // value comes from a real system: names are documentation names, UUIDs documentation values, addresses
 // from 192.0.2.0/24 and 2001:db8::/32, the other computer backup.example.org, the host "nas".
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   NfsShare,
   RsyncdModule,
@@ -52,8 +52,8 @@ import type {
   RsyncJobStored,
   SmbShare,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import {
   NEW_OBJECT,
   newSharesMockState,

@@ -6,7 +6,7 @@
 import {
   getDiskMgmtGetListQueryKey,
   type DiskDeviceList,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ALL_DISKS } from "../../hooks/useDiskReads.ts";

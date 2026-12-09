@@ -7,8 +7,8 @@
 // missing file system is a plain confirmation (P8). Either way focus starts on Cancel, there is no form
 // (Enter never confirms), Escape and Cancel close it and the scrim does not. The confirm button checks
 // once more before anything is called.
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Dialog,
@@ -20,7 +20,7 @@ import {
   Identifier,
   PreflightNotice,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";

@@ -5,11 +5,11 @@
 // number), draws what is lost, and asks for every device name to be typed. It is the library's
 // TypeToConfirmDialog (style guide 5.4, UI-8): focus starts on Cancel, Enter in the field does not
 // confirm, and the destructive button is unavailable until the text matches.
-import type { ErasedDisk } from "@omv-webui/react-ui-components";
+import type { ErasedDisk } from "@atrium-ui/react-ui-components";
 import {
   ErasedDisks,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { listWords } from "./model.ts";
 import type { StorageDevice } from "./storageModel.ts";

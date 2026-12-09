@@ -8,8 +8,8 @@
 import type {
   SharedFolder,
   SshCertificateListDataItem,
-} from "@omv-webui/react-api-omv/generated";
-import { Button } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { Button } from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

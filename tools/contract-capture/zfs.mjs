@@ -10,7 +10,7 @@
 //
 //   node tools/contract-capture/zfs.mjs --disks /dev/sdb,/dev/sdc,/dev/sdd,/dev/sde --ssh <destination>
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending or any pool exists, and
 // refuses any disk the plugin's own candidate list (Zfs.getEmptyCandidates) does not offer: that
 // list leaves out the system disk, read-only and USB disks, and every disk that holds something.

@@ -4,8 +4,8 @@
 // system's UUID, not in its page: leaving the page does not stop it, coming back shows it, and a second
 // action on the same file system is refused while one runs (16.1). Both calls are synchronous and slow;
 // nothing retries them (UI-14).
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { parseByteCount } from "../format/format.ts";
 import type { FsApi } from "../hooks/useFsApi.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";

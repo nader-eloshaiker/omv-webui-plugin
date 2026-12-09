@@ -8,14 +8,14 @@
 // (set outside this interface: said with no link, P16). Pressing it opens the dialog, which reads
 // getGroup, the people, the groups, ShareMgmt.getList, the SMB shares and the pending modules again
 // before it shows anything.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   PageSection,
   RowIcon,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

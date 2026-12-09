@@ -6,7 +6,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const TIPS_STORAGE_KEY = "omv-webui.tips";
+export const TIPS_STORAGE_KEY = "atrium-ui.tips";
 
 interface TipsState {
   show: boolean;

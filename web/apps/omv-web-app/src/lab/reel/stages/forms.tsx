@@ -18,7 +18,7 @@ import {
   ReachPicture,
   useDrawPath,
   useLeavingItems,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Check, Copy, Monitor, Server } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";

@@ -20,7 +20,7 @@ import {
 const REPOSITORY = fileURLToPath(new URL("../../../../../", import.meta.url));
 export const SNIPPET = join(
   REPOSITORY,
-  "etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf",
+  "etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf",
 );
 export const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
 
@@ -30,7 +30,7 @@ export interface SnippetReplies {
   app: readonly Header[];
   /** `location ^~ /ui/assets/`: a file of the bundle's assets/. */
   assets: readonly Header[];
-  /** `location @openmediavault_webui_missing`: a missing asset. */
+  /** `location @openmediavault_atrium_ui_missing`: a missing asset. */
   missing: readonly Header[];
   missingBody: string;
 }
@@ -51,7 +51,7 @@ export function readSnippet(path: string = SNIPPET): SnippetReplies {
   const tree = parseNginxConf(readFileSync(path, "utf8"));
   const app = findLocation(tree, ["^~", "/ui/"]);
   const assets = findLocation(tree, ["^~", "/ui/assets/"]);
-  const missing = findLocation(tree, ["@openmediavault_webui_missing"]);
+  const missing = findLocation(tree, ["@openmediavault_atrium_ui_missing"]);
   expectArgs(directiveArgs(findLocation(tree, ["=", "/ui"]), "return"), [
     "301",
     "/ui/",
@@ -60,7 +60,7 @@ export function readSnippet(path: string = SNIPPET): SnippetReplies {
   expectArgs(directiveArgs(assets, "try_files"), ["$uri", "=404"]);
   expectArgs(directiveArgs(assets, "error_page"), [
     "404",
-    "@openmediavault_webui_missing",
+    "@openmediavault_atrium_ui_missing",
   ]);
   const [status, body] = directiveArgs(missing, "return");
   expectArgs([status ?? ""], ["404"]);

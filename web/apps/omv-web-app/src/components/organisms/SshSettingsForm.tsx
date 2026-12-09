@@ -5,12 +5,12 @@
 // Save and Apply. A refetch never overwrites unsaved edits; while clean, the form follows the server.
 // The hints about each person's own SSH access and keys link to Users, and a line under "Turn on SSH"
 // names who may sign in (phase 5 users design 13.2).
-import type { SshSettings } from "@omv-webui/react-api-omv/generated";
+import type { SshSettings } from "@atrium-ui/react-api-omv/generated";
 import {
   getSshGetQueryKey,
   useSshSet,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
@@ -25,7 +25,7 @@ import {
   InlineAlert,
   ServerMessage,
   TextareaField,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";

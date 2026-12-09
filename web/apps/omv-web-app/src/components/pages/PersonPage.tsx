@@ -19,7 +19,7 @@
 // `#person-delete` (the Users list's row menu) move focus to that section's button; they never open
 // a dialog (UI-4). After a deletion its result takes the place of the page's content. The name is shown
 // with its bidirectional controls as "�" in the breadcrumb, the title and the document title.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -31,7 +31,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Link,
   useNavigate,

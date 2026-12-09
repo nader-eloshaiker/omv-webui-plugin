@@ -4,9 +4,9 @@
 // password form is offered to every account and replaced by a note when the account is locked
 // (`_readonly`; the backend does not check it for a password change, the interface honours it anyway).
 // Reached at /account/settings and at /account/password, which moves focus to "Change password".
-import type { Role } from "@omv-webui/react-api-omv/generated";
-import { useUserMgmtGetUserByContext } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
+import { useUserMgmtGetUserByContext } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -20,7 +20,7 @@ import {
   Page,
   PageHeader,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRouterState } from "@tanstack/react-router";
 import {
   useEffect,

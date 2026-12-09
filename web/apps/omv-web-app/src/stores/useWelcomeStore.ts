@@ -7,7 +7,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const WELCOME_STORAGE_KEY = "omv-webui.seen.dashboard-welcome";
+export const WELCOME_STORAGE_KEY = "atrium-ui.seen.dashboard-welcome";
 
 interface WelcomeState {
   seen: boolean;

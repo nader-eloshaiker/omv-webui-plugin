@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The wipe safeguard's rules (phase 5 disks design 0.6; owner, P1 to P5), one by one.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
   MdArray,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   belongsTo,

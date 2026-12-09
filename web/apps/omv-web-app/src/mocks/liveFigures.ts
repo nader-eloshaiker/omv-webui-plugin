@@ -9,7 +9,7 @@
 // window's number. A counter is the integral of its rate, in closed form from a fixed start, so it
 // only ever grows and the app's rate between two readings is the rate drawn here. Received and sent
 // move at different rates, and received has a burst of a few MiB/s now and then.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 
 const MIB = 1024 ** 2;
 const TAU = 2 * Math.PI;

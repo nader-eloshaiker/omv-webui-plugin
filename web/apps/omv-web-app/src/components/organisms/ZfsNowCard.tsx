@@ -7,9 +7,9 @@
 // damaged files, a disk's error counts (with "Clear the error counts…", 7.8), or a working disk the
 // session's health check warns about. It never claims a disk is failing from anything else. A pool whose
 // disks ZFS names by changeable names says so, and offers no change to its disks (fail closed, item 9).
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { Button, ServerMessage } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { Button, ServerMessage } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";

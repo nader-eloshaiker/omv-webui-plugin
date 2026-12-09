@@ -4,12 +4,12 @@ import type {
   SmbShareRow,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import type {
   TaskRegistry,
   TaskSnapshot,
-} from "@omv-webui/react-api-omv/tasks";
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/tasks";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   addGroupAction,

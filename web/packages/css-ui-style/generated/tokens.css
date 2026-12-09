@@ -1,5 +1,5 @@
 /* GENERATED from design/tokens.css by web/packages/css-ui-style/scripts/tokens.mjs. Do not edit:
-   change design/tokens.css and run `pnpm --filter @omv-webui/css-ui-style tokens`. The source is
+   change design/tokens.css and run `pnpm --filter @atrium-ui/css-ui-style tokens`. The source is
    copied verbatim first; the four derived blocks follow it. */
 
 /* Design tokens for the new openmediavault web UI (unofficial community plugin).
@@ -21,7 +21,7 @@
  *                    semantic tier in web/packages/css-ui-style/index.css (style guide 3.2).
  *
  * Dark mode is the `.dark` class in this file. The css-ui-style package is built from this file
- * (`pnpm --filter @omv-webui/css-ui-style tokens`) and adds, from the same `.dark` block, the dark
+ * (`pnpm --filter @atrium-ui/css-ui-style tokens`) and adds, from the same `.dark` block, the dark
  * values under `@media (prefers-color-scheme: dark)` unless <html> has `.light`, so the OS
  * preference works from the first paint with no inline script (UI-1); a class records only an
  * explicit choice. See docs/02-architecture.md, "Cross-cutting behaviour".

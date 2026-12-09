@@ -3,7 +3,7 @@
 // 1 to 3 and 5): a pool's disks as its picture draws them, the disks' counts in words, the pool's space
 // split by file system, what it holds, the list's order (problems first) and the list's summary as
 // facts the page puts into words. Nothing here reads or decides a refusal: those stay in zfsModel.ts.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import type {
   PoolClass,
   PoolGroup,

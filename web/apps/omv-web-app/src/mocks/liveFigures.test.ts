@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The mock's live figures: the same for the same moment, bounded, smooth, with peaks, and counters
 // whose rate between two readings is the rate drawn.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { describe, expect, it } from "vitest";
 import {
   countersAt,

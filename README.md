@@ -1,6 +1,6 @@
-# omv-webui-plugin
+# Atrium UI
 
-`openmediavault-webui`: an unofficial, community plugin that gives [openmediavault](https://www.openmediavault.org) 8 a new web interface.
+`openmediavault-atrium-ui`: Atrium UI, an unofficial, community plugin that gives [openmediavault](https://www.openmediavault.org) 8 a new web interface.
 
 The plugin installs a new single-page application beside the stock one. It talks to OMV's existing backend endpoint (`rpc.php`) with the user's existing login. It does not modify openmediavault, and the stock interface keeps working.
 
@@ -48,7 +48,7 @@ That installs the dependencies the first time and starts the app on a mock backe
 
 Add `PORT=<n>` for another port: `make dev PORT=5180`. In development, the design lab (three early looks, mock only) is at `/ui/lab`.
 
-**Against a test system.** `make dev-nas` sends the app's backend calls to the system named by `NAS_HOST`. Put a line `NAS_HOST=nas.example.org` in `~/.config/omv-webui/test.env`, or pass it for one run: `NAS_HOST=nas.example.org make dev-nas`. Use a disposable test system, not a NAS you depend on.
+**Against a test system.** `make dev-nas` sends the app's backend calls to the system named by `NAS_HOST`. Put a line `NAS_HOST=nas.example.org` in `~/.config/atrium-ui/test.env`, or pass it for one run: `NAS_HOST=nas.example.org make dev-nas`. Use a disposable test system, not a NAS you depend on.
 
 **With pnpm.** The same commands exist as pnpm scripts in `web/`, the pnpm workspace: `pnpm dev`, `pnpm dev:nas`, `pnpm storybook`, `pnpm build`, `pnpm preview`, `pnpm test`, `pnpm lint`, `pnpm typecheck` and `pnpm format:check`. Run `pnpm install` there first. Add `--port <n>` for another port.
 

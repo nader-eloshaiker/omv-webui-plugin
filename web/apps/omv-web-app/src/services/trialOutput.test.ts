@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Reading a trial run's output (phase 5 services design 0.6, 5.7), on the lines the test VM printed
 // (the contract's execGetOutput examples, scrubbed).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { describe, expect, it } from "vitest";
 import {
   failureCauses,

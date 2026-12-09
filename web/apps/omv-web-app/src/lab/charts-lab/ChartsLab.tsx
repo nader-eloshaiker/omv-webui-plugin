@@ -11,7 +11,7 @@
 // density=comfortable|compact, width=full|900|390 (frames the page), motion=full|reduced, still=1 (a
 // fixed set of 40 readings, paused, for screenshots), copy=1 (the Data drive read after a 1 TiB
 // copy), disks=24 (24 disks instead of six), chrome=0 hides the lab's controls.
-import { Button, UiProvider } from "@omv-webui/react-ui-components";
+import { Button, UiProvider } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import "../dashboard/dashboard.css";

@@ -8,7 +8,7 @@
 //
 // aria-hidden: the text beside it says every fact it shows. JSX from props (UI-2); the words come in
 // translated, and a device's name is drawn as text.
-import { DrivePicture } from "@omv-webui/react-ui-components";
+import { DrivePicture } from "@atrium-ui/react-ui-components";
 import {
   arrayGroupBox,
   arrayOrder,

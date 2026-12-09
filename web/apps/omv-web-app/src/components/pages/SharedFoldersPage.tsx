@@ -18,7 +18,7 @@ import {
   PageSection,
   StatusIcon,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

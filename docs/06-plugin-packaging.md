@@ -4,7 +4,7 @@
 
 | Field | Value |
 |-------|-------|
-| Source and binary package | `openmediavault-webui` |
+| Source and binary package | `openmediavault-atrium-ui` |
 | Short description | "new web interface for openmediavault" (Debian synopsis style: no leading article) |
 | Architecture | `all` (static files only) |
 | Depends | `openmediavault (>= 8.6)`, `${misc:Depends}` |
@@ -18,13 +18,13 @@ Follow the conventions of the owner's other OMV plugins for `debian/`, the `Make
 ## Files installed
 
 ```
-/var/www/openmediavault-webui/                                   root:root, dirs 0755, files 0644
+/var/www/openmediavault-atrium-ui/                                   root:root, dirs 0755, files 0644
     index.html
     assets/…                                                     content-hashed file names
-/usr/share/openmediavault-webui/nginx/openmediavault-webui.conf  the snippet, root:root 0644
-/etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf     symbolic link to it
-/usr/share/openmediavault/workbench/navigation.d/webui.yaml      link in the stock interface
-/usr/share/doc/openmediavault-webui/                             README, copyright, changelog, openapi.json.gz
+/usr/share/openmediavault-atrium-ui/nginx/openmediavault-atrium-ui.conf  the snippet, root:root 0644
+/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf     symbolic link to it
+/usr/share/openmediavault/workbench/navigation.d/atrium-ui.yaml      link in the stock interface
+/usr/share/doc/openmediavault-atrium-ui/                             README, copyright, changelog, openapi.json.gz
 ```
 
 **The snippet in `/etc` is a symbolic link, not a configuration file** *(recommended, 2026-11-21)*. A regular file under `/etc` would be a dpkg conffile: it would stay behind after `remove`, and once `postinst` had deleted a snippet that failed `nginx -t`, dpkg would treat it as deleted by the administrator and never install it again. The snippet carries the UI-1 headers and is not meant to be edited, so it belongs to the package like any other file: dpkg removes the link on `remove` and puts it back on a reinstall.
@@ -35,14 +35,14 @@ The files are deliberately **not** placed inside `/var/www/openmediavault/`, whi
 
 ## nginx snippet
 
-OMV's site includes `/etc/nginx/openmediavault-webgui.d/*.conf` at the end of its server block. OMV's own `headers.conf` lives in the same directory and is applied at server level too. The plugin adds one file, [`etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf`](../etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf). It is the only copy: the browser tests read their headers from it, and `tools/lib/nginx-conf.test.mjs` checks that every location sends exactly the UI-1 set ([05](05-security.md)). It passed `A1` and the `A9` browser run on the test VM (journal, 2026-11-19), and the Phase 2 run with Trusted Types enforced (journal, 2026-11-20).
+OMV's site includes `/etc/nginx/openmediavault-webgui.d/*.conf` at the end of its server block. OMV's own `headers.conf` lives in the same directory and is applied at server level too. The plugin adds one file, [`etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf`](../etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf). It is the only copy: the browser tests read their headers from it, and `tools/lib/nginx-conf.test.mjs` checks that every location sends exactly the UI-1 set ([05](05-security.md)). It passed `A1` and the `A9` browser run on the test VM (journal, 2026-11-19), and the Phase 2 run with Trusted Types enforced (journal, 2026-11-20).
 
 In outline:
 
 - `location = /ui` redirects to `/ui/`.
-- `location ^~ /ui/` serves `/var/www/openmediavault-webui/` with `alias` and `try_files $uri /ui/index.html` (deep links get `index.html`), the UI-1 headers and `Cache-Control: no-cache`.
+- `location ^~ /ui/` serves `/var/www/openmediavault-atrium-ui/` with `alias` and `try_files $uri /ui/index.html` (deep links get `index.html`), the UI-1 headers and `Cache-Control: no-cache`.
 - The nested `location ^~ /ui/assets/` serves the hashed files with the same UI-1 headers and `Cache-Control: public, max-age=31536000, immutable`; a missing file goes to the named location below.
-- `location @openmediavault_webui_missing` answers a plain `404 Not found`, with the UI-1 headers and `Cache-Control: no-store`.
+- `location @openmediavault_atrium_ui_missing` answers a plain `404 Not found`, with the UI-1 headers and `Cache-Control: no-store`.
 
 Every location repeats the complete header set, because `add_header` in a location replaces the ones inherited from the server block.
 
@@ -61,7 +61,7 @@ The snippet contains no variable taken from the request and no proxying.
 
 ## Link in the stock interface
 
-`/usr/share/openmediavault/workbench/navigation.d/webui.yaml` adds "New web interface" to the stock menu. Stock navigation entries go through the stock application's router, so the entry points at its external-redirect route, which opens `/ui/` in a new tab (`A5`, observed):
+`/usr/share/openmediavault/workbench/navigation.d/atrium-ui.yaml` adds "New web interface" to the stock menu. Stock navigation entries go through the stock application's router, so the entry points at its external-redirect route, which opens `/ui/` in a new tab (`A5`, observed):
 
 ```yaml
 version: "1.0"
@@ -99,7 +99,7 @@ All of this is checked on the test VM by `tools/package-test` (`make package-tes
 
 ## Separation for other interface builders
 
-`spec-api-omv`, `ts-api-omv` and `react-api-omv` are independent of the application (D12). They are not published to a registry in version 1; the bundled `openapi.json` is included in `/usr/share/doc/openmediavault-webui/` so the contract a given plugin version was built against is available on the system.
+`spec-api-omv`, `ts-api-omv` and `react-api-omv` are independent of the application (D12). They are not published to a registry in version 1; the bundled `openapi.json` is included in `/usr/share/doc/openmediavault-atrium-ui/` so the contract a given plugin version was built against is available on the system.
 
 ## Licence
 

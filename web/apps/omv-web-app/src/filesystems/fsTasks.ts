@@ -6,8 +6,8 @@ import {
   taskRegistry,
   type TaskRegistry,
   type TaskSnapshot,
-} from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 
 export interface StartedTask {
   id: number;

@@ -8,7 +8,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const DENSITIES = ["comfortable", "compact"] as const;
 export type DensityPreference = (typeof DENSITIES)[number];
 
-export const DENSITY_STORAGE_KEY = "omv-webui.density";
+export const DENSITY_STORAGE_KEY = "atrium-ui.density";
 
 export const isDensity = (value: unknown): value is DensityPreference =>
   typeof value === "string" && (DENSITIES as readonly string[]).includes(value);

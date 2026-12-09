@@ -12,15 +12,15 @@
 // hostile labels, a grow that grows, a 40,000-line report and so on) are WRITTEN BY HAND from the
 // captured shapes and OMV's source, and say so in their labels. No value comes from a real system:
 // UUIDs, serial numbers and devices are documentation values.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
   FilesystemCandidate,
   MountEntry,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import {
   isRaidScenario,
   newRaidMockState,

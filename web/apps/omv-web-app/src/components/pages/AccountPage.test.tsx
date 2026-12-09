@@ -3,7 +3,7 @@
 // details, saving them, the password typed twice and never kept (UI-6), a locked account, an
 // administrator's view and the note about pending changes, the SSH keys, the leave prompt, and the
 // address that lands on the password form.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { storageSnapshot } from "../../stores/storageSnapshot.ts";

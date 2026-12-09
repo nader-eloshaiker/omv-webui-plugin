@@ -5,7 +5,7 @@
 // while it is shared with guest access off; the list changed elsewhere stopping the save; the
 // server's words on a failure, every change kept; entries for accounts no longer listed said and
 // dropped; Blocked kept; the table for many people.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {

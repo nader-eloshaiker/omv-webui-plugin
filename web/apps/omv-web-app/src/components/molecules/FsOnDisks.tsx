@@ -4,13 +4,13 @@
 // a RAID array as a link to its page (as text without the plugin), anything else as text. A missing file system: "Disk not connected".
 // With `kinds` (the File systems list, redesign-add-storage 2), each device is led by its kind's icon:
 // the kind as known (never guessed: a plain disk when it is not), a CD or DVD drive, a RAID array.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   Icon,
   Identifier,
   type DrivePictureKind,
   type IconName,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { belongsTo, diskNames } from "../../disks/diskUse.ts";
 import { placesOf, type Placed } from "../../filesystems/storageChoices.ts";

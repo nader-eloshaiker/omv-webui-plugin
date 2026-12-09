@@ -41,7 +41,7 @@ import {
   TableRow,
   TaskLog,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Fragment, type ReactNode, useState } from "react";
 import { MemberDrive } from "../../components/molecules/ArrayPicture.tsx";
 import {

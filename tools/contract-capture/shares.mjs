@@ -10,7 +10,7 @@
 //   node tools/contract-capture/shares.mjs --ext4 /dev/sdd --btrfs /dev/sdb --zfs /dev/sdc \
 //     --ssh <destination> [--smbclient <docker image>]
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending, while any SMB share or ZFS
 // pool exists, and for any disk the server's candidate list does not offer. Every shared folder it
 // makes is on a file system it made on those disks; it never changes another shared folder, file

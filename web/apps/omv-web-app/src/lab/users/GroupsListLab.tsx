@@ -28,7 +28,7 @@ import {
   TableRow,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Ellipsis, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { QuickFilters } from "../../components/molecules/QuickFilters.tsx";

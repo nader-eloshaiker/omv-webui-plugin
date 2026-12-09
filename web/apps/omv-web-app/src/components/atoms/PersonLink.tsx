@@ -5,7 +5,7 @@
 // the name is shown as text with the sentence that says why and the fixed link to the classic Users
 // list; no address is ever built from the name for the classic interface (UI-3). With `row`, it is
 // its row's link (RowLink): the whole row opens the person.
-import { ExternalLink, RowLink } from "@omv-webui/react-ui-components";
+import { ExternalLink, RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

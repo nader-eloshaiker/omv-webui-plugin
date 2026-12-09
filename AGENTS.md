@@ -1,6 +1,6 @@
 # AGENTS.md
 
-openmediavault-webui: an openmediavault 8 plugin that gives OMV a new web interface. It is a static single-page application (React, TanStack Router and Query, Tailwind) served from OMV's own web server, calling OMV's existing `rpc.php` with the user's existing session. A hand-written OpenAPI contract in this repository generates the typed client. Nothing in openmediavault is modified.
+openmediavault-atrium-ui: an openmediavault 8 plugin that gives OMV a new web interface. It is a static single-page application (React, TanStack Router and Query, Tailwind) served from OMV's own web server, calling OMV's existing `rpc.php` with the user's existing session. A hand-written OpenAPI contract in this repository generates the typed client. Nothing in openmediavault is modified.
 
 The design is in `docs/` (start at `README.md` for the reading order). The phases and acceptance criteria are in `docs/07-implementation-plan.md`. The rules in `docs/05-security.md` (`UI-*`) are binding.
 
@@ -24,7 +24,7 @@ The design is in `docs/` (start at `README.md` for the reading order). The phase
 ## Layout (target)
 
 ```
-web/               pnpm workspace (package scope @omv-webui/)
+web/               pnpm workspace (package scope @atrium-ui/)
   packages/spec-api-omv/          the contract: OpenAPI source, examples, lint rules; generated/openapi.json
   packages/ts-api-omv/            generated DTOs, no dependencies
   packages/react-api-omv/         generated hooks + the transport module (the only rpc.php code)

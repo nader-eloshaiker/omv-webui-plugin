@@ -10,7 +10,7 @@
 // the dashboard, or this page's "Read health details" share the cache entry, and teach the store);
 // this page never reads it by itself, since the read can wake a sleeping disk. Until one is known the
 // disk is drawn as a plain drive that claims no kind.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   Disclosure,
@@ -25,7 +25,7 @@ import {
   Identifier,
   PageSection,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

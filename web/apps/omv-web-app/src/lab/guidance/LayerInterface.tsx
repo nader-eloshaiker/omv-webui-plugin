@@ -12,7 +12,7 @@ import {
   FieldLabel,
   Icon,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { Sentence } from "../forms/model.ts";
 import { ConsequenceList } from "../forms/parts.tsx";
 import { Region, Specimen } from "./Region.tsx";

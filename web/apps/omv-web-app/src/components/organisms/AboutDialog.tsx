@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   ExternalLink,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 
 const UPSTREAM = "https://www.openmediavault.org/";

@@ -8,7 +8,7 @@ import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   MountedFilesystem,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { fileSystemState, type FsState } from "../dashboard/dashboard.ts";
 import {
   fsState,

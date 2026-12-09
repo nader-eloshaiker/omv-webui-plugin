@@ -8,7 +8,7 @@ import {
   DisclosurePanel,
   DisclosureTrigger,
   ExternalLink,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { parseSshKey, shortKey } from "../../account/account.ts";

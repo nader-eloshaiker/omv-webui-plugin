@@ -3,8 +3,8 @@
 // request sent here passes the contract's form schema, and the answers remember what the pages and
 // flows do, with the pending modules, refusals and messages the test VM showed (the users brief's
 // facts 1 to 13).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
 import {
   userMgmtSetUser,
   type HomeFolderSettings,
@@ -12,8 +12,8 @@ import {
   type SshSettings,
   type UserAccount,
   type UserGroup,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 // Test code only: the contract's tables, to check every reply.
 import {

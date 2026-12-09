@@ -8,8 +8,8 @@
 // more before MdMgmt.remove is called, with the array's device file and the member as the report names
 // it. One disk at a time; nothing retries (UI-14). The dialog draws the array with that disk lifted out
 // of it (redesign-raid 3.4), from what the page already read.
-import type { DiskDevice, MdDisk } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { DiskDevice, MdDisk } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Icon,
@@ -27,7 +27,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import {
   useImperativeHandle,

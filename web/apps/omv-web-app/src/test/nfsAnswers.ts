@@ -8,9 +8,9 @@
 import {
   NfsSetSettingsRequestSchema,
   NfsSetShareRequestSchema,
-} from "@omv-webui/react-api-omv/forms";
-import type { NfsShareRow } from "@omv-webui/react-api-omv/generated";
-import type { Answers, FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/forms";
+import type { NfsShareRow } from "@atrium-ui/react-api-omv/generated";
+import type { Answers, FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import type { MockSession } from "../mocks/scenarios.ts";
 
 const NEW_OBJECT = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";

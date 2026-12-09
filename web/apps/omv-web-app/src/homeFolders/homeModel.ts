@@ -8,7 +8,7 @@ import type {
   ConfiguredFilesystem,
   HomeFolderSettings,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { fsState } from "../filesystems/fsModel.ts";
 import { parseByteCount } from "../format/format.ts";
 import { isWholeFs } from "../sharedFolders/nameRules.ts";

@@ -6,7 +6,7 @@
 // Saving is Not affected for this page (0.5): straight to the band. The settings are read again just
 // before the save (R4). Typed passwords live in form state only until the request ends, whatever its
 // outcome; the write keeps nothing in the mutation cache (useNetworkApi) and the reply carries none.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -23,7 +23,7 @@ import {
   SecretField,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNetworkApi } from "../../hooks/useNetworkApi.ts";

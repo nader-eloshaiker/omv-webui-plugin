@@ -4,7 +4,7 @@
 // hands the row to every section, which use its fields for every call, never the address (UI-4). A
 // value that failed the pattern, or names no row, makes no file-system-specific call. A normal user
 // gets the "only administrators" page, and nothing is called first. The UUID is never in the title.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -13,7 +13,7 @@ import {
   Page,
   PageHeader,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

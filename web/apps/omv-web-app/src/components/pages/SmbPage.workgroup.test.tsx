@@ -2,7 +2,7 @@
 // The workgroup on Windows and Mac sharing, on the remembering services mock (phase 5 services design
 // 11.2; 0.10, 0.11; P15): the stored value, OMV's NetBIOS-name rule on blur and on Save (1 to 15 of
 // its characters), the save with every other setting kept, OMV's own refusal, and the footer line.
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";

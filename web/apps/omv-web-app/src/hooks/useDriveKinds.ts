@@ -16,15 +16,15 @@
 // a kind never changes. The same rule as the waking reads of useDiskReads.ts. Once asked it is never
 // cancelled: the disk is awake by then whatever happens, so a page that unmounts mid-read (leaving
 // it, or React's development double mount) keeps the answer instead of asking the disk again.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetInformationQueryKey,
   smartGetInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   driveKindOf,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueries } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { diskHealth } from "../dashboard/diskHealth.ts";

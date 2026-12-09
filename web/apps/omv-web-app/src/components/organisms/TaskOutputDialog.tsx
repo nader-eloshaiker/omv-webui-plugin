@@ -2,7 +2,7 @@
 // One task's output, on the terminal pair (style guide 5.7), opened from the tasks menu or the
 // pending band. A failure's message (for a failed apply, the whole Salt log) follows the output, as
 // text. An ended task can be dismissed here; that removes it from the tasks menu.
-import { taskRegistry, useTask } from "@omv-webui/react-api-omv/tasks";
+import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
   Button,
   Dialog,
@@ -13,7 +13,7 @@ import {
   DialogTitle,
   StatusPill,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import {
   emptyOutputKey,

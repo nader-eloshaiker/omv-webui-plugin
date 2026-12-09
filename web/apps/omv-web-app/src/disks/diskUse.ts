@@ -11,7 +11,7 @@ import type {
   DetectedFilesystem,
   DiskDevice,
   MdArray,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { fsAddress, isZfs, sameUuid, zfsPool } from "../filesystems/fsModel.ts";
 import { naturalCompare, parseByteCount } from "../format/format.ts";
 

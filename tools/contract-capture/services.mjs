@@ -10,7 +10,7 @@
 //   node tools/contract-capture/services.mjs --disk /dev/sdd --ssh <destination> \
 //     [--smbclient <docker image>]
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending; while any NFS share, copy
 // job, rsync server folder, SSH key, SMB share, ZFS pool or RAID array exists; while anything is
 // mounted under /export; when a test person already exists; and for a disk the server's candidate

@@ -6,7 +6,7 @@ import type {
   ReachPictureProps,
   ReachPictureWay,
   ReachWayState,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 
 /** How a way in stands, in the prototypes' words. */
 export type WayState =

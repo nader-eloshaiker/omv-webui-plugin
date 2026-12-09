@@ -2,14 +2,14 @@
 // The shares stories of the mock (phase 5 shares design 13): every reply has the contract's shape,
 // every request sent here passes the contract's form schema, and the answers remember what the pages
 // do, with the pending modules, refusals and messages the test VM showed (journal, 2026-11-22).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
 import type {
   SharedFolder,
   SmbSettings,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it, vi } from "vitest";
 // Test code only: the contract's tables, to check every reply.
 import {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Every role and level of the array picture side by side (docs/design/redesign-raid.md 1), for the
 // owner to judge the drawing before the pages use it. Development only (UI-11).
-import { Page, PageHeader, PageSection } from "@omv-webui/react-ui-components";
+import { Page, PageHeader, PageSection } from "@atrium-ui/react-ui-components";
 import { LevelGlyph } from "../../components/atoms/LevelBlocks.tsx";
 import { ArrayPicture } from "../../components/molecules/ArrayPicture.tsx";
 import type { PictureMember } from "../../raid/arrayPicture.ts";

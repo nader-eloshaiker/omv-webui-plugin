@@ -5,7 +5,7 @@
 The plugin is static files plus one nginx rule. There is no server-side code of its own.
 
 ```
-/var/www/openmediavault-webui/          the built interface (index.html, assets/)
+/var/www/openmediavault-atrium-ui/          the built interface (index.html, assets/)
 /etc/nginx/openmediavault-webgui.d/     one snippet: serve the directory above at /ui/, with its own headers
 ```
 
@@ -38,12 +38,12 @@ A pnpm workspace under `web/`, mirroring the reference application.
 
 | Package | Contents | Depends on |
 |---------|----------|------------|
-| `@omv-webui/spec-api-omv` | The contract itself: OpenAPI source, examples, Redocly lint rules, bundle script; exports `generated/openapi.json` | — |
-| `@omv-webui/ts-api-omv` | Generated DTOs (types and enum constants). Committed. No dependencies | — |
-| `@omv-webui/react-api-omv` | Generated TanStack Query hooks (committed); the transport module (on `fetch`); the task helper; example data for mocks | `ts-api-omv`, React, TanStack Query |
-| `@omv-webui/css-ui-style` | Tailwind entry stylesheet built from `design/tokens.css` | — |
-| `@omv-webui/react-ui-components` | Shared components (button, field, table, pill, meter, dialog, task log, banner…) with Storybook | `css-ui-style` |
-| `@omv-webui/ts-app-tooling` | Shared ESLint (including the `UI-*` forbidden-API rules), Prettier and tsconfig base | — (dev only) |
+| `@atrium-ui/spec-api-omv` | The contract itself: OpenAPI source, examples, Redocly lint rules, bundle script; exports `generated/openapi.json` | — |
+| `@atrium-ui/ts-api-omv` | Generated DTOs (types and enum constants). Committed. No dependencies | — |
+| `@atrium-ui/react-api-omv` | Generated TanStack Query hooks (committed); the transport module (on `fetch`); the task helper; example data for mocks | `ts-api-omv`, React, TanStack Query |
+| `@atrium-ui/css-ui-style` | Tailwind entry stylesheet built from `design/tokens.css` | — |
+| `@atrium-ui/react-ui-components` | Shared components (button, field, table, pill, meter, dialog, task log, banner…) with Storybook | `css-ui-style` |
+| `@atrium-ui/ts-app-tooling` | Shared ESLint (including the `UI-*` forbidden-API rules), Prettier and tsconfig base | — (dev only) |
 | `omv-web-app` | The interface: routes, pages, feature hooks, i18n catalogues, mocks wiring | all of the above |
 
 Technology choices and versions follow the reference application's pnpm catalog, with the differences listed under D7 in [01](01-decisions.md#d7-the-stack-mirrors-the-reference-application).

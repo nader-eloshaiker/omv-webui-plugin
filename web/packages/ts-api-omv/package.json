@@ -1,10 +1,10 @@
 {
-  "name": "@omv-webui/ts-api-omv",
+  "name": "@atrium-ui/ts-api-omv",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "license": "GPL-3.0-or-later",
-  "description": "DTOs generated from the openmediavault-webui contract. No dependencies.",
+  "description": "DTOs generated from the openmediavault-atrium-ui contract. No dependencies.",
   "exports": {
     ".": "./src/index.ts",
     "./*": [

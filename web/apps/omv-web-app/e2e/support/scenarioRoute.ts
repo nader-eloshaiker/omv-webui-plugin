@@ -3,8 +3,8 @@
 // for the calls a test names: the remembering file-system mock lets Flow A be walked in the production
 // build. Everything else (sign-in above all) falls through to the shared RpcMock. Test code only; the
 // production build carries no mock (UI-11).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import type { Page } from "@playwright/test";
 import {
   newMockSession,

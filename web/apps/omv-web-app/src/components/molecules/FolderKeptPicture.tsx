@@ -2,7 +2,7 @@
 // What "Remove, keep the files" does, drawn for its dialog (redesign-shares 3.8): the folder on its
 // storage, kept, and the way from computers to it cut. The names are HTML so they reflow and are read as
 // text (UI-2); the lines are drawn. The figure's caption says the whole picture for a screen reader.
-import { IconPlate } from "@omv-webui/react-ui-components";
+import { IconPlate } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 
 function Node({

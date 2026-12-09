@@ -18,9 +18,9 @@ import type {
   FilesystemCandidate,
   MdArray,
   MdDisk,
-} from "@omv-webui/react-api-omv/generated";
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { diskSession } from "../disks/diskSession.ts";
 import { diskNames, type FsRef, type SessionMarks } from "../disks/diskUse.ts";
 import { startWipe } from "../disks/wipeTask.ts";

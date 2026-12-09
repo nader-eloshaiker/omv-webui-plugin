@@ -26,7 +26,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Fragment, type ReactNode } from "react";
 import { LayoutGlyph } from "../../components/atoms/LayoutGlyph.tsx";
 import {

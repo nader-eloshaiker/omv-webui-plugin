@@ -4,13 +4,13 @@
 // plain confirmation that says the disks are woken and kept busy for hours. On confirm the pool is read
 // again; a change since refuses. Refused, with the reason beside the button, while the pool is Critical,
 // Unknown or being rebuilt. The check runs in ZFS and is the pool's state, not a task (D20).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ExternalLink,
   PageSection,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { useNow } from "../../hooks/useNow.ts";

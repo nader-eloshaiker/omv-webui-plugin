@@ -21,8 +21,8 @@ import {
   useNetworkGetEthernetCandidates,
   useNetworkGetVlanCandidates,
   useNetworkGetWirelessCandidates,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
@@ -32,7 +32,7 @@ import {
   Skeleton,
   useToast,
   type NowAfterRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   useEffect,
   useMemo,

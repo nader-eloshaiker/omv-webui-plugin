@@ -4,7 +4,7 @@
 // keyboard, the self-tests table with its Actions menu, and no read that wakes a disk unless asked.
 // Each page is also shown at 320 CSS px without sideways scroll. Any CSP or Trusted Types violation,
 // console error, page error or request to another origin fails a test (support/fixtures.ts).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";

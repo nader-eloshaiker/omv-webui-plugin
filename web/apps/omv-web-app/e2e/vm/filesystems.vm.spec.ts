@@ -2,7 +2,7 @@
 // File systems and Flow A on the test VM (phase 5 file-systems design 1 to 6). Read-only by default: the
 // list, the data file system's page with its report read only on request, and Flow A's choices (the
 // system disk and the disk of the mounted file system never offered), left without confirming, so
-// nothing is created. A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel
+// nothing is created. A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel
 // name such as "sdd") AND Flow A itself offers that disk as an empty disk AND nothing is pending: it
 // creates EXT4 on it, mounts it through the checkpoint, unmounts it, and wipes the disk again, so the
 // disk ends empty and nothing is left pending. Otherwise that test is skipped with the reason.
@@ -17,7 +17,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
@@ -215,14 +215,14 @@ test.describe("file systems on the VM", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("creates, mounts, unmounts and wipes again on OMV_WEBUI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
+  test("creates, mounts, unmounts and wipes again on ATRIUM_UI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
     page,
     vm,
   }) => {
-    const name = process.env.OMV_WEBUI_VM_SCRATCH_DISK?.trim() ?? "";
+    const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "OMV_WEBUI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
     );
     test.setTimeout(420_000);
     const device = `/dev/${name}`;

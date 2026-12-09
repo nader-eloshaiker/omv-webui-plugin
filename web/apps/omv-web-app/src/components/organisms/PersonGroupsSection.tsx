@@ -6,8 +6,8 @@
 // picture show its effect at once. System groups are never offered (0.5). The library's SwitchPicker
 // has no search: past ten groups the rows get their own search and "Show: All groups / Groups alex is
 // in" (redesign-users 10). No groups: the empty sentence with "Add a group".
-import type { UserGroup } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserGroup } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Icon,
@@ -17,7 +17,7 @@ import {
   Skeleton,
   SwitchPicker,
   type SwitchPickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

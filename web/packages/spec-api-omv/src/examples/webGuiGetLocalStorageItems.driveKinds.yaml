@@ -3,4 +3,4 @@ summary: >-
   SSD of the documentation (model and serial number hashed, never in clear)
 x-omv-status: 200
 value:
-  omvwebui_drivekinds: '{"v":1,"kinds":{"19dlkvk59fx":"hdd","2dvqlvl3150":"ssd"}}'
+  atriumui_drivekinds: '{"v":1,"kinds":{"19dlkvk59fx":"hdd","2dvqlvl3150":"ssd"}}'

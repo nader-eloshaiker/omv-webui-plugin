@@ -4,8 +4,8 @@
 // on a disk that will be erased, and the step labels. Add storage's own form words are in
 // useAddStorageWords; the RAID and ZFS pages use the device lines here.
 // Server values sit in our sentences as text, each isolated (Slotted, UI-2).
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { Identifier } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { Identifier } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Slotted } from "../components/atoms/Slotted.tsx";

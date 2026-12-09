@@ -3,7 +3,7 @@
 // create tasks, which have no form, accept what the contract accepts and nothing OMV would refuse
 // (docs/04, "Request schemas"). Each value the contract accepts is also checked against OMV's own
 // regular expression for the format, from openmediavault's PHP sources (OMV 8.6.1).
-import bundle from "@omv-webui/spec-api-omv/openapi.json" with { type: "json" };
+import bundle from "@atrium-ui/spec-api-omv/openapi.json" with { type: "json" };
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import {

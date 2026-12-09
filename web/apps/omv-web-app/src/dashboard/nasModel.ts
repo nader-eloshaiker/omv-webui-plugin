@@ -28,7 +28,7 @@ import type {
   SmbShareRow,
   ZfsPoolDevice,
   ZfsPoolStatus,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   diskGroups,
   diskTemperatureOf,
@@ -47,7 +47,7 @@ import {
   type NasStorage,
   type NasWay,
   type NasWayId,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { isAsleep } from "../disks/diskWords.ts";
 import { formatBytes, parseByteCount } from "../format/format.ts";
 import type { SystemSample, TrafficSample } from "../live/liveSamples.ts";

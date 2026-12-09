@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A copy job's schedule in words and the form's mapping both ways (phase 5 services design 0.7 and
 // section 6), and the self-tests' four-part schedule that moved here from the disks slice.
-import { defaultScheduleValue } from "@omv-webui/react-ui-components";
+import { defaultScheduleValue } from "@atrium-ui/react-ui-components";
 import { describe, expect, it } from "vitest";
 import {
   jobParts,

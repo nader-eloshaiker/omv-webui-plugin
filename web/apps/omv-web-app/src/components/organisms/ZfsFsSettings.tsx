@@ -5,8 +5,8 @@
 // file system again first (R4), refuses a limit below what it holds, and sends only what changed, each
 // item marked modified (the plugin skips the others). The changes go to the band (0.9). Read-only
 // while the pool is Unknown or cannot be used.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ChoiceCard,
@@ -15,7 +15,7 @@ import {
   PageSection,
   ServerMessage,
   SizeField,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";

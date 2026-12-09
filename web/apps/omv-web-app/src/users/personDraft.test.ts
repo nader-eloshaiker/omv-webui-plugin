@@ -4,7 +4,7 @@ import type {
   SmbShareRow,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { accessByAccount } from "./accessByAccount.ts";
 import { personFolders } from "./personAccess.ts";

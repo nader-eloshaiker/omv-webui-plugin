@@ -10,7 +10,7 @@
 import {
   getSystemGetInformationQueryOptions,
   getUserMgmtGetUserByContextQueryOptions,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import type { QueryClient } from "@tanstack/react-query";
 import { roleOf } from "./role.ts";
 import { SIGNED_OUT, type SessionState } from "./sessionStore.ts";

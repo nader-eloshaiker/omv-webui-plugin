@@ -14,9 +14,9 @@
 //    was…" (1.7), or the moved card, or the recovery card (1.6).
 // Nothing retries by itself (UI-14). A 401 ends the session for the whole interface (the sign-in
 // page); the flow's memory goes with it, as a reload's does (R8).
-import { useSystemGetInformation } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { useSystemGetInformation } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -40,7 +40,7 @@ import {
   type NowAfterRow,
   type ReconnectWatchProps,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import {
   useEffect,

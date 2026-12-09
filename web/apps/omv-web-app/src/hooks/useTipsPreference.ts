@@ -6,8 +6,8 @@
 import type {
   HideTipsOffer,
   TipsProviderProps,
-} from "@omv-webui/react-ui-components";
-import { useHideTipsOffer } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { useHideTipsOffer } from "@atrium-ui/react-ui-components";
 import { useCallback } from "react";
 import type { SeenKey } from "../stores/useSeenStore.ts";
 import { isSeenKey, useSeenStore } from "../stores/useSeenStore.ts";

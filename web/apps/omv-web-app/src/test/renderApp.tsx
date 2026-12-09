@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Boots the whole interface, as main.tsx does, against MSW answering with the contract's examples.
 // Nothing is mocked above the network: the generated hooks and the transport run for real.
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";

@@ -3,8 +3,8 @@
 // a tooltip) and, while the kernel works on it, a filled progress bar with the figures in words under
 // it ("45%, about 1 hour left"). The status word itself is drawn by the caller, beside or above this.
 // A check whose percentage is not known draws an indeterminate bar.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import { ProgressBar } from "@omv-webui/react-ui-components";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import { ProgressBar } from "@atrium-ui/react-ui-components";
 import { useRaidWords } from "../../hooks/useRaidWords.tsx";
 import type { ArrayState } from "../../raid/raidModel.ts";
 import { isWorking } from "../../raid/raidPages.ts";

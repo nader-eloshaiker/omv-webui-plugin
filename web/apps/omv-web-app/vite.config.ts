@@ -2,7 +2,7 @@
 // The interface's build, dev server and test run. Served at /ui/ beside OMV's own site (docs/02).
 //
 //   pnpm dev        the app against the test VM: rpc.php is proxied to NAS_HOST, read from the
-//                   environment or the test env file ($OMV_WEBUI_ENV), never from the repository
+//                   environment or the test env file ($ATRIUM_UI_ENV), never from the repository
 //   pnpm dev:mock   the app on MSW, answering with the contract's examples (src/mocks)
 //   pnpm build      the production bundle: no inline script or style, no other origin, no mock
 //                   code (UI-1, UI-7, UI-11; checked on dist/ after every build)
@@ -25,7 +25,7 @@ function nasHost(): string | undefined {
     return fromEnv;
   }
   const file =
-    process.env.OMV_WEBUI_ENV ?? join(homedir(), ".config/omv-webui/test.env");
+    process.env.ATRIUM_UI_ENV ?? join(homedir(), ".config/atrium-ui/test.env");
   if (!existsSync(file)) {
     return undefined;
   }
@@ -42,7 +42,7 @@ function backendProxy(): Record<string, ProxyOptions> | undefined {
   const host = nasHost();
   if (!host) {
     log.warn(
-      "NAS_HOST is not set (environment or $OMV_WEBUI_ENV): rpc.php has nowhere to go. Use pnpm dev:mock for the mock.",
+      "NAS_HOST is not set (environment or $ATRIUM_UI_ENV): rpc.php has nowhere to go. Use pnpm dev:mock for the mock.",
       { timestamp: true },
     );
     return undefined;

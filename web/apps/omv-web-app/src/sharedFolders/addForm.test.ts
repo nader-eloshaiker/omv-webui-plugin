@@ -5,7 +5,7 @@
 import type {
   ConfiguredFilesystem,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { accessModel } from "./accessModel.ts";
 import {

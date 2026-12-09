@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   MountedFilesystem,
@@ -7,11 +7,11 @@ import type {
   ServiceStatus,
   SmartDevice,
   SmartDeviceList,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   diskTemperatureOf,
   type DiskTemperature,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { describe, expect, it } from "vitest";
 import { addressIn } from "../filesystems/fsModel.ts";
 import {

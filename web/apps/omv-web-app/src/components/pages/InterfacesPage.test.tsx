@@ -4,7 +4,7 @@
 // line, VM fact 18.2 #7), "Set up…" with its reasons, the table with members under their bond or
 // bridge, "This page uses it", "Part of", "Runs on", how and the address of each family, the pending
 // mark, virtual interfaces counted; the states of 3.3; hostile values as inert text; a normal user.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";

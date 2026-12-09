@@ -6,13 +6,13 @@
 // there, says what was saved as Saved, shows the server's words, and "Try again" starts at the write
 // that failed. What stops the save before it starts (7.3's "Choose who can open Photos first.", a field
 // that is not valid, a change made elsewhere) is an error summary whose links move to the place.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ErrorSummary,
   RunSteps,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";

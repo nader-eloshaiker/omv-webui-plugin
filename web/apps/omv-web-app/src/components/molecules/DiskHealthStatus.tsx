@@ -3,8 +3,8 @@
 // for anything but OK, the reason (left out where the page already says it); "Not checked" before
 // any check; "Not reported" for a disk the check did not list (it reports no health readings). The
 // state is the server's `overallstatus` (D5).
-import type { SmartDevice } from "@omv-webui/react-api-omv/generated";
-import { StatusLabel } from "@omv-webui/react-ui-components";
+import type { SmartDevice } from "@atrium-ui/react-api-omv/generated";
+import { StatusLabel } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { diskState } from "../../dashboard/dashboard.ts";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";

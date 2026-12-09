@@ -10,7 +10,7 @@
 import {
   LIVE_INTERVAL_MS,
   type LivePoint,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useState } from "react";
 import {
   interfaceRates,

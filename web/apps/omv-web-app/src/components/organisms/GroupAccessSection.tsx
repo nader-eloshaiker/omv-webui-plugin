@@ -10,7 +10,7 @@
 // is not a save: the page's save bar saves it (6.5), and the add form's run writes it (users 10). When
 // the save is refused because a folder would be left with nobody (0.10), the save bar points here:
 // the critical line and the rows' rules in the critical stroke. Controlled; server text as text (UI-2).
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   AccessGrid,
   Button,
@@ -24,7 +24,7 @@ import {
   Skeleton,
   StatusIcon,
   type PeoplePickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { CircleAlert } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";

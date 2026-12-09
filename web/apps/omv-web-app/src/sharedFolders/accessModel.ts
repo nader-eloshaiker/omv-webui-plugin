@@ -22,7 +22,7 @@ import type {
   SharedFolderPrivileges,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 /** One row's choice: the three the grid offers, and Blocked where it is stored. */
 export type Access = "rw" | "ro" | "none" | "blocked";

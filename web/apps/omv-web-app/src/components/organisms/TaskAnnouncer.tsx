@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // When a task ends, its result is announced politely (style guide 5.7). The record stays in the tasks
 // menu until it is dismissed; this region only speaks.
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 

@@ -9,13 +9,13 @@
 // apply waits for the NAS to answer again (1.5, 13.1). On success the band reads "Applied" (or
 // "Undone") for 1.6 seconds, then closes. The command palette's "Apply N pending changes" opens the
 // same apply confirmation (pending/requests.ts).
-import { useTasks } from "@omv-webui/react-api-omv/tasks";
+import { useTasks } from "@atrium-ui/react-api-omv/tasks";
 import {
   ConfirmDialog,
   InlineAlert,
   IsolatedIdentifier,
   PendingBand,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

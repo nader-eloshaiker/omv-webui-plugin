@@ -18,7 +18,7 @@
 // in-app page. It keeps its `classic` path for anything that still links out. Items that installed
 // plugins add are not listed: they exist only at run time, and the "Add-ons" entry sends the reader to
 // the classic interface for them.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 
 export const NAV_GROUPS = [
   "system",

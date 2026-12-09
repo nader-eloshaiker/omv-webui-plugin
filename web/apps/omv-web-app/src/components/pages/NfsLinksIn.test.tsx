@@ -3,8 +3,8 @@
 // dashboard's Services card row and its attention row lead to /services/nfs; the Shared folders list's
 // Reached by column says "Linux" for a folder with an entry (redesign-shares 2), and "Linux: not known"
 // when the entries cannot be read; the NFS menu item has its route here.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { openNavGroup } from "../../test/nav.ts";

@@ -16,13 +16,13 @@
 // from another computer, a report that cannot be read) are WRITTEN BY HAND and say so in their labels.
 // No value comes from a real system: the host is "nas", UUIDs and serial numbers are documentation
 // values.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   DiskDevice,
   MdArray,
   MdDisk,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 
 export const RAID_SCENARIOS = [
   "raidMirror",

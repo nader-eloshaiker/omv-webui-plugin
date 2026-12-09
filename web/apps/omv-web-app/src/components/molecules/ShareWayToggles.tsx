@@ -5,7 +5,7 @@
 // the state is never colour or position alone. The whole row is the switch's label; what a way needs
 // when it is on (Linux's "Which computers?") follows its row. The row opens nothing, so it has no
 // hover fill (owner, 2026-12-07: a row either opens as a whole or has no hover).
-import { Icon, Switch } from "@omv-webui/react-ui-components";
+import { Icon, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 
 export interface ShareWay {

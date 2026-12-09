@@ -10,7 +10,7 @@ disagree, they win.
 
 ```
 route / page  ->  feature hook (only if a page must combine or adapt queries)
-              ->  generated hook (@omv-webui/react-api-omv/generated)
+              ->  generated hook (@atrium-ui/react-api-omv/generated)
               ->  transport module (react-api-omv/src/transport, the only code that knows rpc.php)
               ->  POST /rpc.php  (the test VM, or MSW serving the contract's examples)
 ```

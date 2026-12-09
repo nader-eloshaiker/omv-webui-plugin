@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { TopInfo } from "@omv-webui/react-api-omv/generated";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { TopInfo } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   cpuTimeSeconds,

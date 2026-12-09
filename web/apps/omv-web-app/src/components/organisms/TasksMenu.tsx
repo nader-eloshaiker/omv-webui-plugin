@@ -2,7 +2,7 @@
 // The tasks menu in the top bar (style guide 5.7): every task of this page session, running or
 // ended, from the one task registry. A running task stays reachable here from any page; an ended one
 // stays until it is dismissed.
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
 import {
   IconButton,
   Menu,
@@ -13,7 +13,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   TaskRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ListChecks } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useNow } from "../../hooks/useNow.ts";

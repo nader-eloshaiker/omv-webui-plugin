@@ -3,12 +3,12 @@
 // its own line in the page's order, with what to do. The only links are to the pages where the reader
 // can remove what blocks the wipe (a file system's page, an array's page, the classic ZFS pages); none
 // leads to a wipe that skips these checks (P3).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ExternalLink,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Trans, useTranslation } from "react-i18next";
 import type { FsRef, WipeBlocker } from "../../disks/diskUse.ts";

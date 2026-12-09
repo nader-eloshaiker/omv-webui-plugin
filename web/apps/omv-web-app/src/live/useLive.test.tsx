@@ -2,11 +2,11 @@
 // The shell's combined read through the whole app on MSW: its cadence (10 s on a page, 2 s while a
 // chart is on screen, none while the tab is hidden, none for a normal user), that every read of it is
 // a background call (UI-14), that its replies become samples, and that signing out forgets them.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import {
   getNetworkEnumerateDevicesListQueryKey,
   getSystemGetInformationQueryKey,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

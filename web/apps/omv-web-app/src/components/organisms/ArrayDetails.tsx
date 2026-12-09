@@ -5,8 +5,8 @@
 // the roles, as text on the terminal pair with a copy button. The host part of the array's name is
 // taken out before the report is shown or copied (journal 2026-11-21); the report stays in the
 // session's memory only (UI-13).
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CopyButton,
@@ -22,7 +22,7 @@ import {
   PageSection,
   ServerMessage,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";

@@ -5,7 +5,7 @@
 // real pages take them from the catalogue. Every value is drawn as text (UI-2). The figures stand for
 // the reads phase-5-zfs names: the disks from DiskMgmt.getList and Zfs.getEmptyCandidates, a pool's
 // space from Zfs.listPools (its own folder's used + available).
-import { DrivePicture, type IconName } from "@omv-webui/react-ui-components";
+import { DrivePicture, type IconName } from "@atrium-ui/react-ui-components";
 import type {
   DriveGroup,
   DriveOption,

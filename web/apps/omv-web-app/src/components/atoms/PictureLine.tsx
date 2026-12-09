@@ -3,7 +3,7 @@
 // always there, and the drawn stroke over it, which draws along its length when the answer it shows
 // is given and retracts when it is taken back. Under reduced motion it fades instead of travelling.
 // Decorative: the picture is aria-hidden and the summary says the same in words.
-import { cn } from "@omv-webui/react-ui-components";
+import { cn } from "@atrium-ui/react-ui-components";
 
 export function PictureLine({ d, on }: { d: string; on: boolean }) {
   return (

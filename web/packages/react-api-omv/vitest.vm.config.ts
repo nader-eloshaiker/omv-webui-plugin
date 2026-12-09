@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 
 const envFile =
-  process.env.OMV_WEBUI_ENV ?? join(homedir(), ".config/omv-webui/test.env");
+  process.env.ATRIUM_UI_ENV ?? join(homedir(), ".config/atrium-ui/test.env");
 const host = /^NAS_HOST=(.*)$/m
   .exec(readFileSync(envFile, "utf8"))?.[1]
   ?.trim();

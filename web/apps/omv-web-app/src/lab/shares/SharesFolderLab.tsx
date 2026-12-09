@@ -32,7 +32,7 @@ import {
   SegmentedChoice,
   StatusIcon,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { CircleAlert, Trash2, TriangleAlert, Unlink } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import {

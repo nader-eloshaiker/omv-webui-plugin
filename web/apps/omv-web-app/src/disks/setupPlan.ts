@@ -12,7 +12,7 @@ import type {
   SmartSetSettingsRequest,
   SmartSetSettingsRequestPowermode,
   SmartSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { naturalCompare } from "../format/format.ts";
 
 export type TestChoice = "short" | "long" | "both" | "none";

@@ -5,7 +5,7 @@
 // drawn beside it: its disks in their basin, each as its kind and wearing its role, under each group's
 // bracket. When the report could not be read the picture claims nothing and is left out. Also the
 // pool's facts for its technical details: its folder, compression, and encryption when encrypted.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   FactList,
@@ -16,7 +16,7 @@ import {
   ProgressBar,
   Skeleton,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import type { PoolView } from "../../hooks/useZfsView.ts";

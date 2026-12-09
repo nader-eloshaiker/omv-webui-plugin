@@ -7,7 +7,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export const SEEN_STORAGE_KEY = "omv-webui.seen";
+export const SEEN_STORAGE_KEY = "atrium-ui.seen";
 
 /** Every first-time flag there is. Add a name here before using it. */
 export const SEEN_KEYS = [

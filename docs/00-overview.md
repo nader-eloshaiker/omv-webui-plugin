@@ -2,7 +2,7 @@
 
 ## What this is
 
-`openmediavault-webui` is a plugin for openmediavault (OMV) 8. To the person installing it, it is a new web interface for their NAS. It is one package. It installs static files and one small web-server rule, and nothing else.
+`openmediavault-atrium-ui` is a plugin for openmediavault (OMV) 8. To the person installing it, it is a new web interface for their NAS. It is one package. It installs static files and one small web-server rule, and nothing else.
 
 ## How it fits
 

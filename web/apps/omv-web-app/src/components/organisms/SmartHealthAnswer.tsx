@@ -5,15 +5,15 @@
 // of those by name under its own state, with what it means and what to do. Every status label belongs
 // to the disks it stands for, so a single problem is never labelled twice. The button keeps its place while it turns into "Checking…" and then
 // "Check again", so focus stays on it. A check that ends while the page is open is announced.
-import type { SmartDevice } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SmartDevice } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   InlineAlert,
   PageSection,
   ServerMessage,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { diskState } from "../../dashboard/dashboard.ts";

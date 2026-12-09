@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { describe, expect, it } from "vitest";
 import { elapsedParts, emptyOutputKey, taskLines } from "./taskView.ts";
 

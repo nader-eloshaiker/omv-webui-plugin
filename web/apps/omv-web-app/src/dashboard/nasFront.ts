@@ -11,8 +11,8 @@ import type {
   NasMapInput,
   ScanLineArea,
   ScanLineTone,
-} from "@omv-webui/react-ui-components";
-import { nasFrontGroups } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { nasFrontGroups } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 
 /** The ids of the parts of the page the scan line lands on. */

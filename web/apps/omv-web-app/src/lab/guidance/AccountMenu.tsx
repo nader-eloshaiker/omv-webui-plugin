@@ -3,12 +3,12 @@
 // preferences side by side (Theme, Density, Show tips, Animations), then "Show me around" and
 // "Sign out". It holds controls, so it is a button that opens a panel (aria-expanded, Escape closes
 // and gives focus back), not a menu of commands. Development only (UI-11): the lab's static copy.
-import type { SegmentedChoiceOption } from "@omv-webui/react-ui-components";
+import type { SegmentedChoiceOption } from "@atrium-ui/react-ui-components";
 import {
   Button,
   SegmentedChoice,
   ShowTipsSwitch,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { CircleUser, LogOut, Play } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useEffect, useId, useRef } from "react";

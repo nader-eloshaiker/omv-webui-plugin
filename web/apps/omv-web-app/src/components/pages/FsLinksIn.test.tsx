@@ -2,7 +2,7 @@
 // The links into the file-systems pages from elsewhere (phase 5 file-systems design 9): the dashboard's
 // Storage card and attention rows, the disks pages' "Used for", the wipe's blockers and result, and
 // "Add storage on this disk", which hands the disk over in memory and never in the address (D17).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";

@@ -41,10 +41,10 @@ interface Refusal {
 
 // Kept on `globalThis` under a symbol rather than in a module variable, so a fresh copy of this
 // module (a test file importing it after a module reset) writes to the same list as the patched handle.
-const REFUSALS = Symbol.for("omv-webui.test.network-guard.refusals");
+const REFUSALS = Symbol.for("atrium-ui.test.network-guard.refusals");
 // Marks the TCP prototype once it is patched: setup.ts runs once per file, and the patch and the
 // channel subscriptions must happen once per worker.
-const INSTALLED = Symbol.for("omv-webui.test.network-guard.installed");
+const INSTALLED = Symbol.for("atrium-ui.test.network-guard.installed");
 
 const refusals = (): Refusal[] =>
   ((globalThis as { [REFUSALS]?: Refusal[] })[REFUSALS] ??= []);

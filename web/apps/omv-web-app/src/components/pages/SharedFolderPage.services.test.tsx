@@ -5,8 +5,8 @@
 // folder and each copy job with what to do, a failed read fails both closed; the share's recycle bin is
 // a settings row, set through the save bar and turned off with its warning; emptying it is unavailable
 // with each reason, typed to confirm, and a task whose result reads its output.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";

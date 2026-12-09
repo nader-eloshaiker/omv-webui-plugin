@@ -4,7 +4,7 @@
 // disks until the person chooses one, never Stripe, P3), and what the array holds. Add a disk: what
 // it is for (no default when asked, D15) and which disk, one unless the array is made bigger (D14).
 // What the form can start is built here, so the run is given exactly what the summary said. Pure.
-import type { DiskDevice, MdArray } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice, MdArray } from "@atrium-ui/react-api-omv/generated";
 import {
   DEFAULT_LEVEL,
   tagsTooLong,

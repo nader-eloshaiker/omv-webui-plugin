@@ -17,7 +17,7 @@
 //   Set" on reopening; then off, the stored password removed, the address cleared, applied;
 // - the name: a test name (the page is opened by address, so not affected), applied, shown in the top
 //   bar; then the name it had, applied;
-// - this page's own port moved through the change flow: skipped unless OMV_WEBUI_VM_NETWORK_MOVE=yes,
+// - this page's own port moved through the change flow: skipped unless ATRIUM_UI_VM_NETWORK_MOVE=yes,
 //   and run by hand last (design 18.2 #5).
 //
 // It refuses to start (beforeAll fails, and nothing is changed or cleaned) unless nothing is pending,
@@ -35,7 +35,7 @@ import type { Account, VmTarget } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 /** The port this page and SSH use: never changed here. */
@@ -1048,7 +1048,7 @@ test.describe.serial("network on the VM", () => {
   // by hand, last; it never runs in this file's ordinary run.
   test("moves this page's own port through the change flow (by hand, design 18.2 #5)", () => {
     test.skip(
-      process.env.OMV_WEBUI_VM_NETWORK_MOVE !== "yes",
+      process.env.ATRIUM_UI_VM_NETWORK_MOVE !== "yes",
       "Changes enp2s0, which carries this page and SSH: run by hand, last (design 18.2 #5).",
     );
     test.skip(

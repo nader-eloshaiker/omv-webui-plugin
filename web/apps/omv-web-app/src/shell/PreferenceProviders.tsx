@@ -7,7 +7,7 @@ import {
   applyReducedMotion,
   MotionProvider,
   TipsProvider,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, type ReactNode } from "react";
 import { useMotionPreference } from "../hooks/useMotionPreference.ts";
 import { useTipsPreference } from "../hooks/useTipsPreference.ts";

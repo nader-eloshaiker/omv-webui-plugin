@@ -3,7 +3,7 @@
 // system's name is its label as text, else "EXT4 on /dev/sdb1" with the device in the mono face. Values
 // from the server are rendered as text: they are placed into the sentence as elements, never passed
 // through markup parsing (UI-2).
-import { Identifier, Skeleton } from "@omv-webui/react-ui-components";
+import { Identifier, Skeleton } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

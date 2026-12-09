@@ -5,13 +5,13 @@
 // The examples hold no state. The one thing tracked here is whether the mock session is signed in,
 // so that a reload starts at sign-in and the screens of signing in can be walked: every operation
 // outside Session answers 401 until Session.login (or verify) succeeds, and again after logout.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   Answers,
   ExampleName,
   FixedAnswer,
   OperationId,
-} from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/mocks";
 import {
   DASHBOARD_ATTENTION,
   DASHBOARD_SCENARIO_LABELS,

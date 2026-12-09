@@ -4,7 +4,7 @@
 // nothing about RAID read on the dashboard, the list, and the create form never offering the system
 // disk or the data disk, left without confirming, so nothing is created.
 //
-// The journeys run ONLY when OMV_WEBUI_VM_RAID_DISKS names four scratch disks (kernel names such as
+// The journeys run ONLY when ATRIUM_UI_VM_RAID_DISKS names four scratch disks (kernel names such as
 // "sdb,sdc,sdd,sde"), none of them sda or nvme0n1, AND nothing is pending, AND the create form offers
 // all four as empty disks. They erase those disks: a mirror with a file system (synchronise, refuse a
 // delete while mounted, add a spare and take it out, take a working disk out and add it back, check and
@@ -23,7 +23,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 // A disk's page reads its monitoring settings, which the VM's disks answer with HTTP 500 (journal,
@@ -50,18 +50,18 @@ const NEVER = new Set(["sda", "nvme0n1"]);
 
 /** The four scratch disks, or why the journeys are skipped. */
 function scratchDisks(): { disks: string[] } | { skip: string } {
-  const names = (process.env.OMV_WEBUI_VM_RAID_DISKS ?? "")
+  const names = (process.env.ATRIUM_UI_VM_RAID_DISKS ?? "")
     .split(",")
     .map((n) => n.trim())
     .filter((n) => n !== "");
   if (names.length !== 4 || !names.every((n) => DISK_NAME.test(n))) {
     return {
-      skip: "OMV_WEBUI_VM_RAID_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
+      skip: "ATRIUM_UI_VM_RAID_DISKS does not name four disks (such as sdb,sdc,sdd,sde); nothing is created.",
     };
   }
   if (names.some((n) => NEVER.has(n)) || new Set(names).size !== 4) {
     return {
-      skip: "OMV_WEBUI_VM_RAID_DISKS names a disk that is never used; nothing is created.",
+      skip: "ATRIUM_UI_VM_RAID_DISKS names a disk that is never used; nothing is created.",
     };
   }
   return { disks: names.map((n) => `/dev/${n}`) };

@@ -5,7 +5,7 @@
 // DiskMgmt.wipe is sent only after the typed name matches and the disk was read again. Any CSP or
 // Trusted Types violation, console error, page error or request to another origin fails a test
 // (support/fixtures.ts).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";

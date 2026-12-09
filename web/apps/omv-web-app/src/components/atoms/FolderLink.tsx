@@ -4,7 +4,7 @@
 // text with no link, so no address is built from anything else. The name is text, in its own
 // direction, never cut short, its bidirectional controls shown as "�" (UI-2; format/isolate.ts). With
 // `row`, it is its row's link (RowLink): the whole row opens the folder.
-import { RowLink } from "@omv-webui/react-ui-components";
+import { RowLink } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

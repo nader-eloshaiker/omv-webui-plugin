@@ -11,7 +11,7 @@
 import type {
   DiskDevice,
   ZfsCandidate,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { diskNames, type SessionMarks } from "../disks/diskUse.ts";
 import { taskLines } from "../filesystems/terminal.ts";
 import {

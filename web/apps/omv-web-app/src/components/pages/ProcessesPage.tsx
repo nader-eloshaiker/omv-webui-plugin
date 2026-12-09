@@ -5,12 +5,12 @@
 // resume; the pause is kept in memory for the session (processesViewStore.ts). Nothing here acts on a
 // process. The figures are not a live region: a reader would hear the list every 5 s. A normal user
 // who types the address gets the "only administrators" page, and nothing is called first (UI-4).
-import type { TopInfo } from "@omv-webui/react-api-omv/generated";
+import type { TopInfo } from "@atrium-ui/react-api-omv/generated";
 import {
   getSystemGetTopInfoQueryKey,
   getSystemGetTopInfoQueryOptions,
   useSystemGetTopInfo,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   CapacityMeter,
@@ -39,7 +39,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import {

@@ -6,8 +6,8 @@
 import type {
   DiskDevice,
   SmartDeviceSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { getSmartGetDeviceSettingsQueryOptions } from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
+import { getSmartGetDeviceSettingsQueryOptions } from "@atrium-ui/react-api-omv/generated";
 import { useQueries } from "@tanstack/react-query";
 import { isNoDeviceSettings } from "../disks/diskWords.ts";
 import { ON_OPEN } from "./useDiskReads.ts";

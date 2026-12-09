@@ -26,7 +26,7 @@ import type {
   SharedFolderPrivileges,
   SmbSettings,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { sameClient, type ClientValue } from "../services/clientRules.ts";
 import {
   entryAccess,

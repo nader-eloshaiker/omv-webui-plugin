@@ -8,8 +8,8 @@ import type {
   ConfiguredFilesystem,
   RsyncJobRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import { useTask } from "@omv-webui/react-api-omv/tasks";
+} from "@atrium-ui/react-api-omv/generated";
+import { useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
   Button,
   buttonClass,
@@ -34,7 +34,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useState } from "react";

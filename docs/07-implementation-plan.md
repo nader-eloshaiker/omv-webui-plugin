@@ -8,11 +8,11 @@ Written for hand-off. Each phase has a goal, tasks and acceptance criteria that 
 2. **Test on a disposable OMV 8 virtual machine** (the OMV repository has a `vagrant/` set-up). The owner's own server is used only like this, and anything that does not fit goes to the VM:
    - read-only by default; any change is shown to the owner first and made only after a yes;
    - never a destructive, two-factor, failed-login (`M9`) or package-install test;
-   - sign-in only with the account in `$OMV_WEBUI_OWNER_ENV`, which is the owner's administrator account (there is no separate account for the agent, so read-only matters all the more). The agent signs in from a fresh browser context of its own (Playwright), never the owner's browser profile, so it neither shares nor ends the owner's session. A first sign-in from a new browser makes OMV send its "new browser" notification;
+   - sign-in only with the account in `$ATRIUM_UI_OWNER_ENV`, which is the owner's administrator account (there is no separate account for the agent, so read-only matters all the more). The agent signs in from a fresh browser context of its own (Playwright), never the owner's browser profile, so it neither shares nor ends the owner's session. A first sign-in from a new browser makes OMV send its "new browser" notification;
    - raw captures stay in the git-ignored `scratch/` and are scrubbed before anything is committed;
    - its name and addresses never enter the repository; it is `NAS_HOST` like any other target.
 
-   Test credentials live in env files outside the repository, readable only by the owner: `$OMV_WEBUI_ENV` (by default `~/.config/omv-webui/test.env`) for the VM and `$OMV_WEBUI_OWNER_ENV` (by default `~/.config/omv-webui/owner.env`) for the owner's server. They never go in the repository, a log, a commit or a chat. Scripts and tests read them from there. An agent may type a password or one-time code from these files into a sign-in page of the VM, or of the owner's server under this rule, without asking (owner, 2026-11-19), and never prints one. If the file or the credential is missing, or the target is neither, the agent stops and asks.
+   Test credentials live in env files outside the repository, readable only by the owner: `$ATRIUM_UI_ENV` (by default `~/.config/atrium-ui/test.env`) for the VM and `$ATRIUM_UI_OWNER_ENV` (by default `~/.config/atrium-ui/owner.env`) for the owner's server. They never go in the repository, a log, a commit or a chat. Scripts and tests read them from there. An agent may type a password or one-time code from these files into a sign-in page of the VM, or of the owner's server under this rule, without asking (owner, 2026-11-19), and never prints one. If the file or the credential is missing, or the target is neither, the agent stops and asks.
 
    **The mock first.** Screens and their states are verified on the mock (MSW serving the contract's examples). The VM is for what only a real backend can show: headers and CSP, sessions, tasks, writes read back, and the captures the examples are drafted from.
 3. **Stop and ask** when: a Phase 0 assumption is false; a backend method behaves differently from what the contract says; a `UI-*` rule cannot be met; a new runtime dependency seems necessary; you notice a weakness in OMV itself (see [05](05-security.md#reporting-weaknesses-found-while-building)).
@@ -48,7 +48,7 @@ Written for hand-off. Each phase has a goal, tasks and acceptance criteria that 
 
 Tasks:
 
-1. `web/` pnpm workspace with the seven packages of [02](02-architecture.md#workspace), scope `@omv-webui/`; pnpm catalogs, `allowBuilds` all false and `engine-strict` as in the reference; TypeScript, ESLint, Prettier, Vitest configured through `ts-app-tooling` as in the reference application.
+1. `web/` pnpm workspace with the seven packages of [02](02-architecture.md#workspace), scope `@atrium-ui/`; pnpm catalogs, `allowBuilds` all false and `engine-strict` as in the reference; TypeScript, ESLint, Prettier, Vitest configured through `ts-app-tooling` as in the reference application.
 2. The contract in `spec-api-omv`: structure, Redocly configuration, the `x-omv-*` lint rules, bundle script.
 3. `tools/contract-bootstrap`, `tools/contract-drift`, `tools/contract-capture` (with scrubbing) per [04](04-api-contract.md).
 4. orval configuration and the scripts around it (operation table, examples index, valibot form schemas).
@@ -89,7 +89,7 @@ Tasks:
 
 ## Phase 4 — Packaging
 
-**Goal:** `apt install ./openmediavault-webui_*.deb` on a clean OMV 8 gives a working interface at `/ui/` and a link to it.
+**Goal:** `apt install ./openmediavault-atrium-ui_*.deb` on a clean OMV 8 gives a working interface at `/ui/` and a link to it.
 
 Tasks: `debian/`, `Makefile`, maintainer scripts with the `nginx -t` guard, the navigation entry, install / upgrade / remove / purge tests on the VM, a check that the stock interface's responses are unchanged with the plugin installed.
 

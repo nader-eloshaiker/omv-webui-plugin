@@ -30,7 +30,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { FolderMinus, KeyRound, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Fragment, useId, useRef, useState } from "react";
