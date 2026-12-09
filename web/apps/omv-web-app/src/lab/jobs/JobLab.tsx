@@ -30,7 +30,7 @@ import {
   StatusIcon,
   StatusLabel,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { KeyRound, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import {

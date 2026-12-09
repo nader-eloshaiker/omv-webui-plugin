@@ -12,7 +12,7 @@
 // aria-hidden: the answer and the summary say the same in words, with "from" and "to". At rest
 // nothing moves; while the job runs here a file travels along the line, one at a time. Reduced
 // motion: a static "Running" on the chip instead. Development only (UI-11).
-import { Icon } from "@omv-webui/react-ui-components";
+import { Icon } from "@atrium-ui/react-ui-components";
 import { Cut, Line, Node } from "../forms/LineageStrip.tsx";
 import {
   ClockGlyph,

@@ -16,7 +16,7 @@ import {
   type ScheduleFieldValue,
   TaskLog,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import type { Sentence } from "../forms/model.ts";
 import {

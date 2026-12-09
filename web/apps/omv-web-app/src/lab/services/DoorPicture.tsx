@@ -8,7 +8,7 @@
 // Decorative (`aria-hidden`): the page's answer and sections say everything it shows. JSX from props,
 // never an SVG string (UI-2); every colour is a theme token in services.css, never an attribute or a
 // style string (UI-1).
-import type { IconName } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import {
   Avatar,

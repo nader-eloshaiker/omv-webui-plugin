@@ -8,7 +8,7 @@ import {
   PageHeader,
   PageSection,
   panelClass,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { DoorPicture, type DoorPictureProps } from "./DoorPicture.tsx";
 import {

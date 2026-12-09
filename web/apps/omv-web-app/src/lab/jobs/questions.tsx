@@ -20,7 +20,7 @@ import {
   Identifier,
   InlineAlert,
   SecretField,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ChoiceCards as LabChoiceCards } from "../forms/parts.tsx";
 import type { SideChoice } from "./choice.ts";
 import { type ComputerSide, folderNamed, FOLDERS, SSH_KEYS } from "./data.ts";

@@ -32,7 +32,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Ellipsis, MonitorSmartphone, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { routerLinkClass } from "../../shell/linkClass.ts";

@@ -28,7 +28,7 @@ import {
   Table,
   TableBody,
   TableSkeletonRows,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Check, LoaderCircle, TriangleAlert } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 import { NowNotice } from "../../components/molecules/NowNotice.tsx";

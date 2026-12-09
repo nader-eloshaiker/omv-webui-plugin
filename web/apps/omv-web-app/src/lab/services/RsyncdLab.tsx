@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Ellipsis, LockKeyhole, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { routerLinkClass } from "../../shell/linkClass.ts";

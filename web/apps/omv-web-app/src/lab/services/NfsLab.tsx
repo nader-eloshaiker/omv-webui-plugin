@@ -17,7 +17,7 @@ import {
   Page,
   PageSection,
   SegmentedChoice,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Network, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { routerLinkClass } from "../../shell/linkClass.ts";

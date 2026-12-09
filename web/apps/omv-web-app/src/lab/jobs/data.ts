@@ -8,7 +8,7 @@
 import {
   defaultScheduleValue,
   type ScheduleFieldValue,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { readTrial } from "../../services/trialOutput.ts";
 
 export type Note = (text: string) => void;

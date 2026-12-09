@@ -14,7 +14,7 @@ import {
   PageSection,
   Switch,
   TextareaField,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { KeyRound, RectangleEllipsis, Users } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { NowNotice } from "../../components/molecules/NowNotice.tsx";
