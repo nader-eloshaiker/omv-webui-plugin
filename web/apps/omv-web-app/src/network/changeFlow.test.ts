@@ -208,7 +208,7 @@ describe("step 3, the run", () => {
       },
     ],
     [
-      "Try applying again",
+      "Apply again",
       [{ kind: "saved" }, { kind: "applyFailed" }, { kind: "retry" }],
       { steps: { save: "done", apply: "running" }, failure: null },
     ],

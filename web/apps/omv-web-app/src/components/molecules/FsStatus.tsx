@@ -6,12 +6,12 @@
 // full, Unknown when it could not be read, and no pill otherwise. The meter is the segment bar
 // (journal 2026-11-27): twenty segments of 5 %, the warning mark a rule at its exact value, filled
 // and never outlined, the status stroke only past the crossed mark.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   SegmentBar,
   StatusLabel,
   StatusPill,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import type { FsMountState, FsUsage } from "../../filesystems/fsModel.ts";
 import { formatBytes, parseByteCount } from "../../format/format.ts";

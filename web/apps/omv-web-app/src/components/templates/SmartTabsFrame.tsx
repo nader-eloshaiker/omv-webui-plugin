@@ -7,7 +7,7 @@ import {
   PageHeader,
   PageTab,
   PageTabs,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,8 +45,12 @@ export function SmartTabsFrame({
           </PageTitle>
         }
         besideTitle={pending ? <PendingMark /> : undefined}
+        about={
+          tab === "selfTests"
+            ? `${t("smart.intro")} ${t("smart.tests.intro")}`
+            : t("smart.intro")
+        }
       >
-        <p className="max-w-prose">{t("smart.intro")}</p>
         <PageTabs aria-label={t("smart.tabs")}>
           {TABS.map((each) => (
             <PageTab

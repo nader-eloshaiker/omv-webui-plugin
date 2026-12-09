@@ -6,13 +6,15 @@
 // "replacing-1"). Each row offers what section 7 allows: "Replace…", "Take offline…" or "Bring back…";
 // where nothing is allowed the reason is said once, under the table. Taking a disk offline is a red
 // confirmation without typing (P10); bringing it back a plain one. Both read the pool again first.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Icon,
   Identifier,
   PageSection,
+  RowControl,
+  RowLink,
   ServerMessage,
   StatusLabel,
   Table,
@@ -22,7 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useImperativeHandle,
@@ -121,14 +123,14 @@ function DiskName({ d, disk }: { d: PoolDisk; disk: DiskDevice | undefined }) {
     );
   }
   return (
-    <Link
-      to="/storage/disks/$disk"
-      params={{ disk: disk.devicename }}
+    <RowLink
+      render={
+        <Link to="/storage/disks/$disk" params={{ disk: disk.devicename }} />
+      }
       aria-label={t("disks.openDisk", { device: disk.canonicaldevicefile })}
-      className={routerLinkClass}
     >
       <Identifier>{disk.canonicaldevicefile}</Identifier>
-    </Link>
+    </RowLink>
   );
 }
 
@@ -410,7 +412,7 @@ export function ZfsPoolDisks({
                 : "@max-[40rem]:hidden"
             }
           >
-            <span className="flex flex-wrap gap-2">
+            <RowControl render={<span />} className="flex flex-wrap gap-2">
               {decisions.replace.allowed ? (
                 <Button
                   variant="neutral"
@@ -441,7 +443,7 @@ export function ZfsPoolDisks({
                   {t("zfsOnline.button")}
                 </Button>
               ) : null}
-            </span>
+            </RowControl>
           </TableCell>
         </TableRow>,
       );

@@ -11,13 +11,13 @@ import type {
   DiskDevice,
   SharedFolder,
   ZfsSnapshot,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   DeletePicture,
   Identifier,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { labelSize } from "../../disks/diskWords.ts";
@@ -344,6 +344,8 @@ export function ZfsPoolDeleteSection({
       id={id}
       heading={t("zfsDelete.pool.title")}
       lead={t("zfsDelete.pool.intro")}
+      // What deleting loses stays in view.
+      leadVisible
       className="border-t border-border pt-6"
     >
       {blockers === null ? (

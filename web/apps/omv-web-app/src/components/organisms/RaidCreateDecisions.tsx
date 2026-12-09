@@ -19,7 +19,7 @@ import {
   FormLayout,
   FormReviewSheet,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

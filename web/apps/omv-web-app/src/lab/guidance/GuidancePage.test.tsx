@@ -2,7 +2,7 @@
 // The guidance page with Show tips off: the tips, the captions and the ghost examples go, and no
 // control, status, consequence or technical value goes with them (rethink P.3). Lab fixtures only;
 // nothing here reaches the network.
-import { TipsProvider, UiProvider } from "@omv-webui/react-ui-components";
+import { TipsProvider, UiProvider } from "@atrium-ui/react-ui-components";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";

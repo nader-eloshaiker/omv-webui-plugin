@@ -23,7 +23,7 @@ import {
   type RsyncJobRow,
   type SharedFolder,
   type SshCertificateListDataItem,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {

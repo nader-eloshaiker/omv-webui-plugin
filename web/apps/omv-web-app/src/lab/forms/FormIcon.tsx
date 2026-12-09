@@ -6,8 +6,8 @@
 //   furniture: info, warning, error, help, tip, takes-effect, check, close, reveal, conceal, and
 //   suggest (a password field, for "Suggest a strong password"), and for Add storage: survive (a disk
 //   can fail and nothing is lost), level (the warning level) and tag.
-import type { IconName } from "@omv-webui/react-ui-components";
-import { Icon } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
+import { Icon } from "@atrium-ui/react-ui-components";
 import type { LucideIcon } from "lucide-react";
 import {
   Check,

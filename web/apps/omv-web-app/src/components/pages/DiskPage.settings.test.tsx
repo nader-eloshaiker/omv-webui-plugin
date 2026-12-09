@@ -29,7 +29,7 @@ const monitoring = () => screen.getByRole("form", { name: "Monitoring" });
 const power = () => screen.getByRole("form", { name: "Power settings" });
 const watch = () =>
   within(monitoring()).getByRole("checkbox", {
-    name: "Watch this disk's health",
+    name: "Watch this disk",
   });
 const params = (call: string) =>
   seenCalls.filter((c) => c.call === call).map((c) => c.params);
@@ -49,9 +49,7 @@ describe("a disk's monitoring", () => {
     await screen.findByRole("form", { name: "Monitoring" });
     expect(watch()).not.toBeChecked();
     expect(
-      within(monitoring()).getByText(
-        "Monitoring is off for the whole NAS, so no disk is watched, even when this is ticked.",
-      ),
+      within(monitoring()).getByText("Monitoring is off for the NAS."),
     ).toBeInTheDocument();
     expect(
       within(monitoring()).getByRole("link", {
@@ -67,7 +65,7 @@ describe("a disk's monitoring", () => {
     await user.click(save);
     expect(
       await within(monitoring()).findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
+        "Saved. Apply the changes to use them.",
       ),
     ).toBeInTheDocument();
     expect(params("Smart.setDeviceSettings")).toEqual([
@@ -83,7 +81,7 @@ describe("a disk's monitoring", () => {
     await waitFor(() =>
       expect(
         screen.getByRole("heading", { level: 1 }).parentElement,
-      ).toHaveTextContent("Not applied yet"),
+      ).toHaveTextContent("Not applied"),
     );
   });
 
@@ -103,7 +101,7 @@ describe("a disk's monitoring", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read whether this disk is watched."),
+      await screen.findByText("Cannot read if this disk is watched."),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Failed to connect to the configuration database."),
@@ -128,7 +126,7 @@ describe("a disk's monitoring", () => {
     expect(watch()).toHaveAttribute("aria-disabled", "true");
     await waitFor(() =>
       expect(watch()).toHaveAccessibleDescription(
-        /This disk has 1 scheduled self-test\. Delete it under Scheduled self-tests below before you stop watching it\./,
+        /Delete its self-test below before you stop watching it\./,
       ),
     );
     // Unavailable but reachable, so the reason can be read.
@@ -147,16 +145,16 @@ describe("a disk's monitoring", () => {
     await waitFor(() => expect(watch()).toBeChecked());
     await user.click(
       within(monitoring()).getByRole("button", {
-        name: "Temperature limit for this disk",
+        name: "Temperature limit",
       }),
     );
     expect(
       within(monitoring()).getByRole("radio", {
-        name: /^Same as for all disks \(50\s°C\)$/,
+        name: /^Same as all disks \(50\s°C\)$/,
       }),
     ).toBeChecked();
     await user.click(
-      within(monitoring()).getByRole("radio", { name: "Its own limit" }),
+      within(monitoring()).getByRole("radio", { name: "Own limit" }),
     );
     const limit = within(monitoring()).getByRole("textbox", {
       name: /^Limit\s°C$/,
@@ -175,7 +173,7 @@ describe("a disk's monitoring", () => {
     await user.type(limit, "48");
     expect(
       within(monitoring()).getByText(
-        "Recorded at this temperature, and emailed at 53 °C.",
+        "Recorded at this temperature and emailed at 53 °C.",
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -237,7 +235,7 @@ describe("a disk's monitoring", () => {
     });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     // The check sits in the dashboard's answer, once the map has been read.
@@ -263,7 +261,7 @@ describe("a disk's monitoring", () => {
     );
     await screen.findByRole("form", { name: "Monitoring" });
     expect(watch()).toHaveAccessibleDescription(
-      /This disk did not report its health in the last check, so it may not support monitoring\. Saving checks this\./,
+      /No health in the last check\. Saving tests if monitoring works\./,
     );
   });
 });
@@ -273,13 +271,11 @@ describe("a disk's power settings", () => {
     const { user } = await diskPage("sdb");
     const section = screen.getByRole("region", { name: "Power settings" });
     expect(
-      within(section).getByText(
-        "The NAS does not set this disk's power settings now, so the disk uses its own.",
-      ),
+      within(section).getByText("The disk uses its own power settings."),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(
-        "Once saved, these settings can be changed but not removed. The NAS then sends all four to the disk each time it starts or wakes.",
+        "These settings cannot be removed once saved. They can only be changed.",
       ),
     ).toBeInTheDocument();
     await user.click(
@@ -290,7 +286,7 @@ describe("a disk's power settings", () => {
     expect(spinDown).toHaveTextContent("Never");
     expect(
       screen.getByRole("combobox", { name: "Power-saving level" }),
-    ).toHaveTextContent("Off: the disk does not save power by itself");
+    ).toHaveTextContent("Off");
     expect(
       screen.getByRole("combobox", { name: "Noise level" }),
     ).toHaveTextContent("Off");
@@ -302,9 +298,7 @@ describe("a disk's power settings", () => {
 
     await user.click(within(power()).getByRole("button", { name: "Save" }));
     expect(
-      await within(power()).findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await within(power()).findByText("Saved. Apply the changes to use them."),
     ).toBeInTheDocument();
     expect(params("DiskMgmt.setHdParm")).toEqual([
       {
@@ -363,7 +357,7 @@ describe("a disk's power settings", () => {
     expect(save).toHaveAttribute("aria-disabled", "true");
     expect(
       await within(power()).findByText(
-        "Disk monitoring checks this disk every 30 minutes and wakes it to do so, so it may never stay asleep. To let it sleep, change what happens to sleeping disks in the disk health settings.",
+        "Monitoring wakes this disk every 30 minutes. Change this in the disk health settings.",
       ),
     ).toBeInTheDocument();
 

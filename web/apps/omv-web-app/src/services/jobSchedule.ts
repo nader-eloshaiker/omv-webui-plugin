@@ -14,7 +14,7 @@ import {
   type ScheduleCustomParts,
   type ScheduleFieldValue,
   type ScheduleFrequency,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 
 // ---- One stored part -----------------------------------------------------------------------------
 

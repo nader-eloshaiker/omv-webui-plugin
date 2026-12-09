@@ -7,7 +7,7 @@ import {
   Page,
   PageHeader,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import { useSession } from "../../session/sessionContext.ts";
@@ -26,9 +26,10 @@ export function SystemLogsPage() {
   }
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("logs.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("logs.intro")}</p>
-      </PageHeader>
+      <PageHeader
+        title={<PageTitle>{t("logs.title")}</PageTitle>}
+        about={t("logs.intro")}
+      />
       <PageSection>
         <LogViewer />
       </PageSection>

@@ -3,21 +3,20 @@
 // answer first (the worse of the folder's and its drive's state as its icon and word, and one sentence
 // from 3.1's table), the pending line when this session saved and did not apply, the two addresses to
 // copy when Windows and Mac computers can open it now, "Read at" with Refresh, and the jump links.
-// Beside it at 1024px and wider (under it below that), the reach picture on its plate: storage, the
+// Beside it at 1024px and wider (under it below that), the reach picture on the page ground: storage, the
 // folder, its two ways in and who comes through them (section 1). The picture claims nothing the
 // sentence does not say, so it is hidden from assistive technology. Server text as text (UI-2).
 import type {
   ConfiguredFilesystem,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   HelpPopover,
   Identifier,
-  panelClass,
   ReachPicture,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useReachWords } from "../../hooks/useReachWords.ts";
@@ -288,17 +287,11 @@ export function SharedFolderOnThisPage() {
   return <OnThisPage items={items} />;
 }
 
-/** The reach picture, large, on its plate beside the answer. */
+/** The reach picture, large, on the page ground beside the answer: no frame round it. */
 export function SharedFolderAside({ model }: { model: ReachModel }) {
   const words = useReachWords();
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className:
-          "flex w-full max-w-full min-w-0 justify-center px-4 pt-5 pb-3 lg:w-[31rem]",
-      })}
-    >
+    <div className="flex w-full max-w-full min-w-0 justify-center lg:w-[31rem]">
       <ReachPicture {...reachProps(model, words)} size="large" />
     </div>
   );

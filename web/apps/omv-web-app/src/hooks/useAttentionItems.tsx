@@ -9,7 +9,7 @@
 // read, since disk readings do not update by themselves. The disks at or over their temperature alert
 // limit are one Warning row, in the temperatures' own sentence, with the Disks page as the next step. A
 // clock difference is advice with no health to report, so it is Unknown.
-import type { AttentionItem } from "@omv-webui/react-ui-components";
+import type { AttentionItem } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink as ExternalIcon } from "lucide-react";
 import type { ReactElement, ReactNode } from "react";

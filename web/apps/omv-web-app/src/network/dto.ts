@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The server shapes the network modules read and write (phase 5 network design 0.9, 15.1), all from
-// the generated DTOs (@omv-webui/ts-api-omv through the react-api-omv barrel): a Pick of the fields
+// the generated DTOs (@atrium-ui/ts-api-omv through the react-api-omv barrel): a Pick of the fields
 // these modules read, and the generated request types for what they send. The one boundary step is
 // toIfaceSettings, which narrows a stored interface's `type`, `method` and `method6` (open strings in
 // the reply) to the values OMV writes, so the rules below can switch on them exhaustively.
@@ -32,7 +32,7 @@ import type {
   ObjectUuidRequest,
   SshSettings,
   WebGuiSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 /** OMV's placeholder UUID that asks a set method to create an object, and marks a device without settings. */
 export const NEW_OBJECT_UUID = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";

@@ -6,8 +6,8 @@
 // beside it: the signed-in person, an administrator while the reader is not known (fail closed), a
 // read the dialog rests on failed, or an action on them running in this session. Pressing it opens the
 // dialog, which reads everything again before it shows anything (7.2).
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { Button, PageSection } from "@omv-webui/react-ui-components";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { Button, PageSection } from "@atrium-ui/react-ui-components";
 import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -66,7 +66,7 @@ export function PersonDeleteSection({
   return (
     <PageSection id={id} heading={t("personPage.delete.title")}>
       <ActionRow
-        icon={<Trash2 aria-hidden="true" className="size-5" />}
+        icon={<Trash2 aria-hidden="true" />}
         title={t("personPage.delete.row", { name: isolateName(name) })}
         line={
           <Trans

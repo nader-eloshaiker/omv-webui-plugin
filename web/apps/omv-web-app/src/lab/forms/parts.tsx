@@ -10,7 +10,7 @@ import type {
   Consequence,
   RunStep as LibraryRunStep,
   RunStepState,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Button,
   ChoiceCard,
@@ -31,7 +31,7 @@ import {
   RunSteps as LibraryRunSteps,
   StatementRow as LibraryStatementRow,
   Switch,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode, RefObject } from "react";
 import { useId, useState } from "react";
 import type { FormIconName } from "./FormIcon.tsx";

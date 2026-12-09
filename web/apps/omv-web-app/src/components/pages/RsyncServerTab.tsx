@@ -14,8 +14,8 @@ import type {
   RsyncdModuleRow,
   RsyncdSettings,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -23,6 +23,7 @@ import {
   CopyButton,
   EmptyState,
   ExternalLink,
+  Icon,
   Identifier,
   InlineAlert,
   Menu,
@@ -32,6 +33,7 @@ import {
   MenuTrigger,
   PageSection,
   PairStack,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -43,7 +45,7 @@ import {
   TableRow,
   TableToolbar,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
@@ -169,7 +171,6 @@ export function RsyncServerTab() {
   return (
     <>
       <PageSection>
-        <p className="max-w-prose">{t("services.term.rsyncd")}</p>
         <InlineAlert tone="neutral" icon="warning" role="note">
           {t("rsyncd.noEncryption")}
         </InlineAlert>
@@ -462,7 +463,10 @@ function Modules({
   }
 
   return (
-    <PageSection heading={t("rsyncd.modules.title")}>
+    <PageSection
+      heading={t("rsyncd.modules.title")}
+      icon={<Icon name="shared-folder" size={20} />}
+    >
       <PairStack>
         {rows === undefined ? null : (
           <TableToolbar>
@@ -539,7 +543,7 @@ function ModuleRow({
             {folder === undefined && folders !== undefined ? (
               <span>{t("rsyncd.folderGone")}</span>
             ) : (
-              <FolderLink uuid={folder?.uuid} name={name} />
+              <FolderLink uuid={folder?.uuid} name={name} row />
             )}
             {pending ? <PendingMark /> : null}
           </span>
@@ -556,13 +560,15 @@ function ModuleRow({
         ) : (
           <span className="flex items-center gap-1">
             <Identifier>{inertBidi(address)}</Identifier>
-            <CopyButton
-              text={address}
-              label={t("rsyncd.copyAddress", { name: inertBidi(row.name) })}
-              copiedLabel={t("common.copied")}
-              selectedLabel={t("common.copySelected")}
-              size="icon-sm"
-            />
+            <RowControl className="inline-flex">
+              <CopyButton
+                text={address}
+                label={t("rsyncd.copyAddress", { name: inertBidi(row.name) })}
+                copiedLabel={t("common.copied")}
+                selectedLabel={t("common.copySelected")}
+                size="icon-sm"
+              />
+            </RowControl>
           </span>
         )}
       </TableCell>
@@ -598,31 +604,33 @@ function ModuleRow({
         <RsyncWhoText who={moduleWho(row)} />
       </TableCell>
       <TableCell>
-        <Menu>
-          <MenuTrigger
-            ref={triggerRef}
-            render={
-              <Button
-                variant="neutral"
-                size="sm"
-                aria-label={t("rsyncd.actionsFor", {
-                  folder: inertBidi(name),
-                })}
-              />
-            }
-          >
-            {t("rsyncd.col.actions")}
-          </MenuTrigger>
-          <MenuContent align="end">
-            <MenuItem onClick={() => onChange(triggerRef.current)}>
-              {t("module.action.change")}
-            </MenuItem>
-            <MenuSeparator />
-            <MenuItem onClick={() => onStop(triggerRef.current)}>
-              {t("module.action.stop")}
-            </MenuItem>
-          </MenuContent>
-        </Menu>
+        <RowControl className="inline-flex">
+          <Menu>
+            <MenuTrigger
+              ref={triggerRef}
+              render={
+                <Button
+                  variant="neutral"
+                  size="sm"
+                  aria-label={t("rsyncd.actionsFor", {
+                    folder: inertBidi(name),
+                  })}
+                />
+              }
+            >
+              {t("rsyncd.col.actions")}
+            </MenuTrigger>
+            <MenuContent align="end">
+              <MenuItem onClick={() => onChange(triggerRef.current)}>
+                {t("module.action.change")}
+              </MenuItem>
+              <MenuSeparator />
+              <MenuItem onClick={() => onStop(triggerRef.current)}>
+                {t("module.action.stop")}
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+        </RowControl>
       </TableCell>
     </TableRow>
   );

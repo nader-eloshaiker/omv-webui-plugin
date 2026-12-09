@@ -72,7 +72,7 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
           origin: pageOrigin,
           localStorage: [
             {
-              name: "omv-webui.seen.dashboard-welcome",
+              name: "atrium-ui.seen.dashboard-welcome",
               value: JSON.stringify({
                 state: { seen: welcomeSeen },
                 version: 1,

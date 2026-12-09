@@ -9,7 +9,7 @@
 // `AccessState` is what the page shows: the reader's choices for the person's own entries (by folder
 // UUID) over what is stored, and the groups made in OMV the person is in, as chosen. The stored state
 // is the same with no choices and the groups as read.
-import type { AccessPictureRoute } from "@omv-webui/react-ui-components";
+import type { AccessPictureRoute } from "@atrium-ui/react-ui-components";
 import {
   decideRoutes,
   storedByAccount,

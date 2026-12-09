@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The time of the last call the server counted as activity on the session, fed by the transport's
 // onActivity. In memory only.
-import { onActivity } from "@omv-webui/react-api-omv/transport";
+import { onActivity } from "@atrium-ui/react-api-omv/transport";
 
 export interface ActivityClock {
   getLastActivity(): number;

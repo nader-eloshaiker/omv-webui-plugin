@@ -43,20 +43,20 @@ describe("Windows and Mac sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping every other setting", async () => {
     const { user } = await page("sharesNone");
     const line = await stateLine(
-      "Off. No folder can be reached from Windows or Mac computers.",
+      "Windows and Mac computers cannot open shared folders.",
     );
     expect(line.parentElement).toHaveTextContent("Disabled");
     expect(screen.getByText("Windows and Mac sharing is off.")).toBeVisible();
     expect(
       screen.getByText(
-        "No folder is shared with Windows and Mac computers yet. Open a shared folder to share it.",
+        "No folder is shared. Open a shared folder to share it.",
       ),
     ).toBeVisible();
     const button = screen.getByRole("button", { name: "Turn on" });
     await user.click(button);
     expect(
       await screen.findByText(
-        "Windows and Mac sharing will turn on when you apply the changes.",
+        "Saved. Apply the changes to turn it on.",
         {},
         LONG,
       ),
@@ -66,9 +66,7 @@ describe("Windows and Mac sharing", () => {
     expect(sent).toHaveProperty("workgroup");
     expect(sent).toHaveProperty("homesenable");
     expect(
-      await stateLine(
-        "Turned on. It starts when you apply the pending changes.",
-      ),
+      await stateLine("Turned on. Apply the changes to start it."),
     ).toBeVisible();
     const after = await screen.findByRole("button", { name: "Turn off…" });
     await waitFor(() => expect(after).toHaveFocus());
@@ -93,10 +91,10 @@ describe("Windows and Mac sharing", () => {
       name: "Turn off Windows and Mac sharing?",
     });
     expect(dialog).toHaveTextContent(
-      "2 folders are shared now (Photos, Public).",
+      "cannot open these folders: Photos, Public.",
     );
     expect(dialog).toHaveTextContent(
-      "If you are using a shared folder from this computer, close its files first.",
+      "Close the shared files you have open first.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -105,7 +103,7 @@ describe("Windows and Mac sharing", () => {
     await user.click(within(dialog).getByRole("button", { name: "Turn off" }));
     expect(
       await screen.findByText(
-        "Windows and Mac sharing will turn off when you apply the changes.",
+        "Saved. Apply the changes to turn it off.",
         {},
         LONG,
       ),
@@ -119,7 +117,7 @@ describe("Windows and Mac sharing", () => {
   it("says when it is on but not running, with the service details", async () => {
     await page("sharesSmbDown");
     const line = await stateLine(
-      "On, but not running. Shared folders cannot be reached. The SMB service details may say why.",
+      "On but not running. Computers cannot open shared folders.",
     );
     expect(line.parentElement).toHaveTextContent("Critical");
     expect(
@@ -131,9 +129,7 @@ describe("Windows and Mac sharing", () => {
     await page("sharesSome", {
       smbGetSettings: { status: 500, message: "Settings unreadable." },
     });
-    expect(
-      await stateLine("Could not read whether Windows and Mac sharing is on."),
-    ).toBeVisible();
+    expect(await stateLine("Cannot read whether it is on.")).toBeVisible();
     expect(screen.getByText("Settings unreadable.")).toBeVisible();
     expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
   });
@@ -143,11 +139,7 @@ describe("Windows and Mac sharing", () => {
       smbGetShareList: { status: 500, message: "Share list unreadable." },
     });
     expect(
-      await screen.findByText(
-        "Could not read the folders shared with Windows and Mac computers.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read the shared folders.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Share list unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Turn off…" })).toBeVisible();
@@ -169,9 +161,10 @@ describe("Windows and Mac sharing", () => {
   it("links who is connected and the classic settings", async () => {
     await page("sharesSome");
     await stateLine("On.");
-    expect(
-      screen.getByRole("link", { name: "Who is connected now" }),
-    ).toHaveAttribute("href", "/ui/diagnostics/services/smb");
+    expect(screen.getByRole("link", { name: "Connected now" })).toHaveAttribute(
+      "href",
+      "/ui/diagnostics/services/smb",
+    );
     expect(
       screen.getByRole("link", {
         name: /^SMB\/CIFS settings in the classic interface/u,

@@ -10,7 +10,7 @@
 // is not a save: the page's save bar saves it (6.5), and the add form's run writes it (users 10). When
 // the save is refused because a folder would be left with nobody (0.10), the save bar points here:
 // the critical line and the rows' rules in the critical stroke. Controlled; server text as text (UI-2).
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
 import {
   AccessGrid,
   Button,
@@ -18,12 +18,13 @@ import {
   DisclosurePanel,
   DisclosureTrigger,
   ExternalLink,
+  Icon,
   PageSection,
   PeoplePicker,
   Skeleton,
   StatusIcon,
   type PeoplePickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { CircleAlert } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";
@@ -381,7 +382,9 @@ export function GroupAccessSection({
     <PageSection
       id={id}
       heading={t("group.page.open.title", { group: g })}
+      icon={<Icon name="shared-folder" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
+      lead={t("group.page.open.intro", { group: g })}
     >
       <div
         ref={focusRef}
@@ -390,9 +393,6 @@ export function GroupAccessSection({
         data-flagged={flagged === null ? undefined : true}
         className="flex min-w-0 flex-col gap-group outline-hidden"
       >
-        <p className="max-w-prose text-sm">
-          {t("group.page.open.intro", { group: g })}
-        </p>
         {flagged === null ? null : (
           <p className="flex max-w-prose items-start gap-2 font-medium text-critical-label">
             <CircleAlert

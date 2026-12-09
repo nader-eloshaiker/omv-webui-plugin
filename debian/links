@@ -1,1 +1,1 @@
-usr/share/openmediavault-webui/nginx/openmediavault-webui.conf etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf
+usr/share/openmediavault-atrium-ui/nginx/openmediavault-atrium-ui.conf etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf

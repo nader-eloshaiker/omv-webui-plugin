@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   clampPage,

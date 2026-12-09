@@ -3,7 +3,7 @@
 // a name), and the rail's summary in its order: the group it adds, who is in it, what everyone in it
 // can open, and when it takes effect, always last. Every name from the NAS is set in its own isolated
 // slot (Slotted), so nothing of it is read as markup or reorders the sentence (UI-2).
-import type { Consequence } from "@omv-webui/react-ui-components";
+import type { Consequence } from "@atrium-ui/react-ui-components";
 import { FolderOpen, Info, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";

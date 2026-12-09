@@ -2,7 +2,7 @@
 // A node of an outcome picture (rethink 3.2; redesign-add-storage 1.4): the thing's icon on a plate.
 // "on" is solid, a thing the answers make; "new" is dashed, a thing still to be named or chosen; "off"
 // is dashed and faint, a thing the form only leads to. Decorative, inside an aria-hidden picture.
-import { cn, Icon, type IconName } from "@omv-webui/react-ui-components";
+import { cn, Icon, type IconName } from "@atrium-ui/react-ui-components";
 
 export function PictureNode({
   x,

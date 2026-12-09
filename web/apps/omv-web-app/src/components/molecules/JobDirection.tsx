@@ -3,8 +3,8 @@
 // words "From" and "To", then 0.6's sentence, on the library's DirectionSummary. Every name is text
 // (UI-2): a shared folder's name isolated with `dir="auto"`, another computer's folder and name in
 // Identifier. The sentence is what a screen reader relies on; the arrow is decorative.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { DirectionSummary } from "@omv-webui/react-ui-components";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { DirectionSummary } from "@atrium-ui/react-ui-components";
 import type { ComponentProps, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Signing out: Session.logout, then forget everything this page session learned (dropServerState)
 // and show sign-in. A 401 means the session had already ended, which is the same outcome.
-import { useSessionLogout } from "@omv-webui/react-api-omv/generated";
-import { dropServerState } from "@omv-webui/react-api-omv/query";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { useSessionLogout } from "@atrium-ui/react-api-omv/generated";
+import { dropServerState } from "@atrium-ui/react-api-omv/query";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

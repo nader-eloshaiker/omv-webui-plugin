@@ -3,8 +3,9 @@
 // add-folder prototype drew them. Each card is a row with the way's service icon, its title and the
 // technical term after it, one line of what it means, and a switch with its word ("On", "Off"), so
 // the state is never colour or position alone. The whole row is the switch's label; what a way needs
-// when it is on (Linux's "Which computers?") follows its row.
-import { Icon, Switch } from "@omv-webui/react-ui-components";
+// when it is on (Linux's "Which computers?") follows its row. The row opens nothing, so it has no
+// hover fill (owner, 2026-12-07: a row either opens as a whole or has no hover).
+import { Icon, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 
 export interface ShareWay {
@@ -37,7 +38,7 @@ function WayRow({
     <li className="flex min-w-0 flex-col border-t border-border first:border-t-0">
       <label
         data-checked={way.checked || undefined}
-        className="grid cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-x-3 px-2.5 py-3 transition-colors duration-fast ease-standard hover:bg-muted has-[[data-slot=switch]:focus-visible]:outline-2 has-[[data-slot=switch]:focus-visible]:-outline-offset-2 has-[[data-slot=switch]:focus-visible]:outline-focus-ring compact:py-2"
+        className="grid cursor-pointer grid-cols-[1.75rem_minmax(0,1fr)_auto] items-start gap-x-3 px-2.5 py-3 has-[[data-slot=switch]:focus-visible]:outline-2 has-[[data-slot=switch]:focus-visible]:-outline-offset-2 has-[[data-slot=switch]:focus-visible]:outline-focus-ring compact:py-2"
       >
         <span aria-hidden="true" className="flex pt-0.5 text-muted-foreground">
           <Icon name={ICON[way.id]} size={24} motion="none" />

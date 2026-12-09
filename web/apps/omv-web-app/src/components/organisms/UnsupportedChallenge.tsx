@@ -3,7 +3,7 @@
 // at the fixed address "/", in a new tab like every link out of the interface. The server's own
 // redirect address is never followed (UI-3); the
 // transport does not even pass it on.
-import { Button, ExternalLink } from "@omv-webui/react-ui-components";
+import { Button, ExternalLink } from "@atrium-ui/react-ui-components";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 

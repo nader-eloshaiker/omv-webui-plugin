@@ -48,6 +48,11 @@ export interface NasDisk {
    * so it does not say USB.
    */
   kind: NasDiskKind;
+  /**
+   * Awake (DiskMgmt.getList `powermode` not standby or sleeping): the drawing of the NAS shows it at
+   * work, its head moving or its chips lighting. Left out or false, it is drawn still.
+   */
+  awake?: boolean;
   /** Smart.getListBg `overallstatus` (GOOD ok, BAD_* warning or critical), `unknown` with no reading. */
   health: NasHealth;
   /** The health in words, from the app's catalogue: "OK", "Warning", "Not checked yet". */
@@ -500,6 +505,26 @@ export function rowKeys(row: NasRow, addable: boolean): string[][] {
   }
 }
 
+/**
+ * What a row's own space opens, the thing that stands as the target while the pointer is on the row
+ * but on none of its things (owner, 2026-12-07): a storage row's storage; an unused row's "Add
+ * storage" when it is offered; any other row's one thing, if it has exactly one. Null: the row's
+ * space opens nothing.
+ */
+export function rowTarget(row: NasRow, addable: boolean): string | null {
+  switch (row.kind) {
+    case "storage":
+      return storageKey(row.storage.id);
+    case "unused":
+      return addable ? ADD_STORAGE_KEY : null;
+    case "raid":
+    case "more": {
+      const keys = rowKeys(row, addable).flat();
+      return keys.length === 1 ? (keys[0] ?? null) : null;
+    }
+  }
+}
+
 /** What the map shows: its rows, and the band of ways in and the network under them. */
 export function nasMapView(
   input: NasMapInput,
@@ -724,6 +749,31 @@ export function traceOf(view: NasMapView, key: string): NasTrace | null {
         ways: new Set(),
       };
   }
+}
+
+/**
+ * What lights while the pointer is on a row but on none of its things: the row, and the ways in
+ * that are on and reach one of its folders.
+ */
+export function traceRow(view: NasMapView, rowId: string): NasTrace | null {
+  const row = view.rows.find((r) => r.id === rowId);
+  if (!row) {
+    return null;
+  }
+  const on = view.ways.on.map((w) => w.id);
+  const via =
+    row.kind === "storage"
+      ? on.filter((w) =>
+          [...row.folders.shown, ...row.folders.hidden].some((f) =>
+            f.ways.includes(w),
+          ),
+        )
+      : [];
+  return {
+    rows: new Set([rowId]),
+    keys: new Set(via.map(wayKey)),
+    ways: new Set(via),
+  };
 }
 
 /** How a thing on the map is shown while something is traced: lit, as it is, or dimmed. */

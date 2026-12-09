@@ -1541,7 +1541,7 @@ ever drawn between neighbours on the same row, straight, short, and never crossi
 **The first visit (owner Q2):** the NAS assembles row by row, top to bottom: each row's disks slide
 into their slots, its connector draws, the bar fills, the folder chips rise; then the band's tiles
 settle and their connectors draw into the network. About 900ms, every part usable as it lands.
-Remembered per browser (`omv-webui.seen.dashboard-welcome`, a non-sensitive preference, UI-13).
+Remembered per browser (`atrium-ui.seen.dashboard-welcome`, a non-sensitive preference, UI-13).
 **It can be seen again**: "Show me around" in the dashboard's footer (beside This NAS) and in the
 account menu replays the assembly and brings back the welcome line and the newcomer captions for
 that visit. In reduced motion it replays as a fade plus the captions.

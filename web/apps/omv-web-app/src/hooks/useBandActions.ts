@@ -14,7 +14,7 @@
 import {
   taskRegistry,
   type TaskSnapshot,
-} from "@omv-webui/react-api-omv/tasks";
+} from "@atrium-ui/react-api-omv/tasks";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { bandExpectation, bandWaits } from "../network/bandApply.ts";

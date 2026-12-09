@@ -12,7 +12,7 @@ import type {
   ConfiguredFilesystem,
   SharedFolder,
   SshCertificateListDataItem,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   CheckboxField,
@@ -34,7 +34,7 @@ import {
   ScheduleField,
   SecretField,
   type ScheduleFieldValue,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

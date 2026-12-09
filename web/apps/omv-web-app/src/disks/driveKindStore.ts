@@ -9,10 +9,10 @@
 // DiskMgmt.getList gives without waking a disk. The model alone is not enough: virtual disks and USB
 // enclosures share one. The hash is not a cryptographic one: Web Crypto needs HTTPS, and many a NAS
 // is reached over plain HTTP. It only keeps the serial out of sight.
-import type { DrivePictureKind } from "@omv-webui/react-ui-components";
+import type { DrivePictureKind } from "@atrium-ui/react-ui-components";
 
 /** The key in the store. No dot: OMV would read one as a path into nested objects. */
-export const DRIVE_KINDS_KEY = "omvwebui_drivekinds";
+export const DRIVE_KINDS_KEY = "atriumui_drivekinds";
 /** The store this interface uses; the stock interface keeps its own settings in both. */
 export const STORE_DEVICE_TYPE = "desktop";
 /** The most disks kept; the oldest go first. Far more than a NAS holds, so it only bounds the file. */

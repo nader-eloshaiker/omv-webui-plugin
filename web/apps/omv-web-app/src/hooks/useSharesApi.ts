@@ -21,7 +21,7 @@ import {
   type SmbSetShareRequest,
   type SmbSettings,
   type SmbShare,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient } from "@tanstack/react-query";
 import { sharesRereads, type SharesRereads } from "./useSharesReads.ts";
 

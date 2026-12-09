@@ -17,7 +17,7 @@ import {
   type PeoplePickerRow,
   SwitchPicker,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
 import type { Sentence } from "../forms/model.ts";
 import {

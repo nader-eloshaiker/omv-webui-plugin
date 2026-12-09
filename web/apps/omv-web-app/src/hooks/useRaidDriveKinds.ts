@@ -5,8 +5,8 @@
 // they never read a disk to learn its kind (Smart.getInformation can wake one) and never write the
 // store (UI-4's one exception is the dashboard's). A kind the Disks page or a disk's page learned this
 // session is in the store's session copy, so it shows here too.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { driveKindOf } from "@omv-webui/react-ui-components";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { driveKindOf } from "@atrium-ui/react-ui-components";
 import { diskKindKey } from "../disks/driveKindStore.ts";
 import { diskOf } from "../raid/raidChoices.ts";
 import type { ShapeOf } from "../raid/raidPages.ts";

@@ -102,7 +102,7 @@ describe("unsaved changes (3.7, 2.8)", () => {
     await user.click(screen.getByRole("button", { name: "Refresh" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      within(dialog).getByText("You have changes that are not saved."),
+      within(dialog).getByText("Your changes are not saved."),
     ).toBeVisible();
     expect(
       within(dialog).getByRole("button", { name: "Keep my changes" }),
@@ -143,9 +143,7 @@ describe("unsaved changes (3.7, 2.8)", () => {
       within(crumbs).getByRole("link", { name: "Shared folders" }),
     );
     const dialog = await screen.findByRole("alertdialog");
-    expect(
-      within(dialog).getByText("Leave this page and lose them?"),
-    ).toBeVisible();
+    expect(within(dialog).getByText("Leave and lose them?")).toBeVisible();
     await user.click(
       within(dialog).getByRole("button", { name: "Keep my changes" }),
     );
@@ -170,7 +168,7 @@ describe("pointing a folder somewhere else (7)", () => {
     ).toBeVisible();
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the drive" },
+      { name: "Folder on the disk" },
       LONG,
     );
     expect(path).toHaveValue("Missing");
@@ -202,7 +200,7 @@ describe("pointing a folder somewhere else (7)", () => {
     const dialog = await screen.findByRole("dialog");
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the drive" },
+      { name: "Folder on the disk" },
       LONG,
     );
     const cancel = within(dialog).getByRole("button", { name: "Cancel" });
@@ -218,7 +216,13 @@ describe("pointing a folder somewhere else (7)", () => {
         name: /Share the whole file system/,
       }),
     ).toHaveFocus();
+    // Each field's explanation is behind its (i), a stop of its own after the field's label.
     await user.tab();
+    while (
+      (document.activeElement as HTMLElement | null)?.dataset.slot === "explain"
+    ) {
+      await user.tab();
+    }
     expect(path).toHaveFocus();
     await user.tab();
     expect(save).toHaveFocus();
@@ -236,7 +240,7 @@ describe("pointing a folder somewhere else (7)", () => {
     const dialog = await screen.findByRole("dialog");
     const path = await within(dialog).findByRole(
       "textbox",
-      { name: "Folder on the drive" },
+      { name: "Folder on the disk" },
       LONG,
     );
     await user.clear(path);

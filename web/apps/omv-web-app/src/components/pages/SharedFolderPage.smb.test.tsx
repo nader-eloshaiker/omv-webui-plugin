@@ -21,7 +21,7 @@ const section = () => screen.getByRole("region", { name: "Windows and Mac" });
 const toggle = (name: string) =>
   within(section()).getByRole("switch", { name });
 const SHARE = "Share with Windows and Mac computers";
-const GUEST = "Let in anyone on your network, without a password";
+const GUEST = "Let in anyone on your network without a password";
 const saveButton = () =>
   screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/ });
 
@@ -53,7 +53,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     await user.click(toggle(SHARE));
     await user.click(toggle(GUEST));
     expect(toggle(GUEST)).toHaveAccessibleDescription(
-      /Use this only for files you would show to any visitor\..*Anyone on your network can open .+ without a password\. The No access choices above.*Folders made in this interface/su,
+      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password\. This includes people set to No access\..*Guests can see this folder but not open it/su,
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
@@ -79,8 +79,12 @@ describe("sharing a folder (3.4, 7.3)", () => {
       level: 2,
       name: /^Windows and Mac/,
     });
+    // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
+      () =>
+        expect(heading.parentElement?.parentElement).toHaveTextContent(
+          "Not applied",
+        ),
       LONG,
     );
   });
@@ -92,7 +96,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     await user.click(toggle(SHARE));
     expect(
       within(section()).getByText(
-        "Windows and Mac sharing is off for the whole NAS. Saving turns it on.",
+        "Saving turns on Windows and Mac sharing for the NAS.",
       ),
     ).toBeVisible();
     await user.click(toggle(GUEST));
@@ -105,7 +109,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
   it("refuses to turn sharing on for a NAS name longer than 15 characters", async () => {
     await folderPage("sharesLongHost");
     expect(
-      await within(section()).findByText(/\(16 characters\)/, {}, LONG),
+      await within(section()).findByText(/has 16 characters\./, {}, LONG),
     ).toBeVisible();
     expect(within(section()).getByText("nas-living-room1")).toBeVisible();
     expect(
@@ -114,7 +118,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
       }),
     ).toBeVisible();
     expect(toggle(SHARE)).toHaveAttribute("aria-disabled", "true");
-    expect(toggle(SHARE)).toHaveAccessibleDescription(/\(16 characters\)/);
+    expect(toggle(SHARE)).toHaveAccessibleDescription(/has 16 characters\./);
     expect(calls("SMB.setShare")).toHaveLength(0);
     expect(calls("SMB.setSettings")).toHaveLength(0);
   });
@@ -146,7 +150,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     await user.click(toggle(SHARE));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(section()).toHaveTextContent(
-      /Stops sharing .?Photos.? with Windows and Mac computers when you save and apply\. The files stay\./,
+      /Windows and Mac computers cannot open it after you apply\. The files stay\./,
     );
     expect(
       screen.getByText(
@@ -172,7 +176,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     const { user } = await folderPage("sharesClassicOptions");
     expect(
       await within(section()).findByText(
-        "Some options were set in the classic interface, such as Time Machine. They are kept.",
+        "Options set in the classic interface are kept.",
         {},
         LONG,
       ),
@@ -180,7 +184,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     expect(toggle(GUEST)).toBeChecked();
     expect(
       within(section()).getByText(
-        "Guests only is set in the classic interface. Saving here changes it to also let in people who sign in.",
+        "Guests only is set in the classic interface. Saving also lets in people who sign in.",
       ),
     ).toBeVisible();
     await user.click(toggle("Read only for everyone"));
@@ -202,7 +206,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     await user.click(screen.getByRole("button", { name: "Refresh" }));
     expect(
       await within(section()).findByText(
-        "Turned off for this folder in the classic interface.",
+        "Turned off in the classic interface.",
         {},
         LONG,
       ),
@@ -228,7 +232,7 @@ describe("when the share list cannot be read (4.6, section 19 item 13)", () => {
     });
     expect(
       await within(section()).findByText(
-        "Could not read how this folder is shared.",
+        "Cannot read how this folder is shared.",
         {},
         LONG,
       ),
@@ -242,9 +246,7 @@ describe("when the share list cannot be read (4.6, section 19 item 13)", () => {
       "true",
     );
     expect(
-      screen.getAllByText(
-        "Could not check what uses this shared folder, so it cannot be removed now.",
-      ).length,
+      screen.getAllByText("Cannot check what uses this shared folder.").length,
     ).toBeGreaterThan(0);
   });
 });

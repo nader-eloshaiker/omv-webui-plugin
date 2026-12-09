@@ -3,7 +3,7 @@
 // disks, the levels' words and the drive cards built from them. Development only (UI-11). The words
 // are written here in English, as the other prototypes' are; the real pages take them from the
 // catalogue. Every value is drawn as text (UI-2).
-import { DrivePicture, type IconName } from "@omv-webui/react-ui-components";
+import { DrivePicture, type IconName } from "@atrium-ui/react-ui-components";
 import type {
   DriveGroup,
   DriveOption,

@@ -8,10 +8,16 @@ function hasContent(node: React.ReactNode) {
   return node !== undefined && node !== null && node !== false;
 }
 
-/** The row: one per item, a hairline between rows, the control edge on a changed one. */
+/**
+ * The row: one per item, a hairline between rows, the control edge on a changed one. A row whose name
+ * is a link opens it from anywhere on the row (`RowLink`; css-ui-style src/rows.css): it stands on the
+ * page ground, so the fill is muted-strong and reaches past the row's edges, and the row keeps room
+ * for the chevron at its end. The li carries `data-row`.
+ */
 function pickerRowClass(changed: boolean) {
   return cn(
     "relative grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-t border-border py-2 first:border-t-0",
+    "[--row-bleed:--spacing(2.5)] [--row-chevron-end:0px] [--row-fill-pressed:var(--theme-row-pressed)] [--row-fill:var(--theme-muted-strong)] [--row-radius:var(--radius-sm)] has-[[data-slot=row-link]]:pe-6",
     // Narrow: the control moves under the name at the row's full width.
     "@max-[32.5rem]:grid-cols-[2rem_minmax(0,1fr)]",
     // The changed mark: the row's leading edge in the control ink, beside the word "Changed".

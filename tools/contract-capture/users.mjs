@@ -9,7 +9,7 @@
 //   node tools/contract-capture/users.mjs --disk /dev/sdb --ssh <destination> \
 //     --key <private key file> [--smbclient <docker image>] [--many 300]
 //
-// Only for the test VM in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the owner's
+// Only for the test VM in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the owner's
 // server. It refuses to start while configuration changes are pending, while home folders are on,
 // while any SMB share exists, when a test name is already an account or a group, and for a disk the
 // server's candidate list does not offer. Its people and groups carry documentation names, with

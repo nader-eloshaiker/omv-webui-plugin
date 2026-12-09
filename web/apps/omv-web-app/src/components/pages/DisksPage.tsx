@@ -16,8 +16,8 @@ import {
   getMdMgmtEnumerateDevicesQueryOptions,
   useDiskMgmtRescan,
   type DiskDeviceList,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ExternalLink,
@@ -27,7 +27,7 @@ import {
   PairStack,
   ServerMessage,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -140,8 +140,8 @@ function Disks() {
             {t("disks.title")}
           </PageTitle>
         }
+        about={t("disks.intro")}
       >
-        <p className="max-w-prose">{t("disks.intro")}</p>
         <DiskHealthLine />
 
         <PairStack>

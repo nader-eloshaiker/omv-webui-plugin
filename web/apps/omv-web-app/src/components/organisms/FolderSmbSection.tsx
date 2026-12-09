@@ -16,14 +16,15 @@
 import type {
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   ExternalLink,
+  Icon,
   NumberField,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState, type Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -322,6 +323,7 @@ export function FolderSmbSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.smb.title")}
+      icon={<Icon name="service-smb" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       {body}

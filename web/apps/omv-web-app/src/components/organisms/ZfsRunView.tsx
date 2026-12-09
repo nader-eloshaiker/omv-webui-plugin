@@ -10,7 +10,7 @@
 // its disks. A refused create may have changed the disks (observed), so it sends the reader back to
 // choose again, which reads the disks again. The run lives in memory for the session (zfsRun.ts), so
 // the rail shows it again when the reader comes back.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -22,7 +22,7 @@ import {
   type RunStep,
   type RunStepState,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

@@ -5,8 +5,8 @@
 // folder and each copy job with what to do, a failed read fails both closed; the share's recycle bin is
 // a settings row, set through the save bar and turned off with its warning; emptying it is unavailable
 // with each reason, typed to confirm, and a task whose result reads its output.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { Answers } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { Answers } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
@@ -103,13 +103,13 @@ describe("Used by and the delete's blockers (2.7)", () => {
     const section = deleteSection();
     expect(
       await within(section).findByText(
-        "It is shared with Linux and Unix computers.",
+        "It is shared with Linux computers.",
         {},
         LONG,
       ),
     ).toBeVisible();
     expect(section).toHaveTextContent(
-      "Stop letting every computer in first, above, and apply that change.",
+      "Stop sharing it with Linux computers above and then apply.",
     );
     expect(section).toHaveTextContent(
       /The copy job .?Media to Backup.? copies into it\./u,
@@ -131,7 +131,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     const panel = await usedByPanel();
     expect(
       await within(panel).findByText(
-        "Could not check what uses this shared folder, so it cannot be removed now.",
+        "Cannot check what uses this shared folder.",
         {},
         LONG,
       ),
@@ -166,7 +166,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     const panel = await usedByPanel();
     expect(
       await within(panel).findByText(
-        "Used by an add-on's setting. Look in the classic interface.",
+        "Used by an add-on. See the classic interface.",
         {},
         LONG,
       ),
@@ -185,9 +185,7 @@ describe("a share's recycle bin (11.3)", () => {
     await page("recycleBin", F.media);
     await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
     expect(daysField()).toHaveValue("0");
-    expect(smb()).toHaveTextContent(
-      "0 keeps them until you empty the recycle bin.",
-    );
+    expect(smb()).toHaveTextContent("0 keeps them until you empty it.");
   });
 
   it("turns a bin on with 30 days, refuses days out of range, and writes the share read with getShare", async () => {
@@ -236,7 +234,7 @@ describe("a share's recycle bin (11.3)", () => {
     await waitFor(() => expect(recycleSwitch()).toBeChecked(), LONG);
     await user.click(recycleSwitch());
     expect(recycleSwitch()).toHaveAccessibleDescription(
-      /Files already in the recycle bin stay in the hidden folder \.recycle inside .?Photos.?, using space\./u,
+      /Files in the recycle bin stay and use space\. Empty it before you turn it off\./u,
     );
   });
 });
@@ -260,7 +258,7 @@ describe("emptying a recycle bin (11.4)", () => {
       name: /^Empty the recycle bin of .?Photos.?\?$/u,
     });
     expect(dialog).toHaveTextContent(
-      "Every file in it is deleted for good, for every person, however recently it was deleted.",
+      "Every file in it is deleted for every person. You cannot undo this.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -318,7 +316,7 @@ describe("emptying a recycle bin (11.4)", () => {
     );
     expect(
       await screen.findByText(
-        "Nothing was deleted. The recycle bin was empty, or the NAS was emptying it already.",
+        "Nothing was deleted: the recycle bin was empty or being emptied.",
         {},
         { timeout: 20_000 },
       ),
@@ -343,7 +341,7 @@ describe("emptying a recycle bin (11.4)", () => {
     );
     expect(
       await screen.findByText(
-        /^The recycle bin of .?Photos.? could not be emptied\.$/u,
+        /^The recycle bin of .?Photos.? is not emptied\.$/u,
         {},
         LONG,
       ),
@@ -364,7 +362,7 @@ describe("emptying a recycle bin (11.4)", () => {
     {
       why: "Windows and Mac sharing is off",
       answers: { smbGetSettings: "off" } as Answers,
-      reason: "Windows and Mac sharing is off, so the NAS cannot empty it now.",
+      reason: "It cannot be emptied because Windows and Mac sharing is off.",
     },
   ])("is unavailable while $why", async ({ answers, reason }) => {
     const { user } = await page("recycleBin", F.photos, answers);
@@ -387,7 +385,7 @@ describe("emptying a recycle bin (11.4)", () => {
     await user.click(saveButton());
     expect(
       await within(smb()).findByText(
-        "The recycle bin is not applied yet.",
+        "The recycle bin is not applied.",
         {},
         LONG,
       ),

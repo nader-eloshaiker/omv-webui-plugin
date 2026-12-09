@@ -25,7 +25,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 // Documentation names (design 15.2), made and removed by this test only.
@@ -203,7 +203,7 @@ test.describe("users and groups on the VM", () => {
     await expect(
       page
         .getByText(copy.homeFolders.state.off)
-        .or(page.getByText(/^Each person has a private home folder in /)),
+        .or(page.getByText(/^Each person has a private folder in /)),
     ).toBeVisible({ timeout: 30_000 });
     expect(seen.calls).toContain("UserMgmt.getSettings");
     for (const call of WRITES) {

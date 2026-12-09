@@ -2,11 +2,13 @@
 // The workgroup on Services > SMB/CIFS (phase 5 services design 11.2; 0.10, 0.11; P15): the stored
 // value in a text field, checked on blur and on Save against OMV's NetBIOS-name rule, and Save, which
 // re-reads SMB.getSettings and sends the whole reply with only `workgroup` changed. To the band.
-import type { SmbSettings } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SmbSettings } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
+  Explain,
+  ExplainText,
   Field,
   FieldControl,
   FieldError,
@@ -15,7 +17,7 @@ import {
   InlineAlert,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
@@ -82,12 +84,15 @@ export function SmbWorkgroupCard({
     >
       <div className="flex flex-col gap-pair">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id={headingId} className="text-section text-foreground">
-            {t("smb.workgroup.title")}
-          </h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 id={headingId} className="text-section text-foreground">
+              {t("smb.workgroup.title")}
+            </h2>
+            <Explain nameId={headingId}>{t("services.term.workgroup")}</Explain>
+          </div>
           {pending ? <PendingMark /> : null}
         </div>
-        <p className="text-sm">{t("services.term.workgroup")}</p>
+        <ExplainText>{t("services.term.workgroup")}</ExplainText>
       </div>
       {error === null ? null : (
         <InlineAlert tone="critical" title={t("smb.workgroup.failed")}>

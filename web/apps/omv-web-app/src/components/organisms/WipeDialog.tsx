@@ -7,9 +7,9 @@
 // which ConfirmDialog itself cannot carry through these states: an alert dialog, the warning shape,
 // the red button only on the act, focus starting on Cancel, no form (Enter never confirms), Escape and
 // Cancel close it and the scrim does not.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { useDiskMgmtWipe } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { useDiskMgmtWipe } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Dialog,
@@ -23,7 +23,7 @@ import {
   ServerMessage,
   TypeToConfirmField,
   typedMatches,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { TriangleAlert } from "lucide-react";
 import { useId, useRef, useState, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";

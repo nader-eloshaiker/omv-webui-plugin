@@ -7,13 +7,13 @@
 import type {
   FileSystemMgmtEnumerateMountedFilesystemsRequest,
   GetListRequest,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   useFileSystemMgmtEnumerateMountedFilesystems,
   useFileSystemMgmtGetList,
   useNetworkEnumerateDevicesList,
   useServicesGetStatus,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   useQueryClient,
   type FetchQueryOptions,

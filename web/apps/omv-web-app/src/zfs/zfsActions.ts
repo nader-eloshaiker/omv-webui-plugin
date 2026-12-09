@@ -8,8 +8,8 @@
 //
 // Each run lives here, in memory for the session and by the object's full name, not in a page: leaving
 // the page does not stop it, and coming back shows it. Nothing retries by itself (UI-14).
-import type { ZfsDeleteObjectRequest } from "@omv-webui/react-api-omv/generated";
-import type { TaskStatus } from "@omv-webui/react-ui-components";
+import type { ZfsDeleteObjectRequest } from "@atrium-ui/react-api-omv/generated";
+import type { TaskStatus } from "@atrium-ui/react-ui-components";
 import { otherModules } from "../filesystems/fsModel.ts";
 import { isCut, startTask } from "../filesystems/fsTasks.ts";
 import type { FsApi } from "../hooks/useFsApi.ts";

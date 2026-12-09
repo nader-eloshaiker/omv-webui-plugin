@@ -8,7 +8,7 @@ post:
     Every key in the signed-in user's own store for one device type, a JSON file per user kept by
     OMV (/var/lib/openmediavault/workbench/localstorage.d/). Each user sees only their own. Reads no
     disk and changes nothing. This interface keeps each disk's kind there (key
-    "omvwebui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
+    "atriumui_drivekinds"), so a sleeping disk is drawn as its kind without being woken.
   x-omv-rpc:
     service: WebGui
     method: getLocalStorageItems

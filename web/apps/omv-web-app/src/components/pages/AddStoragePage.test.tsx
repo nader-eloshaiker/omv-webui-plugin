@@ -6,7 +6,7 @@
 // names, every step in order with nothing erased before the re-check, each failure plan (R6, R7, R10)
 // in the rail, the end with "Share a folder on it", the disk handed over from its page in memory only,
 // and a run that outlives its page.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -72,24 +72,18 @@ async function confirm(user: User, typed: string, button: string) {
 
 /** The usual one-disk run up to the confirmation's button. */
 async function addOn(user: User, short: string) {
-  await toDialog(user, `/dev/${short}`, `Erase ${short} and add storage`);
-  await confirm(user, `/dev/${short}`, `Erase ${short} and add`);
+  await toDialog(user, `/dev/${short}`, `Wipe ${short} and add storage`);
+  await confirm(user, `/dev/${short}`, `Wipe ${short} and add`);
 }
 
 describe("Add storage: one disk", () => {
   it("does not start while other changes are pending, and looks for no disk (R1)", async () => {
     await flow({ scenario: "pendingChanges" });
     expect(
-      await screen.findByText("Some changes are not applied yet"),
+      await screen.findByText("Some changes are not applied"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Apply or undo them before you add storage, so that only these changes are applied at the end.",
-      ),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Apply them now" }),
-    ).toBeVisible();
+    expect(screen.getByText("Apply or undo them first.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Apply them" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Undo them" })).toBeVisible();
     expect(callNames()).not.toContain("FileSystemMgmt.getCandidatesBg");
   });
@@ -101,29 +95,21 @@ describe("Add storage: one disk", () => {
     const sdb = await card("/dev/sdb");
     // Said only while it looks.
     expect(screen.queryByText(/^Looking for disks/)).toBeNull();
-    expect(sdb).toHaveAccessibleName(/^8\.0\sGiB disk\s?, \/dev\/sdb$/);
+    expect(sdb).toHaveAccessibleName(/^8\.0\sGiB hard disk\s?, \/dev\/sdb$/);
     expect(sdb).toHaveAccessibleDescription(
       /VMware Virtual SATA Hard Drive.*\/dev\/sdb.*Serial number/,
     );
     expect(screen.getByText("Empty")).toBeVisible();
-    expect(
-      screen.queryByText("Holds something: erased if you choose it"),
-    ).toBeNull();
+    expect(screen.queryByText("Holds something: wiped if chosen")).toBeNull();
     for (const device of ["/dev/sdb", "/dev/sdc", "/dev/sdd"]) {
       expect(await card(device)).not.toBeChecked();
     }
     await user.click(
-      screen.getByRole("button", { name: "Disks that cannot be used (3)" }),
+      screen.getByRole("button", { name: "Unusable disks (3)" }),
     );
-    expect(
-      screen.getByText(
-        "This is the system disk: openmediavault runs from it, so it cannot be wiped.",
-      ),
-    ).toBeVisible();
-    expect(screen.getByText(/which is in use\.$/)).toBeVisible();
-    expect(
-      screen.getByText("This disk is read-only, so it cannot be wiped."),
-    ).toBeVisible();
+    expect(screen.getByText("This is the system disk.")).toBeVisible();
+    expect(screen.getByText(/That file system is in use\.$/)).toBeVisible();
+    expect(screen.getByText("It is read-only.")).toBeVisible();
     // EXT4 unless changed; the warning level behind More options.
     expect(
       screen.getByText(/Works well for almost everything\./),
@@ -136,9 +122,9 @@ describe("Add storage: one disk", () => {
     ).toHaveTextContent("85%");
     // Before a disk is chosen, the summary says what is made, not what is lost.
     expect(summary()).toHaveTextContent(
-      "Makes new storage for shared folders on the disk you choose.",
+      "Makes new storage on the disk you choose.",
     );
-    expect(summary()).toHaveTextContent("Warns you when it is 85% full.");
+    expect(summary()).toHaveTextContent("Warns you at 85% full.");
     expect(summary()).toHaveTextContent(
       "Takes effect when you press Add storage.",
     );
@@ -181,7 +167,7 @@ describe("Add storage: one disk", () => {
         name: /^More options: tags, warning level\s?, 1 changed$/,
       }),
     );
-    await user.click(primary("Erase sdb and add storage"));
+    await user.click(primary("Wipe sdb and add storage"));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Use at most 200 characters.");
     expect(screen.getByRole("textbox", { name: "Tags" })).toBeVisible();
@@ -191,11 +177,7 @@ describe("Add storage: one disk", () => {
   it("fails closed when it cannot check which disks can be used", async () => {
     await flow({ scenario: "fsCandidatesFail" });
     expect(
-      await screen.findByText(
-        "Could not check which disks can be used.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read which disks can be used.", {}, LONG),
     ).toBeInTheDocument();
     expect(screen.getByText(/wipefs -n \/dev\/sdb/)).toBeVisible();
     expect(screen.queryByRole("radio", { name: /\/dev\// })).toBeNull();
@@ -216,7 +198,7 @@ describe("Add storage: one disk", () => {
     });
     expect(
       await screen.findByText(
-        "No disk can hold new storage right now. Connect a new disk, or free one that is in use.",
+        "No disk is free. Connect a disk or free one.",
         {},
         LONG,
       ),
@@ -225,7 +207,7 @@ describe("Add storage: one disk", () => {
       screen.getByRole("button", { name: "Look for new disks" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: /^Disks that cannot be used/ }),
+      screen.getByRole("button", { name: /^Unusable disks/ }),
     ).toHaveAttribute("aria-expanded", "true");
     expect(screen.queryByRole("radio")).toBeNull();
   });
@@ -233,25 +215,19 @@ describe("Add storage: one disk", () => {
   it("names the loss and the disk, and confirms by the typed device name in a dialog that starts on Cancel", async () => {
     const { user } = await flow();
     await user.click(await card("/dev/sdd"));
+    expect(summary()).toHaveTextContent(/^Wipes sdd, an empty 8\.0\sGiB SSD\./);
     expect(summary()).toHaveTextContent(
-      /^Erases sdd, an empty 8\.0\sGiB disk\. Anything left on it is overwritten\./,
-    );
-    expect(summary()).toHaveTextContent(
-      /Makes new storage from the whole 8\.0\sGiB, formatted as Standard \(EXT4\), for shared folders\./,
+      /Makes new storage of 8\.0\sGiB formatted as Standard \(EXT4\)\./,
     );
     expect(summary()).toHaveTextContent(
-      "Takes effect when you press Erase sdd and add storage.",
+      "Takes effect when you press Wipe sdd and add storage.",
     );
-    const dialog = await toDialog(
-      user,
-      "/dev/sdd",
-      "Erase sdd and add storage",
-    );
-    expect(dialog).toHaveAccessibleName("Erase sdd?");
+    const dialog = await toDialog(user, "/dev/sdd", "Wipe sdd and add storage");
+    expect(dialog).toHaveAccessibleName("Wipe sdd?");
     expect(dialog).toHaveTextContent(
-      "Anything left on it is overwritten. This cannot be undone.",
+      "Anything left on it is lost. This cannot be undone.",
     );
-    expect(dialog).toHaveTextContent(/\/dev\/sdd, 8\.0\sGiB disk/);
+    expect(dialog).toHaveTextContent(/\/dev\/sdd, 8\.0\sGiB SSD/);
     expect(dialog).toHaveTextContent(
       /VMware Virtual SATA Hard Drive, serial number EXAMPLE-SERIAL-0005, 8\.6\sGB on the label/,
     );
@@ -261,7 +237,7 @@ describe("Add storage: one disk", () => {
       ).toHaveFocus(),
     );
     const button = within(dialog).getByRole("button", {
-      name: "Erase sdd and add",
+      name: "Wipe sdd and add",
     });
     expect(button).toHaveAttribute("aria-disabled", "true");
     const field = within(dialog).getByRole("textbox", {
@@ -277,7 +253,7 @@ describe("Add storage: one disk", () => {
     // Cancel closes it; nothing ran, and it opens empty again.
     await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
-    await user.click(primary("Erase sdd and add storage"));
+    await user.click(primary("Wipe sdd and add storage"));
     expect(
       within(await screen.findByRole("alertdialog")).getByRole("textbox", {
         name: "Type /dev/sdd to confirm.",
@@ -288,9 +264,9 @@ describe("Add storage: one disk", () => {
 
   it("creates, sets up and mounts a file system on an empty disk, in place, and ends with Share a folder on it", async () => {
     const { user } = await flow();
-    await toDialog(user, "/dev/sdd", "Erase sdd and add storage");
+    await toDialog(user, "/dev/sdd", "Wipe sdd and add storage");
     const before = seenCalls.length;
-    await confirm(user, "/dev/sdd", "Erase sdd and add");
+    await confirm(user, "/dev/sdd", "Wipe sdd and add");
     // The run happens in place: the questions stay, read-only.
     expect(
       await screen.findByRole("heading", { name: "Adding storage on sdd" }),
@@ -332,7 +308,7 @@ describe("Add storage: one disk", () => {
     });
     expect(
       screen.getByText(
-        /^EXT4 on \/dev\/sdd1 is mounted and ready, with 7\.7\sGiB free\.$/,
+        /^EXT4 on \/dev\/sdd1 is mounted with 7\.7\sGiB free\.$/,
       ),
     ).toBeVisible();
     expect(
@@ -355,7 +331,7 @@ describe("Add storage: one disk", () => {
   it("names each step and its state while it runs", async () => {
     const { user } = await flow({ scenario: "fsAlsoPending" });
     await addOn(user, "sdb");
-    await screen.findByText("Other changes are pending too", {}, LONG);
+    await screen.findByText("Other changes are pending", {}, LONG);
     expect(stepState("Check /dev/sdb again")).toBe("done");
     expect(stepState("Create the EXT4 file system")).toBe("done");
     expect(stepState("Find the new file system")).toBe("done");
@@ -400,13 +376,13 @@ describe("Add storage: one disk", () => {
               },
       },
     });
-    await toDialog(user, "/dev/sdd", "Erase sdd and add storage");
+    await toDialog(user, "/dev/sdd", "Wipe sdd and add storage");
     // Another disk now has the name /dev/sdd (a restart, say).
     swapped = true;
-    await confirm(user, "/dev/sdd", "Erase sdd and add");
+    await confirm(user, "/dev/sdd", "Wipe sdd and add");
     expect(
       await screen.findByText(
-        "The disk now called /dev/sdd is not the one you chose. Nothing was erased. Choose again.",
+        "/dev/sdd is now a different disk. Nothing was wiped.",
         {},
         LONG,
       ),
@@ -417,7 +393,7 @@ describe("Add storage: one disk", () => {
     expect(stepState("Create the EXT4 file system")).toBe("waiting");
     await waitFor(() =>
       expect(document.activeElement?.textContent).toContain(
-        "is not the one you chose",
+        "is now a different disk",
       ),
     );
     await user.click(screen.getByRole("button", { name: "Choose again" }));
@@ -455,13 +431,13 @@ describe("Add storage: one disk", () => {
             : "configured",
       },
     });
-    await toDialog(user, "/dev/sdd", "Erase sdd and add storage");
+    await toDialog(user, "/dev/sdd", "Wipe sdd and add storage");
     blocked = true;
-    await confirm(user, "/dev/sdd", "Erase sdd and add");
+    await confirm(user, "/dev/sdd", "Wipe sdd and add");
     expect(
       await screen.findByText("/dev/sdd cannot be used now.", {}, LONG),
     ).toBeInTheDocument();
-    expect(screen.getByText(/which is in use\./)).toBeVisible();
+    expect(screen.getByText(/That file system is in use\./)).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Choose another disk" }),
     ).toBeVisible();
@@ -471,25 +447,19 @@ describe("Add storage: one disk", () => {
   it("erases a disk that holds something first, saying what is lost (D8)", async () => {
     const { user } = await flow({ scenario: "fsReuse" });
     const sdd = await card("/dev/sdd");
-    expect(
-      screen.getByText("Holds something: erased if you choose it"),
-    ).toBeVisible();
+    expect(screen.getByText("Holds something: wiped if chosen")).toBeVisible();
     expect(sdd).toHaveAccessibleDescription(
-      /Holds the file system old-pc \(NTFS\), not used on this NAS\./,
+      /Holds the file system old-pc \(NTFS\) that is not used on this NAS\./,
     );
     await user.click(sdd);
     expect(summary()).toHaveTextContent(
-      /^Erases sdd: the file system old-pc \(NTFS\) and everything in it\./,
+      /^Wipes sdd: the file system old-pc \(NTFS\) and everything in it\./,
     );
-    const dialog = await toDialog(
-      user,
-      "/dev/sdd",
-      "Erase sdd and add storage",
-    );
+    const dialog = await toDialog(user, "/dev/sdd", "Wipe sdd and add storage");
     expect(dialog).toHaveTextContent(
-      "Everything on it is erased: the file system old-pc (NTFS). This cannot be undone.",
+      "Everything on it is lost: the file system old-pc (NTFS). This cannot be undone.",
     );
-    await confirm(user, "/dev/sdd", "Erase sdd and add");
+    await confirm(user, "/dev/sdd", "Wipe sdd and add");
     expect(
       await screen.findByRole(
         "heading",
@@ -542,7 +512,7 @@ describe("Add storage: one disk", () => {
     await user.click(screen.getByRole("button", { name: "Undo the mount" }));
     expect(
       await screen.findByText(
-        "The mount was undone. The file system stays on the disk and is listed under Found on the disks, not mounted.",
+        "The mount was undone. It is under Found on the disks, not mounted.",
         {},
         LONG,
       ),
@@ -562,30 +532,28 @@ describe("Add storage: one disk", () => {
     const { user } = await flow({ scenario: "fsAlsoPending" });
     await addOn(user, "sdb");
     expect(
-      await screen.findByText("Other changes are pending too", {}, LONG),
+      await screen.findByText("Other changes are pending", {}, LONG),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Also pending from elsewhere/).closest("p"),
-    ).toHaveTextContent(/NFS/);
+    expect(screen.getByText(/also applies/).closest("p")).toHaveTextContent(
+      /NFS/,
+    );
     expect(callNames()).not.toContain("Config.applyChangesBg");
     await user.click(screen.getByRole("button", { name: "Stop here" }));
     expect(
-      await screen.findByText(
-        "Stopped here. The steps after this one did not run.",
-      ),
+      await screen.findByText("Stopped. Later steps did not run."),
     ).toBeInTheDocument();
     expect(callNames()).not.toContain("Config.applyChangesBg");
     // Start again: the changes this run saved are still pending, so the pre-flight comes first.
     await user.click(screen.getByRole("button", { name: "Start again" }));
     expect(
-      await screen.findByText("Some changes are not applied yet"),
+      await screen.findByText("Some changes are not applied"),
     ).toBeInTheDocument();
   }, 30_000);
 
   it("applies the other changes too when the reader says so (R10)", async () => {
     const { user } = await flow({ scenario: "fsAlsoPending" });
     await addOn(user, "sdb");
-    await screen.findByText("Other changes are pending too", {}, LONG);
+    await screen.findByText("Other changes are pending", {}, LONG);
     await user.click(screen.getByRole("button", { name: "Apply them too" }));
     expect(
       await screen.findByRole(
@@ -601,7 +569,7 @@ describe("Add storage: one disk", () => {
     await addOn(user, "sdb");
     expect(
       await screen.findByText(
-        "The changes were applied, but the file system is not mounted.",
+        "The changes were applied but the file system is not mounted.",
         {},
         LONG,
       ),
@@ -618,7 +586,7 @@ describe("Add storage: one disk", () => {
     await addOn(user, "sdb");
     expect(
       await screen.findByText(
-        "The new file system was created but has not appeared yet.",
+        "The new file system was created but does not show.",
         {},
         LONG,
       ),
@@ -628,11 +596,12 @@ describe("Add storage: one disk", () => {
       screen.getByRole("button", { name: "Look for new disks" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Stop here" }));
-    expect(await screen.findByText(/^Stopped here\./)).toBeInTheDocument();
     expect(
-      screen.getAllByText(
-        "It is listed under Found on the disks, not mounted, where you can mount it.",
-      ).length,
+      await screen.findByText(/^Stopped\. Later steps/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Mount it under Found on the disks, not mounted.")
+        .length,
     ).toBeGreaterThan(0);
     expect(callNames()).not.toContain("FileSystemMgmt.setMountPoint");
   }, 30_000);
@@ -642,7 +611,7 @@ describe("Add storage: one disk", () => {
     await addOn(user, "sdb");
     expect(
       await screen.findByText(
-        "/dev/sdb was erased, but creating the file system failed.",
+        "/dev/sdb was wiped but creating the file system failed.",
         {},
         LONG,
       ),
@@ -659,7 +628,7 @@ describe("Add storage: one disk", () => {
     expect(output).toHaveTextContent(
       "The operation has completed successfully.",
     );
-    expect(output).not.toHaveTextContent("This task wrote no output.");
+    expect(output).not.toHaveTextContent("No output.");
     expect(calls("FileSystemMgmt.create")).toHaveLength(1);
     expect(
       screen.getByRole("button", { name: "Try this step again" }),
@@ -669,13 +638,13 @@ describe("Add storage: one disk", () => {
   it("keeps the run when the reader leaves and comes back, without looking for disks again", async () => {
     const { user, app } = await flow({ scenario: "fsAlsoPending" });
     await addOn(user, "sdb");
-    await screen.findByText("Other changes are pending too", {}, LONG);
+    await screen.findByText("Other changes are pending", {}, LONG);
     await app.router.navigate({ to: "/storage/filesystems" });
     await screen.findByRole("heading", { level: 1, name: "File systems" });
     const looked = calls("FileSystemMgmt.getCandidatesBg").length;
     await app.router.navigate({ to: "/storage/filesystems/add-multi" });
     expect(
-      await screen.findByText("Other changes are pending too", {}, LONG),
+      await screen.findByText("Other changes are pending", {}, LONG),
     ).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Steps" })).toBeVisible();
     // The run's own kind, whichever address: one disk, sdb, still shown as chosen.
@@ -720,19 +689,13 @@ describe("Add storage: one disk", () => {
     expect(array).toHaveAccessibleDescription(/Mirror \(RAID1\), 2 disks/);
     expect(array).not.toHaveAccessibleDescription(/nas:0/);
     expect(screen.queryByRole("radio", { name: /, \/dev\/sdb$/ })).toBeNull();
-    await user.click(
-      screen.getByRole("button", { name: /^Disks that cannot be used/ }),
+    await user.click(screen.getByRole("button", { name: /^Unusable disks/ }));
+    expect(screen.getAllByText(/Wiping it damages the array\./)).toHaveLength(
+      2,
     );
-    expect(
-      screen.getAllByText(/Wiping it would damage the array\./),
-    ).toHaveLength(2);
-    const dialog = await toDialog(
-      user,
-      "/dev/md0",
-      "Erase md0 and add storage",
-    );
+    const dialog = await toDialog(user, "/dev/md0", "Wipe md0 and add storage");
     expect(dialog).toHaveTextContent(
-      "Anything left on the array is overwritten; its disks stay in the array.",
+      "Anything on the array is lost; its disks stay in it.",
     );
     expect(
       within(dialog).getByRole("textbox", {
@@ -763,7 +726,7 @@ describe("Add storage: several disks, combined", () => {
     expect(await box("/dev/sdc")).toBeChecked();
     expect(
       screen.getByText("BTRFS", { selector: "strong" }).closest("p"),
-    ).toHaveTextContent(/^Combined disks use BTRFS, the format/);
+    ).toHaveTextContent(/^Combined disks use BTRFS to spread/);
   });
 
   it("offers the four ways with the space each leaves, and asks for enough disks for the way", async () => {
@@ -796,17 +759,17 @@ describe("Add storage: several disks, combined", () => {
     // A mirror and stripe needs four, and the NAS offers three.
     expect(
       screen.getByRole("radio", { name: "Mirror and stripe RAID10" }),
-    ).toHaveAccessibleDescription(/Needs 4 disks that can be used\./);
+    ).toHaveAccessibleDescription(/Needs 4 usable disks\./);
     expect(summary()).toHaveTextContent(
-      /^Erases 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
+      /^Wipes 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
-      /Makes new storage as a mirror with about 8\.0\sGiB for shared folders\./,
+      /Makes new storage as a mirror with about 8\.0\sGiB\./,
     );
     expect(summary()).toHaveTextContent("Keeps working if 1 disk fails.");
     await user.click(stripe);
     expect(summary()).toHaveTextContent(
-      "If any disk fails, everything on all of them is lost.",
+      "Everything on all the disks is lost if any disk fails.",
     );
     expect(callNames()).not.toContain("FileSystemMgmt.createBtrfs");
   });
@@ -815,11 +778,11 @@ describe("Add storage: several disks, combined", () => {
     const { user } = await flow({ path: "/storage/filesystems/add-multi" });
     await user.click(await box("/dev/sdb"));
     await user.click(await box("/dev/sdd"));
-    await user.click(primary("Erase 2 disks and combine"));
+    await user.click(primary("Wipe 2 disks and combine"));
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveAccessibleName("Erase 2 disks?");
+    expect(dialog).toHaveAccessibleName("Wipe 2 disks?");
     const button = within(dialog).getByRole("button", {
-      name: "Erase 2 disks and combine",
+      name: "Wipe 2 disks and combine",
     });
     const field = within(dialog).getByRole("textbox", {
       name: "Type /dev/sdb /dev/sdd to confirm.",
@@ -845,9 +808,7 @@ describe("Add storage: several disks, combined", () => {
       devicefiles: `${SDB.devicefile},${SDD.devicefile}`,
     });
     // The mirror of two 8 GiB disks holds about 8 GiB, as the summary said; the link opens it.
-    expect(
-      screen.getByText(/is mounted and ready, with 7\.8\sGiB free\.$/),
-    ).toBeVisible();
+    expect(screen.getByText(/is mounted with 7\.8\sGiB free\.$/)).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Open the file system" }),
     ).toHaveAttribute(

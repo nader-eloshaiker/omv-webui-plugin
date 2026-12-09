@@ -20,7 +20,7 @@ import type {
   SmbShareRow,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   ActionBar,
   ConsequenceList,
@@ -29,7 +29,7 @@ import {
   FormReviewSheet,
   useFormLayoutWide,
   type AccessPictureRoute,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import {
   FolderOpen,

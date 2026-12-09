@@ -12,7 +12,7 @@
 import type {
   SharedFolder,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { savedMarks } from "../pending/savedMarks.ts";
 import {
   accessOf,

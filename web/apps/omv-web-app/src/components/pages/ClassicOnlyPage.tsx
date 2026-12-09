@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A page of OMV's menu that is not in the new interface yet: it says so and links to the same page in
 // the classic interface, at a literal path from the navigation table (UI-3). It calls nothing (UI-4).
-import { ExternalLink, Page, PageHeader } from "@omv-webui/react-ui-components";
+import { ExternalLink, Page, PageHeader } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 

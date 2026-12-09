@@ -4,7 +4,7 @@
 // SMB.getShareList, FileSystemMgmt.getList and the pending modules read again, the home-folder setting
 // (phase 5 users design 13.1), and the folder's NFS entries, rsync server folder and copy jobs
 // (phase 5 services design 2.7). It fails closed: a read that failed refuses with its message.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import { Trans, useTranslation } from "react-i18next";
 import { FolderNameText } from "../components/atoms/FolderNameText.tsx";
 import { ShareDeleteBlockers } from "../components/organisms/ShareDeleteBlockers.tsx";

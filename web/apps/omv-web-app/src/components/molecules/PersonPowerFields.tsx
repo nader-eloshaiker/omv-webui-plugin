@@ -10,14 +10,14 @@
 // - `SshSetting`: "May sign in over SSH" as a settings row with a switch: its hint, the warning when
 //   turned on, the switch unavailable with its reason when the `_ssh` group is missing or not read, and
 //   under it how SSH stands on the NAS when that would stop the choice from working (0.3).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ChoiceCard,
   ChoiceCards,
   ExternalLink,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { ShieldUser } from "lucide-react";
 import type { ReactNode } from "react";

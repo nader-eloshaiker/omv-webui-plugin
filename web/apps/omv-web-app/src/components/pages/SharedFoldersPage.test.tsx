@@ -4,8 +4,8 @@
 // search, grouping by storage, paging over the whole list, the row's menu, the empty states, the
 // errors, the SMB share list's failure, this session's unfinished work and pending marks, backend text
 // as text (UI-2), no write on load and a normal user kept off the page without a call (UI-4).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -81,24 +81,24 @@ describe("the shared folders list", () => {
     await sharedFolders({ scenario: "sharesSome" });
     const summary = await screen.findByText("3 shared folders.");
     expect(summary.closest("[role=status]")).toHaveTextContent(
-      "3 shared folders. 2 are shared with Windows and Mac computers, 1 is not shared.",
+      "3 shared folders. 2 are shared with Windows and Mac computers, 1 is not shared with any computer yet.",
     );
     expect(screen.getByText(/^Read at /)).toBeInTheDocument();
     const photos = cellsOf(await rowOf("Photos"));
     expect(photos).toMatchObject({
       Status: "OK",
-      "Reached by": "Windows and Mac",
+      "Shared with": "Windows and Mac",
       "Who can open it": "2 people",
     });
     expect(photos.Storage).toMatch(/free$/);
     expect(cellsOf(await rowOf("Public"))).toMatchObject({
-      "Reached by": "Windows and MacGuests too",
+      "Shared with": "Windows and MacGuests too",
       "Who can open it": "Anyone on your network",
     });
     expect(cellsOf(await rowOf("Backups"))).toMatchObject({
       // The words after "Not shared" are for assistive technology only.
-      "Reached by": "Not shared, no computer can open it",
-      "Who can open it": "Nobody yet",
+      "Shared with": "Not shared, no computer can open it",
+      "Who can open it": "Nobody",
     });
     // The name links to the folder's page by its UUID, never by its name.
     const link = within(await rowOf("Photos")).getByRole("link", {
@@ -126,34 +126,31 @@ describe("the shared folders list", () => {
         name: "Shared folders in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/storage/shared-folders");
-    // The disclosure is there; the old intro is not.
+    // What a shared folder is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByRole("button", { name: "What is a shared folder?" }),
+      screen.getByText(/^A folder on the NAS that other computers can open\./),
     ).toBeInTheDocument();
   });
 
-  it("puts a folder that cannot be reached first, says which and why, and filters to it", async () => {
+  it("puts a folder that cannot be opened first, says which and why, and filters to it", async () => {
     const { user } = await sharedFolders({ scenario: "sharesOneDown" });
     const line = await screen.findByText(
-      "1 of 4 shared folders cannot be reached.",
+      "1 of 4 shared folders cannot be opened.",
     );
     const summary = line.closest("[role=status]") as HTMLElement;
-    expect(summary).toHaveTextContent(/Films: its drive .+ is not mounted\./);
+    expect(summary).toHaveTextContent(
+      /Films: its file system .+ is not mounted\./,
+    );
     const rows = within(table())
       .getAllByRole("row")
       .filter((r) => within(r).queryAllByRole("cell").length > 1);
     expect(within(rows[0]!).getByRole("link")).toHaveTextContent("Films");
     expect(cellsOf(rows[0]!)).toMatchObject({
-      Status: "CriticalIts drive is not mounted",
+      Status: "CriticalIts file system is not mounted",
     });
-    expect(filter(/^Cannot be reached/)).toHaveTextContent(
-      "Cannot be reached1",
-    );
-    await user.click(filter(/^Cannot be reached/));
-    expect(filter(/^Cannot be reached/)).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
+    expect(filter(/^Cannot be opened/)).toHaveTextContent("Cannot be opened1");
+    await user.click(filter(/^Cannot be opened/));
+    expect(filter(/^Cannot be opened/)).toHaveAttribute("aria-checked", "true");
     await waitFor(() =>
       expect(
         within(table()).queryByRole("link", { name: /Photos/ }),
@@ -230,10 +227,10 @@ describe("the shared folders list", () => {
     await user.click(screen.getByRole("switch", { name: "Technical columns" }));
     expect(
       within(table()).getByRole("columnheader", {
-        name: "Folder on the drive",
+        name: "Folder on the disk",
       }),
     ).toBeInTheDocument();
-    expect(cellsOf(row)["Folder on the drive"]).toBe("a4share/");
+    expect(cellsOf(row)["Folder on the disk"]).toBe("a4share/");
     expect(
       within(row).getByRole("button", { name: "Copy full path of a4share" }),
     ).toBeInTheDocument();
@@ -290,7 +287,7 @@ describe("the shared folders list", () => {
   it("with no folder yet: a ghost folder, what one is, and Add a shared folder", async () => {
     await sharedFolders({ scenario: "sharesNone" });
     expect(
-      await screen.findByText("This NAS has no shared folders yet."),
+      await screen.findByText("This NAS has no shared folders."),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
     expect(screen.queryByRole("searchbox")).toBeNull();
@@ -299,10 +296,10 @@ describe("the shared folders list", () => {
     ).toHaveAttribute("href", "/ui/storage/shared-folders/add");
   });
 
-  it("with no drive that can hold one, Add storage first instead", async () => {
+  it("with no file system that can hold one, Add storage instead", async () => {
     await sharedFolders({ scenario: "sharesNoStorage" });
     expect(
-      await screen.findByRole("link", { name: "Add storage first" }),
+      await screen.findByRole("link", { name: "Add storage" }),
     ).toHaveAttribute("href", "/ui/storage/filesystems/add");
     expect(
       screen.queryByRole("link", { name: "Add a shared folder" }),
@@ -320,7 +317,7 @@ describe("the shared folders list", () => {
       },
     });
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("Could not read the shared folders.");
+    expect(alert).toHaveTextContent("Cannot read the shared folders.");
     expect(alert).toHaveTextContent("<i>Database</i> is busy.");
     expect(alert.querySelector("i")).toBeNull();
     fail = false;
@@ -340,7 +337,7 @@ describe("the shared folders list", () => {
       },
     });
     await waitFor(async () =>
-      expect(cellsOf(await rowOf("a4share"))["Reached by"]).toBe("Not known"),
+      expect(cellsOf(await rowOf("a4share"))["Shared with"]).toBe("Not known"),
     );
     const alert = screen.getByRole("alert");
     expect(alert).toHaveTextContent("<b>Failed</b> to execute XPath query.");
@@ -348,7 +345,7 @@ describe("the shared folders list", () => {
     fail = false;
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(async () =>
-      expect(cellsOf(await rowOf("a4share"))["Reached by"]).toBe(
+      expect(cellsOf(await rowOf("a4share"))["Shared with"]).toBe(
         "Windows and Mac",
       ),
     );
@@ -365,7 +362,12 @@ describe("the shared folders list", () => {
       .map(
         (c) => c.querySelector('[data-slot="table-cell-label"]')?.textContent,
       );
-    expect(labels).toEqual(["Why", "Reached by", "Who can open it", "Storage"]);
+    expect(labels).toEqual([
+      "Why",
+      "Shared with",
+      "Who can open it",
+      "Storage",
+    ]);
   });
 
   it("renders names and descriptions as text (UI-2)", async () => {
@@ -411,9 +413,7 @@ describe("the shared folders list", () => {
       path: "/storage/shared-folders",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeInTheDocument();
     for (const call of [
       "ShareMgmt.getList",
@@ -436,20 +436,16 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
         systemGetInformation: pendingInfo(["sharedfolders", "systemd"]),
       },
     });
-    const line = await screen.findByText(
-      /is made, but the NAS has not saved it yet\. Apply the pending changes so it can be used\.$/,
-    );
-    expect(line).toHaveTextContent(/^a4share is made/);
+    const line = await screen.findByText(/^Apply the changes to use/);
+    expect(line).toHaveTextContent("Apply the changes to use a4share.");
     const row = await rowOf("a4share");
-    expect(within(row).getByText("Not applied yet")).toBeInTheDocument();
+    expect(within(row).getByText("Not applied")).toBeInTheDocument();
   });
 
   it("offers to share a folder whose flow chose SMB and that has no share", async () => {
     made(true);
     await sharedFolders({ answers: { smbGetShareList: "none" } });
-    await screen.findByText(
-      /is not shared with Windows and Mac computers yet\.$/,
-    );
+    await screen.findByText(/is not shared with Windows and Mac computers\.$/);
     expect(screen.getByRole("link", { name: "Share it" })).toHaveAttribute(
       "href",
       `/ui/storage/shared-folders/${FOLDER.uuid}#sharing`,
@@ -462,7 +458,7 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
       answers: { systemGetInformation: pendingInfo(["sharedfolders"]) },
     });
     const row = await rowOf("a4share");
-    expect(await within(row).findByText("Not applied yet")).toBeInTheDocument();
+    expect(await within(row).findByText("Not applied")).toBeInTheDocument();
   });
 
   it("shows no line and no mark for folders this session did not touch", async () => {
@@ -470,7 +466,9 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
       answers: { systemGetInformation: pendingInfo(["sharedfolders"]) },
     });
     const row = await rowOf("a4share");
-    expect(within(row).queryByText("Not applied yet")).toBeNull();
-    expect(screen.queryByText(/has not saved it yet/)).not.toBeInTheDocument();
+    expect(within(row).queryByText("Not applied")).toBeNull();
+    expect(
+      screen.queryByText(/^Apply the changes to use/),
+    ).not.toBeInTheDocument();
   });
 });

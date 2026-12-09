@@ -16,7 +16,7 @@ import {
   DisclosureTrigger,
   StatusIcon,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { CSSProperties } from "react";
 import { useId } from "react";
 import { DrivePicture } from "./DrivePicture.tsx";

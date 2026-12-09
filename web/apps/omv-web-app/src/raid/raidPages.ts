@@ -3,7 +3,7 @@
 // array's members as its picture draws them, the list's order (problems first), and the list's summary
 // as facts the page puts into words. Nothing here reads or decides a refusal: those stay in
 // raidModel.ts.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
 import { naturalCompare } from "../format/format.ts";
 import type { PictureMember } from "./arrayPicture.ts";
 import {

@@ -9,8 +9,8 @@
 import type {
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -23,6 +23,7 @@ import {
   Page,
   PageHeader,
   PageSection,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -33,7 +34,7 @@ import {
   TableHeader,
   TableRow,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -70,6 +71,8 @@ import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
+import { serviceLive } from "../molecules/serviceLive.ts";
 import { SmbWorkgroupCard } from "../organisms/SmbWorkgroupCard.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -208,10 +211,9 @@ function Smb() {
       <PageHeader
         title={<PageTitle>{t("smb.title")}</PageTitle>}
         subtitle={t("smb.subtitle")}
+        aside={<ServicePicture service="smb" live={serviceLive(state.kind)} />}
+        about={`${t("shares.term.smb")} ${t("smb.intro")}`}
       >
-        <p className="max-w-prose">
-          {t("shares.term.smb")} {t("smb.intro")}
-        </p>
         {header}
       </PageHeader>
       {content}
@@ -457,7 +459,7 @@ function SharesTable({
                   {folder === undefined && folders !== undefined ? (
                     <span>{t("smb.shares.gone")}</span>
                   ) : (
-                    <FolderLink uuid={folder?.uuid} name={name} />
+                    <FolderLink uuid={folder?.uuid} name={name} row />
                   )}
                   {share.enable ? null : (
                     <span className="text-sm text-muted-foreground">
@@ -473,15 +475,17 @@ function SharesTable({
                 {address === null ? null : (
                   <span className="flex items-center gap-1">
                     <Identifier>{inertBidi(address)}</Identifier>
-                    <CopyButton
-                      text={address}
-                      label={t("sharedFolder.copyAddress", {
-                        folder: inertBidi(name),
-                      })}
-                      copiedLabel={t("common.copied")}
-                      selectedLabel={t("common.copySelected")}
-                      size="icon-sm"
-                    />
+                    <RowControl className="inline-flex">
+                      <CopyButton
+                        text={address}
+                        label={t("sharedFolder.copyAddress", {
+                          folder: inertBidi(name),
+                        })}
+                        copiedLabel={t("common.copied")}
+                        selectedLabel={t("common.copySelected")}
+                        size="icon-sm"
+                      />
+                    </RowControl>
                   </span>
                 )}
               </TableCell>

@@ -3,7 +3,7 @@
 // redesign-shares 4): the steps that apply to the choices, in order, Linux sharing's after Windows and
 // Mac's, and the folder found by its UUID once known, else by name, mount entry and path (the stored
 // path has a trailing "/", observed).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { addSteps, findMade } from "./addFlow.ts";
 

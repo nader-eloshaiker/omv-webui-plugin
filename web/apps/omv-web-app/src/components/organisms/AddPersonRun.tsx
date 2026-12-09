@@ -11,7 +11,7 @@
 // A decision that runs step 2 again ("Try again", "Finish setting up {{name}}", "Check again" after a
 // cut request) asks for the password again, here, in two masked fields; it is handed to that one
 // decision and cleared at once (0.7, UI-6).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -25,7 +25,7 @@ import {
   type RunStep,
   type RunStepState,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

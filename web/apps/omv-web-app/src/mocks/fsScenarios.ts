@@ -12,15 +12,15 @@
 // hostile labels, a grow that grows, a 40,000-line report and so on) are WRITTEN BY HAND from the
 // captured shapes and OMV's source, and say so in their labels. No value comes from a real system:
 // UUIDs, serial numbers and devices are documentation values.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   ConfiguredFilesystem,
   DetectedFilesystem,
   DiskDevice,
   FilesystemCandidate,
   MountEntry,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import {
   isRaidScenario,
   newRaidMockState,
@@ -906,15 +906,21 @@ export function fsAnswers(
         total: number;
         data: { name: string; enabled: boolean; running: boolean }[];
       }>(CONTRACT_EXAMPLES.servicesGetStatus.sshOnly.value);
-      if (name === "fsSmbOn") {
-        for (const s of value.data) {
-          if (s.name === "samba") {
-            s.enabled = true;
-            s.running = true;
-          }
-        }
-      }
-      return ok(value);
+      // fsSmbOn has SMB on; the default scenario has SMB and NFS on and running, as on a NAS in
+      // use, so their pages show the connection at work (owner, 2026-12-07). A copy: the captured
+      // example is shared.
+      const on: readonly string[] =
+        name === "fsSmbOn"
+          ? ["samba"]
+          : name === "admin"
+            ? ["samba", "nfs"]
+            : [];
+      return ok({
+        ...value,
+        data: value.data.map((s) =>
+          on.includes(s.name) ? { ...s, enabled: true, running: true } : s,
+        ),
+      });
     },
   };
   if (state.zfs === undefined) {

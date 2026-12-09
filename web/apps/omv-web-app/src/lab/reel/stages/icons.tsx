@@ -4,8 +4,8 @@
 // the ones it has (create, undo, restart, apply, check health, share, mount, wipe, a status badge);
 // Give access and Refresh are lucide stand-ins that move as a whole. Delete and Wipe do nothing on
 // hover. Development only (UI-11).
-import type { IconName } from "@omv-webui/react-ui-components";
-import { Button, Crossfade, Icon } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
+import { Button, Crossfade, Icon } from "@atrium-ui/react-ui-components";
 import { KeyRound, LoaderCircle, RotateCw, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "../../../hooks/useMotionPreference.ts";

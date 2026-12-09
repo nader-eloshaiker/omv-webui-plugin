@@ -3,6 +3,8 @@ import { useRender } from "@base-ui/react/use-render";
 import type { VariantProps } from "class-variance-authority";
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
+import { Explain, ExplainText } from "../explain/explain";
 import { panelClass } from "./panel-class";
 
 type PanelProps = Omit<useRender.ComponentProps<"div">, "title"> &
@@ -16,6 +18,10 @@ type PanelProps = Omit<useRender.ComponentProps<"div">, "title"> &
     note?: React.ReactNode;
     /** The title's level in the page outline: 2 under the page's headline, 3 inside a section. */
     headingLevel?: 2 | 3;
+    /** An icon before the title, in the area's colour: what the region is, at a glance. */
+    icon?: React.ReactElement;
+    /** What the region is for, behind an (i) beside the title (owner, 2026-12-07). */
+    about?: React.ReactNode;
   };
 
 /**
@@ -35,6 +41,8 @@ function Panel({
   title,
   note,
   headingLevel = 2,
+  icon,
+  about,
   className,
   children,
   ...props
@@ -55,15 +63,20 @@ function Panel({
         <>
           <div
             data-slot="panel-header"
-            className="mb-4 flex flex-wrap items-baseline gap-x-3.5 gap-y-1 compact:mb-2.5"
+            className="mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 compact:mb-2.5"
           >
-            <Heading id={titleId} className="text-section text-foreground">
-              {title}
-            </Heading>
+            <div className="flex min-w-0 items-center gap-2">
+              {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+              <Heading id={titleId} className="text-section text-foreground">
+                {title}
+              </Heading>
+              {about ? <Explain nameId={titleId}>{about}</Explain> : null}
+            </div>
             {note === undefined || note === null ? null : (
               <p className="text-caption text-muted-foreground">{note}</p>
             )}
           </div>
+          {about ? <ExplainText>{about}</ExplainText> : null}
           {children}
         </>
       ) : (

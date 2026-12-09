@@ -5,7 +5,7 @@
 // access unless an entry left by a deleted group of that name is still there, A5). A name's length and
 // characters are said once it is left; the rest when the primary is pressed. While a run lasts the
 // questions show what it was started with, and nothing in them can be changed. Server text as text.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import {
   Field,
   FieldControl,
@@ -14,7 +14,7 @@ import {
   FieldLabel,
   FormSection,
   MoreOptions,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { AddGroupDraft } from "../../groups/addGroupFlow.ts";

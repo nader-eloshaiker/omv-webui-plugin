@@ -10,7 +10,7 @@
 // chrome=0 hides the lab's controls and cause buttons. It seeds the view and writes no preference:
 // `tips=off` shows the page with tips off while the stored "Show tips" stays as it was, until the
 // person changes it. Theme, density and animations stay in the lab, as on the other prototypes.
-import type { CommandItem } from "@omv-webui/react-ui-components";
+import type { CommandItem } from "@atrium-ui/react-ui-components";
 import {
   CommandPalette,
   CommandPaletteTrigger,
@@ -28,7 +28,7 @@ import {
   useCommandKeys,
   useCurrentTip,
   useShowTips,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Activity,
   HardDrive,

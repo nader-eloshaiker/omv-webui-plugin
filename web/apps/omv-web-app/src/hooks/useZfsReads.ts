@@ -21,8 +21,8 @@ import {
   getZfsListPoolsQueryOptions,
   type GetListRequest,
   type ZfsPoolDevice,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { ZfsPoolDisks } from "../disks/diskUse.ts";
 import { isPoolAddress } from "../zfs/zfsModel.ts";

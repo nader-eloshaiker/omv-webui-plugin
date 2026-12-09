@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "Linux and Unix sharing" (phase 5 services design 1; P10 to P12, P17), for
+// Services > NFS, "Linux sharing" (phase 5 services design 1; P10 to P12, P17), for
 // administrators: whether it is on and working, the one switch, and which folders which computers may
 // reach, built as the Windows and Mac sharing page is (SmbPage) so the two read alike. Turning it on
 // is a save to the band, refused while no NFS version is chosen; turning it off is a plain
@@ -9,8 +9,8 @@
 import type {
   NfsShareRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -23,6 +23,7 @@ import {
   PageHeader,
   PageSection,
   PairStack,
+  RowControl,
   ServerMessage,
   Skeleton,
   StatusPill,
@@ -34,7 +35,7 @@ import {
   TableRow,
   TableToolbar,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
@@ -76,6 +77,8 @@ import { PendingMark } from "../atoms/PendingMark.tsx";
 import { NfsAddressList } from "../molecules/NfsAddressList.tsx";
 import { NfsClientWords } from "../molecules/NfsClientWords.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
+import { ServicePicture } from "../molecules/ServicePicture.tsx";
+import { serviceLive } from "../molecules/serviceLive.ts";
 import { NfsShareDialog } from "../organisms/NfsShareDialog.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -238,10 +241,9 @@ function Nfs() {
       <PageHeader
         title={<PageTitle>{t("nfs.title")}</PageTitle>}
         subtitle={t("nfs.subtitle")}
+        aside={<ServicePicture service="nfs" live={serviceLive(state.kind)} />}
+        about={`${t("services.term.nfs")} ${t("nfs.intro")}`}
       >
-        <p className="max-w-prose">
-          {t("services.term.nfs")} {t("nfs.intro")}
-        </p>
         {header}
       </PageHeader>
       {content}
@@ -490,7 +492,7 @@ function SharesTable({
                     <span>{t("nfs.shares.unreadFolder")}</span>
                   ) : (
                     <span className="flex flex-wrap items-center gap-2">
-                      <FolderLink uuid={folder?.uuid} name={name} />
+                      <FolderLink uuid={folder?.uuid} name={name} row />
                       {pendingFolder(folderUuid) ? <PendingMark /> : null}
                     </span>
                   )}
@@ -516,11 +518,13 @@ function SharesTable({
                   className="@min-[40rem]:max-w-72 @min-[40rem]:min-w-48"
                 >
                   {index > 0 || hostname === undefined ? null : (
-                    <NfsAddressList
-                      hostname={hostname}
-                      folder={name}
-                      versions={versions}
-                    />
+                    <RowControl className="w-fit max-w-full">
+                      <NfsAddressList
+                        hostname={hostname}
+                        folder={name}
+                        versions={versions}
+                      />
+                    </RowControl>
                   )}
                 </TableCell>
                 <TableCell

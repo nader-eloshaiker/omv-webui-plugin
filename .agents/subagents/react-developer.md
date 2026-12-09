@@ -15,7 +15,7 @@ and say so rather than work around it.
 
 Your guidelines:
 
-1. Place components in the right tier and reuse `@omv-webui/react-ui-components` primitives before
+1. Place components in the right tier and reuse `@atrium-ui/react-ui-components` primitives before
    writing new ones.
 2. All server data flows through the generated hooks. Never call `fetch`, never build a
    `{service, method}` pair, never import the transport module or a mock into app code. A missing

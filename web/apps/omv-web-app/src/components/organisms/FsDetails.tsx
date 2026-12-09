@@ -4,15 +4,16 @@
 // reads the disk and wakes it. The read is kept for the session and never refetched by itself
 // (ON_REQUEST). A long report shows its first 500 lines, with the rest on request; Copy takes all of
 // it. The report is server text, shown as text and untranslated (UI-2).
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   InlineAlert,
   PageSection,
   ServerMessage,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { ClipboardList } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { taskLines } from "../../filesystems/terminal.ts";
@@ -50,7 +51,10 @@ export function FsDetails({
   return (
     <PageSection
       heading={t("filesystem.details.title")}
+      icon={<ClipboardList />}
+      // It warns that reading wakes a sleeping disk: kept in view.
       lead={t("filesystem.details.intro")}
+      leadVisible
     >
       {open ? (
         <>

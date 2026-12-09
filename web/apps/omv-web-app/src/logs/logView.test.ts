@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { LogRow } from "@omv-webui/react-api-omv/generated";
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { LogRow } from "@atrium-ui/react-api-omv/generated";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { describe, expect, it } from "vitest";
 import {
   cleanLogText,

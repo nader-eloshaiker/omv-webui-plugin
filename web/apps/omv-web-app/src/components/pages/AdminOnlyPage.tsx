@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A normal user reached an administrator's page (by its address: the menu does not offer it). This is
 // presentation only; the backend refuses an administrator's calls to them anyway.
-import { Page, PageHeader } from "@omv-webui/react-ui-components";
+import { Page, PageHeader } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { PageTitle } from "../atoms/PageTitle.tsx";

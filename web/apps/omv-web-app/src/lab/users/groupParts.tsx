@@ -4,7 +4,7 @@
 // (UI-11): every button only changes the page's state or shows a note; nothing is read or written
 // (UI-4). Layout lives in groups.css and the ZFS and shares prototypes' stylesheets, since the lab's
 // files are not a Tailwind source.
-import { Button } from "@omv-webui/react-ui-components";
+import { Button } from "@atrium-ui/react-ui-components";
 import { type ReactNode, useId } from "react";
 import { initials, READ_AT } from "./groupData.ts";
 

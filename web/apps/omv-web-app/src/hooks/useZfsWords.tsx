@@ -2,7 +2,7 @@
 // The ZFS slice's words (phase 5 ZFS design 0.2 to 0.5): a pool's layout, what it can lose, its state's
 // reason with the progress, the last check, a disk's role, compression, and the blockers. Server values
 // sit in our sentences as text, each in its own slot (UI-2).
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { IdentifierText } from "../components/atoms/IdentifierText.tsx";

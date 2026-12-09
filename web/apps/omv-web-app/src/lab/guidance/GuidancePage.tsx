@@ -5,7 +5,7 @@
 //
 // The welcome (P.2) is dismissed by "Got it" or by doing anything on the page: a press or a key
 // anywhere here outside the welcome line itself, while it is on screen.
-import { useCurrentTip } from "@omv-webui/react-ui-components";
+import { useCurrentTip } from "@atrium-ui/react-ui-components";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { endTip } from "../../hooks/useTipsPreference.ts";
 import { LayerHelp } from "./LayerHelp.tsx";

@@ -5,7 +5,7 @@
 // DiskMgmt.wipe is sent only after the typed name matches and the disk was read again. Any CSP or
 // Trusted Types violation, console error, page error or request to another origin fails a test
 // (support/fixtures.ts).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
@@ -82,7 +82,7 @@ test("the system disk and a RAID member are refused in words, with no way round"
   await expect(
     section(page).getByText(
       // Named by its device, never mdadm's "host:name" (RAID design 0.1).
-      "It is part of the RAID array /dev/md0. Wiping it would damage the array.",
+      "It is part of RAID /dev/md0. Wiping it damages the array.",
     ),
   ).toBeVisible();
   await expect(

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
 import { Button } from "../button/button";
 import { Checklist, ChecklistItem } from "../checklist/checklist";
 
@@ -42,6 +43,8 @@ interface FirstStepsProps extends Omit<
    * from 60rem of the list's own width; under that, the list. For a region that spans the page.
    */
   layout?: "list" | "across";
+  /** An icon before the heading, in the area's colour (owner, 2026-12-07). */
+  icon?: React.ReactElement;
 }
 
 /** The steps across: one column per step from 60rem of the section's width, the buttons on one line. */
@@ -68,6 +71,7 @@ function FirstSteps({
   accent = "filled",
   headingLevel = 2,
   layout = "list",
+  icon,
   className,
   ...props
 }: FirstStepsProps) {
@@ -87,10 +91,13 @@ function FirstSteps({
       )}
       {...props}
     >
-      <header className="mb-1.5 flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5">
-        <Heading id={titleId} className="text-section text-foreground">
-          {title}
-        </Heading>
+      <header className="mb-1.5 flex flex-wrap items-center gap-x-3.5 gap-y-0.5">
+        <div className="flex min-w-0 items-center gap-2">
+          {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+          <Heading id={titleId} className="text-section text-foreground">
+            {title}
+          </Heading>
+        </div>
         <p className="text-sm text-muted-foreground tabular-nums">
           {progress(done, steps.length)}
         </p>

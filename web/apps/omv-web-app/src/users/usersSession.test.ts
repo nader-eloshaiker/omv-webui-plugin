@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import { afterEach, describe, expect, it } from "vitest";
 import { savedMarks } from "../pending/savedMarks.ts";
 import {

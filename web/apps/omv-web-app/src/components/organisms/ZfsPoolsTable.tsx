@@ -8,13 +8,15 @@
 // selection and no row action: a pool's actions are on its page. Narrower than 40rem it stacks
 // (style guide 5.2): the name as the title, the status word beside it, why on a line of its own, each
 // other column a labelled line.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
   Identifier,
   ProgressBar,
+  RowControl,
+  RowLink,
   Skeleton,
   StatusLabel,
   Table,
@@ -25,7 +27,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -189,7 +191,7 @@ function PoolRow({
   );
 
   return (
-    <TableRow className="group/row">
+    <TableRow>
       <TableCell narrow="title" className="@min-[40rem]:min-w-40">
         <span className="flex items-center gap-3">
           {glyph === null ? null : (
@@ -206,19 +208,17 @@ function PoolRow({
           )}
           <span className="flex min-w-0 flex-col gap-line">
             {linked ? (
-              <Link
-                to="/storage/zfs/pools/$pool"
-                params={{ pool }}
+              <RowLink
+                render={
+                  <Link to="/storage/zfs/pools/$pool" params={{ pool }} />
+                }
                 aria-label={t("zfs.open", { pool })}
-                className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast [overflow-wrap:anywhere] hover:text-link hover:decoration-current group-hover/row:text-link"
+                className="self-start"
               >
                 <span dir="auto">{pool}</span>
-              </Link>
+              </RowLink>
             ) : (
-              <span
-                dir="auto"
-                className="font-semibold [overflow-wrap:anywhere]"
-              >
+              <span dir="auto" className="font-medium [overflow-wrap:anywhere]">
                 {pool}
               </span>
             )}
@@ -411,15 +411,16 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
           {t("zfs.pages.holds.none")}
         </span>
         {allowed ? (
-          <Link
-            to="/storage/zfs/pools/$pool/add"
-            params={{ pool }}
+          <RowControl
+            render={
+              <Link to="/storage/zfs/pools/$pool/add" params={{ pool }} />
+            }
             // The visible words first, then which pool (WCAG 2.5.3).
             aria-label={t("zfs.pages.holds.addLabel", { pool })}
             className={`${routerLinkClass} text-start`}
           >
             {t("zfs.pages.holds.add")}
-          </Link>
+          </RowControl>
         ) : null}
         {volumeLine}
       </span>
@@ -440,16 +441,17 @@ function Holds({ view, rows }: { view: PoolView; rows: readonly ZfsObject[] }) {
           return (
             <Fragment key={fs.path}>
               {hasPage(fs) ? (
-                <Link
-                  to="/storage/zfs/fs/$"
-                  params={{ _splat: fs.path }}
+                <RowControl
+                  render={
+                    <Link to="/storage/zfs/fs/$" params={{ _splat: fs.path }} />
+                  }
                   aria-label={t("zfsPool.fs.open", { fs: fs.path })}
                   // Unbroken in the table's columns; stacked on a phone, a long name wraps, or the
                   // row would scroll sideways.
                   className={`${routerLinkClass} @min-[40rem]:whitespace-nowrap`}
                 >
                   <Identifier dir="auto">{name}</Identifier>
-                </Link>
+                </RowControl>
               ) : (
                 <Identifier dir="auto">{name}</Identifier>
               )}

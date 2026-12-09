@@ -3,7 +3,7 @@
 // each of its cases, the disks table (health from the session's check only, temperature against the
 // limits, watched in words, the first scheduled test), every read failure, no waking read on opening,
 // and a normal user kept off without a call.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -66,7 +66,7 @@ describe("Disk health overview", () => {
     );
     expect(
       await within(card()).findByText(
-        "Monitoring is off. The NAS does not check your disks and will not tell you when one starts to fail.",
+        "Monitoring is off. You get no warning when a disk starts to fail.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -80,7 +80,7 @@ describe("Disk health overview", () => {
     ).toHaveAttribute("href", "/ui/storage/smart/self-tests");
     expect(
       await within(card()).findByText(
-        "Email is not set up, so problems are only recorded in the NAS's log.",
+        "Problems go only to the log because email is not set up.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -132,9 +132,9 @@ describe("Disk health overview", () => {
 
   it("answers first how the disks are: all well under the OK label, and says so when the check ends", async () => {
     const { user } = await overview({ scenario: "dashboardAllOk" });
-    const answer = screen.getByRole("region", { name: "How your disks are" });
+    const answer = screen.getByRole("region", { name: "Disk health summary" });
     expect(answer).toHaveTextContent(
-      "Disk health is read only when you ask. Reading it wakes any disk that has gone to sleep to save power.",
+      "Not checked. The check wakes sleeping disks.",
     );
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),
@@ -162,7 +162,7 @@ describe("Disk health overview", () => {
 
   it("names each disk that needs the reader, with what it means, and says it once", async () => {
     const { user } = await overview({ scenario: "disksNas" });
-    const answer = screen.getByRole("region", { name: "How your disks are" });
+    const answer = screen.getByRole("region", { name: "Disk health summary" });
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),
     );
@@ -207,7 +207,7 @@ describe("Disk health overview", () => {
     ).toBeInTheDocument();
     expect(
       within(card()).getByText(
-        "Watched disks are checked every 30 minutes. Sleeping disks are left asleep.",
+        "Watched disks are checked every 30 minutes. Sleeping disks stay asleep.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -266,7 +266,7 @@ describe("Disk health overview", () => {
     );
     const sdb = await rowOf("/dev/sdb");
     expect(sdb).toHaveTextContent(
-      /41\s°CCriticalAt or above its alert level of 35\s°C/,
+      /41\s°CCriticalAt or over its alert level of 35\s°C/,
     );
   });
 
@@ -290,9 +290,7 @@ describe("Disk health overview", () => {
       },
     });
     expect(
-      await within(card()).findByText(
-        "Could not read the monitoring settings.",
-      ),
+      await within(card()).findByText("Cannot read the monitoring settings."),
     ).toBeInTheDocument();
     expect(
       within(card()).getByText("Settings unreadable."),
@@ -301,7 +299,7 @@ describe("Disk health overview", () => {
     const nvme = await rowOf("/dev/nvme0n1");
     await waitFor(() => expect(nvme).toHaveTextContent("Not known"));
     expect(
-      screen.getByText("Could not read whether 6 disks are watched."),
+      screen.getByText("Cannot read if 6 disks are watched."),
     ).toBeInTheDocument();
     expect(screen.queryByText(/mock trace/)).toBeNull();
   });
@@ -313,7 +311,7 @@ describe("Disk health overview", () => {
       },
     });
     expect(
-      await within(card()).findByText("Could not read the email settings."),
+      await within(card()).findByText("Cannot read the email settings."),
     ).toBeInTheDocument();
     expect(
       within(card()).getByRole("link", {
@@ -325,7 +323,7 @@ describe("Disk health overview", () => {
   it("shows the disks read failure in the table's place", async () => {
     await overview({ scenario: "disksReadFails" });
     expect(
-      await screen.findByText("Could not read the disks."),
+      await screen.findByText("Cannot read the disks."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Try again" }),

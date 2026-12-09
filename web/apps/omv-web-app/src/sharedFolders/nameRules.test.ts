@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { ShareMgmtSetRequestSchema } from "@omv-webui/react-api-omv/forms";
+import { ShareMgmtSetRequestSchema } from "@atrium-ui/react-api-omv/forms";
 import { describe, expect, it } from "vitest";
 import {
   byteLength,

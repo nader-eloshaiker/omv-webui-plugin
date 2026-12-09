@@ -10,13 +10,13 @@ import {
   type EmailNotificationSettings,
   type SmartScheduleEntry,
   type SmartSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTasks } from "@omv-webui/react-api-omv/tasks";
+} from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTasks } from "@atrium-ui/react-api-omv/tasks";
 import {
   JobRunner,
   JobSummary,
   PreflightNotice,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

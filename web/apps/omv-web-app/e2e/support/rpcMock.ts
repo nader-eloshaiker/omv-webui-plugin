@@ -6,7 +6,7 @@
 import {
   CONTRACT_EXAMPLES,
   DEFAULT_EXAMPLE,
-} from "@omv-webui/react-api-omv/examples";
+} from "@atrium-ui/react-api-omv/examples";
 import type { Page, Request, Route } from "@playwright/test";
 
 type OperationId = keyof typeof CONTRACT_EXAMPLES;

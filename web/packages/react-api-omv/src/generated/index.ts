@@ -1,4 +1,4 @@
-export * from "@omv-webui/ts-api-omv";
+export * from "@atrium-ui/ts-api-omv";
 export * from "./omv/certificate-mgmt/certificate-mgmt.ts";
 export * from "./omv/config/config.ts";
 export * from "./omv/disk-mgmt/disk-mgmt.ts";

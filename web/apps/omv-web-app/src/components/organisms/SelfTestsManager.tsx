@@ -7,14 +7,14 @@
 import type {
   DiskDevice,
   SmartScheduleEntry,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetDeviceSettingsQueryKey,
   getSmartGetScheduleListQueryKey,
   useSmartDeleteScheduledTest,
   useSmartGetScheduledTest,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -27,6 +27,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
   Table,
   TableBody,
   TableCell,
@@ -36,7 +37,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -264,6 +265,7 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
                 <DiskLink
                   devicename={row.disk.devicename}
                   device={row.disk.canonicaldevicefile}
+                  row
                 />
                 {row.disk.model.trim() === "" ? null : (
                   <span
@@ -307,21 +309,23 @@ export function SelfTestsManager({ disk }: { disk?: DiskDevice }) {
         </TableCell>
         {/* Stacked, the actions are a line of their own under the facts. */}
         <TableCell className="text-end">
-          <ActionsMenu
-            row={row}
-            onRun={() =>
-              setRun({
-                entry: row.entry,
-                devicename: row.disk?.devicename ?? null,
-              })
-            }
-            onEdit={() => openEdit(row)}
-            onDelete={() => {
-              remove.reset();
-              setSavedNotice(false);
-              setDeleting(row);
-            }}
-          />
+          <RowControl className="inline-flex">
+            <ActionsMenu
+              row={row}
+              onRun={() =>
+                setRun({
+                  entry: row.entry,
+                  devicename: row.disk?.devicename ?? null,
+                })
+              }
+              onEdit={() => openEdit(row)}
+              onDelete={() => {
+                remove.reset();
+                setSavedNotice(false);
+                setDeleting(row);
+              }}
+            />
+          </RowControl>
         </TableCell>
       </TableRow>
     ));

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Linux and Unix sharing (NFS) for the NFS page and a shared folder's page (phase 5 services design
+// Linux sharing (NFS) for the NFS page and a shared folder's page (phase 5 services design
 // 0.3, 0.4, 0.5, 0.10, 0.11, 1, 2): the service's state, a folder's entries, who each entry lets in,
 // what its options mean, the interface's own refusals, the read-modify-write bodies of NFS.setShare
 // and NFS.setSettings, and the NFS address. Pure.
@@ -21,7 +21,7 @@ import type {
   NfsShareRow,
   ServiceStatus,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   checkClient,
   classifyStored,
@@ -42,7 +42,7 @@ export const DEFAULT_EXTRA_OPTIONS = "subtree_check,insecure";
 /** The option that hands the other computer's administrator this NAS's administrator power (0.5). */
 export const ROOT_OPTION = "no_root_squash";
 
-// ---- Linux and Unix sharing, for the whole NAS (0.3) ----------------------------------------------
+// ---- Linux sharing, for the whole NAS (0.3) ----------------------------------------------
 
 export type NfsState =
   /** A read is still on its way. */
@@ -71,7 +71,7 @@ export const nfsServiceRow = (
 ): ServiceStatus | undefined => rows?.find((r) => r.name === NFS_SERVICE);
 
 /**
- * The state of Linux and Unix sharing (0.3), from NFS.getSettings (`enable`), Services.getStatus's
+ * The state of Linux sharing (0.3), from NFS.getSettings (`enable`), Services.getStatus's
  * `nfs` row (`running`) and the pending modules. A failed read says nothing either way: Unknown.
  */
 export function nfsState(

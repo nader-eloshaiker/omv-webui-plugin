@@ -16,10 +16,8 @@ import { expectDashboard, openNavGroup } from "./support/shell.ts";
 
 // Typed into the mock only; no real system is involved.
 const PASSWORD = "not-a-real-password";
-const ZFS_LINE =
-  "Part of the ZFS pool tank. It is managed with the pool in the classic interface, not here.";
-const ZFS_BLOCKER =
-  "It is part of the ZFS pool tank. Wiping it would damage the pool.";
+const ZFS_LINE = "Part of ZFS pool tank. Manage it in the classic interface.";
+const ZFS_BLOCKER = "It is part of ZFS pool tank. Wiping it damages the pool.";
 
 /** A locale string with its {{tokens}} filled, as i18next would. */
 function say(template: string, values: Record<string, string | number>) {
@@ -134,9 +132,7 @@ test("Add storage never offers a ZFS pool's disks", async ({ page, rpc }) => {
       page.getByRole("radio", { name: new RegExp(`, /dev/${device}$`) }),
     ).toHaveCount(0);
   }
-  await page
-    .getByRole("button", { name: /^Disks that cannot be used/ })
-    .click();
+  await page.getByRole("button", { name: /^Unusable disks/ }).click();
   await expect(page.getByText(ZFS_BLOCKER)).toHaveCount(2);
   expect(calls).not.toContain("FileSystemMgmt.create");
 });
@@ -322,7 +318,7 @@ test("creates a mirror with the file system data at one checkpoint, after the ty
   const name = page.getByRole("textbox", { name: copy.zfsCreate.name });
   await expect(name).toHaveValue("pool1");
   await expect(page.getByText(/^A file system named/)).toHaveText(
-    "A file system named data, for shared folders.",
+    "A file system named data for shared folders.",
   );
   await expectNoSidewaysScroll(page);
   // A drive card's name is its size and kind, then its device: "8.0 GiB disk, /dev/sdb".

@@ -5,19 +5,18 @@
 // state, users 0.3): what they can open, from the route that decides each folder, then whether they
 // can change the NAS's settings and whether they may sign in over SSH, each with its glyph; the pending
 // line when this session saved access that is not applied; "Read at" with Refresh; the jump links.
-// Beside it at 1024px and wider (under it below that), the access picture on its plate. The answer
+// Beside it at 1024px and wider (under it below that), the access picture on the page ground, no frame. The answer
 // follows what is stored; the picture also marks what the draft would change (1.1). The picture
 // claims nothing the sentences do not say, so it is hidden from assistive technology. Server text as
 // text (UI-2); the email address is never a link (UI-3).
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
 import {
   AccessPicture,
   CopyButton,
   Identifier,
-  panelClass,
   Skeleton,
   type AccessPictureRoute,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ShieldUser, SquareTerminal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
@@ -121,28 +120,18 @@ function OpensSentence({
       </>
     );
   }
-  const parts = [
-    ...(opens.rw.length === 0
-      ? []
-      : [
-          t("personPage.answer.partRw", {
-            list: listWords(opens.rw.map(isolateName)),
-          }),
-        ]),
-    ...(opens.ro.length === 0
-      ? []
-      : [
-          t("personPage.answer.partRo", {
-            list: listWords(opens.ro.map(isolateName)),
-          }),
-        ]),
-  ];
+  const key =
+    opens.ro.length === 0
+      ? "personPage.answer.openRw"
+      : opens.rw.length === 0
+        ? "personPage.answer.openRo"
+        : "personPage.answer.openBoth";
   return (
     <>
-      {t("personPage.answer.opens", {
+      {t(key, {
         name: shown,
-        count,
-        parts: parts.join(", "),
+        rw: listWords(opens.rw.map(isolateName)),
+        ro: listWords(opens.ro.map(isolateName)),
       })}
     </>
   );
@@ -237,7 +226,7 @@ export function PersonOnThisPage({ name }: { name: string }) {
   return <OnThisPage items={items} />;
 }
 
-/** The access picture, large, on its plate beside the answer. */
+/** The access picture, large, on the page ground beside the answer: no frame round it. */
 export function PersonAside({
   name,
   admin,
@@ -259,13 +248,7 @@ export function PersonAside({
 }) {
   const words = useAccessPictureWords();
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className:
-          "flex w-full max-w-full min-w-0 justify-center px-4 pt-5 pb-3 lg:w-[31rem]",
-      })}
-    >
+    <div className="flex w-full max-w-full min-w-0 justify-center lg:w-[31rem]">
       <AccessPicture
         person={{
           name: inertBidi(name),

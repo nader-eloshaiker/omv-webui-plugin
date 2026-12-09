@@ -4,7 +4,7 @@
 // field as it is typed), "Why can't I rename family?", and the technical details (the group number).
 // The description is written with the members, in the one setGroup of the save (6.5). Server text as
 // text (UI-2).
-import type { UserGroup } from "@omv-webui/react-api-omv/generated";
+import type { UserGroup } from "@atrium-ui/react-api-omv/generated";
 import {
   Disclosure,
   DisclosurePanel,
@@ -19,7 +19,8 @@ import {
   FieldHint,
   FieldLabel,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { IdCard } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { descriptionProblem } from "../../users/nameRules.ts";
@@ -53,6 +54,7 @@ export function GroupDetails({
     <PageSection
       id={id}
       heading={t("group.page.details.title")}
+      icon={<IdCard />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       <div className="flex max-w-[44rem] min-w-0 flex-col gap-group">

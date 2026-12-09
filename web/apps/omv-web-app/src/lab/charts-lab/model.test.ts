@@ -4,7 +4,7 @@
 // component library's), and the temperatures' limit, their groups by array, pool and kind, and what
 // the dashboard shows past eight disks. The segment bar's geometry, the live charts' geometry and the
 // drive pictures' boxes are tested with the library (react-ui-components).
-import { MIN_RATE_SCALE, rateScale } from "@omv-webui/react-ui-components";
+import { MIN_RATE_SCALE, rateScale } from "@atrium-ui/react-ui-components";
 import { describe, expect, it } from "vitest";
 import {
   NO_READINGS,

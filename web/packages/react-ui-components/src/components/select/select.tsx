@@ -107,7 +107,7 @@ function SelectItem({
     <BaseSelect.Item
       data-slot="select-item"
       className={cn(
-        "grid min-h-control cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-control py-1 ps-2.5 pe-3 text-base select-none",
+        "grid min-h-control grid-cols-[1rem_1fr] items-center gap-2 rounded-control py-1 ps-2.5 pe-3 text-base select-none",
         itemHighlightClass,
         "data-disabled:text-subtle-foreground",
         className,

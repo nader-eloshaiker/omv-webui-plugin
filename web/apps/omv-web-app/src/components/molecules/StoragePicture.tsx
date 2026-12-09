@@ -20,7 +20,7 @@ import {
   Icon,
   type DrivePictureShape,
   type IconName,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import type { BtrfsProfile } from "../../filesystems/storageChoices.ts";
 import {

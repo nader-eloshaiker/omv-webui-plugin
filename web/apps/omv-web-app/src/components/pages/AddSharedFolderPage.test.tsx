@@ -65,7 +65,7 @@ describe("Add a shared folder", () => {
       "alex and sam can read and change files. Nobody else can open it.",
     );
     expect(summary()).toHaveTextContent(
-      "Windows computers open it at \\\\nas\\Photos, Macs at smb://nas/Photos.",
+      "Windows computers open it at \\\\nas\\Photos and Macs at smb://nas/Photos.",
     );
     expect(summary()).toHaveTextContent(
       "Turns on Windows and Mac sharing for the whole NAS.",
@@ -121,11 +121,9 @@ describe("Add a shared folder", () => {
   it("does not start while other changes are pending, and reads nothing for the form (R1)", async () => {
     await flow("pendingChanges");
     expect(
-      await screen.findByText("Some changes are not applied yet", {}, LONG),
+      await screen.findByText("Some changes are not applied", {}, LONG),
     ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Apply them now" }),
-    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Apply them" })).toBeVisible();
     expect(callNames()).not.toContain("ShareMgmt.getCandidates");
   });
 
@@ -139,11 +137,7 @@ describe("Add a shared folder", () => {
       },
     });
     expect(
-      await screen.findByText(
-        "Could not read the people and groups on this NAS.",
-        {},
-        LONG,
-      ),
+      await screen.findByText("Cannot read the people and groups.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("User list unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -159,7 +153,7 @@ describe("Add a shared folder", () => {
     });
     expect(
       await screen.findByText(
-        "No file system can hold a shared folder yet. Add storage first: a disk with a file system, mounted.",
+        "Shared folders need a mounted file system. Add storage first.",
         {},
         LONG,
       ),
@@ -170,7 +164,7 @@ describe("Add a shared folder", () => {
     );
     expect(
       screen.getAllByText(
-        "The NAS does not offer this file system for shared folders.",
+        "The NAS cannot use this file system for shared folders.",
       ),
     ).toHaveLength(4);
   });
@@ -182,7 +176,7 @@ describe("Add a shared folder", () => {
     expect(
       screen.getByText(/^Its files are kept on/u).closest("p, div"),
     ).toHaveTextContent(
-      "Its files are kept on EXT4 on /dev/sdd1 EXT4, which has 7.8 GiB free of 7.8 GiB.",
+      "Its files are kept on EXT4 on /dev/sdd1 EXT4 with 7.8 GiB free of 7.8 GiB.",
     );
   });
 
@@ -198,7 +192,7 @@ describe("Add a shared folder", () => {
     expect(way(/^Linux and media players/u)).not.toBeChecked();
     expect(
       screen.getByText(
-        "Windows and Mac sharing is off for the whole NAS. Creating the folder turns it on.",
+        "Creating the folder turns on Windows and Mac sharing for the NAS.",
       ),
     ).toBeVisible();
     await user.click(
@@ -208,7 +202,7 @@ describe("Add a shared folder", () => {
     );
     expect(
       await screen.findByRole("checkbox", {
-        name: "Also let in anyone on the network, without a password",
+        name: "Let in anyone on the network without a password",
       }),
     ).not.toBeChecked();
   });
@@ -217,7 +211,7 @@ describe("Add a shared folder", () => {
     await flow("sharesAddManyPeople");
     await ready();
     expect(whoCard(/^Only the people I choose/u)).toBeChecked();
-    expect(summary()).toHaveTextContent("Nobody can open it yet.");
+    expect(summary()).toHaveTextContent("Nobody can open it.");
   });
 
   it("checks everything on the primary in the order of the form, with links to each field", async () => {
@@ -230,15 +224,15 @@ describe("Add a shared folder", () => {
     const links = within(alert).getAllByRole("button");
     expect(links.map((l) => l.textContent)).toEqual([
       "Give the folder a name.",
-      "Choose at least one person or group who can open it.",
+      "Choose at least one person or group.",
     ]);
     await user.click(links[0] as HTMLElement);
     expect(nameField()).toHaveFocus();
     // 0.5's rules as it is typed.
     for (const [typed, message] of [
-      ["a/b", /^A name cannot contain any of these/u],
+      ["a/b", /^A name cannot contain/u],
       [".hidden", /^A name cannot start with a full stop/u],
-      ["Homes", /^Homes is a name Windows and Mac sharing keeps for itself/u],
+      ["Homes", /^Windows and Mac sharing keeps Homes for itself/u],
       ["א".repeat(41), /^Use 1 to 80 characters/u],
     ] as const) {
       await user.clear(nameField());
@@ -281,14 +275,16 @@ describe("Add a shared folder", () => {
     await user.click(way(/^Linux and media players/u));
     expect(
       await screen.findByRole("radio", {
-        name: /^Computers on my home network \(192\.0\.2\.0\/24\)/u,
+        name: /^My home network \(192\.0\.2\.0\/24\)/u,
       }),
     ).toBeChecked();
     expect(screen.getByRole("radio", { name: "Read only" })).toBeChecked();
     expect(summary()).toHaveTextContent(
-      "Computers on your home network (192.0.2.0/24) can open it over NFS, without a password.",
+      "Computers on your home network (192.0.2.0/24) can open it over NFS without a password.",
     );
-    expect(summary()).toHaveTextContent("Over NFS it is read only.");
+    expect(summary()).toHaveTextContent(
+      "Computers can only read the files over NFS.",
+    );
     expect(summary()).toHaveTextContent(
       "Turns on Linux sharing for the whole NAS.",
     );
@@ -318,10 +314,10 @@ describe("Add a shared folder", () => {
     await create(user, "Family Photos");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "Linux sharing cannot use a name or a folder with a space in it.",
+      "Linux sharing cannot use a space in the name or folder.",
     );
     expect(alert).toHaveTextContent(
-      "Write one address, such as 192.0.2.10, or one computer name.",
+      "Write one address such as 192.0.2.10 or one computer name.",
     );
     expect(callNames()).not.toContain("ShareMgmt.set");
   });
@@ -335,7 +331,7 @@ describe("Add a shared folder", () => {
     expect(screen.getAllByText(/nas-living-room1/u)[0]).toBeVisible();
     await fill(user, "Music");
     expect(summary()).toHaveTextContent(
-      "No computer can open it yet. You can share it later from its page.",
+      "No computer can open it. Share it later from its page.",
     );
     await create(user, "Music");
     expect(
@@ -353,7 +349,7 @@ describe("Add a shared folder", () => {
     });
     const handover = await screen.findByRole(
       "region",
-      { name: "Next: share a folder on it" },
+      { name: "Next: share a folder" },
       LONG,
     );
     const button = within(handover).getByRole("link", {
@@ -363,7 +359,7 @@ describe("Add a shared folder", () => {
     await user.click(button);
     await ready();
     expect(fsCard("/dev/sdd1")).toBeChecked();
-    expect(screen.getByText("The storage you just added")).toBeVisible();
+    expect(screen.getByText("The new storage")).toBeVisible();
     expect(fsCard("/dev/sda1")).not.toBeChecked();
   }, 30_000);
 
@@ -405,7 +401,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     await create(app.user, "Photos");
     expect(
       await screen.findByText(
-        /cannot hold a shared folder any more: The NAS does not offer this file system/u,
+        /cannot hold a shared folder: The NAS cannot use this file system/u,
         {},
         LONG,
       ),
@@ -433,17 +429,13 @@ describe("when adding a shared folder fails (6.6)", () => {
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(
-      await screen.findByText(
-        /^The shared folder was set up, but its folder could not be made on/u,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/^The NAS cannot make its folder on/u, {}, LONG),
     ).toBeVisible();
     expect(params("ShareMgmt.set")).toHaveLength(2);
     await user.click(screen.getByRole("button", { name: "Remove it again" }));
     expect(
       await screen.findByText(
-        "The shared folder's record is removed again. Nothing on the disk was changed.",
+        "The shared folder is removed. Nothing on the disk changed.",
         {},
         LONG,
       ),
@@ -453,7 +445,7 @@ describe("when adding a shared folder fails (6.6)", () => {
 
   it("makes the folder on the disk with Try again after the record was made without it", async () => {
     const { user } = await run("sharesAddFailsNoDir");
-    await screen.findByText(/its folder could not be made on/u, {}, LONG);
+    await screen.findByText(/^The NAS cannot make its folder on/u, {}, LONG);
     const before = params("ShareMgmt.set");
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(
@@ -466,13 +458,13 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("offers this step again or Stop here when access could not be saved, with focus on the decision", async () => {
     const { user } = await run("sharesAddFailsAccess");
     const title = await screen.findByText(
-      /was made, but who can use it could not be saved\./u,
+      /is made but this step failed: give access\./u,
       {},
       LONG,
     );
     expect(title.closest("[tabindex='-1']")).toHaveFocus();
     expect(
-      screen.getByText(/If you undo them there, the folder's record goes/u),
+      screen.getByText(/You can undo them at the top of the page/u),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Try this step again" }),
@@ -485,17 +477,15 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("stops where the reader says, with what is left pending", async () => {
     const { user } = await run("sharesAddFailsShare");
     await screen.findByText(
-      /was made, but sharing it with Windows and Mac computers could not be saved/u,
+      /is made but this step failed: share it with Windows and Mac computers/u,
       {},
       LONG,
     );
     await user.click(screen.getByRole("button", { name: "Stop here" }));
     expect(
-      await screen.findByRole("heading", { name: "Photos was not finished" }),
+      await screen.findByRole("heading", { name: "Photos is not finished" }),
     ).toBeVisible();
-    expect(
-      screen.getByText("Stopped here. The steps after this one did not run."),
-    ).toBeVisible();
+    expect(screen.getByText("Stopped. Later steps did not run.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Open Photos" })).toBeVisible();
     expect(callNames()).not.toContain("Config.applyChangesBg");
   }, 40_000);
@@ -503,7 +493,7 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("turns SMB on again with this step after it failed", async () => {
     const { user } = await run("sharesAddFailsSmbOn");
     await screen.findByText(
-      /was made, but turning on Windows and Mac sharing could not be saved/u,
+      /is made but this step failed: turn on Windows and Mac sharing/u,
       {},
       LONG,
     );
@@ -532,7 +522,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     await run("sharesAddFailsVerify");
     expect(
       await screen.findByText(
-        "The changes are applied, but Windows and Mac sharing is not running is not ready yet.",
+        "The changes are applied but Windows and Mac sharing is not running.",
         {},
         { timeout: 20_000 },
       ),
@@ -544,7 +534,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     const { user } = await run("sharesAddFailsCut");
     expect(
       await screen.findByText(
-        "Could not tell whether “Make Photos on EXT4 on /dev/sdd1” finished.",
+        "Cannot tell if “Make Photos on EXT4 on /dev/sdd1” finished.",
         {},
         LONG,
       ),

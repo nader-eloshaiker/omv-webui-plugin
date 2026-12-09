@@ -61,7 +61,7 @@ const sentence = (text: string) =>
 
 const LONG = { timeout: 30_000 };
 
-test("turns Linux and Unix sharing on, to the band", async ({ page, rpc }) => {
+test("turns Linux sharing on, to the band", async ({ page, rpc }) => {
   const calls = await signInWith(page, rpc, "servicesNone");
   await page.goto("/ui/services/nfs");
   await expect(
@@ -82,7 +82,7 @@ test("turns Linux and Unix sharing on, to the band", async ({ page, rpc }) => {
   ).toBeVisible();
 });
 
-test("turns Linux and Unix sharing off through its confirmation, naming the folders", async ({
+test("turns Linux sharing off through its confirmation, naming the folders", async ({
   page,
   rpc,
 }) => {
@@ -126,7 +126,7 @@ test("lets computers in from a folder's page, read only, and stops letting them 
     name: /^Save (the change|\d+ changes)$/,
   });
 
-  // The switch asks "Which computers?" in place (redesign-shares 3.5); one computer, read only.
+  // The switch asks which computers in place (redesign-shares 3.5); one computer, read only.
   await share.click();
   const cards = section.getByRole("radiogroup", { name: copy.nfsReach.cards });
   await cards
@@ -267,7 +267,7 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
     timeout: 60_000,
   });
   await expect(page.locator("body")).toContainText(
-    "It would delete 12 files from Backup.",
+    "The job deletes 12 files from Backup.",
   );
   await expect(page.locator("body")).toContainText("old-copies/file-12.txt");
   for (const call of ["Rsync.set", "Config.applyChangesBg", "Rsync.execute"]) {
@@ -276,9 +276,9 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
 
   await page.getByRole("button", { name: copy.addJob.turnOn.button }).click();
   const dialog = page.getByRole("alertdialog", {
-    name: isolated("Turn on Photos to Backup, which deletes files in Backup?"),
+    name: isolated("Turn on Photos to Backup and delete files in Backup?"),
   });
-  await expect(dialog).toContainText("The trial run listed 12 such files now.");
+  await expect(dialog).toContainText("Photos: 12 files now.");
   const confirm = dialog.getByRole("button", {
     name: copy.addJob.turnOnDelete.confirm,
   });
@@ -343,14 +343,16 @@ test("deletes a copy job after a plain confirmation, to the band", async ({
   const dialog = page.getByRole("alertdialog", {
     name: isolated("Delete the copy job Media to Backup?"),
   });
-  await expect(dialog).toContainText("The files it copied stay in");
+  await expect(dialog).toContainText(
+    "It stops running when you apply the changes.",
+  );
   expect(calls).not.toContain("Rsync.delete");
   await dialog
     .getByRole("button", { name: copy.deleteJob.confirm, exact: true })
     .click();
   await expect(
     page.getByText(
-      isolated("Media to Backup will be deleted when you apply the changes."),
+      isolated("Saved. Apply the changes to delete Media to Backup."),
     ),
   ).toBeVisible(LONG);
   expect(calls).toContain("Rsync.delete");

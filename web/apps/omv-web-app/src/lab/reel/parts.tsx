@@ -3,7 +3,7 @@
 // check draws, a drawn check for a button, and a caption. Each takes its reduced form from
 // useReducedMotion. The crossfade between two renderings is the library's `Crossfade`. Development
 // only (UI-11).
-import { drawPath, useDrawPath } from "@omv-webui/react-ui-components";
+import { drawPath, useDrawPath } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../hooks/useMotionPreference.ts";

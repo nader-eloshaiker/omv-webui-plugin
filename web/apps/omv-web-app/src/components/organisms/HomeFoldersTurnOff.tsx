@@ -5,15 +5,16 @@
 // reads the setting again and sends UserMgmt.setSettings with `enable` false and the folder's `uuid`
 // kept (OMV stores both, so turning them on again offers the same folder first). Also the only action
 // when their shared folder no longer exists (12.7). Nothing retries by itself (UI-14).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
   Icon,
+  RowIcon,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isCut } from "../../filesystems/fsTasks.ts";
@@ -133,12 +134,9 @@ export function HomeFoldersTurnOff({
 
   return (
     <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
-      <span
-        aria-hidden="true"
-        className="grid size-9 place-items-center rounded-md bg-muted-strong text-muted-foreground"
-      >
-        <Icon name="home-folder" size={20} motion="none" />
-      </span>
+      <RowIcon size="lg">
+        <Icon name="home-folder" size={24} motion="none" />
+      </RowIcon>
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="font-semibold text-foreground">
           {t("homeFolders.offRow")}

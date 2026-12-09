@@ -15,7 +15,7 @@ import {
   type NfsSettings,
   type NfsShare,
   type NfsShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import {
@@ -37,7 +37,7 @@ function onOpen({ enabled = true, focus = false }: SharesReadOptions) {
   } as const;
 }
 
-/** Whether Linux and Unix sharing is on, and its versions (0.3). */
+/** Whether Linux sharing is on, and its versions (0.3). */
 export const useNfsSettings = (options: SharesReadOptions = {}) =>
   useNfsGetSettings({ query: onOpen(options) });
 

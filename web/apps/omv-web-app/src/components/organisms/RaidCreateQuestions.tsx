@@ -17,7 +17,7 @@ import {
   Skeleton,
   StatementRow,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";

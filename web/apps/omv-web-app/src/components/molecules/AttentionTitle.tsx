@@ -3,7 +3,7 @@
 // server's names as text in their own direction (UI-2). A file system's label is quoted, so a title
 // that starts with it still reads as a sentence ("“backups” is full"); a device is in the mono face,
 // and the system drive is named in words. The card's heading, and the worst one in the answer.
-import { Identifier } from "@omv-webui/react-ui-components";
+import { Identifier } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import type { AttentionRow, FsName } from "../../dashboard/dashboard.ts";
 import { useFormat } from "../../format/useFormat.ts";

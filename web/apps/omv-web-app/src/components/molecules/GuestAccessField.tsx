@@ -12,7 +12,7 @@ import {
   FieldHint,
   FieldLabel,
   InlineAlert,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 

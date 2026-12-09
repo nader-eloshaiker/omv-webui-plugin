@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import * as React from "react";
 import {
   baseNas,
@@ -152,12 +159,13 @@ describe("NasMap", () => {
     ).toBeInTheDocument();
   });
 
-  it("lights a folder's row and the ways in it reaches, and dims the rest", () => {
+  it("lights a folder's row and the ways in it reaches, and dims the rest", async () => {
     const onTraced = vi.fn();
     renderMap(baseNas(), { onTraced });
     const music = screen.getByRole("button", { name: /^Music,/ });
     fireEvent.pointerEnter(music);
-    expect(onTraced).toHaveBeenCalled();
+    // Said only when the trace ends, so a tip it closes does not move the rows under the pointer.
+    expect(onTraced).not.toHaveBeenCalled();
     expect(music).toHaveAttribute("data-trace", "lit");
     expect(rows()[0]).toHaveAttribute("data-trace", "lit");
     expect(rows()[1]).toHaveAttribute("data-trace", "dim");
@@ -168,7 +176,130 @@ describe("NasMap", () => {
       screen.getByRole("button", { name: /^Remote sign-in/ }),
     ).toHaveAttribute("data-trace", "dim");
     fireEvent.pointerLeave(music);
-    expect(rows()[0]).not.toHaveAttribute("data-trace");
+    // It lets go after a moment, so crossing a gap to the next thing does not blink.
+    expect(rows()[0]).toHaveAttribute("data-trace", "lit");
+    await waitFor(() => expect(rows()[0]).not.toHaveAttribute("data-trace"));
+    expect(onTraced).toHaveBeenCalledTimes(1);
+  });
+
+  it("lights a row from anywhere on it, not only from its things, with the ways in its folders use", async () => {
+    renderMap(baseNas());
+    // The row itself, between its things.
+    fireEvent.pointerEnter(rows()[0]!);
+    expect(rows()[0]).toHaveAttribute("data-trace", "lit");
+    expect(rows()[1]).toHaveAttribute("data-trace", "dim");
+    expect(
+      screen.getByRole("button", { name: /^Linux and Unix, NFS/ }),
+    ).toHaveAttribute("data-trace", "lit");
+    // Onto the next row: no plain moment between them.
+    fireEvent.pointerLeave(rows()[0]!);
+    fireEvent.pointerEnter(rows()[1]!);
+    expect(rows()[1]).toHaveAttribute("data-trace", "lit");
+    expect(rows()[0]).toHaveAttribute("data-trace", "dim");
+    fireEvent.pointerLeave(rows()[1]!);
+    await waitFor(() => expect(rows()[1]).not.toHaveAttribute("data-trace"));
+  });
+
+  it("brings the row under the pointer forward, recedes the others whole, and shows each thing that opens something", () => {
+    const { container } = renderMap(baseNas());
+    fireEvent.pointerEnter(rows()[0]!);
+    expect(rows()[0]).toHaveAttribute("data-focus", "in");
+    for (const other of rows().slice(1)) {
+      expect(other).toHaveAttribute("data-focus", "out");
+    }
+    // The receded row steps back whole: its things do not recede again on their own.
+    const backup = within(rows()[1]!).getByRole("button", { name: /^Backup/ });
+    expect(backup.closest('[data-slot="nas-map-storage"]')).not.toHaveAttribute(
+      "data-trace",
+    );
+    // Every thing on the row in focus that opens something has a plate: its disk, its storage, each
+    // folder.
+    const plates = rows()[0]!.querySelectorAll("[data-plate]");
+    expect(plates).toHaveLength(5);
+    // The band's things the row does not reach recede.
+    expect(
+      screen.getByRole("button", { name: /^Remote sign-in/ }),
+    ).toHaveAttribute("data-trace", "dim");
+    expect(container.querySelectorAll("[data-target]")).toHaveLength(1);
+  });
+
+  it("makes the storage the one target while the pointer is on the row's own space, and opens it from there", () => {
+    const { onOpen } = renderMap(baseNas());
+    const row = rows()[0]!;
+    const storage = () =>
+      within(row)
+        .getByRole("button", { name: /^Data drive/ })
+        .closest('[data-slot="nas-map-storage"]');
+    expect(storage()).not.toHaveAttribute("data-target");
+    fireEvent.pointerEnter(row);
+    expect(storage()).toHaveAttribute("data-target", "");
+    expect(row).toHaveAttribute("data-opens");
+    fireEvent.click(row);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith({
+      kind: "storage",
+      rowId: "row:data",
+      id: "data",
+    });
+  });
+
+  it("moves the target to the thing under the pointer, one at a time, and a click on it opens only that", () => {
+    const { onOpen, container } = renderMap(baseNas());
+    const row = rows()[0]!;
+    const music = within(row).getByRole("button", { name: /^Music,/ });
+    fireEvent.pointerEnter(row);
+    fireEvent.pointerEnter(music);
+    expect(music).toHaveAttribute("data-target", "");
+    expect(container.querySelectorAll("[data-target]")).toHaveLength(1);
+    // Its lit fill gives way to the target's: one fill.
+    expect(music).toHaveAttribute("data-trace", "lit");
+    fireEvent.click(music);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: "folder" }),
+    );
+  });
+
+  it("gives the focused thing the target, and adds no tab stop or name to the row", () => {
+    renderMap(baseNas());
+    const storage = screen.getByRole("button", { name: /^Backup/ });
+    act(() => {
+      storage.focus();
+    });
+    expect(storage.closest('[data-slot="nas-map-storage"]')).toHaveAttribute(
+      "data-target",
+      "",
+    );
+    for (const row of rows()) {
+      expect(row).not.toHaveAttribute("tabindex");
+      expect(row).not.toHaveAttribute("role");
+    }
+  });
+
+  it("gives an unused row's space to Add storage when it is offered, and to nothing when it is not", () => {
+    const onAdd = vi.fn();
+    renderMap(newNas(), {
+      addStorage: (
+        <button type="button" onClick={onAdd}>
+          Add storage
+        </button>
+      ),
+    });
+    const unused = rows().find((r) => r.dataset.kind === "unused")!;
+    fireEvent.pointerEnter(unused);
+    const add = screen.getByRole("button", { name: "Add storage" });
+    expect(add.closest("[data-plate]")).toHaveAttribute("data-target", "");
+    fireEvent.click(unused);
+    expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens nothing from the space of a row whose space belongs to no one thing", () => {
+    const { onOpen } = renderMap(newNas());
+    const unused = rows().find((r) => r.dataset.kind === "unused")!;
+    expect(unused).not.toHaveAttribute("data-opens");
+    fireEvent.pointerEnter(unused);
+    fireEvent.click(unused);
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it("lights every folder a way in reaches when it is focused", () => {

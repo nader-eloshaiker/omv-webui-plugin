@@ -4,12 +4,12 @@
 // choice cards (0.4 in a card's words), the summary in 4.1's and 5's order with the loss first, the
 // primary that names the loss and the outcome, and the problems a press can find. A server value sits
 // in our sentence as text, each isolated (Slotted, UI-2).
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
 import type {
   Consequence,
   DrivePictureKind,
-} from "@omv-webui/react-ui-components";
-import { Icon, Identifier } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { Icon, Identifier } from "@atrium-ui/react-ui-components";
 import { Gauge, Info, RefreshCw, ShieldCheck, Tag } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Slotted } from "../components/atoms/Slotted.tsx";

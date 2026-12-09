@@ -10,7 +10,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const MOTION_PREFERENCES = ["full", "reduced"] as const;
 export type MotionPreference = (typeof MOTION_PREFERENCES)[number];
 
-export const MOTION_STORAGE_KEY = "omv-webui.motion";
+export const MOTION_STORAGE_KEY = "atrium-ui.motion";
 
 export const isMotionPreference = (value: unknown): value is MotionPreference =>
   typeof value === "string" &&

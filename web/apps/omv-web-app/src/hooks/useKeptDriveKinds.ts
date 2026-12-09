@@ -3,11 +3,11 @@
 // 4, 5): an NVMe disk by its name, any other from the drive-kind store Add storage and the dashboard
 // fill (useStoredDriveKinds). Nothing here reads a disk and nothing is written to the store, so a
 // sleeping disk is never woken for a picture; a disk the store does not know is drawn as a plain disk.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   driveKindOf,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { diskKindKey } from "../disks/driveKindStore.ts";
 import { useStoredDriveKinds } from "./useStoredDriveKinds.ts";
 

@@ -55,12 +55,13 @@ describe("the Groups list (redesign-users 5)", () => {
   it("answers first, and says who is in each group and what it opens", async () => {
     await groupsPage("usersSome");
     expect(await summary(/^2 groups/)).toHaveTextContent(
-      "2 groups, with 2 people in them.",
+      "2 groups with 2 people in them.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
+    // What a group is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByRole("button", { name: "What is a group?" }),
-    ).toBeVisible();
+      screen.getByText(/^A group is a set of people\. /),
+    ).toBeInTheDocument();
     const family = await rowOf("family");
     expect(family).toHaveTextContent("Everyone at home");
     expect(family).toHaveTextContent(/.?alex.? and .?robin.?/);
@@ -85,11 +86,11 @@ describe("the Groups list (redesign-users 5)", () => {
   it("says which groups open nothing and which have nobody in them, and filters them", async () => {
     const { user } = await groupsPage("usersListStates");
     expect(await summary(/open no shared folder/)).toHaveTextContent(
-      "4 groups, with 3 people in them. 2 groups open no shared folder yet.",
+      "4 groups with 3 people in them. 2 groups open no shared folder.",
     );
     const visitors = await rowOf("visitors");
-    expect(visitors).toHaveTextContent("Nobody yet");
-    expect(visitors).toHaveTextContent("Nothing yet");
+    expect(visitors).toHaveTextContent("Nobody");
+    expect(visitors).toHaveTextContent("Nothing");
     const filters = screen.getByRole("radiogroup", { name: "Show" });
     expect(
       within(filters)
@@ -141,9 +142,7 @@ describe("the Groups list (redesign-users 5)", () => {
 
   it("says there are no groups yet, with Add a group", async () => {
     await groupsPage("usersNone");
-    expect(
-      await screen.findByText("There are no groups yet.", {}, LONG),
-    ).toBeVisible();
+    expect(await screen.findByText("No groups", {}, LONG)).toBeVisible();
     expect(screen.getByRole("link", { name: "Add a group" })).toBeVisible();
     expect(
       screen.queryByRole("table", { name: "Groups" }),
@@ -155,7 +154,7 @@ describe("the Groups list (redesign-users 5)", () => {
       userMgmtGetGroupList: { status: 500, message: "Groups are unreadable." },
     });
     expect(
-      await screen.findByText("Could not read the groups.", {}, LONG),
+      await screen.findByText("Cannot read the groups.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Groups are unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -167,11 +166,7 @@ describe("the Groups list (redesign-users 5)", () => {
     });
     const family = await rowOf("family");
     expect(family).toHaveTextContent("Not known");
-    expect(
-      screen.getByText(
-        "Could not read the shared folders, so what each group opens is not known.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("Cannot read the shared folders.")).toBeVisible();
     expect(screen.getByText("No folders.")).toBeVisible();
   });
 
@@ -200,7 +195,7 @@ describe("the Groups list (redesign-users 5)", () => {
       screen.queryByRole("button", { name: "Actions for group add" }),
     ).toBeNull();
     expect(
-      screen.getByText(/its name is also the address of “Add a group”/),
+      screen.getByText(/the name matches the address of “Add a group”/),
     ).toBeVisible();
     // Markup from the server stays text.
     expect(

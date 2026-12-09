@@ -24,6 +24,7 @@ import {
   PageHeader,
   PageSection,
   PairStack,
+  RowControl,
   Skeleton,
   Table,
   TableBody,
@@ -32,7 +33,7 @@ import {
   TableHeader,
   TableRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleDashed, Link2, Monitor, RefreshCw } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -145,8 +146,10 @@ function Interfaces() {
 
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("interfaces.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("network.term.interface")}</p>
+      <PageHeader
+        title={<PageTitle>{t("interfaces.title")}</PageTitle>}
+        about={t("network.term.interface")}
+      >
         <NetworkConnectionLine connection={connection} />
         {attention.length > 0 ? <AttentionLines lines={attention} /> : null}
       </PageHeader>
@@ -356,7 +359,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                 }
               >
                 <span className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">
-                  <IfaceLink devicename={row.devicename} />
+                  <IfaceLink devicename={row.devicename} row />
                   <IfaceKind kind={row.kind} />
                 </span>
                 {row.thisPage ? (
@@ -378,7 +381,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                       <Trans
                         i18nKey="interfaces.partOf"
                         components={{
-                          parent: <IfaceLink devicename={row.partOf} />,
+                          parent: <OtherIfaceLink devicename={row.partOf} />,
                         }}
                       />
                     </span>
@@ -389,7 +392,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
                     <Trans
                       i18nKey="interfaces.runsOn"
                       components={{
-                        parent: <IfaceLink devicename={row.runsOn} />,
+                        parent: <OtherIfaceLink devicename={row.runsOn} />,
                       }}
                     />
                   </span>
@@ -421,6 +424,15 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/** Another interface named in a row: its own link, above the row's, so it opens that interface. */
+function OtherIfaceLink({ devicename }: { devicename: string }) {
+  return (
+    <RowControl render={<span />} className="inline">
+      <IfaceLink devicename={devicename} />
+    </RowControl>
   );
 }
 

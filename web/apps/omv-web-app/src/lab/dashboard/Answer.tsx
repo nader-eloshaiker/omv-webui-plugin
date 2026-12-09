@@ -12,7 +12,7 @@ import {
   Icon,
   IconBadge,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import type { Answer } from "./model.ts";

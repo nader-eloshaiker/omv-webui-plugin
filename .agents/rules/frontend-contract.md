@@ -11,17 +11,17 @@ win.
 
 | Package                          | Holds                                                                                                                                                                           | Edited by hand                 |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `@omv-webui/spec-api-omv`        | The contract: `src/index.yaml`, `src/operations/<Service>/`, `src/schemas/`, `src/examples/`, the `x-omv-*` lint plugins, `EXCLUDED.md`; the bundle in `generated/openapi.json` | `src/` yes; `generated/` never |
-| `@omv-webui/ts-api-omv`          | Generated DTOs (`src/generated/models`). No dependencies                                                                                                                        | Never                          |
-| `@omv-webui/react-api-omv`       | Generated hooks (`src/generated`), the operation table, the examples index; the hand-written **transport module** and task helper                                               | Transport and helper only      |
-| `@omv-webui/css-ui-style`        | The Tailwind entry stylesheet built from `design/tokens.css`                                                                                                                    | Yes                            |
-| `@omv-webui/react-ui-components` | Shared components with Storybook                                                                                                                                                | Yes                            |
-| `@omv-webui/ts-app-tooling`      | Shared ESLint, Prettier and tsconfig base                                                                                                                                       | Yes                            |
+| `@atrium-ui/spec-api-omv`        | The contract: `src/index.yaml`, `src/operations/<Service>/`, `src/schemas/`, `src/examples/`, the `x-omv-*` lint plugins, `EXCLUDED.md`; the bundle in `generated/openapi.json` | `src/` yes; `generated/` never |
+| `@atrium-ui/ts-api-omv`          | Generated DTOs (`src/generated/models`). No dependencies                                                                                                                        | Never                          |
+| `@atrium-ui/react-api-omv`       | Generated hooks (`src/generated`), the operation table, the examples index; the hand-written **transport module** and task helper                                               | Transport and helper only      |
+| `@atrium-ui/css-ui-style`        | The Tailwind entry stylesheet built from `design/tokens.css`                                                                                                                    | Yes                            |
+| `@atrium-ui/react-ui-components` | Shared components with Storybook                                                                                                                                                | Yes                            |
+| `@atrium-ui/ts-app-tooling`      | Shared ESLint, Prettier and tsconfig base                                                                                                                                       | Yes                            |
 | `omv-web-app`                    | The interface                                                                                                                                                                   | Yes                            |
 
 `spec-api-omv`, `ts-api-omv` and `react-api-omv` never depend on the app or the component library
-(D12). React code imports hooks and DTOs from `@omv-webui/react-api-omv/generated`; framework-free
-code imports DTOs from `@omv-webui/ts-api-omv`.
+(D12). React code imports hooks and DTOs from `@atrium-ui/react-api-omv/generated`; framework-free
+code imports DTOs from `@atrium-ui/ts-api-omv`.
 
 ## The contract
 
@@ -48,8 +48,8 @@ code imports DTOs from `@omv-webui/ts-api-omv`.
 
 - Response shapes come from **captured** replies: `tools/contract-capture` signs in to a disposable
   **test VM**, or read-only methods on the owner's server under ground rule 2 of
-  `docs/07-implementation-plan.md`, with credentials read from the env files (`$OMV_WEBUI_ENV`,
-  `$OMV_WEBUI_OWNER_ENV`), never typed or printed. Raw captures stay in `scratch/`.
+  `docs/07-implementation-plan.md`, with credentials read from the env files (`$ATRIUM_UI_ENV`,
+  `$ATRIUM_UI_OWNER_ENV`), never typed or printed. Raw captures stay in `scratch/`.
 - **Every capture is scrubbed before it is written**: host names, addresses, MAC addresses, serial
   numbers, UUIDs, user names and keys become fixed documentation values. The tool fails if a scrub
   rule that should have matched did not. Re-read a capture before committing it.
@@ -99,7 +99,7 @@ code imports DTOs from `@omv-webui/ts-api-omv`.
 
 ## The mock
 
-The handlers live in `@omv-webui/react-api-omv/mocks` (`createRpcHandlers`): one handler for
+The handlers live in `@atrium-ui/react-api-omv/mocks` (`createRpcHandlers`): one handler for
 `POST /rpc.php` that answers each operation with its default example, or a named example, a written
 reply or a function of the call. Every error reply carries a trace, so a test proves it never
 surfaces (UI-9). Examples are the raw replies, before the transport normalises them.

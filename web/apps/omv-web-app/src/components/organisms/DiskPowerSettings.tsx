@@ -4,16 +4,17 @@
 // nothing is saved). OMV sends all four to the disk and has no way to remove them, so the form is shown
 // only after "Choose power settings", which says so (D18), and it starts with the write cache on (P6).
 // Saving marks the disk-health module pending, like every setting of this slice.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   getDiskMgmtGetListQueryKey,
   useDiskMgmtSetHdParm,
   type DiskDeviceList,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
+  Icon,
   InlineAlert,
   PageSection,
   Select,
@@ -24,7 +25,7 @@ import {
   SelectLabel,
   SelectTrigger,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -60,7 +61,12 @@ export function DiskPowerSettings({ disk }: { disk: DiskDevice }) {
   const [chosen, setChosen] = useState(false);
   const saved = disk.hdparm;
   return (
-    <PageSection id="disk-power" heading={t("disk.power.title")}>
+    <PageSection
+      id="disk-power"
+      heading={t("disk.power.title")}
+      icon={<Icon name="sleep" size={20} motion="none" />}
+      lead={t("disk.power.intro")}
+    >
       {saved === undefined && !chosen ? (
         <div className="flex max-w-prose flex-col items-start gap-2">
           <p>{t("disk.power.notSet")}</p>
@@ -233,7 +239,6 @@ function PowerForm({
       className="flex max-w-[40rem] flex-col gap-5"
     >
       <LeaveGuard when={draft !== null && dirty} />
-      <p className="max-w-prose">{t("disk.power.intro")}</p>
       {failure ? (
         <InlineAlert
           ref={alertRef}

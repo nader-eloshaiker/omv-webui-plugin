@@ -6,14 +6,14 @@
 import type {
   EmailNotificationSettings,
   SmartSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   buttonClass,
   FactListSkeleton,
   InlineAlert,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { isPowerMode } from "../../disks/smartSettingsForm.ts";

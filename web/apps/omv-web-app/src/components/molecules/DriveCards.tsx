@@ -9,7 +9,7 @@ import {
   ChoiceCardGroup,
   ChoiceCards,
   Identifier,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 
 export interface DriveOption {

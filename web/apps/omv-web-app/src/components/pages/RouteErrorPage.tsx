@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The router's error state: a plain sentence, the backend's message as text when the failure was the
 // backend's (UI-9; nothing else from an error is shown), and two ways on.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Page,
   PageHeader,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Link,
   useRouter,
@@ -22,7 +22,6 @@ export function RouteErrorPage({ error, reset }: ErrorComponentProps) {
   return (
     <Page className="max-w-3xl">
       <PageHeader title={<PageTitle>{t("routeError.title")}</PageTitle>}>
-        <p>{t("routeError.body")}</p>
         {isRpcError(error) ? (
           <ServerMessage label={t("app.serverMessage")}>
             {error.message}

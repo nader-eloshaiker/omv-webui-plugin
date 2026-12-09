@@ -10,7 +10,7 @@ import {
   type NfsSetShareRequest,
   type NfsSettingsSaved,
   type NfsShare,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient } from "@tanstack/react-query";
 import { nfsRereads, type NfsRereads } from "./useNfsReads.ts";
 

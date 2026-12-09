@@ -9,7 +9,7 @@
 // animations, theme and density, and "Play the first visit" stands for "Show me around". Under the
 // page, with the controls, the design says how the welcome is dismissed, how it stays away, what
 // Show me around and Show tips do, its motion and its compact form.
-import type { CommandItem } from "@omv-webui/react-ui-components";
+import type { CommandItem } from "@atrium-ui/react-ui-components";
 import {
   CommandPalette,
   CommandPaletteTrigger,
@@ -23,7 +23,7 @@ import {
   TopBarBrand,
   UiProvider,
   useCommandKeys,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Activity,
   HardDrive,
@@ -205,12 +205,12 @@ export default function WelcomeLab() {
       : []),
     ...nas.folders.map((f) => ({
       id: `do.share.${f.id}`,
-      label: `Share ${f.name} with Linux and Unix computers`,
+      label: `Share ${f.name} with Linux computers`,
       group: "Do",
       hint: "NFS",
       keywords: ["linux", "nfs"],
       onSelect: () => {
-        onNote(`Opens the Linux and Unix sharing of ${f.name}.`);
+        onNote(`Opens the Linux sharing of ${f.name}.`);
       },
     })),
     {

@@ -10,7 +10,7 @@ import {
   drawPath,
   typedMatches,
   TypeToConfirmField,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Monitor, Server } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef } from "react";

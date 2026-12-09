@@ -31,7 +31,7 @@ afterEach(() => {
 
 async function dashboard(options: Parameters<typeof renderApp>[0] = {}) {
   const app = await renderApp({ signedIn: true, ...options });
-  await screen.findByRole("heading", { level: 2, name: "Your NAS" }, LONG);
+  await screen.findByRole("heading", { level: 2, name: "System map" }, LONG);
   return app;
 }
 
@@ -42,7 +42,7 @@ const devicefileOf = (params: unknown) =>
 
 /** The map's rows, by their names (rethink 6.8 item 13). */
 const rows = () =>
-  within(region("Your NAS"))
+  within(region("System map"))
     .getAllByRole("listitem")
     .map((li) => li.getAttribute("aria-label") ?? "")
     .filter((label) => label !== "");
@@ -97,7 +97,7 @@ describe("the dashboard's reads", () => {
     // Coming back to the dashboard keeps the kinds for the session.
     await act(() => app.router.navigate({ to: "/storage/disks" }));
     await act(() => app.router.navigate({ to: "/" }));
-    await screen.findByRole("heading", { level: 2, name: "Your NAS" }, LONG);
+    await screen.findByRole("heading", { level: 2, name: "System map" }, LONG);
     await waitFor(() => expect(app.queryClient.isFetching()).toBe(0), LONG);
     expect(calls("Smart.getInformation")).toHaveLength(20);
   });
@@ -128,7 +128,7 @@ describe("the dashboard's reads", () => {
 
   it("makes none of the administrator's reads for a normal user", async () => {
     await renderApp({ signedIn: true, scenario: "user" });
-    await screen.findByRole("region", { name: "This NAS" });
+    await screen.findByRole("region", { name: "System" });
     for (const call of [
       "FileSystemMgmt.enumerateMountedFilesystems",
       "FileSystemMgmt.getList",
@@ -179,7 +179,7 @@ describe("the map", () => {
     await waitFor(() =>
       expect(rows()).toContainEqual(
         expect.stringMatching(
-          /^tank: 28 percent used.*Which disks it is on could not be read\.$/,
+          /^tank: 28 percent used.*Cannot read its disks\.$/,
         ),
       ),
     );
@@ -188,7 +188,7 @@ describe("the map", () => {
 
   it("feeds the segment bar the file system's percentage and warning level, and says when it is past it", async () => {
     await dashboard({ scenario: "dashboardNeedsYou" });
-    const meter = await within(region("Your NAS")).findByRole("meter", {
+    const meter = await within(region("System map")).findByRole("meter", {
       name: "Data drive: space used",
     });
     expect(meter).toHaveAttribute("aria-valuenow", "92");
@@ -200,7 +200,7 @@ describe("the map", () => {
     );
     // A pool with no warning level set (OMV's 0) has no mark.
     expect(
-      within(region("Your NAS")).getByRole("meter", {
+      within(region("System map")).getByRole("meter", {
         name: "tank: space used",
       }),
     ).toHaveAttribute(
@@ -217,19 +217,17 @@ describe("the map", () => {
       },
     });
     expect(
-      await within(region("Your NAS")).findByText(
-        "Could not read the disks",
+      await within(region("System map")).findByText(
+        "Cannot read the disks",
         {},
         LONG,
       ),
     ).toBeInTheDocument();
     expect(
-      within(region("Disk temperatures")).getByText(
-        "Could not read the disks.",
-      ),
+      within(region("Disk temperatures")).getByText("Cannot read the disks."),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-      "Part of the NAS could not be read.",
+      "Cannot read part of the NAS.",
     );
   });
 });
@@ -246,27 +244,29 @@ describe("the disk temperatures", () => {
       ),
     ).toBeInTheDocument();
     expect(temps).toHaveTextContent(
-      /sdi and sdu are asleep, so their temperatures were not read/,
+      /sdi and sdu were not read because they are asleep/,
     );
     await user.click(
       within(temps).getByRole("button", { name: /^Show the other \d+.disks$/ }),
     );
     // A disk asleep, or one whose kind Smart.getInformation does not say, has no known kind.
     expect(
-      await within(temps).findByText("Disks whose kind is not known"),
+      await within(temps).findByText("Disks of unknown kind"),
     ).toBeVisible();
   });
 });
 
-describe("Right now", () => {
+describe("Live usage", () => {
   it("draws this tab's samples and asks the shell to read every 2 seconds while it is on screen", async () => {
     await dashboard({ scenario: "dashboardAllOk" });
-    const live = region("Right now");
+    const live = region("Live usage");
     expect(
       await within(live).findByText(/a reading every 2 seconds\.$/),
     ).toBeInTheDocument();
     expect(live).toHaveTextContent("Processor and memory");
-    expect(live).toHaveTextContent("Network, in above the line and out below");
+    expect(live).toHaveTextContent(
+      "Network: incoming above the line, outgoing below",
+    );
     expect(liveDemand.getState().charts).toBeGreaterThan(0);
   });
 });

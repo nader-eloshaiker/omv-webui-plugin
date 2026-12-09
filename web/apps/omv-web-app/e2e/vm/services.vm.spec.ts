@@ -4,7 +4,7 @@
 // with their real reads and make no other call; a normal user gets the administrators-only page with
 // none of this slice's calls.
 //
-// A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
+// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it, and
 // two shared folders with documentation names are made there (webui-test-src, webui-test-dest), not
 // shared over SMB. The source folder's page lets in the one computer 192.0.2.10 read only over NFS
@@ -31,7 +31,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
@@ -299,7 +299,7 @@ async function deleteFolder(page: Page, name: string) {
   await dialog
     .getByRole("button", { name: copy.shareDelete.files.confirm })
     .click();
-  await expect(page.getByText(/ and its files were deleted\.$/)).toBeVisible({
+  await expect(page.getByText(/ and its files are deleted\.$/)).toBeVisible({
     timeout: 120_000,
   });
 }
@@ -421,14 +421,14 @@ test.describe("services on the VM", () => {
     expect(notReads(seen, from)).toEqual([]);
   });
 
-  test("shares a folder over NFS and the rsync server, copies it with a job, and removes all of it, on OMV_WEBUI_VM_SCRATCH_DISK only when Flow A offers it empty", async ({
+  test("shares a folder over NFS and the rsync server, copies it with a job, and removes all of it, on ATRIUM_UI_VM_SCRATCH_DISK only when Flow A offers it empty", async ({
     page,
     vm,
   }) => {
-    const name = process.env.OMV_WEBUI_VM_SCRATCH_DISK?.trim() ?? "";
+    const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name) || SYSTEM_DISKS.has(name),
-      "OMV_WEBUI_VM_SCRATCH_DISK does not name a scratch disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a scratch disk (such as sdd); nothing is created.",
     );
     test.setTimeout(1_500_000);
     const device = `/dev/${name}`;
@@ -472,13 +472,13 @@ test.describe("services on the VM", () => {
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
     await page
-      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .getByRole("button", { name: `Wipe ${name} and add storage` })
       .click();
-    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    const erase = page.getByRole("alertdialog", { name: `Wipe ${name}?` });
     await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
-    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await erase.getByRole("button", { name: `Wipe ${name} and add` }).click();
     await expect(
       page.getByRole("heading", { name: copy.addStorage.doneTitle }),
     ).toBeVisible({ timeout: 240_000 });

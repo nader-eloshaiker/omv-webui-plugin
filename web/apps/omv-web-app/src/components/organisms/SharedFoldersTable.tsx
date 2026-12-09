@@ -11,8 +11,8 @@
 // The table's page, filter, search and columns live in memory for the session (tableStore.ts), never
 // in the address (UI-4). Everything from the server is text (UI-2); an address is text to copy, never
 // a link (UI-3).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
@@ -26,7 +26,6 @@ import {
   DialogTitle,
   EmptyState,
   Icon,
-  IconPlate,
   Identifier,
   InlineAlert,
   Menu,
@@ -35,6 +34,9 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
+  RowIcon,
+  RowLink,
   SearchField,
   SegmentBar,
   ServerMessage,
@@ -53,7 +55,7 @@ import {
   TableStateRow,
   TableToolbar,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Copy, Ellipsis, FolderMinus, Trash2 } from "lucide-react";
@@ -602,26 +604,32 @@ function FolderRow({
   const full = folder.absdirpath ?? "";
   const why = <ReasonText item={item} />;
   return (
-    <TableRow className="group/row">
+    <TableRow>
       <TableCell narrow="title" className="@min-[40rem]:min-w-48">
-        <span className="flex items-start gap-3">
-          <IconPlate name="shared-folder" className="mt-0.5" />
+        <span className="flex items-start gap-2.5">
+          <RowIcon>
+            <Icon name="shared-folder" size={24} motion="none" />
+          </RowIcon>
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {isFolderAddress(folder.uuid) ? (
-                <Link
-                  to="/storage/shared-folders/$folder"
-                  params={{ folder: folder.uuid }}
+                <RowLink
+                  render={
+                    <Link
+                      to="/storage/shared-folders/$folder"
+                      params={{ folder: folder.uuid }}
+                    />
+                  }
                   aria-label={t("sharedFolders.open", { folder: name })}
                   dir="auto"
-                  className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast [overflow-wrap:anywhere] hover:text-link hover:decoration-current group-hover/row:text-link"
+                  className="self-start"
                 >
                   {name}
-                </Link>
+                </RowLink>
               ) : (
                 <span
                   dir="auto"
-                  className="font-semibold [overflow-wrap:anywhere]"
+                  className="font-medium [overflow-wrap:anywhere]"
                 >
                   {name}
                 </span>
@@ -689,20 +697,23 @@ function FolderRow({
                 >
                   {inertBidi(middleTruncate(full, PATH_CHARS))}
                 </span>
-                <CopyButton
-                  text={full}
-                  label={t("sharedFolders.copyPath", { name })}
-                  copiedLabel={t("common.copied")}
-                  selectedLabel={t("common.copySelected")}
-                  size="icon-sm"
-                  className="-my-1 shrink-0"
-                />
+                <RowControl className="-my-1 shrink-0">
+                  <CopyButton
+                    text={full}
+                    label={t("sharedFolders.copyPath", { name })}
+                    copiedLabel={t("common.copied")}
+                    selectedLabel={t("common.copySelected")}
+                    size="icon-sm"
+                  />
+                </RowControl>
               </span>
             )}
           </TableCell>
         </>
       ) : null}
-      <TableCell className="text-end @max-[40rem]:text-end">{menu}</TableCell>
+      <TableCell className="text-end @max-[40rem]:text-end">
+        <RowControl className="inline-flex">{menu}</RowControl>
+      </TableCell>
     </TableRow>
   );
 }

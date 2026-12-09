@@ -4,7 +4,7 @@
 // it, announced assertively), the pause when other changes became pending (R10), and the result, which
 // stays until dismissed. It runs in the session's actions (fsActions.ts), so it is shown again when the
 // reader comes back, and above the "not set up" state once the file system is gone.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -12,7 +12,7 @@ import {
   JobResult,
   JobStepList,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";

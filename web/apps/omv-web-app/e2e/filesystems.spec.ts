@@ -7,7 +7,7 @@
 // 1's re-check. Any CSP or Trusted Types violation, console error, page error or request to another
 // origin fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways
 // scroll.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { Page } from "@playwright/test";
 import copy from "../src/locales/en/common.json" with { type: "json" };
 import { expect, test } from "./support/fixtures.ts";
@@ -148,14 +148,14 @@ test("Flow A creates and mounts a file system on an empty disk, only after the t
   await expect(sdd).toBeVisible();
   await expectNoSidewaysScroll(page);
   await sdd.click();
-  await page.getByRole("button", { name: "Erase sdd and add storage" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Erase sdd?" });
+  await page.getByRole("button", { name: "Wipe sdd and add storage" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Wipe sdd?" });
   await expect(dialog).toBeVisible();
   // Focus starts on Cancel; the destructive button waits for the typed name.
   await expect(
     dialog.getByRole("button", { name: copy.addStorage.cancel }),
   ).toBeFocused();
-  const confirm = dialog.getByRole("button", { name: "Erase sdd and add" });
+  const confirm = dialog.getByRole("button", { name: "Wipe sdd and add" });
   await expect(confirm).toHaveAttribute("aria-disabled", "true");
   const field = dialog.getByRole("textbox", {
     name: "Type /dev/sdd to confirm.",
@@ -201,13 +201,13 @@ test("Combine disks confirms every device name and creates one BTRFS file system
   ).toBeChecked();
   await page.getByRole("checkbox", { name: /, \/dev\/sdb$/ }).click();
   await page.getByRole("checkbox", { name: /, \/dev\/sdc$/ }).click();
-  await page.getByRole("button", { name: "Erase 2 disks and combine" }).click();
-  const dialog = page.getByRole("alertdialog", { name: "Erase 2 disks?" });
+  await page.getByRole("button", { name: "Wipe 2 disks and combine" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "Wipe 2 disks?" });
   await dialog
     .getByRole("textbox", { name: "Type /dev/sdb /dev/sdc to confirm." })
     .fill("/dev/sdb  /dev/sdc");
   await dialog
-    .getByRole("button", { name: "Erase 2 disks and combine" })
+    .getByRole("button", { name: "Wipe 2 disks and combine" })
     .click();
   await expect(
     page.getByRole("heading", { name: copy.addStorage.doneTitle }),

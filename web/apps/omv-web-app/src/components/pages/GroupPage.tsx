@@ -12,7 +12,7 @@
 // it holds anything the page does not read again on window focus, Refresh asks first, and leaving asks
 // through the router's block. After a deletion its result takes the place of the page.
 // The group's name is shown with its bidirectional controls as "�" (format/isolate.ts).
-import type { UserGroup } from "@omv-webui/react-api-omv/generated";
+import type { UserGroup } from "@atrium-ui/react-api-omv/generated";
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -25,7 +25,7 @@ import {
   PageSection,
   Skeleton,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Trans, useTranslation } from "react-i18next";

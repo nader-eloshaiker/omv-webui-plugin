@@ -86,7 +86,7 @@ export async function runApplyCheck(
 }
 
 /** The one key of this composite check, so the dialog's result is shared by nothing else. */
-const APPLY_CHECK_KEY = ["omv-webui", "networkApplyCheck"] as const;
+const APPLY_CHECK_KEY = ["atrium-ui", "networkApplyCheck"] as const;
 
 /**
  * The check while the confirmation is open and network modules are pending: `undefined` when none

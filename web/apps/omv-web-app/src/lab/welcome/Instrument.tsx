@@ -16,7 +16,7 @@ import {
   rateScale,
   type LivePoint,
   type LiveSummary,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { formatBytes } from "../../format/format.ts";

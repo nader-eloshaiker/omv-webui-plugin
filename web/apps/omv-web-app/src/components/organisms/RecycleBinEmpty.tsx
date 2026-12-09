@@ -7,9 +7,9 @@
 // terminal pair, Stop behind a plain confirmation, and the result, which reads the output to tell
 // "emptied" from "nothing was deleted" (observed: an empty bin prints only the script's own line).
 // The handle never leaves the task helper (UI-5); only the registry's id is kept (recycleRuns.ts).
-import { useSmbEmptyRecycleBin } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTask } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { useSmbEmptyRecycleBin } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   InlineAlert,
@@ -17,7 +17,7 @@ import {
   StatusPill,
   TaskLog,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";

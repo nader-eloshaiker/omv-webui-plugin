@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The router's error state: a plain sentence, the backend's message as text, and nothing from any
 // other kind of error (UI-9).
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -43,7 +43,7 @@ describe("RouteErrorPage", () => {
     );
     expect(
       await screen.findByRole("heading", {
-        name: "This page could not be shown",
+        name: "Cannot show this page",
       }),
     ).toBeInTheDocument();
     expect(
@@ -60,7 +60,7 @@ describe("RouteErrorPage", () => {
   it("shows nothing of an error that is not the backend's", async () => {
     renderFailing(new TypeError("internal detail at line 42"));
     await screen.findByRole("heading", {
-      name: "This page could not be shown",
+      name: "Cannot show this page",
     });
     expect(document.body.textContent).not.toContain("internal detail");
   });

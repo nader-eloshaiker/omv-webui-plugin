@@ -122,9 +122,9 @@ Hard limits:
 
 - **The test VM by default.** The owner's own server only when the request names it, and then only
   under ground rule 2 of `docs/07-implementation-plan.md`: read-only unless the owner agrees a
-  change, none of the excluded tests, signed in with the account in `$OMV_WEBUI_OWNER_ENV` from a
+  change, none of the excluded tests, signed in with the account in `$ATRIUM_UI_OWNER_ENV` from a
   fresh browser context, never the owner's browser profile.
-- **Credentials come from the env files** (`$OMV_WEBUI_ENV` for the VM, `$OMV_WEBUI_OWNER_ENV` for
+- **Credentials come from the env files** (`$ATRIUM_UI_ENV` for the VM, `$ATRIUM_UI_OWNER_ENV` for
   the owner's server; see ground rule 2),
   never from the repository or a chat, and are never printed. Scripts read them. An agent may type a
   password or one-time code from them into a sign-in page of a test target without asking.

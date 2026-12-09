@@ -7,19 +7,19 @@
 // Observed on the test VM: a second start while the job runs ends at once with OMV's command and
 // nothing after it (7.3's silent failure); after Stop, Exec.stop replies and the next read fails, and
 // the task is Cancelled, not Failed (the registry's stop).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   getRsyncGetListQueryKey,
   getRsyncGetQueryKey,
   useRsyncExecute,
-} from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTask } from "@omv-webui/react-api-omv/tasks";
+} from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
 import {
   Button,
   ConfirmDialog,
   StatusPill,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

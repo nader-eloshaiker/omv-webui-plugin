@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The shapes of the generated contract tables (src/contract/generated, src/examples/generated).
 // These describe the contract's own metadata, not any request or response: those types come from
-// @omv-webui/ts-api-omv.
+// @atrium-ui/ts-api-omv.
 
 /** The subset of an OpenAPI 3.0 schema the transport reads. `$ref` names a SCHEMAS entry. */
 export interface Schema {

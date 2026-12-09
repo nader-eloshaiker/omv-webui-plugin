@@ -9,12 +9,12 @@ import type {
   ServiceStatus,
   SmartDevice,
   SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   diskOverLimit,
   rollUp,
   type DiskTemperature,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   naturalCompare,
   parseByteCount,

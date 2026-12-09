@@ -188,11 +188,7 @@ test("changes the NAS's name to the band and applies it", async ({
   const save = page.getByRole("button", { name: "Save", exact: true });
   await press(save);
   await expect(
-    page
-      .getByText(
-        "The new name is saved. It takes effect when you apply the changes.",
-      )
-      .first(),
+    page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
   expect(calls).toContain("Network.setGeneralSettings");
   expect(calls).not.toContain("Config.applyChangesBg");
@@ -245,7 +241,7 @@ test.describe("this page's own port", () => {
     });
     await expect(confirm).toHaveAttribute("aria-disabled", "true");
     const typed = page.getByRole("textbox", {
-      name: "Type the new address to confirm it: 192.0.2.20",
+      name: "Type the new address to confirm: 192.0.2.20",
     });
     await type(typed, "192.0.2.20");
     expect(calls).not.toContain("Network.setEthernetIface");
@@ -256,18 +252,14 @@ test.describe("this page's own port", () => {
     await expect(
       page.getByRole("button", { name: copy.netChange.stopWaiting }),
     ).toBeVisible(LONG);
-    await expect(
-      page.getByText(/^Waiting for the NAS to answer…/).first(),
-    ).toBeVisible();
-    await expect(page.getByText(/^The NAS is now at/)).toHaveText(
-      sentence("The NAS is now at http://192.0.2.20/ui/."),
+    await expect(page.getByText(/^Waiting for the NAS…/).first()).toBeVisible();
+    await expect(page.getByText(/^The NAS is at/)).toHaveText(
+      sentence("The NAS is at http://192.0.2.20/ui/."),
       { timeout: 60_000 },
     );
     // Typed in this session, so a link (P7).
     await expect(
-      page
-        .getByRole("link", { name: /Open the NAS at its new address/ })
-        .first(),
+      page.getByRole("link", { name: /Open the new address/ }).first(),
     ).toHaveAttribute("href", "http://192.0.2.20/ui/");
     expect(calls).toContain("Network.setEthernetIface");
     expect(calls).toContain("Config.applyChangesBg");
@@ -286,9 +278,7 @@ test.describe("this page's own port", () => {
         .getByRole("button", { name: "Change settings" }),
     );
     const v4 = page.getByRole("group", { name: "IPv4" });
-    await tick(
-      v4.getByRole("radio", { name: /^Automatically from the router/ }),
-    );
+    await tick(v4.getByRole("radio", { name: /^From the router/ }));
     await press(page.getByRole("button", { name: copy.netChange.review }));
     await expect(
       page.getByRole("heading", { name: /^Review the change to/ }),
@@ -364,9 +354,7 @@ test.describe("the band's watch", () => {
     await press(dialog.getByRole("button", { name: label }));
     const stop = page.getByRole("button", { name: copy.netChange.stopWaiting });
     await expect(stop).toBeVisible(LONG);
-    await expect(
-      page.getByText(/^Waiting for the NAS to answer…/).first(),
-    ).toBeVisible();
+    await expect(page.getByText(/^Waiting for the NAS…/).first()).toBeVisible();
     await press(stop);
     const card = page.getByRole("region", { name: copy.netRecover.lost });
     await expect(card).toBeVisible();
@@ -431,11 +419,7 @@ test("makes a bond of a free port, to the band", async ({ page, rpc }) => {
   );
   await press(page.getByRole("button", { name: "Save", exact: true }));
   await expect(
-    page
-      .getByText(
-        "The bond is saved. It takes effect when you apply the changes.",
-      )
-      .first(),
+    page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
   expect(calls).toContain("Network.setBondIface");
   // A bond is a device only once applied: its row appears then.
@@ -463,11 +447,11 @@ test("adds a VLAN on this page's port, a brief interruption, to the band", async
   await tick(
     page
       .getByRole("group", { name: "IPv4" })
-      .getByRole("radio", { name: /^Automatically from the router/ }),
+      .getByRole("radio", { name: /^From the router/ }),
   );
   await expect(
     page.getByText(
-      "This page may stop responding for a few seconds while the network restarts, then carries on.",
+      "This page stops for a few seconds while the network restarts.",
     ),
   ).toBeVisible();
   await press(page.getByRole("button", { name: "Save", exact: true }));
@@ -593,9 +577,7 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
     name: "Block everything else coming in",
   });
   await expect(
-    block.getByText(
-      "Nothing above allows this page, so it would be blocked. Allow it first.",
-    ),
+    block.getByText("No rule above allows this page. Allow it first."),
   ).toBeVisible(LONG);
   await press(block.getByRole("button", { name: /^Allow this page for/ }));
   dialog = page.getByRole("dialog", ADD_RULE);
@@ -614,13 +596,9 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   await expect(
     page.getByRole("button", { name: "Move rule 1 up" }),
   ).toBeFocused();
-  await press(page.getByRole("button", { name: "Save the new order" }));
+  await press(page.getByRole("button", { name: "Save the order" }));
   await expect(
-    page
-      .getByText(
-        "The new order is saved. It takes effect when you apply the changes.",
-      )
-      .first(),
+    page.getByText("Saved. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
   expect(calls).toContain("Iptables.setRules");
 
@@ -632,11 +610,7 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   );
   await press(remove.getByRole("button", { name: "Delete rule", exact: true }));
   await expect(
-    page
-      .getByText(
-        "Rule 1 is deleted. This takes effect when you apply the changes.",
-      )
-      .first(),
+    page.getByText("Rule 1 is deleted. Apply the changes to use them.").first(),
   ).toBeVisible(LONG);
   expect(calls).toContain("Iptables.deleteRule");
   await expect(table.getByRole("row")).toHaveCount(2, LONG);
@@ -759,9 +733,9 @@ test("undoes a removal from the band, then applies the queued jobs and the netwo
   await press(undo);
   const dialog = page.getByRole("alertdialog", { name: `${label}?` });
   await press(dialog.getByRole("button", { name: label }));
-  await expect(
-    page.getByText(/are back\. The NAS still has a job/).first(),
-  ).toBeVisible(LONG);
+  await expect(page.getByText(/is back but a queued job/).first()).toBeVisible(
+    LONG,
+  );
   expect(calls).toContain("Config.revertChangesBg");
   expect(calls).not.toContain("Config.applyChangesBg");
   await press(page.getByRole("button", { name: copy.netApply.applyQueued }));
@@ -808,7 +782,7 @@ test.describe("at 320 px", () => {
     await tick(
       page
         .getByRole("group", { name: "IPv4" })
-        .getByRole("radio", { name: /^Automatically from the router/ }),
+        .getByRole("radio", { name: /^From the router/ }),
     );
     await press(page.getByRole("button", { name: copy.netChange.review }));
     await expect(

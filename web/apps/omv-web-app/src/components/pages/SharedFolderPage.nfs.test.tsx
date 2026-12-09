@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Linux and media players" on a shared folder's page, on the remembering shares mock with remembering
 // NFS answers (redesign-shares 3.5, 3.7, 7.4; phase 5 services design 0.4, 0.5, 2; P10 to P12): the
-// switch, "Which computers?" starting on the NAS's own network, one computer, any computer with its
+// switch, "Computers" starting on the NAS's own network, one computer, any computer with its
 // warning; the address, duplicate, space and no-version refusals; turning NFS on in the same save and
 // retrying from the failed write; the stored entries with their words, addresses and classic options;
 // changing an entry's access from the stored object; removing an entry as a change of the page; and
@@ -55,14 +55,14 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.click(shareSwitch());
     expect(
       within(cards()).getByRole("radio", {
-        name: /^Computers on my home network \(192\.0\.2\.0\/24\)/u,
+        name: /^My home network \(192\.0\.2\.0\/24\)/u,
       }),
     ).toBeChecked();
     expect(section()).toHaveTextContent(
-      "NFS asks for no password. A computer that is let in says which person is using it, by number, and the NAS believes it. Let in only computers you trust.",
+      "NFS asks for no password: the NAS trusts each computer you let in. Let in only computers you trust.",
     );
     expect(section()).toHaveTextContent(
-      "Who can open it, above, does not apply to NFS.",
+      "The file permissions decide access over NFS and not the Access setting.",
     );
     expect(screen.getByText("1 change not saved")).toBeVisible();
 
@@ -93,8 +93,12 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       level: 2,
       name: /^Linux and media players/u,
     });
+    // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
-      () => expect(heading.parentElement).toHaveTextContent("Not applied yet"),
+      () =>
+        expect(heading.parentElement?.parentElement).toHaveTextContent(
+          "Not applied",
+        ),
       LONG,
     );
   }, 30_000);
@@ -113,7 +117,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     expect(
       (
         await screen.findAllByText(
-          "Write one address, such as 192.0.2.10, or one computer name.",
+          "Write one address such as 192.0.2.10 or one computer name.",
           {},
           LONG,
         )
@@ -123,7 +127,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.clear(field);
     await user.type(field, "192.0.2.10");
     const access = within(section()).getByRole("radiogroup", {
-      name: "What they may do",
+      name: "What they can do",
     });
     await user.click(
       within(access).getByRole("radio", { name: "Read and change" }),
@@ -143,7 +147,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       within(cards()).getByRole("radio", { name: /^Any computer/u }),
     );
     expect(section()).toHaveTextContent(
-      "Any computer that can reach this NAS may use Photos. NFS asks for no password, so this includes visitors' computers and anything that gets into your network.",
+      "Any computer that can reach this NAS can open Photos with no password. This includes visitors' computers.",
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("NFS.setShare")).toHaveLength(1), LONG);
@@ -160,9 +164,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     });
     await user.click(shareSwitch());
     expect(
-      within(section()).getByText(
-        "Linux sharing is off for the whole NAS. Saving turns it on.",
-      ),
+      within(section()).getByText("Saving turns on Linux sharing for the NAS."),
     ).toBeVisible();
     await user.click(saveButton());
     expect(
@@ -194,7 +196,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     await user.click(saveButton());
     expect(
       await screen.findByText(
-        "No NFS version is chosen, so it cannot be turned on. Choose them in the classic interface.",
+        "Choose an NFS version in the classic interface to turn it on.",
         {},
         LONG,
       ),
@@ -215,7 +217,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
       LONG,
     );
     expect(shareSwitch()).toHaveAccessibleDescription(
-      "NFS cannot share a folder whose name or folder on the disk has a space in it. Make a shared folder without spaces for the same files to share them over NFS.",
+      "NFS cannot share a name or folder with a space in it. Add a shared folder without spaces for these files.",
     );
     await user.click(shareSwitch());
     expect(within(section()).queryByRole("radiogroup")).toBeNull();
@@ -262,7 +264,7 @@ describe("a folder shared over NFS (3.5)", () => {
       "subtree_check,insecure,no_root_squash(set in the classic interface)",
     );
     expect(within(s).getByRole("note")).toHaveTextContent(
-      "The administrator of the computers let in by this entry acts as this NAS's administrator on the files of Photos: they can read, change and delete every file, whatever its permissions. This was set in the classic interface.",
+      "Administrators of these computers can read, change and delete every file in Photos whatever its permissions. This is set in the classic interface.",
     );
   });
 
@@ -270,12 +272,12 @@ describe("a folder shared over NFS (3.5)", () => {
     const { user } = await nfsPage({ enable: false, shares: shared() });
     expect(
       within(section()).getByText(
-        "Linux sharing is off for the whole NAS, so no computer can open it this way.",
+        "Linux sharing is turned off for the whole NAS.",
       ),
     ).toBeVisible();
     await user.click(
       within(section()).getByRole("button", {
-        name: "Turn it on for the whole NAS",
+        name: "Turn it on for the NAS",
       }),
     );
     await user.click(saveButton());
@@ -284,7 +286,7 @@ describe("a folder shared over NFS (3.5)", () => {
     expect(calls("NFS.setShare")).toHaveLength(0);
   });
 
-  it("refuses letting in a computer that may already use the folder", async () => {
+  it("refuses letting in a computer that can already open the folder", async () => {
     const { user } = await nfsPage({ shares: shared() });
     await user.click(
       within(section()).getByRole("button", { name: "Let in more computers…" }),
@@ -296,7 +298,7 @@ describe("a folder shared over NFS (3.5)", () => {
         await screen.findAllByText(
           (_, el) =>
             el?.tagName === "SPAN" &&
-            /^192\.0\.2\.0\/24 may already use .?Photos.?\. Change that entry instead\.$/u.test(
+            /^192\.0\.2\.0\/24 can already open .?Photos.?\. Change that entry instead\.$/u.test(
               el.textContent ?? "",
             ),
           {},
@@ -310,7 +312,7 @@ describe("a folder shared over NFS (3.5)", () => {
   it("changes an entry's access from the stored object, with only access changed", async () => {
     const { user } = await nfsPage({ shares: shared() });
     const what = within(section()).getByRole("radiogroup", {
-      name: /^What .?192\.0\.2\.10.? may do$/u,
+      name: /^What .?192\.0\.2\.10.? can do$/u,
     });
     await user.click(within(what).getByRole("radio", { name: "Read only" }));
     expect(screen.getByText("1 change not saved")).toBeVisible();
@@ -339,10 +341,10 @@ describe("a folder shared over NFS (3.5)", () => {
       ],
     });
     expect(section()).toHaveTextContent(
-      "Its access is set in the classic interface. Choose one to replace it.",
+      "Its access was set in the classic interface. Choose an option here to replace it.",
     );
     const what = within(section()).getByRole("radiogroup", {
-      name: /^What .?192\.0\.2\.10.? may do$/u,
+      name: /^What .?192\.0\.2\.10.? can do$/u,
     });
     expect(within(what).queryByRole("radio", { checked: true })).toBeNull();
     await user.click(
@@ -399,7 +401,7 @@ describe("when the NFS reads fail (2.6)", () => {
     await folderPage("sharesSome", PHOTOS, { answers: nfs.answers });
     expect(
       await within(section()).findByText(
-        "Could not read how this folder is shared with Linux and Unix computers.",
+        "Cannot read the Linux sharing of this folder.",
         {},
         LONG,
       ),

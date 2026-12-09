@@ -9,8 +9,8 @@ import type {
   UserAccount,
   UserMgmtSetUserRequest,
   UserSaved,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import type { HomeState } from "../homeFolders/homeModel.ts";
 import {
   changedSince,

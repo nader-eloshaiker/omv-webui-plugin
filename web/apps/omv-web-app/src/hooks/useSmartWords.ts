@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Scheduled self-tests in the locale's words (phase 5 disks design 0.1, 6.2): hours as the locale's
 // hours and minutes, weekdays and months by name (OMV numbers weekdays 1 Monday to 7 Sunday).
-import type { SmartScheduleEntry } from "@omv-webui/react-api-omv/generated";
+import type { SmartScheduleEntry } from "@atrium-ui/react-api-omv/generated";
 import { useTranslation } from "react-i18next";
 import { isTestType, type TestType } from "../disks/schedule.ts";
 import { scheduleWords, type SchedulePart } from "../services/jobSchedule.ts";

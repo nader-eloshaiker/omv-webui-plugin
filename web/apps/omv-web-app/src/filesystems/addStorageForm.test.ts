@@ -2,8 +2,8 @@
 // Add storage's form as one form for one disk and several (redesign-add-storage 1.2 to 1.4): what it
 // opens with, what switching keeps, what is chosen from what is offered, the problems a press finds,
 // the estimated size, why a way cannot be chosen yet, and the choices a run starts with.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import type { DiskDevice, MdArray } from "@omv-webui/react-api-omv/generated";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import type { DiskDevice, MdArray } from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   changedOptions,

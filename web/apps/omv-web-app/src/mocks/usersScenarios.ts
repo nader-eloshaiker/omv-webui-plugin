@@ -31,7 +31,7 @@
 // 1,000 people, hostile names, failing reads, the SSH states) are WRITTEN BY HAND from the captured
 // shapes and say so in their labels. No value comes from a real system: names are documentation names,
 // UUIDs documentation values, the host "nas".
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {
   HomeFolderSettings,
   SmbSettings,
@@ -39,8 +39,8 @@ import type {
   SshSettings,
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+} from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { delay, http } from "msw";
 import {
   newSharesMockState,

@@ -7,7 +7,7 @@
 // and tx_bytes) between two readings. They reach the page through the session's samples and the
 // app's own useLiveSamples (src/live; fed by liveFeed.ts in the lab). Lab-local candidate for
 // *LiveStrip (spec 8 row 1). Development only (UI-11).
-import { LiveFigure } from "@omv-webui/react-ui-components";
+import { LiveFigure } from "@atrium-ui/react-ui-components";
 import { useLiveSamples } from "../../live/useLive.ts";
 import { FEED_MS } from "./liveFeed.ts";
 import { rate, rx, tx } from "./liveReadings.ts";

@@ -2,7 +2,7 @@
 import type {
   Role,
   SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 /**
  * The role of the session that read `info`. OMV answers System.getInformation in full only to an

@@ -2,7 +2,7 @@
 // The idle warning on fake time: it follows the calls the server counts (foreground ones), not
 // background polling (UI-14); "Stay signed in" is one foreground call; when the time is up it asks
 // with a background call and shows sign-in if the server has ended the session.
-import { configIsDirty } from "@omv-webui/react-api-omv/generated";
+import { configIsDirty } from "@atrium-ui/react-api-omv/generated";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { findDashboard } from "../../test/dashboard.ts";
@@ -50,11 +50,11 @@ describe("the idle warning", () => {
 
     await advance(1000);
     const dialog = await screen.findByRole("dialog", {
-      name: "Are you still there?",
+      name: "Signing out soon",
     });
-    expect(dialog).toHaveTextContent("will sign you out in 1:00");
+    expect(dialog).toHaveTextContent("signs you out in 1:00");
     await advance(15_000);
-    expect(dialog).toHaveTextContent("will sign you out in 0:45");
+    expect(dialog).toHaveTextContent("signs you out in 0:45");
     expect(
       within(dialog).getByRole("button", { name: "Stay signed in" }),
     ).toHaveFocus();
@@ -108,9 +108,7 @@ describe("the idle warning", () => {
     expect(
       await screen.findByRole("heading", { name: "Sign in" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Your session ended, so you were signed out.",
-    );
+    expect(screen.getByRole("status")).toHaveTextContent("Your session ended.");
     const check = timeoutReads()[settled];
     expect(check?.background).toBe(true);
   });

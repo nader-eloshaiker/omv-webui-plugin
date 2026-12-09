@@ -19,7 +19,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
@@ -49,7 +49,7 @@ const Name = ({ value }: { value: string }) => (
   <IsolatedIdentifier value={inertBidi(value)} />
 );
 
-/** "This page reaches the NAS through it." and how to do it safely (0.8). */
+/** "This page uses it." and how to do it safely (0.8). */
 export function ThisPageMember({ iface }: { iface: string }) {
   const { t } = useTranslation();
   return (

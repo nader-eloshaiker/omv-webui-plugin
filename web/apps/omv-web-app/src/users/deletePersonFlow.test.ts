@@ -2,8 +2,8 @@
 import type {
   SharedFolder,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
-import { RpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeRegistry } from "../test/fakeRegistry.ts";
 import {

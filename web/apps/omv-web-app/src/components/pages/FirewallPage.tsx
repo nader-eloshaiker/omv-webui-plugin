@@ -11,7 +11,7 @@ import {
   PageSection,
   PageTab,
   PageTabs,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFirewallContext } from "../../hooks/useFirewallContext.ts";
@@ -84,9 +84,8 @@ function Firewall() {
       <PageHeader
         title={<PageTitle>{t("firewall.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
-      >
-        <p className="max-w-prose">{t("network.term.firewall")}</p>
-      </PageHeader>
+        about={t("network.term.firewall")}
+      />
       <PageSection>
         <FirewallRules
           key={family}

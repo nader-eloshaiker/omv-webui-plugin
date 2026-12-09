@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Storage > Shared folders (redesign-shares 2; phase 5 shares design 1), for administrators: which
 // folders are shared, how computers reach them, who can open them, and is any broken. The summary
-// under the title answers first, with when it was read and Refresh beside it; "What is a shared
-// folder?" is one disclosure. Then this session's unfinished work (1.5), the toolbar and one table,
+// under the title answers first, with when it was read and Refresh beside it; what a shared
+// folder is sits behind the title's (i). Then this session's unfinished work (1.5), the toolbar and one table,
 // problems first. With no folder yet, a ghost folder on a ghost drive and Add a shared folder, or Add
 // storage first when no drive can hold one (0.6). The reads are made when the page opens, on Refresh,
 // after an action and on window focus; nothing polls. A normal user who types the address gets the
@@ -11,7 +11,6 @@ import {
   Button,
   buttonClass,
   ExternalLink,
-  HelpDisclosure,
   Icon,
   InlineAlert,
   Page,
@@ -19,7 +18,7 @@ import {
   PageSection,
   StatusIcon,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -94,17 +93,7 @@ function SharedFolders() {
     );
   };
 
-  const title = (
-    <div className="flex min-w-0 items-center gap-3.5">
-      <span
-        aria-hidden="true"
-        className="grid size-11 flex-none place-items-center rounded-md bg-muted-strong text-foreground"
-      >
-        <Icon name="shared-folder" size={24} />
-      </span>
-      <PageTitle>{t("sharedFolders.title")}</PageTitle>
-    </div>
-  );
+  const title = <PageTitle>{t("sharedFolders.title")}</PageTitle>;
 
   const readAt =
     folders.data !== undefined && folders.dataUpdatedAt > 0
@@ -113,7 +102,10 @@ function SharedFolders() {
 
   return (
     <Page>
-      <PageHeader title={title}>
+      <PageHeader
+        title={title}
+        about={none ? undefined : t("shares.term.sharedFolder")}
+      >
         {/* With no folder yet the empty state below says it all: no summary, no disclosure. */}
         {none ? null : (
           <div className="flex flex-col gap-pair">
@@ -138,9 +130,6 @@ function SharedFolders() {
                 </p>
               )}
             </div>
-            <HelpDisclosure question={t("sharedFolders.what")}>
-              <p>{t("shares.term.sharedFolder")}</p>
-            </HelpDisclosure>
             <SmbOffLine kind={list.smb.kind} />
           </div>
         )}

@@ -6,7 +6,7 @@
 import {
   getDiskMgmtGetListQueryKey,
   type DiskDeviceList,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ALL_DISKS } from "../../hooks/useDiskReads.ts";
@@ -139,9 +139,7 @@ describe("Storage > Disks", () => {
     await disks({ scenario: "disksNoRaidPlugin" });
     const all = await rows();
     expect(all).toHaveLength(6);
-    expect(await rowOf("/dev/nvme0n1")).toHaveTextContent(
-      "System disk (openmediavault runs from it)",
-    );
+    expect(await rowOf("/dev/nvme0n1")).toHaveTextContent("System disk");
     expect(await rowOf("/dev/sda")).toHaveTextContent(
       "File system EXT4 on /dev/sda1, in use",
     );
@@ -186,7 +184,7 @@ describe("Storage > Disks", () => {
     ).toHaveAttribute("href", "/ui/storage/md/md0");
     const system = await rowOf("/dev/nvme0n1");
     expect(within(system).getAllByRole("listitem")[0]).toHaveTextContent(
-      "System disk (openmediavault runs from it)",
+      "System disk",
     );
     expect(system).toHaveTextContent(
       "File system EXT4 on /dev/nvme0n1p2, in use",
@@ -213,7 +211,7 @@ describe("Storage > Disks", () => {
     await disks({ scenario: "disksUseFails" });
     expect(
       await screen.findByText(
-        "Could not check what the disks hold. No disk can be wiped until this has been checked.",
+        "No disk can be wiped because the NAS cannot read what the disks hold.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -228,7 +226,9 @@ describe("Storage > Disks", () => {
 
   it("fails closed when the RAID plugin's read fails for another reason, and reads again on Try again", async () => {
     const { user } = await disks({ scenario: "disksRaidFails" });
-    await screen.findByText(/^Could not check what the disks hold\./);
+    await screen.findByText(
+      /^No disk can be wiped because the NAS cannot read what the disks hold\./,
+    );
     expect(await rowOf("/dev/sda")).toHaveTextContent("Not known");
     const before = seenCalls.filter(
       (c) => c.call === "MdMgmt.enumerateDevices",
@@ -254,7 +254,7 @@ describe("Storage > Disks", () => {
   it("shows the list error with the server's message, without a header row, and reads again", async () => {
     const { user, app } = await disks({ scenario: "disksReadFails" });
     expect(
-      await screen.findByText("Could not read the disks."),
+      await screen.findByText("Cannot read the disks."),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -277,7 +277,7 @@ describe("Storage > Disks", () => {
     });
     expect(
       await screen.findByText(
-        "No disks were found. Connect a disk, then press Look for new disks.",
+        "No disks found. Connect one and press Look for new disks.",
       ),
     ).toBeInTheDocument();
   });
@@ -304,9 +304,7 @@ describe("Storage > Disks", () => {
     const { user } = await disks({ scenario: "disksNas" });
     await rows();
     expect(
-      screen.getByText(
-        "Disk health is read only when you ask. Reading it wakes any disk that has gone to sleep to save power.",
-      ),
+      screen.getByText("Not checked. The check wakes sleeping disks."),
     ).toBeInTheDocument();
     expect(waking()).toEqual([]);
     const check = screen.getByRole("button", { name: "Check disk health" });
@@ -354,7 +352,7 @@ describe("Storage > Disks", () => {
     );
     expect(
       await screen.findByText(
-        /^Looked for new disks at .* No new disk found\. A disk connected a moment ago can take a few seconds to appear; press Refresh if it is not listed\.$/,
+        /^Looked for new disks at .* No new disk found\. A new disk can take seconds to show; press Refresh\.$/,
       ),
     ).toHaveAttribute("role", "status");
   });
@@ -370,7 +368,7 @@ describe("Storage > Disks", () => {
       screen.getByRole("button", { name: "Look for new disks" }),
     );
     expect(
-      await screen.findByText("Could not look for new disks."),
+      await screen.findByText("Cannot look for new disks."),
     ).toBeInTheDocument();
     expect(screen.getByText("udevadm failed.")).toBeInTheDocument();
     expect(await rows()).toHaveLength(6);

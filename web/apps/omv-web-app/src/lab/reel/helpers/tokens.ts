@@ -7,5 +7,5 @@ export {
   durationAt,
   animationSettled as settled,
   timeMs,
-} from "@omv-webui/react-ui-components";
-export type { CurveToken, DurationToken } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+export type { CurveToken, DurationToken } from "@atrium-ui/react-ui-components";

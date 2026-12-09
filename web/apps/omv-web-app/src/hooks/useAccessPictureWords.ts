@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The access picture's words (redesign-users 1.1), from the app's locale: the library has no words
 // of its own. Shared by a person's page and "Add a person".
-import type { AccessPictureWords } from "@omv-webui/react-ui-components";
+import type { AccessPictureWords } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 
 export function useAccessPictureWords(): AccessPictureWords {

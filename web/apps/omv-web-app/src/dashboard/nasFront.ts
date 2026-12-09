@@ -11,8 +11,8 @@ import type {
   NasMapInput,
   ScanLineArea,
   ScanLineTone,
-} from "@omv-webui/react-ui-components";
-import { nasFrontGroups } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { nasFrontGroups } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 
 /** The ids of the parts of the page the scan line lands on. */
@@ -53,12 +53,14 @@ export function nasFrontParts(
     kind: d.kind === "usb" ? "disk" : d.kind,
     summary: d.summary,
     detail: d.detail,
+    busy: d.awake === true,
   }));
   const board = input.disks
     .filter((d) => d.kind === "nvme")
     .map((d): NasFrontStick => ({
       id: d.id,
       device: d.device,
+      busy: d.awake === true,
       detail: words.stick(d.summary, holds(d)?.name),
     }));
   const groups = nasFrontGroups(inBays, (d) => {

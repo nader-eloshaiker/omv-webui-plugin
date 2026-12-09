@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // What went wrong with a sign-in or a code, in the terms the page speaks. The backend's message is
 // kept as text and nothing else from the error is (UI-9).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 
 export type SignInProblem =
   /** 400: wrong user name or password, or a wrong code. */

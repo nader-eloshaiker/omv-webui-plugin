@@ -10,12 +10,14 @@
 import type {
   ConfiguredFilesystem,
   MdArray,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
   Icon,
+  RowControl,
+  RowLink,
   StatusLabel,
   Table,
   TableBody,
@@ -25,7 +27,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -158,7 +160,7 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
   const why = <RaidStateView row={row} state={state} />;
 
   return (
-    <TableRow className="group/row">
+    <TableRow>
       <TableCell narrow="title" className="@min-[40rem]:min-w-40">
         <span className="flex items-center gap-3">
           {level === null ? null : (
@@ -174,21 +176,19 @@ function ArrayRow({ view, shapeOf }: { view: RaidRowView; shapeOf: ShapeOf }) {
           )}
           <span className="flex min-w-0 flex-col gap-line">
             {address === null ? (
-              <span
-                dir="auto"
-                className="font-semibold [overflow-wrap:anywhere]"
-              >
+              <span dir="auto" className="font-medium [overflow-wrap:anywhere]">
                 {name}
               </span>
             ) : (
-              <Link
-                to="/storage/md/$array"
-                params={{ array: address }}
+              <RowLink
+                render={
+                  <Link to="/storage/md/$array" params={{ array: address }} />
+                }
                 aria-label={t("raid.open", { device: row.devicefile })}
-                className="self-start rounded-sm font-semibold text-foreground underline decoration-border-control underline-offset-3 transition-colors duration-fast hover:text-link hover:decoration-current group-hover/row:text-link"
+                className="self-start"
               >
                 {name}
-              </Link>
+              </RowLink>
             )}
             <span className="text-sm whitespace-nowrap text-muted-foreground">
               {words.levelLine(row.level)}
@@ -303,14 +303,18 @@ function HoldsCell({ view }: { view: RaidRowView }) {
               {address === null ? (
                 <span dir="auto">{name}</span>
               ) : (
-                <Link
-                  to="/storage/filesystems/$fs"
-                  params={{ fs: address }}
+                <RowControl
+                  render={
+                    <Link
+                      to="/storage/filesystems/$fs"
+                      params={{ fs: address }}
+                    />
+                  }
                   aria-label={t("filesystems.open", { name })}
                   className={routerLinkClass}
                 >
                   <span dir="auto">{name}</span>
-                </Link>
+                </RowControl>
               )}
             </li>
           );
@@ -333,18 +337,22 @@ function HoldsCell({ view }: { view: RaidRowView }) {
         {t("raid.holds.none")}
       </span>
       {refused || arrayAddress(row) === null ? null : (
-        <Link
-          to="/storage/filesystems/add"
+        <RowControl
+          render={
+            <Link
+              to="/storage/filesystems/add"
+              // Handed over in memory, never in the address (D22).
+              onClick={() => handOffDisk(row.devicefile)}
+            />
+          }
           // The visible words first, then which array (WCAG 2.5.3): every such row has this link.
           aria-label={t("raid.holds.addStorageName", {
             device: shortDevice(row.devicefile),
           })}
           className={`${routerLinkClass} text-start`}
-          // Handed over in memory, never in the address (D22).
-          onClick={() => handOffDisk(row.devicefile)}
         >
           {t("raid.holds.addStorage")}
-        </Link>
+        </RowControl>
       )}
     </span>
   );

@@ -8,13 +8,14 @@
 // (set outside this interface: said with no link, P16). Pressing it opens the dialog, which reads
 // getGroup, the people, the groups, ShareMgmt.getList, the SMB shares and the pending modules again
 // before it shows anything.
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   PageSection,
+  RowIcon,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Trash2 } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -193,14 +194,15 @@ export function GroupDeleteSection({
   };
 
   return (
-    <PageSection id={id} heading={t("group.page.delete.title")}>
+    <PageSection
+      id={id}
+      heading={t("group.page.delete.title")}
+      icon={<Trash2 />}
+    >
       <div className="grid max-w-[44rem] grid-cols-[36px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-2 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center">
-        <span
-          aria-hidden="true"
-          className="grid size-9 place-items-center rounded-md bg-muted-strong text-warning-stroke"
-        >
-          <Trash2 className="size-5" />
-        </span>
+        <RowIcon size="lg">
+          <Trash2 />
+        </RowIcon>
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="font-semibold text-foreground">
             {t("group.page.delete.row", { group: isolateName(name) })}

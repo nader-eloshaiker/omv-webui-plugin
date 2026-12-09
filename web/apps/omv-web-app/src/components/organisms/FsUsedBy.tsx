@@ -3,9 +3,9 @@
 // shared folders on it, by name; "a setting this interface does not show yet" when the server says it
 // is used and no folder is found; a retry when the folders could not be read, never "nothing". While
 // nothing is shared from it, the sharing handover follows (D20), so the next step is never lost.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { ExternalLink, UsedByPanel } from "@omv-webui/react-ui-components";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { ExternalLink, UsedByPanel } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { UsedBy } from "../../filesystems/fsModel.ts";

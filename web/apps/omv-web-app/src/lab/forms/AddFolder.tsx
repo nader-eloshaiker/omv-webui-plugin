@@ -15,7 +15,7 @@ import {
   type PeoplePickerRow,
   ReachPicture,
   useFormLayoutWide,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
 import { folderPictureProps } from "./lineage.ts";
 import type {

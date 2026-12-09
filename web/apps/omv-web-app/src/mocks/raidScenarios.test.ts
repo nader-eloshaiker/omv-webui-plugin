@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The remembering RAID mock (phase 5 RAID design 14): its written reports read as the captured ones do,
 // and it remembers creates, adds, removals, checks and deletes, with the kernel's work moving on.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 import { arrayState, readReport } from "../raid/raidModel.ts";
 import {

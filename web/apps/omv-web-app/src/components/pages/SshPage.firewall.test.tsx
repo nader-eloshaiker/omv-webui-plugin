@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The SSH page's firewall line (phase 5 network design 13.4) through the whole app on MSW: shown with a
 // link to the firewall page when the stored rules block SSH for every computer, and not otherwise.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -48,9 +48,7 @@ describe("the SSH page's firewall line (13.4)", () => {
         LONG,
       ),
     ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole("link", { name: "Open the firewall rules" }),
-    );
+    await user.click(screen.getByRole("link", { name: "Open the firewall" }));
     expect(
       await screen.findByRole("heading", { name: "Firewall rules" }, LONG),
     ).toBeInTheDocument();

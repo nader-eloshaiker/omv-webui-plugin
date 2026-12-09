@@ -8,7 +8,7 @@
 // seconds: a read with no reply is not a failure, the wait is shown with "Stop waiting", and if the NAS
 // does not answer in time the recovery card's first step. On the test VM the port kept carrying
 // traffic while it blinked, so the warning says "some ports". Nothing retries by itself (UI-14).
-import { taskRegistry } from "@omv-webui/react-api-omv/tasks";
+import { taskRegistry } from "@atrium-ui/react-api-omv/tasks";
 import {
   Button,
   Dialog,
@@ -21,7 +21,7 @@ import {
   IsolatedIdentifier,
   ReconnectWatch,
   SegmentedChoice,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

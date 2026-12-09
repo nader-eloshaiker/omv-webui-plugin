@@ -13,7 +13,7 @@ import {
   SelectItem,
   SelectLabel,
   SelectTrigger,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { LEVELS, levelChoices } from "../../filesystems/fsModel.ts";

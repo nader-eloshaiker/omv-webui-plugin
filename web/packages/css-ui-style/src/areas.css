@@ -1,0 +1,92 @@
+/* Areas (owner, 2026-12-07): each area of the menu has its own hue (design/tokens.css, "Areas").
+ * An element with `data-area="<name>"` sets `--area` and `--area-fill` for everything
+ * inside it, so a page, a menu group or a section draws its icons in its area's colour with
+ * `text-area` and never names the area itself. Outside any area the brand stands in.
+ *
+ * An area's icon (react-ui-components `AreaTile`) stands on the page with no tile behind it (owner,
+ * 2026-12-07): two tones, the outline in the ink and the inside of its closed shapes in the fill, a
+ * light tint of the same hue. A custom icon's plane takes the fill. A lucide icon draws every shape
+ * as a stroke with `fill="none"`, so the fill goes to its closed shapes only: circles, ellipses,
+ * rectangles, polygons and the paths that close (`z`). An open path (a tick, a zigzag, a corner, an
+ * arc such as a person's shoulders) would fill as the chord across its ends, so it stays a line.
+ * The fill is translucent, so it reads on every ground the icon stands on (the page, a card, the
+ * current menu row); where two closed shapes nest (a chip's die, a card's face) the inner one reads a
+ * step deeper. The things in a page's picture (`FlowPicture`) lost their tiles too and fill the same
+ * way.
+ *
+ * A row's icon (`RowIcon`, `data-slot="row-icon"`) lost its grey tile the same way (owner,
+ * 2026-12-07): its outline keeps the row's ink and its closed shapes take the enclosing area's fill.
+ *
+ * The page's icon (`data-slot="area-tile"`) arrives once per page: it fades in from a little smaller
+ * and turns in, short and on the settle curve. Under reduced motion the base rule lands it at once.
+ */
+@theme inline {
+  --color-area: var(--area);
+  --color-area-fill: var(--area-fill);
+}
+
+@layer base {
+  :root,
+  [data-area="brand"] {
+    --area: var(--theme-area-brand);
+    --area-fill: var(--theme-area-brand-fill);
+  }
+  [data-area="storage"] {
+    --area: var(--theme-area-storage);
+    --area-fill: var(--theme-area-storage-fill);
+  }
+  [data-area="network"] {
+    --area: var(--theme-area-network);
+    --area-fill: var(--theme-area-network-fill);
+  }
+  [data-area="users"] {
+    --area: var(--theme-area-users);
+    --area-fill: var(--theme-area-users-fill);
+  }
+  [data-area="services"] {
+    --area: var(--theme-area-services);
+    --area-fill: var(--theme-area-services-fill);
+  }
+  [data-area="system"] {
+    --area: var(--theme-area-system);
+    --area-fill: var(--theme-area-system-fill);
+  }
+}
+
+@layer components {
+  /* The second tone of an area's icon, at every size. */
+  :is(
+      [data-slot="area-tile"],
+      [data-slot="section-icon"],
+      [data-slot="area-tile-nav"],
+      [data-slot="row-icon"],
+      [data-slot="flow-picture"] [data-part="device"]
+    )
+    [data-slot="icon"]
+    [data-part="plane"] {
+    fill: var(--area-fill);
+  }
+  :is(
+      [data-slot="area-tile"],
+      [data-slot="section-icon"],
+      [data-slot="area-tile-nav"],
+      [data-slot="row-icon"],
+      [data-slot="flow-picture"] [data-part="device"]
+    )
+    svg.lucide
+    :is(circle, ellipse, rect, polygon, path[d$="z" i]) {
+    fill: var(--area-fill);
+  }
+
+  [data-slot="area-tile"] > svg {
+    animation: area-icon-in var(--duration-slow) var(--ease-settle) both;
+  }
+}
+
+@keyframes area-icon-in {
+  from {
+    opacity: 0;
+    rotate: -14deg;
+    scale: 0.7;
+  }
+}

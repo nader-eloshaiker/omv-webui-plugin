@@ -4,12 +4,13 @@
 // word. No row is selectable and there is no row action: each disk's actions are on its page. The rows
 // keep the device order unless the reader sorts by Disk or Size. A narrow table stacks: the disk's name
 // on top, each other column a line under it after its word.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   EmptyState,
   Identifier,
+  RowControl,
   Table,
   TableBody,
   TableCell,
@@ -18,7 +19,7 @@ import {
   TableRow,
   TableSkeletonRows,
   TableStateRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -75,6 +76,7 @@ function DiskRow({
         <DiskLink
           devicename={disk.devicename}
           device={disk.canonicaldevicefile}
+          row
         />
       </TableCell>
       <TableCell label={t("disks.col.model")} className="@min-[40rem]:min-w-48">
@@ -99,7 +101,9 @@ function DiskRow({
         {size === null ? "" : formatBytes(size)}
       </TableCell>
       <TableCell label={t("disks.col.use")} className="@min-[40rem]:min-w-56">
-        <DisksUseLines uses={use?.uses} loading={usesLoading} />
+        <RowControl className="w-fit max-w-full">
+          <DisksUseLines uses={use?.uses} loading={usesLoading} />
+        </RowControl>
       </TableCell>
       <TableCell
         label={t("disks.col.health")}

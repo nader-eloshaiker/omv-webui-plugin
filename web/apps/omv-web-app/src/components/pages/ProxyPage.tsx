@@ -11,7 +11,7 @@ import {
   PageHeader,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useProxySettings } from "../../hooks/useNetworkReads.ts";
@@ -86,11 +86,8 @@ function Proxy() {
       <PageHeader
         title={<PageTitle>{t("proxy.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
-      >
-        <p className="max-w-prose">
-          {t("network.term.proxy")} {t("proxy.uses")}
-        </p>
-      </PageHeader>
+        about={`${t("network.term.proxy")} ${t("proxy.uses")}`}
+      />
       <PageSection>{content}</PageSection>
       <footer className="text-sm text-muted-foreground">
         <ExternalLink href={CLASSIC.proxy} newTabLabel={t("app.newTab")}>

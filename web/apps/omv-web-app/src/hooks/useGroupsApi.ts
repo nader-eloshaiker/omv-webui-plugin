@@ -13,7 +13,7 @@ import {
   type UserGroupSaved,
   type UserMgmtSetGroupRequest,
   type UserMgmtSetSettingsRequest,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { useQueryClient } from "@tanstack/react-query";
 import { useFsApi } from "./useFsApi.ts";
 import {

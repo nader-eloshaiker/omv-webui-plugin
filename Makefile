@@ -109,4 +109,4 @@ package-test:
 	tools/package-test/run.sh $(NAS)
 
 clean:
-	rm -rf debian/openmediavault-webui debian/.debhelper debian/files debian/*.substvars debian/debhelper-build-stamp debian/*.debhelper.log
+	rm -rf debian/openmediavault-atrium-ui debian/.debhelper debian/files debian/*.substvars debian/debhelper-build-stamp debian/*.debhelper.log

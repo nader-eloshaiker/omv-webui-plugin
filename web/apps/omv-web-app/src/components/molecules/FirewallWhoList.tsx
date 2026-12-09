@@ -2,7 +2,7 @@
 // The computers a firewall check found the rules may block this page for (phase 5 network design
 // 11.5 `{{who}}`): each in 0.2's words, at most three, then "and {{count}} more". Used by the change
 // flow's effect line and the band's firewall line (1.8). Addresses are text in the mono face (UI-2).
-import { IsolatedIdentifier } from "@omv-webui/react-ui-components";
+import { IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import { Fragment, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

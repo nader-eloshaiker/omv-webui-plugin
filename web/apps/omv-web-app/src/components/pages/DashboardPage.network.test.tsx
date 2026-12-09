@@ -21,7 +21,7 @@ describe("the map's network band", () => {
     });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     const iface = await within(map).findByRole("button", { name: /^enp2s0/ });

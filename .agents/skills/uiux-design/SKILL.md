@@ -123,6 +123,9 @@ alternative; sign-in that allows paste and password managers.
 
 ## 8. Copy
 
+- **Simplified Technical English.** Every string follows style guide section 11: its word limits,
+  its one-word-one-meaning list and `node tools/copy-check.mjs`. Fewer words wins. If a screen
+  needs more words to make sense, fix the layout, not the text.
 - **Plain words, no Linux knowledge assumed.** Say what a setting does for the user ("Let other
   computers on your network see this folder"), with the technical term second if at all.
 - Short sentences, one idea each. No coined phrases; use the words already on screen.
@@ -140,7 +143,7 @@ alternative; sign-in that allows paste and password managers.
 
 ## 9. Consistency
 
-- Check `@omv-webui/react-ui-components` before designing a control; extend the system rather than
+- Check `@atrium-ui/react-ui-components` before designing a control; extend the system rather than
   fork a one-off.
 - The same concept looks the same everywhere: one status label (its icon and word, no capsule),
   one meter, one confirmation, one banner.
@@ -168,7 +171,7 @@ Where a domain has destructive actions, agree the design with the owner before i
 5. [ ] Save versus apply clear; pending loop designed end to end?
 6. [ ] Destructive actions name the object and what is lost; type-to-confirm where irreversible?
 7. [ ] No pattern that needs rich backend text, a supplied link or a URL that acts?
-8. [ ] Plain words; units; verbs on buttons; strings in the catalogue?
+8. [ ] Plain words; units; verbs on buttons; strings in the catalogue; `copy-check` clean (style guide 11)?
 9. [ ] Both themes, keyboard, focus, 320px, 200% zoom?
 10. [ ] None of the twenty habits of style guide 10 (the generated look), element by element?
 

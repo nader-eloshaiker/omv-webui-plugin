@@ -7,8 +7,8 @@
 // found in Zfs.listPools and every later call uses its fields (UI-4). What uses it is found by its
 // folder: FsTab.getByFsName refuses a ZFS name (HTTP 400, observed), so it is never called here. A
 // volume has no page. A normal user gets the "only administrators" page, and nothing is called first.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
@@ -29,7 +29,7 @@ import {
   Skeleton,
   StatusIcon,
   UsedByPanel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useParams } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -805,6 +805,7 @@ function ZfsFs({ address }: { address: string | null }) {
         facts={<FsFacts row={row} />}
         label={t("zfsFs.details.label", { fs: row.path })}
         intro={t("zfsFs.details.readsPool")}
+        introVisible
         text={typeof details.data === "string" ? details.data : null}
         failed={details.isError}
         error={details.error}
@@ -821,6 +822,8 @@ function ZfsFs({ address }: { address: string | null }) {
         id={FS_SECTIONS.delete}
         heading={t("zfsDelete.fs.title")}
         lead={row.poolroot === true ? undefined : t("zfsDelete.fs.intro")}
+        // What deleting loses stays in view.
+        leadVisible
         className="border-t border-border pt-6"
       >
         {row.poolroot === true ? (

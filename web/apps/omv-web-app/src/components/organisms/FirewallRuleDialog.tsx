@@ -27,7 +27,7 @@ import {
   type ClientChoiceOrRange,
   type ClientFieldValue,
   type PortFieldValue,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   useEffect,
   useId,

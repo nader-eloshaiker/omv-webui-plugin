@@ -2,7 +2,7 @@
 // The links into the file-systems pages from elsewhere (phase 5 file-systems design 9): the dashboard's
 // Storage card and attention rows, the disks pages' "Used for", the wipe's blockers and result, and
 // "Add storage on this disk", which hands the disk over in memory and never in the address (D17).
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderApp } from "../../test/renderApp.tsx";
@@ -14,7 +14,7 @@ describe("links into the file systems pages (9)", () => {
     const { app, user } = await renderApp({ signedIn: true, path: "/" });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     const fs = await within(map).findByRole("button", { name: /\/dev\/sda1/ });
@@ -30,7 +30,7 @@ describe("links into the file systems pages (9)", () => {
     await renderApp({ signedIn: true, path: "/", scenario: "storageEmpty" });
     const map = await screen.findByRole(
       "region",
-      { name: "Your NAS" },
+      { name: "System map" },
       { timeout: 8000 },
     );
     const [link] = await within(map).findAllByRole("link", {
@@ -60,7 +60,11 @@ describe("links into the file systems pages (9)", () => {
 
   it("does not offer Add storage on a disk that holds a file system in use", async () => {
     await renderApp({ signedIn: true, path: "/storage/disks/sda" });
-    await screen.findByText(/which is in use\./, {}, { timeout: 8000 });
+    await screen.findByText(
+      /That file system is in use\./,
+      {},
+      { timeout: 8000 },
+    );
     expect(
       screen.queryByRole("link", { name: "Add storage on this disk" }),
     ).toBeNull();

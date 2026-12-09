@@ -23,6 +23,7 @@
   --pending-fill:#ffcd47; --pending-ink:var(--brand-950);
 
   --page:var(--slate-100); --surface:#ffffff; --muted:var(--slate-50); --muted-strong:var(--slate-200);
+  --popover:#ffffff; --popover-hover:var(--slate-100); --popover-border:var(--slate-350);
   --foreground:var(--slate-925); --muted-foreground:var(--slate-700); --tertiary-foreground:var(--slate-650); --subtle-foreground:var(--slate-550);
   --border:var(--slate-300); --border-control:var(--slate-600);
   --action:var(--cobalt-600); --action-hover:var(--cobalt-700); --action-foreground:#ffffff;
@@ -57,6 +58,7 @@
 }
 .dark {
   --page:var(--slate-950); --surface:var(--slate-925); --muted:var(--slate-900); --muted-strong:var(--slate-850);
+  --popover:var(--slate-850); --popover-hover:var(--slate-800); --popover-border:var(--slate-700);
   --foreground:var(--slate-200); --muted-foreground:var(--slate-400); --tertiary-foreground:var(--slate-500); --subtle-foreground:var(--slate-600);
   --border:var(--slate-800); --border-control:var(--slate-550);
   --action:var(--cobalt-600); --action-hover:var(--cobalt-700); --action-foreground:#ffffff;
@@ -228,6 +230,7 @@ input[type=checkbox] { accent-color:var(--selected-mark); width:16px; height:16p
     <div class="ground" style="background:var(--surface)"><h3>surface</h3><p>Body text</p><p class="secondary">Secondary text</p><p class="tertiary">Caption, metadata</p><p class="subtle">Placeholder / disabled</p><p><a href="#x">A link</a></p></div>
     <div class="ground" style="background:var(--muted)"><h3>muted</h3><p>Body text</p><p class="secondary">Secondary text</p><p class="tertiary">Caption, metadata</p><p class="subtle">Placeholder / disabled</p><p><a href="#x">A link</a></p></div>
     <div class="ground" style="background:var(--muted-strong)"><h3>muted-strong</h3><p>Body text</p><p class="secondary">Secondary text</p><p class="tertiary">Caption, metadata</p><p class="subtle">Placeholder / disabled</p><p><a href="#x">A link</a></p></div>
+    <div class="ground" style="background:var(--popover);border:1px solid var(--popover-border)"><h3>popover</h3><p>Body text</p><p class="secondary">Secondary text</p><p class="tertiary">Caption, metadata</p><p style="background:var(--popover-hover)">A highlighted item</p><p><a href="#x">A link</a></p></div>
   </div>
 
   <h2>Brand, the accent and pending</h2>

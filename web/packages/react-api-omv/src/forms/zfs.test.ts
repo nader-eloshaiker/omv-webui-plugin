@@ -4,7 +4,7 @@
 // value it accepts is one OMV and the plugin would take. Mutations are checked through their
 // generated form schemas; the reads and the delete task have no form, so their request schemas are
 // checked from the bundled contract with the transport's own validator.
-import bundle from "@omv-webui/spec-api-omv/openapi.json" with { type: "json" };
+import bundle from "@atrium-ui/spec-api-omv/openapi.json" with { type: "json" };
 import * as v from "valibot";
 import { describe, expect, it } from "vitest";
 import type { Schema, SchemaTable } from "../contract/types.ts";

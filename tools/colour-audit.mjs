@@ -236,6 +236,30 @@ const PAIRS = [
   // Structure.
   ...onGrounds("theme-border", "deco", "divider (decorative)"),
   ...onGrounds("theme-border-control", "ui", "control outline (1.4.11)"),
+  // Popovers (owner, 2026-12-07): what floats without a scrim stands a step above the page, edged
+  // in popover-border; a highlighted item in it is popover-hover, ringed in the focus ring. A
+  // caption on a highlighted item steps up to muted-foreground, so tertiary there is reported only.
+  ...onGrounds("theme-foreground", "text", "body text on a popover", ["theme-popover", "theme-popover-hover"]),
+  ...onGrounds("theme-muted-foreground", "text", "secondary text on a popover", ["theme-popover", "theme-popover-hover"]),
+  ["theme-tertiary-foreground", "theme-popover", "text", "captions on a popover"],
+  ["theme-tertiary-foreground", "theme-popover-hover", "deco", "captions on a highlighted item (not used: they step up to muted-foreground)"],
+  ["theme-subtle-foreground", "theme-popover", "deco", "placeholder / disabled item on a popover (exempt, 1.4.3)"],
+  ["theme-link", "theme-popover", "text", "a link in an explanation"],
+  ...onGrounds("theme-focus-ring", "ui", "the ring of a highlighted item", ["theme-popover", "theme-popover-hover"]),
+  ["theme-border-control", "theme-popover", "ui", "a control's edge in a popover"],
+  ["theme-selected-label", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item, label"],
+  ["theme-foreground", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item"],
+  ["theme-muted-foreground", on("theme-popover", "theme-selected"), "text", "the palette's highlighted item, its hint"],
+  ...["theme-page", "theme-surface", "theme-popover"].map((g) => ["theme-popover-border", g, "deco", "the popover's edge (decorative: the shadow and the ground step carry it)"]),
+  ...["theme-page", "theme-surface"].map((g) => ["theme-popover", g, "deco", "the popover ground against what it floats over"]),
+  // A row that opens something, pressed on the page ground (foundation 7.2, "Row hover"). Held only
+  // while the pointer is down; a caption there is reported only.
+  ...onGrounds("theme-foreground", "text", "a hovered row's title on a card", ["theme-row-hover"]),
+  ...onGrounds("theme-muted-foreground", "text", "a hovered row's line on a card", ["theme-row-hover"]),
+  ["theme-tertiary-foreground", "theme-row-hover", "deco", "a caption on a hovered row"],
+  ...onGrounds("theme-foreground", "text", "a pressed row's title", ["theme-row-pressed"]),
+  ...onGrounds("theme-muted-foreground", "text", "a pressed row's line", ["theme-row-pressed"]),
+  ["theme-tertiary-foreground", "theme-row-pressed", "deco", "a caption on a pressed row (held only while pressed)"],
   // Action: Cobalt, the accent, "do this". Its fill alone is reported: the primary button clears
   // 3:1 against the ground by its edge, `action-stroke`, which is the fill itself in light.
   ["theme-action-foreground", "theme-action", "text", "words on the primary button"],
@@ -270,6 +294,18 @@ const PAIRS = [
   ["theme-selected-label", on("theme-page", "theme-selected"), "text", "current side-navigation item"],
   ["theme-foreground", on("theme-page", "theme-selected"), "text", "current side-navigation item, ink"],
   ["theme-foreground", "theme-selection", "text", "selected text"],
+  // The System map's row in focus (owner, 2026-12-07): the row's selected tint, a plate of it again
+  // on each thing that opens something, and the target's fill of it once more. Captions there take
+  // the secondary ink, so the tertiary tier is not used on them.
+  ...[
+    ["plate", on("theme-page", "theme-selected", "theme-selected")],
+    ["target", on("theme-page", "theme-selected", "theme-selected", "theme-selected")],
+  ].flatMap(([part, ground]) => [
+    ["theme-selected-label", ground, "text", `the map's ${part}, the thing's name`],
+    ["theme-foreground", ground, "text", `the map's ${part}, its words and chevron`],
+    ["theme-muted-foreground", ground, "text", `the map's ${part}, its captions`],
+    ["theme-link", ground, "text", `the map's ${part}, "N more"`],
+  ]),
   // Brand: the mark and the health ring; and the live trace with its area fill.
   ...onGrounds("theme-brand", "ui", "the mark and the health ring"),
   ["theme-brand", on("theme-page", "theme-selected"), "ui", "the mark on its plate (the top bar)"],
@@ -315,6 +351,21 @@ const PAIRS = [
   ...onGrounds("theme-destructive", "ui", "destructive button edge"),
   // Charts.
   ...[1, 2, 3, 4].flatMap((n) => onGrounds(`theme-series-${n}`, "ui", "chart mark", GROUNDS.slice(0, 3))),
+  // Areas: each area's ink on the grounds. Its icon stands on the page, a card, the current menu row
+  // and a hovered one, with no tile (owner, 2026-12-07); the outline is read against its own fill
+  // too, as the trace is against its area. The things in a page's picture (FlowPicture) stand the
+  // same way: the one the reader acts on takes the ink, the others the secondary ink of a row's icon.
+  ...["brand", "storage", "network", "users", "services", "system"].flatMap((a) => [
+    ...onGrounds(`theme-area-${a}`, "text", `the ${a} area's ink`, GROUNDS.slice(0, 3)),
+    [`theme-area-${a}`, "theme-muted-strong", "ui", `the ${a} menu icon on a hovered row`],
+    [`theme-area-${a}`, on("theme-page", "theme-selected"), "ui", `the ${a} menu icon on the current row`],
+    ...["theme-page", "theme-surface"].map((g) => [`theme-area-${a}`, on(g, `theme-area-${a}-fill`), "ui", `the ${a} icon's outline over its own fill`]),
+    // A row's icon (RowIcon): the row's ink over the area's fill, on the page and a card.
+    ...["theme-page", "theme-surface"].flatMap((g) => [
+      ["theme-foreground", on(g, `theme-area-${a}-fill`), "ui", `a row icon's outline over the ${a} fill`],
+      ["theme-muted-foreground", on(g, `theme-area-${a}-fill`), "ui", `a secondary row icon's (or a picture's other thing's) outline over the ${a} fill`],
+    ]),
+  ]),
   // Progress and amounts of a whole (owner, 2026-11-26): filled, never outlined. The amount is read
   // against the rest, so that pair carries the value (1.4.11); there is no edge round the track. Past
   // a threshold the amount takes the status stroke: the status fills are reported beside it, since

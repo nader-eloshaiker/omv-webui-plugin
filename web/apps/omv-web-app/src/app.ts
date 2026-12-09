@@ -7,12 +7,12 @@ import {
   getSystemGetInformationQueryKey,
   type NetworkDeviceList,
   type SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   connectQueryClient,
   createQueryClient,
-} from "@omv-webui/react-api-omv/query";
-import { onSessionEnded } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/query";
+import { onSessionEnded } from "@atrium-ui/react-api-omv/transport";
 import type { QueryClient } from "@tanstack/react-query";
 import { diskHealth } from "./dashboard/diskHealth.ts";
 import { diskSession } from "./disks/diskSession.ts";

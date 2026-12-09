@@ -2,7 +2,7 @@
 // `pnpm dev:mock`: MSW in a service worker answers rpc.php with the contract's examples, as the
 // chosen scenario picks them. Loaded by main.tsx only behind `import.meta.env.DEV`, so a production
 // build contains none of it (UI-11). Everything else (the app's own files) passes through.
-import { createRpcHandlers } from "@omv-webui/react-api-omv/mocks";
+import { createRpcHandlers } from "@atrium-ui/react-api-omv/mocks";
 import { setupWorker } from "msw/browser";
 import { setApparentPageLocation } from "../network/pageLocation.ts";
 import { useMockScenarioStore } from "../stores/useMockScenarioStore.ts";

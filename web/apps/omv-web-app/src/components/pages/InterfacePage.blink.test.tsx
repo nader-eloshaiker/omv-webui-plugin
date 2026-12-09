@@ -93,14 +93,14 @@ describe("4.4: blink its light", () => {
     await user.click(within(dialog).getByRole("button", { name: "Blink" }));
     const failed = await within(dialog).findByRole("alert");
     expect(failed).toHaveTextContent(
-      /^This port could not blink its light: .*Operation not supported$/u,
+      /^The light did not blink: .*Operation not supported$/u,
     );
   });
 
   it("warns on this page's port and, when the NAS stops answering, waits for it", async () => {
     const { user, dialog } = await openBlink("networkTwo", "enp2s0");
     expect(dialog).toHaveTextContent(
-      "While it blinks, some ports stop carrying data, so this page may not respond for 10 seconds.",
+      "This page can stop for 10 seconds because some ports stop data while they blink.",
     );
     let down = true;
     server.use(
@@ -112,7 +112,7 @@ describe("4.4: blink its light", () => {
     down = true;
     await advance(3000);
     expect(
-      (await within(dialog).findAllByText(/Waiting for the NAS to answer/u))[0],
+      (await within(dialog).findAllByText(/Waiting for the NAS…/u))[0],
     ).toBeVisible();
     expect(
       within(dialog).getByRole("button", { name: "Stop waiting" }),
@@ -137,17 +137,17 @@ describe("4.4: blink its light", () => {
     await within(dialog).findByText(/^Blinking for/u);
     down = true;
     await advance(3000);
-    await within(dialog).findAllByText(/Waiting for the NAS to answer/u);
+    await within(dialog).findAllByText(/Waiting for the NAS…/u);
     // Two seconds at a time: the watch's poll.
     for (let s = 0; s < 18; s += 2) {
       await advance(2000);
     }
     expect(
       await within(dialog).findByText(
-        "This page cannot reach the NAS since the change.",
+        "This page lost the NAS after the change.",
       ),
     ).toBeVisible();
-    expect(dialog).toHaveTextContent("Wait two minutes, then try again.");
+    expect(dialog).toHaveTextContent("Wait two minutes and try again.");
     down = false;
     await user.click(within(dialog).getByRole("button", { name: "Try again" }));
     expect(

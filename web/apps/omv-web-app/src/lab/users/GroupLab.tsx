@@ -32,7 +32,7 @@ import {
   PeoplePicker,
   type PeoplePickerRow,
   SwitchPicker,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { CircleAlert, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { routerLinkClass } from "../../shell/linkClass.ts";

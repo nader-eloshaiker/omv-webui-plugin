@@ -30,7 +30,7 @@ import {
   TableRow,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import { QuickFilters } from "../../components/molecules/QuickFilters.tsx";

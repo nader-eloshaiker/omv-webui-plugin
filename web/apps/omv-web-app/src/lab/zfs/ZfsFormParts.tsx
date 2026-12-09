@@ -3,7 +3,7 @@
 // be used, and Add storage's erase confirmation (redesign-add-storage 1.5) for the chosen disks, with
 // old 3.3's "This pool has no protection" standing above the typed field when the pool is a stripe.
 // Development only (UI-11). Every value is drawn as text (UI-2).
-import type { ErasedDisk } from "@omv-webui/react-ui-components";
+import type { ErasedDisk } from "@atrium-ui/react-ui-components";
 import {
   Disclosure,
   DisclosurePanel,
@@ -13,7 +13,7 @@ import {
   Identifier,
   InlineAlert,
   TypeToConfirmDialog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   diskTitle,
   listWords,

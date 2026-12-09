@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Who can open it?" as both screens mount it (redesign-shares 3.3, 4): on a new folder the first card
+// "Access" as both screens mount it (redesign-shares 3.3, 4): on a new folder the first card
 // is recommended and draws no rows, "Everyone can read" starts every person at Read only, a row is
 // "Changed" against what its card set, and keys 1 to 3 choose on a focused row; on stored entries the
 // card they match is chosen, groups come first saying who is in them, Blocked is offered only where it
@@ -8,7 +8,7 @@
 import type {
   SharedFolderPrivileges,
   UserAccount,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -101,8 +101,10 @@ describe("ShareAccessChoice on a new folder", () => {
       null,
     );
 
-    await user.click(card(/^Everyone can read; some can change/u));
-    expect(screen.getByText("Who may change files?")).toBeVisible();
+    await user.click(
+      card(/^Everyone can read files and some can change them/u),
+    );
+    expect(screen.getByText("Can change files")).toBeVisible();
     expect(choice("sam", "Read only")).toBeChecked();
     expect(choice("family", "No access")).toBeChecked();
     // Nothing is changed against what the card set.
@@ -110,7 +112,9 @@ describe("ShareAccessChoice on a new folder", () => {
 
     await user.click(choice("sam", "Read and change"));
     expect(screen.getAllByText("Changed")).toHaveLength(1);
-    expect(card(/^Everyone can read; some can change/u)).toBeChecked();
+    expect(
+      card(/^Everyone can read files and some can change them/u),
+    ).toBeChecked();
     expect(screen.getByText("3 of 3 people can open it")).toBeVisible();
   });
 
@@ -120,7 +124,9 @@ describe("ShareAccessChoice on a new folder", () => {
       start: initialChoices(model),
       newFolder: true,
     });
-    await user.click(card(/^Everyone can read; some can change/u));
+    await user.click(
+      card(/^Everyone can read files and some can change them/u),
+    );
     choice("robin", "Read only").focus();
     await user.keyboard("3");
     expect(choice("robin", "No access")).toBeChecked();
@@ -185,7 +191,9 @@ describe("ShareAccessChoice on stored entries", () => {
     const onGoToGuest = vi.fn();
     const user = await renderChoice({ model, start: {}, onGoToGuest });
     expect(
-      screen.getByText(/^Guest access is on, so anyone on your network/u),
+      screen.getByText(
+        /^Anyone on your network can open it because guest access is turned on/u,
+      ),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Change it under Windows and Mac" }),

@@ -6,7 +6,7 @@ import {
   PageHeader,
   panelClass,
   ReachPicture,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { type ReachModel, reachProps } from "./reach.ts";
 
 const DATA = { name: "Data drive", free: "1.4 TiB" };

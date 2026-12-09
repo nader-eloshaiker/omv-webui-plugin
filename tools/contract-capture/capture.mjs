@@ -5,7 +5,7 @@
 //   node tools/contract-capture/capture.mjs              # every capture in captures.json
 //   node tools/contract-capture/capture.mjs sshGet ...   # only these operation ids
 //
-// Signs in with the accounts in $OMV_WEBUI_ENV (default ~/.config/omv-webui/test.env), never the
+// Signs in with the accounts in $ATRIUM_UI_ENV (default ~/.config/atrium-ui/test.env), never the
 // owner's server. Every reply is scrubbed and verified before it is written; nothing raw touches the
 // disk. A capture drafts an example: it is written to the contract only when that example does not
 // exist yet. Otherwise the draft goes to scratch/captures/ for review, and a difference is a finding,
@@ -40,8 +40,8 @@ const ROOT = path.resolve(
 const EXAMPLES = path.join(ROOT, "web/packages/spec-api-omv/src/examples");
 const DRAFTS = path.join(ROOT, "scratch/captures");
 export const ENV_PATH =
-  process.env.OMV_WEBUI_ENV ??
-  path.join(os.homedir(), ".config/omv-webui/test.env");
+  process.env.ATRIUM_UI_ENV ??
+  path.join(os.homedir(), ".config/atrium-ui/test.env");
 
 const ACCOUNTS = {
   stock: ["OMV_STOCK_ADMIN_USER", "OMV_STOCK_ADMIN_PASSWORD"],

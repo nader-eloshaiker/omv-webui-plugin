@@ -7,7 +7,7 @@
 // (7.2, "A first step lands"): motion that answers a change, never an entrance. Compact density keeps
 // a step's title and button and drops its explanation (owner decision 11). Lab-local candidates for
 // *FirstSteps and *Shortcuts (spec 8 row 1). Development only (UI-11).
-import { Button, Icon } from "@omv-webui/react-ui-components";
+import { Button, Icon } from "@atrium-ui/react-ui-components";
 import { BellRing, ExternalLink, KeyRound, Lock, Play } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";

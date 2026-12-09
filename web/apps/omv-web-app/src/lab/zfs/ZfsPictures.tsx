@@ -2,7 +2,7 @@
 // Every role and layout of the pool picture, the space bar and the snapshot line side by side
 // (docs/design/redesign-zfs.md 1), for the owner to judge the drawings before the pages use them.
 // Development only (UI-11).
-import { Page, PageHeader, PageSection } from "@omv-webui/react-ui-components";
+import { Page, PageHeader, PageSection } from "@atrium-ui/react-ui-components";
 import { LayoutGlyph } from "../../components/atoms/LayoutGlyph.tsx";
 import {
   type PoolClass,

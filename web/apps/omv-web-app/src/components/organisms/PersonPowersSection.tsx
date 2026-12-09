@@ -7,13 +7,14 @@
 import type {
   UserAccount,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   ExternalLink,
   InlineAlert,
   PageSection,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { ShieldCheck } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
@@ -65,6 +66,7 @@ export function PersonPowersSection({
     <PageSection
       id={id}
       heading={t("personPage.powers.title", { name: isolateName(name) })}
+      icon={<ShieldCheck />}
       lead={t("personPage.powers.intro")}
     >
       {groups === undefined ? (

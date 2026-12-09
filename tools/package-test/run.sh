@@ -17,11 +17,11 @@ MODE=${2:-lifecycle}
     exit 2
 }
 cd "$(dirname "$0")/../.."
-DEB=$(ls -t dist/openmediavault-webui_*_all.deb 2>/dev/null | head -1)
+DEB=$(ls -t dist/openmediavault-atrium-ui_*_all.deb 2>/dev/null | head -1)
 [ -n "$DEB" ] || { echo "run.sh: no dist/*.deb; run make build docker-deb first" >&2; exit 2; }
 NAME=$(basename "$DEB")
 echo "package-test ($MODE): $NAME"
-REMOTE=$(ssh "$NAS" 'mktemp -d /tmp/omv-webui-package-test-in.XXXXXX')
+REMOTE=$(ssh "$NAS" 'mktemp -d /tmp/atrium-ui-package-test-in.XXXXXX')
 scp -q "$DEB" tools/package-test/on-target.sh "$NAS:$REMOTE/"
 status=0
 ssh "$NAS" "sh $REMOTE/on-target.sh $MODE $REMOTE/$NAME" || status=$?

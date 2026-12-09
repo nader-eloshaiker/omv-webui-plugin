@@ -18,7 +18,7 @@ import {
   type MdDisk,
   type MdMgmtCreateRequest,
   type MdMgmtSetSyncActionRequestAction,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { CancelledError, useQueryClient } from "@tanstack/react-query";
 
 export interface RaidApi {

@@ -10,7 +10,7 @@ import {
   MenuContent,
   MenuTrigger,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { ChevronDown, Ellipsis } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useRef } from "react";

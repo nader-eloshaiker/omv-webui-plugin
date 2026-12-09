@@ -9,16 +9,17 @@ import {
   useFsTabSet,
   type ConfiguredFilesystem,
   type MountEntry,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   InlineAlert,
   PageSection,
   ServerMessage,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -83,7 +84,12 @@ export function FsSettingsForm({
   }
 
   return (
-    <PageSection heading={t("filesystem.settings.title")}>{body}</PageSection>
+    <PageSection
+      heading={t("filesystem.settings.title")}
+      icon={<SlidersHorizontal />}
+    >
+      {body}
+    </PageSection>
   );
 }
 

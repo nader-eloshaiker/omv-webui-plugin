@@ -4,7 +4,7 @@
 // two groups, Mounted and Found on the disks, not mounted, with the same columns; under 40rem the table
 // stacks as every table does (style guide 5.2): the name as the title, the status word beside it, and
 // each other column a labelled line. Every button only shows a note; nothing is written (UI-4).
-import type { IconName } from "@omv-webui/react-ui-components";
+import type { IconName } from "@atrium-ui/react-ui-components";
 import {
   Button,
   EmptyState,
@@ -22,7 +22,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import type { FsRow, FsSentence, FsTableCase } from "./fsModel.ts";
 import {

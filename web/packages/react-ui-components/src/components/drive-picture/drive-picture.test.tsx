@@ -119,7 +119,8 @@ describe("DrivePicture", () => {
           `svg[data-kind="${kind}"][data-size="${size}"]`,
         );
         expect(other).not.toHaveAttribute("data-orientation");
-        expect(other?.querySelector(":scope > g")).toBeNull();
+        // No turn: the only group is the hard disk's head arm, a part.
+        expect(other?.querySelector(":scope > g:not([data-part])")).toBeNull();
         expect(drivePictureBox(kind, size, "upright")).toEqual(
           DRIVE_PICTURE_BOX[size][kind],
         );

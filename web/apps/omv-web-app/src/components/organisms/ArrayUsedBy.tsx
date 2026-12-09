@@ -5,8 +5,8 @@
 // with "Add storage on this array" handing the array to Flow A in memory (never in the address, D22),
 // unless the array is short of a disk or its state is not known, when the button is unavailable with
 // why beside it. After this session made the array bigger, the link to grow the file system on it.
-import type { ConfiguredFilesystem } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { ConfiguredFilesystem } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ExternalLink,
@@ -14,7 +14,7 @@ import {
   InlineAlert,
   PageSection,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";

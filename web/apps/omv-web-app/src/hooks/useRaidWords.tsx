@@ -2,8 +2,8 @@
 // The RAID slice's words (phase 5 RAID design 0.1 to 0.4): an array's name (device only, never a host
 // part), its level, its state's reason with the progress, what it can lose, and the disk counts. Server
 // values sit in our sentences as text, each isolated (Slotted, UI-2).
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
-import { Identifier } from "@omv-webui/react-ui-components";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
+import { Identifier } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Slotted } from "../components/atoms/Slotted.tsx";

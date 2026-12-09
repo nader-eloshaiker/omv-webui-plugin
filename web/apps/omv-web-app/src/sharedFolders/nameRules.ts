@@ -8,8 +8,8 @@
 // Hebrew letters, 82 bytes, refused; 40 accepted), and a name must differ from every other folder's
 // ignoring case, because Windows and Mac computers do not tell `Photos` from `photos` (OMV takes
 // both). A path must not be another folder's on the same file system (OMV refuses that too). Pure.
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { typedMatches } from "@omv-webui/react-ui-components";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { typedMatches } from "@atrium-ui/react-ui-components";
 import { inertBidi } from "../format/isolate.ts";
 
 /** OMV's limit on a shared folder's name, in bytes of UTF-8. */

@@ -7,7 +7,7 @@ Status values for assumptions: **confirmed**, **false** (needs an owner decision
 ## 2026-11-19 — Owner decisions before Phase 0
 
 - The design documents were committed to `main` as handed over; Phase 0 runs on branch `phase-0`.
-- `apps/wheelhub-web-app` is the template for technology selection. Differences recorded under D7 in [01](01-decisions.md#d7-the-stack-mirrors-the-reference-application): the transport is written on `fetch` (no axios); a seventh package `ts-app-tooling`; the contract lives inside `spec-api-omv`; the package scope is `@omv-webui/`.
+- `apps/wheelhub-web-app` is the template for technology selection. Differences recorded under D7 in [01](01-decisions.md#d7-the-stack-mirrors-the-reference-application): the transport is written on `fetch` (no axios); a seventh package `ts-app-tooling`; the contract lives inside `spec-api-omv`; the package scope is `@atrium-ui/`.
 - Agent instructions follow the reference's provider-neutral layout (`.agents/` with symlinks from `.claude/`): D13.
 - Throwaway scripts live in the git-ignored `scratch/`.
 
@@ -45,7 +45,7 @@ The component library uses Base UI only, inside `CSPProvider disableStyleElement
 
 ## 2026-11-19 — Owner decision: test credentials
 
-The rule "agents never type passwords" is softened. Test credentials live in an env file outside the repository (`$OMV_WEBUI_ENV`, by default `~/.config/omv-webui/test.env`, readable only by the owner). Scripts and tests read it. Before an agent types a password or one-time code into a page, it checks the credential is in that file, names the account and target, and asks the owner; a yes covers that session only. Recorded in [07](07-implementation-plan.md) ground rule 2, `AGENTS.md` rule 8 and the agent rules.
+The rule "agents never type passwords" is softened. Test credentials live in an env file outside the repository (`$ATRIUM_UI_ENV`, by default `~/.config/atrium-ui/test.env`, readable only by the owner). Scripts and tests read it. Before an agent types a password or one-time code into a page, it checks the credential is in that file, names the account and target, and asks the owner; a yes covers that session only. Recorded in [07](07-implementation-plan.md) ground rule 2, `AGENTS.md` rule 8 and the agent rules.
 
 A disposable OMV 8 virtual machine exists for Phase 0: VMware Fusion on Apple silicon, Debian 13 arm64, OMV 8.6.1, four empty data disks, snapshots before and after the test accounts were created. Its address is `NAS_HOST` in the env file.
 
@@ -53,7 +53,7 @@ A disposable OMV 8 virtual machine exists for Phase 0: VMware Fusion on Apple si
 
 The owner's own OMV server may be used for testing under ground rule 2 of [07](07-implementation-plan.md): read-only by default, any change shown to the owner first, no destructive, two-factor, failed-login (`M9`) or package-install test, raw captures kept in `scratch/` and scrubbed before commit, and its name never in the repository. "Never test against a production NAS" is reworded to match in ground rule 2, `AGENTS.md` rule 8 and the agent rules.
 
-For web sign-in the owner creates two accounts for the agent there: a normal account, and an admin account in `openmediavault-admin` that is enabled only for capture runs. Their credentials go in `$OMV_WEBUI_OWNER_ENV` (by default `~/.config/omv-webui/owner.env`). The agent signs in from a separate browser context (Playwright), because OMV refuses a sign-in while another user's session is open in the same browser.
+For web sign-in the owner creates two accounts for the agent there: a normal account, and an admin account in `openmediavault-admin` that is enabled only for capture runs. Their credentials go in `$ATRIUM_UI_OWNER_ENV` (by default `~/.config/atrium-ui/owner.env`). The agent signs in from a separate browser context (Playwright), because OMV refuses a sign-in while another user's session is open in the same browser.
 
 ## 2026-11-19 — Owner decision: a UX audit before Phase 2
 
@@ -61,7 +61,7 @@ Before Phase 2, the stock workbench is audited for friction in common jobs (from
 
 ## 2026-11-19 — A1: the nginx snippet (observed on the test VM, OMV 8.6.1, nginx 1.26.3)
 
-Set-up: `scratch/phase0/a1-nginx/` — a placeholder page and two hashed assets in `/var/www/openmediavault-webui/`, the snippet in `/etc/nginx/openmediavault-webgui.d/openmediavault-webui.conf`, and `verify.sh`, which asserts every case below over HTTP and HTTPS.
+Set-up: `scratch/phase0/a1-nginx/` — a placeholder page and two hashed assets in `/var/www/openmediavault-atrium-ui/`, the snippet in `/etc/nginx/openmediavault-webgui.d/openmediavault-atrium-ui.conf`, and `verify.sh`, which asserts every case below over HTTP and HTTPS.
 
 | Point                           | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -142,20 +142,20 @@ Navigation entries (`navigation.d/*.yaml`, `type: navigation-item`, fields `path
 
 ## 2026-11-19 — A11 (part): files survive OMV's own tooling (observed)
 
-With the snippet and placeholder in place: `omv-mkworkbench all` and `apt-get install --reinstall openmediavault` (8.6.1-1; no newer OMV release was available) left the snippet byte-identical and the files under `/var/www/openmediavault-webui/` intact, and `verify.sh` passed on HTTP and HTTPS afterwards. Still to do: a real OMV upgrade when one is published, and removal, once there is a package (Phase 4).
+With the snippet and placeholder in place: `omv-mkworkbench all` and `apt-get install --reinstall openmediavault` (8.6.1-1; no newer OMV release was available) left the snippet byte-identical and the files under `/var/www/openmediavault-atrium-ui/` intact, and `verify.sh` passed on HTTP and HTTPS afterwards. Still to do: a real OMV upgrade when one is published, and removal, once there is a package (Phase 4).
 
 ## 2026-11-19 — Owner decisions after the first results
 
 - **Typing test passwords:** for this repository an agent may always type a password or one-time code from the env files into a sign-in page of a test target, without asking each session. They are still never printed or committed. Ground rule 2, `AGENTS.md` rule 8 and the agent rules updated.
 - **The mock first:** the owner wants to rely more on MSW than on the VM. Screens and their states are verified on the mock; the VM is used for what only a real backend shows (headers, CSP, sessions, tasks, writes read back) and for the captures that examples are drafted from. Ground rule 2 and the verification rule updated.
-- **The owner's server has only the owner's administrator account.** There is no separate account for the agent. Ground rule 2 now says the agent signs in with the account in `$OMV_WEBUI_OWNER_ENV` from a fresh browser context, read-only.
+- **The owner's server has only the owner's administrator account.** There is no separate account for the agent. Ground rule 2 now says the agent signs in with the account in `$ATRIUM_UI_OWNER_ENV` from a fresh browser context, read-only.
 - **A10:** the agent chooses the two-factor plugin. It installs omv-extras on the VM if needed, captures the login and verify shapes once, and the two-factor screens are then verified against MSW examples built from those captures.
 - **HSTS** is not repeated in the snippet, as proposed under A1.
 - **Charts** show only what the open page has sampled (A7). There is no history.
 
 ## 2026-11-19 — A9 repeated through the A1 snippet (observed)
 
-The A9 spike build was served from `/var/www/openmediavault-webui/` through the A1 snippet on the VM, over HTTP and HTTPS, and driven by Playwright (`scratch/phase0/browser/a9_vm.mjs`, a fresh browser context per route). For this run only, the snippet also sent `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'`. The results match the local run exactly. Every page shows sonner's two module-load violations, because the spike bundles it. The Base UI page with `disableStyleElements` adds nothing above that. Base UI without it adds one. Radix adds five, plus four Trusted Types reports (`innerHTML` and its `[data-radix-]` style elements). Nothing else produced a Trusted Types report. Deep links load, scripts run, and there are no page errors. This also completes A1's browser check. Still open: enforcing Trusted Types once the Phase 2 shell exists.
+The A9 spike build was served from `/var/www/openmediavault-atrium-ui/` through the A1 snippet on the VM, over HTTP and HTTPS, and driven by Playwright (`scratch/phase0/browser/a9_vm.mjs`, a fresh browser context per route). For this run only, the snippet also sent `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'`. The results match the local run exactly. Every page shows sonner's two module-load violations, because the spike bundles it. The Base UI page with `disableStyleElements` adds nothing above that. Base UI without it adds one. Radix adds five, plus four Trusted Types reports (`innerHTML` and its `[data-radix-]` style elements). Nothing else produced a Trusted Types report. Deep links load, scripts run, and there are no page errors. This also completes A1's browser check. Still open: enforcing Trusted Types once the Phase 2 shell exists.
 
 ## 2026-11-19 — A5: a link from the stock interface (observed)
 
@@ -283,7 +283,7 @@ Built on branch `phase-2`, verified on the mock and in the browser test; the VM 
 
 ## 2026-11-20 — Phase 2 on the test VM (observed)
 
-The production build of `0a47e7a` was deployed to the test VM (OMV 8.6.1, nginx 1.26.3) in `/var/www/openmediavault-webui/` (root-owned, not writable by `www-data`), behind the committed snippet (`nginx -t` passed). The new VM browser test (`web/apps/omv-web-app/e2e/vm`, `pnpm test:browser:vm`; never in CI or `make test`, skipped without the env file) drives it over HTTP against the real `rpc.php`, twice: with the VM's own headers, and with `require-trusted-types-for 'script'` added to every document and asset reply by route interception. It shares the mock browser test's violation observer.
+The production build of `0a47e7a` was deployed to the test VM (OMV 8.6.1, nginx 1.26.3) in `/var/www/openmediavault-atrium-ui/` (root-owned, not writable by `www-data`), behind the committed snippet (`nginx -t` passed). The new VM browser test (`web/apps/omv-web-app/e2e/vm`, `pnpm test:browser:vm`; never in CI or `make test`, skipped without the env file) drives it over HTTP against the real `rpc.php`, twice: with the VM's own headers, and with `require-trusted-types-for 'script'` added to every document and asset reply by route interception. It shares the mock browser test's violation observer.
 
 - **Journeys, both header sets, all passed:** an administrator signs in and out with the keyboard only (the skip link is the first stop, then the top bar, the HTTP notice and the navigation, and Tab leaves the page and comes round, so no trap; Enter follows links and opens menus, Escape closes them and returns focus) and again with the pointer; host name in the top bar; the full menu; a classic-only page with no call but the background poll; the tasks and user menus. A normal user sees the reduced menu and, typing an administrator's address, the "only administrators" page. The env file's second-factor account (a normal user) signs in with a code made in the test; nothing is called between `Session.login` and `Session.verify`. The headers on `/ui/`, `index.html`, a deep link, an asset and a missing asset match the snippet, with one policy each.
 - **An administrator with a second factor:** a temporary administrator, with a password made in memory, was enrolled in TOTP through `TfaTotp.preEnableByContext` / `enableByContext` for the run only, passed the same journey, and was deleted afterwards with its TOTP entry. The test takes such an account from `OMV_2FA_ADMIN_*` and skips the journey without one.
@@ -300,7 +300,7 @@ Per the owner's decision when Phase 0 closed ("If it passes, the header joins UI
 The build and the new snippet were deployed to the test VM (`nginx -t` passed) and `pnpm test:browser:vm` was run with a temporary administrator with a second factor, deleted afterwards:
 
 - **HTTP:** 7 passed, 1 skipped (the idle test, which needs a short timeout; it passed earlier today).
-- **HTTPS** (`OMV_WEBUI_VM_SCHEME=https`, the VM's self-signed certificate): 7 passed, 1 skipped. Chromium's "Cross-Origin-Opener-Policy header has been ignored" error does not appear over HTTPS; the test allows it for an `http:` origin only, so its absence is checked.
+- **HTTPS** (`ATRIUM_UI_VM_SCHEME=https`, the VM's self-signed certificate): 7 passed, 1 skipped. Chromium's "Cross-Origin-Opener-Policy header has been ignored" error does not appear over HTTPS; the test allows it for an `http:` origin only, so its absence is checked.
 
 ## 2026-11-20 — Owner decisions before Phase 3
 
@@ -395,9 +395,9 @@ Built on `phase-4`, following the owner's spindown plugin for `debian/` and the 
 
 - **The package.**
   - **Build:** `make build` then `make docker-deb` (or `make deb` on a Debian 13 host). It builds in a Debian 13 container from the bundle already built, and runs lintian, with no errors or warnings. CI does the same on every pull request and keeps the `.deb` as a build artifact.
-  - **Contents:** the bundle in `/var/www/openmediavault-webui/` (root-owned, directories 0755, files 0644), the snippet, the menu entry, and in `/usr/share/doc` the README, the machine-readable copyright (the bundled libraries and fonts by licence, the OFL text in full) and `openapi.json.gz`.
+  - **Contents:** the bundle in `/var/www/openmediavault-atrium-ui/` (root-owned, directories 0755, files 0644), the snippet, the menu entry, and in `/usr/share/doc` the README, the machine-readable copyright (the bundled libraries and fonts by licence, the OFL text in full) and `openapi.json.gz`.
   - **Lintian overrides:** files under `/var/www`, the `Plugin-Section` field, and fonts in a non-font package, each with its reason.
-- **The snippet is a symbolic link** in `/etc/nginx/openmediavault-webgui.d/`, pointing at `/usr/share/openmediavault-webui/nginx/` _(recommended)_. As a regular file under `/etc` it would be a conffile. It would then survive `remove`. And once `postinst` had deleted a broken one, dpkg would never install it again. [06](06-plugin-packaging.md) is updated.
+- **The snippet is a symbolic link** in `/etc/nginx/openmediavault-webgui.d/`, pointing at `/usr/share/openmediavault-atrium-ui/nginx/` _(recommended)_. As a regular file under `/etc` it would be a conffile. It would then survive `remove`. And once `postinst` had deleted a broken one, dpkg would never install it again. [06](06-plugin-packaging.md) is updated.
 - **`postinst`** puts the link back if an earlier failed configure removed it. It then tests the whole nginx configuration and reloads only if the test passes. On failure it removes the link, reloads if what is left passes, says whether the snippet or something else is at fault, and leaves the package unconfigured.
 - **Version** `8.0.0~dev1`: the tilde sorts below `8.0.0`, so the first release replaces it. **Synopsis** "new web interface for openmediavault", without the leading article, as lintian asks _(recommended)_.
 
@@ -513,7 +513,7 @@ Built on `phase-5-disks` to [design/phase-5-disks.md](design/phase-5-disks.md), 
   - two copy slips are corrected, and two duplicated readings are shown once;
   - the power form keeps its saved state after Save;
   - two missing scenarios are added.
-- **On the test VM** (OMV 8.6.1; no RAID plugin), the build was installed as a package. The first run showed no disk as free to wipe. The cause was the wipe section showing its fail-closed "could not check" state while its reads were still loading. It now says it is checking. `pnpm test:browser:vm` with `OMV_WEBUI_VM_WIPE_DISK=sdd` then gave 19 passed and 2 skipped over both HTTP and HTTPS. Those runs included the refusals of the system disk and of the disk with the mounted file system, and a real quick wipe of the empty scratch disk `sdd`. Nothing was left pending.
+- **On the test VM** (OMV 8.6.1; no RAID plugin), the build was installed as a package. The first run showed no disk as free to wipe. The cause was the wipe section showing its fail-closed "could not check" state while its reads were still loading. It now says it is checking. `pnpm test:browser:vm` with `ATRIUM_UI_VM_WIPE_DISK=sdd` then gave 19 passed and 2 skipped over both HTTP and HTTPS. Those runs included the refusals of the system disk and of the disk with the mounted file system, and a real quick wipe of the empty scratch disk `sdd`. Nothing was left pending.
 - **On the VM, `Smart.getDeviceSettings` answers HTTP 500** for a disk with no saved monitoring settings. Only the waking health check could tell the page in advance, so the page makes the call and treats that reply as "not set". The VM test allows exactly that failure.
 - **Still to check:**
   - shred's progress lines on a secure wipe;
@@ -548,7 +548,7 @@ Built on `phase-5-filesystems` to [design/phase-5-filesystems.md](design/phase-5
 - **Flow A's run, grow and unmount live in memory for the session**, not in their page: leaving a page does not stop them, and coming back shows them.
 - **The mock remembers** what Flow A does (create, set up, apply, undo, unmount, wipe), written by hand from the captured shapes, so the whole journey can be walked on `pnpm dev:mock` and in the browser test. Each task gets its own handle, as the server's do.
 - **R7's forced re-apply after "Undo the mount"** deploys all four of the mount's modules (`collectd`, `fstab`, `monit`, `quota`), because which of them the failed apply had deployed is not known.
-- **On the test VM** (OMV 8.6.1), the build was installed as a package. `pnpm test:browser:vm` with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` gave 22 passed and 3 skipped, over both HTTP and HTTPS. Each run included the real journey on the scratch disk `sdd`: create EXT4, mount through the checkpoint, unmount, wipe again. Afterwards `wipefs -n /dev/sdd` was empty and nothing was pending.
+- **On the test VM** (OMV 8.6.1), the build was installed as a package. `pnpm test:browser:vm` with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` gave 22 passed and 3 skipped, over both HTTP and HTTPS. Each run included the real journey on the scratch disk `sdd`: create EXT4, mount through the checkpoint, unmount, wipe again. Afterwards `wipefs -n /dev/sdd` was empty and nothing was pending.
 - **Still to check:**
   - the classic shared-folder picker's text for a tagged file system;
   - grow on several BTRFS disks;
@@ -590,7 +590,7 @@ Built on `phase-5-raid` to [design/phase-5-raid.md](design/phase-5-raid.md), as 
   - an available "Check now…" button carries no `aria-disabled`, only the unavailable one does (the VM spec's wait, not the page);
   - a new mirror on two disks that earlier held a mirror with a file system shows that file system again, because deleting an array erases only its marks, and OMV then does not offer it for a new file system. The create flow now quick-wipes the array it has just made in that case. That erases nothing beyond the disks the summary named, but it is not in the agreed design, so it is for the owner to confirm (design section 19);
   - a new array was once not yet a file-system candidate a moment after it was made, so that read is now looked at up to five times.
-- **On the test VM** (OMV 8.6.1, openmediavault-md 8.1.6), the build was installed as a package with the lifecycle test. `pnpm test:browser:vm` with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and `OMV_WEBUI_VM_RAID_DISKS=sdb,sdc,sdd,sde` gave 26 passed and 3 skipped, over HTTP and over HTTPS. The skips are the second-factor, idle-warning and `OMV_WEBUI_VM_WIPE_DISK` tests, which need env this run did not set. The RAID spec's four tests ran each time:
+- **On the test VM** (OMV 8.6.1, openmediavault-md 8.1.6), the build was installed as a package with the lifecycle test. `pnpm test:browser:vm` with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and `ATRIUM_UI_VM_RAID_DISKS=sdb,sdc,sdd,sde` gave 26 passed and 3 skipped, over HTTP and over HTTPS. The skips are the second-factor, idle-warning and `ATRIUM_UI_VM_WIPE_DISK` tests, which need env this run did not set. The RAID spec's four tests ran each time:
   - the menu item and no array read on the dashboard;
   - a mirror with EXT4 that synchronises, refuses a delete while mounted, takes a spare and gives it back, loses a working disk and rebuilds onto it after its wipe, is checked and stopped, then is unmounted and deleted;
   - a stripe's refusals, and a RAID10 and a RAID6 deleted while they synchronise;
@@ -613,7 +613,7 @@ On the VM, a new mirror made on two disks that had earlier held a mirror with a 
 
 The design's 3.3, 3.4, 3.7, section 19 and copy tables say so.
 
-After this change, with the round's other fixes (Stripe is not brought back by "Change choices", which now moves focus to the level; the roll-up's plural; the phone layout), the build was installed on the test VM. The RAID and file-systems VM specs, with `OMV_WEBUI_VM_RAID_DISKS=sdb,sdc,sdd,sde` and `OMV_WEBUI_VM_SCRATCH_DISK=sdd`, gave 8 passed over HTTP and 8 passed over HTTPS. Afterwards no array, no ARRAY line, only sda1 mounted, `wipefs -n` empty on sdb to sde, nothing pending.
+After this change, with the round's other fixes (Stripe is not brought back by "Change choices", which now moves focus to the level; the roll-up's plural; the phone layout), the build was installed on the test VM. The RAID and file-systems VM specs, with `ATRIUM_UI_VM_RAID_DISKS=sdb,sdc,sdd,sde` and `ATRIUM_UI_VM_SCRATCH_DISK=sdd`, gave 8 passed over HTTP and 8 passed over HTTPS. Afterwards no array, no ARRAY line, only sda1 mounted, `wipefs -n` empty on sdb to sde, nothing pending.
 
 ## 2026-11-22 — ZFS file systems have no UUID, and the storage pages fell over on them
 
@@ -634,11 +634,11 @@ A pool made by hand is only in `enumerateFilesystems`. Once the plugin's Discove
 
 **Left for the ZFS slice** (`docs/design/phase-5-zfs.md` on branch `phase-5-zfs`, section 10): one Storage item per pool (D22); links to the pool's pages; the line on File systems for ZFS file systems OMV does not know yet; and reading the pools themselves (`getPoolStatus`, `getPoolDevices`) in the disk-use model.
 
-**On the test VM**, the build was installed as a package with the lifecycle test. With `OMV_WEBUI_VM_ZFS_POOL=tank`, the new VM spec `zfs.vm.spec.ts` passed against the pool made by hand, before Discover. After Discover and Apply, the whole VM suite ran over HTTP and over HTTPS, with the disk-using tests' variables unset. Both runs gave 23 passed, 7 skipped and 1 failed. Both ZFS tests passed: the dashboard, File systems and Disks pages showed the pool with no page error, and a member disk's wipe was refused, naming the pool.
+**On the test VM**, the build was installed as a package with the lifecycle test. With `ATRIUM_UI_VM_ZFS_POOL=tank`, the new VM spec `zfs.vm.spec.ts` passed against the pool made by hand, before Discover. After Discover and Apply, the whole VM suite ran over HTTP and over HTTPS, with the disk-using tests' variables unset. Both runs gave 23 passed, 7 skipped and 1 failed. Both ZFS tests passed: the dashboard, File systems and Disks pages showed the pool with no page error, and a member disk's wipe was refused, naming the pool.
 
 The one failure, both times, is the System logs test. On this VM `LogFile.getList` for the system log answers 500: PHP ran out of its 128 MB memory limit reading a journal of about 100,000 entries. That is not related to ZFS; how large a log the page can read is still to be decided.
 
-The pool was then destroyed and its mount entries removed (Discover with `deleteStale`, then Apply). The disks were wiped, and the file-systems and RAID specs were run with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and `OMV_WEBUI_VM_RAID_DISKS=sdb,sdc,sdd,sde`: 8 passed over HTTP and 8 passed over HTTPS. Afterwards there was no pool, `wipefs -n` was empty on sdb to sde, only sda1 had a mount entry, and nothing was pending.
+The pool was then destroyed and its mount entries removed (Discover with `deleteStale`, then Apply). The disks were wiped, and the file-systems and RAID specs were run with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and `ATRIUM_UI_VM_RAID_DISKS=sdb,sdc,sdd,sde`: 8 passed over HTTP and 8 passed over HTTPS. Afterwards there was no pool, `wipefs -n` was empty on sdb to sde, only sda1 had a mount entry, and nothing was pending.
 
 ## 2026-11-22 — Phase 5, monitoring: a log too long for the NAS to send
 
@@ -733,7 +733,7 @@ Built on `phase-5-shares` to [design/phase-5-shares.md](design/phase-5-shares.md
 - **The library** gains `SegmentedChoice` and `AccessGrid`; `JobSummary` can mark an item with the warning shape and draw its title as a heading.
 - **The mock remembers** folders, access, shares, settings, deletes, apply and undo, with 23 shares scenarios (the design's 14 and one per failing step of the add flow).
 - **Names that carry direction controls** are shown with each control replaced by a visible mark, so a name cannot read backwards; what is sent to the NAS is unchanged.
-- **Checks:** `make test` passed (react-api-omv 1,091 tests, react-ui-components 234, omv-web-app 2,356; contract drift: 104 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 42. On the test VM the package passed the lifecycle test, and the whole VM suite, with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 32 passed and 5 skipped over HTTP and over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool). The new `shares.vm.spec.ts` makes a file system through Flow A, adds and shares a folder through its handover, changes and stops the share, turns SMB off again, deletes both ways and wipes the disk. One HTTPS run first timed out in the ZFS journey, pressing "Stop checking…" just as the check ended; the step now carries on when the check has ended. Afterwards the VM had no pool or array, only sda1's mount entry and the original shared folder, empty scratch disks, SMB's settings as before and nothing pending.
+- **Checks:** `make test` passed (react-api-omv 1,091 tests, react-ui-components 234, omv-web-app 2,356; contract drift: 104 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 42. On the test VM the package passed the lifecycle test, and the whole VM suite, with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 32 passed and 5 skipped over HTTP and over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool). The new `shares.vm.spec.ts` makes a file system through Flow A, adds and shares a folder through its handover, changes and stops the share, turns SMB off again, deletes both ways and wipes the disk. One HTTPS run first timed out in the ZFS journey, pressing "Stop checking…" just as the check ended; the step now carries on when the check has ended. Afterwards the VM had no pool or array, only sda1's mount entry and the original shared folder, empty scratch disks, SMB's settings as before and nothing pending.
 
 ## 2026-11-22 — Phase 5, users and groups: the methods cleared for the contract
 
@@ -767,7 +767,7 @@ Built on `phase-5-users` to [design/phase-5-users.md](design/phase-5-users.md), 
 - **The library** gains `MemberPicker` and `NewPasswordFields`; `AccessGrid` rows can link and show a refusal after a save; the confirmation dialogs take titled lists and a checkbox; `CheckboxField` takes a warning and can stay focusable while unavailable.
 - **The mock remembers** people, groups, access, home folders, SSH and pending changes, with a users scenario for each state of the design's section 17 and one per failing step and read.
 - **The ZFS replace's last step** now reads the pool up to five times, two seconds apart, before saying the new disk is not there: on the test VM the pool's status lagged the replace.
-- **Checks:** `make test` passed (react-api-omv 1,107 tests, react-ui-components 273, omv-web-app 2,962; contract drift: 112 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 48. On the test VM the package passed the lifecycle test, and the whole VM suite, with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 35 passed and 5 skipped over HTTP and over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool). The new `users.vm.spec.ts` adds a group and a person through their flows, changes the person's details, password, SSH and groups, applies, and deletes both; home folders are only read there, because turning them on or off sets every person's home folder path. Two earlier HTTPS runs failed in the shares journey, which ran several times slower than usual after the RAID tests until the session's idle timeout ended it; it passed alone and in the final run. Afterwards the VM matched its state before the slice: no pool or array, only sda1's mount entry and the original shared folder, no extra account or group, empty scratch disks, the home folders, SSH and SMB settings as before, and nothing pending.
+- **Checks:** `make test` passed (react-api-omv 1,107 tests, react-ui-components 273, omv-web-app 2,962; contract drift: 112 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 48. On the test VM the package passed the lifecycle test, and the whole VM suite, with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 35 passed and 5 skipped over HTTP and over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool). The new `users.vm.spec.ts` adds a group and a person through their flows, changes the person's details, password, SSH and groups, applies, and deletes both; home folders are only read there, because turning them on or off sets every person's home folder path. Two earlier HTTPS runs failed in the shares journey, which ran several times slower than usual after the RAID tests until the session's idle timeout ended it; it passed alone and in the final run. Afterwards the VM matched its state before the slice: no pool or array, only sda1's mount entry and the original shared folder, no extra account or group, empty scratch disks, the home folders, SSH and SMB settings as before, and nothing pending.
 
 ## 2026-11-22 — Phase 5, users and groups: the owner's decisions during the build
 
@@ -809,7 +809,7 @@ Built on `phase-5-services` to [design/phase-5-services.md](design/phase-5-servi
 - **Elsewhere:** Used by and the delete refusals of a shared folder name its NFS entries, rsync server folders and copy jobs with links; the Shared folders list says which folders are shared over NFS; "Keep a copy of this folder…" opens the add flow; the dashboard and the NFS service details link the new pages; the disks slice's self-test schedule uses the library's schedule field.
 - **The library** gains `ClientField`, `ScheduleField` and `DirectionSummary`; `TaskLog` keeps the newest lines on screen with every line in the download and can stop a task; `UsedByPanel` names entries in plain text.
 - **The mock remembers** folders, NFS entries, rsync server folders, jobs, keys, SMB shares, pending changes and tasks, with the design's 15 services scenarios and one per failing step of the add flow.
-- **Checks:** `make test` passed (react-api-omv 1,208 tests, react-ui-components 312, omv-web-app 3,663, tools 137; contract drift: 132 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 57. The package built and passed the lifecycle test on the test VM (109 checks). The whole VM suite, with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 39 passed and 5 skipped over HTTP and 38 passed and 5 skipped over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool); the one failure of each run was in a test, not a page, fixed and passed again alone: the new services journey's last check over HTTP, and over HTTPS the ZFS journey pressing "Stop checking" just as the check ended, which the page refused correctly. The new `services.vm.spec.ts` lets a network in over NFS and stops it, offers a folder to the rsync server with a sign-in and stops it, adds a local copy job that deletes through its trial and typed turn-on, runs it and deletes it, all on a scratch file system made through Flow A and removed with the disk wiped. Afterwards the VM matched its state before the slice: no pool or array, only sda1's mount entry and the original shared folder, no extra account, NFS entry, rsync server folder, job or SSH key, empty scratch disks, NFS, the rsync server, SMB and SSH as before, and nothing pending.
+- **Checks:** `make test` passed (react-api-omv 1,208 tests, react-ui-components 312, omv-web-app 3,663, tools 137; contract drift: 132 operations agree, 34 accepted divergences; colour audit 164 pairs, 0 failed) and `pnpm test:browser` passed 57. The package built and passed the lifecycle test on the test VM (109 checks). The whole VM suite, with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 39 passed and 5 skipped over HTTP and 38 passed and 5 skipped over HTTPS (the skips need a second-factor administrator, the idle timeout, a wipe disk or a ready-made pool); the one failure of each run was in a test, not a page, fixed and passed again alone: the new services journey's last check over HTTP, and over HTTPS the ZFS journey pressing "Stop checking" just as the check ended, which the page refused correctly. The new `services.vm.spec.ts` lets a network in over NFS and stops it, offers a folder to the rsync server with a sign-in and stops it, adds a local copy job that deletes through its trial and typed turn-on, runs it and deletes it, all on a scratch file system made through Flow A and removed with the disk wiped. Afterwards the VM matched its state before the slice: no pool or array, only sda1's mount entry and the original shared folder, no extra account, NFS entry, rsync server folder, job or SSH key, empty scratch disks, NFS, the rsync server, SMB and SSH as before, and nothing pending.
 
 ## 2026-11-23 — Phase 5, network: the methods cleared for the contract
 
@@ -843,7 +843,7 @@ Built on `phase-5-network` to [design/phase-5-network.md](design/phase-5-network
 - **Elsewhere:** the dashboard's network card and the set-up checklist link the new pages; the SSH page says when the firewall blocks SSH for every computer.
 - **The library** gains `ConnectionLine`, `ImpactLine`, `AddressFields`, `NowAfterTable`, `ReconnectWatch`, `RecoveryCard`, `FirewallRuleList` and `PortField`; `ClientField` gains a range of addresses and family modes, `SecretField` the keep-or-remove choice.
 - **The mock remembers** interfaces, the name, both firewall lists, the proxy, pending changes, applies, undo and the queued job, with the design's network scenarios (30 stories), including the connection lost and found again; the page's apparent address is a development-only setting, absent from the production bundle by build check.
-- **Checks:** `make test` passed (react-api-omv 1,859 tests, react-ui-components 360, omv-web-app 5,071, tools 145; contract drift: 157 operations agree, 52 accepted divergences; colour audit 164 pairs, 0 failed; the build check also proves the recovery card's words load first) and `pnpm test:browser` passed 76. The package built and passed the lifecycle test on the test VM (109 checks). The whole VM suite, with `OMV_WEBUI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 47 passed and 6 skipped over HTTP and the same over HTTPS (the skips are the earlier five and the by-hand move of this page's own port). The new `network.vm.spec.ts` sets up a spare port, changes its packet size, adds and removes a VLAN, blinks it and removes it; makes and removes a bond; undoes a removal with the queued-job apply; applies an allow-list with Block everything else and removes it; sets and clears a proxy with a password; and changes the name and back. A first run found a fault in the band's check (a page's older reading of the pending changes cleared what this session had saved, so a plain apply asked for the typed confirmation), fixed and run again. The checks that move this page's own address ran last and ended by reverting the VM to its snapshot; the package was installed again afterwards. The VM ended as before the slice: nothing pending, only the first port set up, no firewall rule, the proxy off, the same name.
+- **Checks:** `make test` passed (react-api-omv 1,859 tests, react-ui-components 360, omv-web-app 5,071, tools 145; contract drift: 157 operations agree, 52 accepted divergences; colour audit 164 pairs, 0 failed; the build check also proves the recovery card's words load first) and `pnpm test:browser` passed 76. The package built and passed the lifecycle test on the test VM (109 checks). The whole VM suite, with `ATRIUM_UI_VM_SCRATCH_DISK=sdd` and the RAID and ZFS disks `sdb,sdc,sdd,sde`, gave 47 passed and 6 skipped over HTTP and the same over HTTPS (the skips are the earlier five and the by-hand move of this page's own port). The new `network.vm.spec.ts` sets up a spare port, changes its packet size, adds and removes a VLAN, blinks it and removes it; makes and removes a bond; undoes a removal with the queued-job apply; applies an allow-list with Block everything else and removes it; sets and clears a proxy with a password; and changes the name and back. A first run found a fault in the band's check (a page's older reading of the pending changes cleared what this session had saved, so a plain apply asked for the typed confirmation), fixed and run again. The checks that move this page's own address ran last and ended by reverting the VM to its snapshot; the package was installed again afterwards. The VM ended as before the slice: nothing pending, only the first port set up, no firewall rule, the proxy off, the same name.
 
 ## 2026-11-23 — The interface's look is re-founded (owner)
 
@@ -1165,7 +1165,7 @@ The owner chose it ("I like option 4, validate it"). Checked on the test VM:
 
 What follows from it:
 
-- **A key with a dot** is split into a nested path, so the key is `omvwebui_drivekinds`.
+- **A key with a dot** is split into a nested path, so the key is `atriumui_drivekinds`.
 - **The value is a JSON string, not an object.** The stock interface copies every key of the store
   into its own browser storage at sign-in, as `<user>@<key>`, and an object would be copied as junk.
 - **No serial number in clear.** Because of that copy (UI-13), each disk is keyed by a short hash of
@@ -1226,14 +1226,14 @@ Each disk's kind now comes from OMV's per-user store, as decided on 2026-11-28:
 - Any other awake disk is read once (`Smart.getInformation`), as before. A disk the health check
   read counts as awake for five minutes after it, OMV's shortest spin-down time.
 - What a read gives is stored under a hash of the disk's model and serial number
-  (`omvwebui_drivekinds`, a JSON string). A disk without a serial number is never stored.
+  (`atriumui_drivekinds`, a JSON string). A disk without a serial number is never stored.
 - A store that fails to answer is never written, since a write would drop what it holds.
 - A disk's own page uses the stored kind too, and still never reads by itself.
 
 **UI-4.** Saving a kind learned on page load is a write on page load, which UI-4 forbade. Asked to
 choose between saving only after a press (the health check or "Read health details") and one
 exception to the rule, the owner chose the exception: `WebGui.setLocalStorageItem` with the key
-`omvwebui_drivekinds`, in the signed-in user's own store, holding only kinds just read from awake
+`atriumui_drivekinds`, in the signed-in user's own store, holding only kinds just read from awake
 disks, keyed by a hash. It is written into UI-4 by name, and the dashboard's test allows that write
 and no other.
 
@@ -1359,3 +1359,44 @@ the build settled where the spec did not, or departed from it:
   `SegmentBar` is a block and the heading is a paragraph.
 - **The old access section** (`AccountAccessSection`) is deleted with the owner's agreement; a
   person's and a group's page each have their own.
+
+## 2026-12-07 — More pictures, area colours, explanations behind an (i)
+
+The owner asked for more visuals so that it is plainly obvious what each page, section and
+component is and what to do; gentle motion; complementary colours instead of one blue; pictures in
+place of sentences, with the sentence one press away; explanations hidden by default instead of
+always taking space; and a NAS drawing that looks like a NAS. Decided:
+
+- **Explanations wait behind an (i)** beside the label or heading, and open in a bubble on hover or
+  press. They stay in the page for screen readers. Warnings, consequences, statuses and counts stay
+  in view (style guide 5.3).
+- **Each menu area has a hue** from the scheme's gaps: storage teal, network violet, users and
+  account magenta, services green, system slate; the dashboard and diagnostics the brand. Menu
+  groups, page titles and main sections show their icon on a tile in it. Identity only, never a
+  state (style guide 2.1, tokens "Areas"; every pair is in the colour audit).
+- **Pictures replace "what this page is for"**: `FlowPicture` draws who connects, what passes and the
+  NAS, with one short dash travelling along each join when the page opens.
+- **The NAS drawing** is drawn from its edges (a thick rounded front, a slim strip along the top with
+  the host name, vents, power light and button, a darker foot and feet) and the disks are its hero:
+  each bay is a dark opening with guide rails, the disk sits in a sled with a front plate and handle
+  and fills it, and the bay keeps a tray's 2:3 proportion so the disk grows with the page. The NVMe
+  stick sits straight on the mainboard with its screw and socket, in no bay. The `nas` icon is a
+  two-bay box on feet.
+- **Pictures stand on the page** with no card round them, and take the column's width; a card is
+  kept for controls saved together and for notices (visual foundation 9, style guide 4.3).
+- **A state loops; an event plays once.** A service that is on flows along its line for as long as
+  it is on, and stands still when off; arrival, hover, press, save and result motions run once
+  (visual foundation 7.2, style guide 4.5).
+
+## 2026-12-09 — The test VM moved to UTM (owner)
+
+The disposable OMV 8 test VM now runs in UTM on Apple silicon. The VMware Fusion VM of 2026-11-19 and its snapshots are deleted. Its address is still `NAS_HOST` in the env file, and the test accounts are unchanged.
+
+- **A fresh build**: Debian 13, OMV 8.8.3, omv-extras and the two-factor plugin. The session timeout is 5 minutes.
+- **Five blank data disks** (`sda` to `sde`, 8 GB each); the system disk is NVMe.
+- **Not installed**: openmediavault-md, openmediavault-zfs and this plugin's package. No file system or shared folder exists. A test installs or creates what it needs.
+- **One snapshot, "fresh"**, taken in the state above. Snapshots are taken and restored only while the VM is stopped.
+
+## 2026-12-09 — Renamed to Atrium UI (owner)
+
+The plugin is now **Atrium UI** (D2). The package, the repository and the local folder are `openmediavault-atrium-ui`. Before, the package was `openmediavault-webui` and the repository `omv-webui-plugin`; GitHub redirects the old address. The internal names follow: the workspace scope `@atrium-ui/`, the `ATRIUM_UI_*` environment variables, the env folder `~/.config/atrium-ui/`, the browser storage keys `atrium-ui.*`, the server-side key `atriumui_drivekinds` and the stock-menu file `atrium-ui.yaml`. The URL `/ui/`, the menu text and the test accounts on the VM are unchanged. Settings that a browser or the server stored under the old keys are not carried over.

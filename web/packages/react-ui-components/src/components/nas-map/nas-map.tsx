@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { useRender } from "@base-ui/react/use-render";
 import { cva } from "class-variance-authority";
-import { House, RotateCw } from "lucide-react";
+import { ChevronRight, House, RotateCw } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
+import { AreaTile } from "../area-tile/area-tile";
 import { Button } from "../button/button";
 import { DriveBay, type DriveSlot } from "../drive-bay/drive-bay";
 import { Icon, type IconName } from "../icon/icon";
@@ -21,11 +22,13 @@ import {
   moreFoldersKey,
   moveInRows,
   rowKeys,
+  rowTarget,
   sharedDiskState,
   storageKey,
   stripCounts,
   stripKey,
   traceOf,
+  traceRow,
   traceState,
   wayKey,
   waysRunning,
@@ -94,8 +97,16 @@ const toneOfHealth = (h: NasHealth) => (h === "ok" ? "none" : h);
 
 interface MapContextValue {
   trace: NasTrace | null;
+  /** The one thing a click opens now: the thing under the pointer or focused, else the row's own. */
+  target: string | null;
   current: string | null;
   onTrace: (key: string | null) => void;
+  /** The pointer is on a row, anywhere on it (null: it left). */
+  onRow: (rowId: string | null) => void;
+  /** What the row's own space opens (`rowTarget`), or null. */
+  rowTargets: ReadonlyMap<string, string | null>;
+  /** Press the thing a row's own space opens, as if it were clicked. */
+  openRow: (rowId: string) => void;
   register: (key: string, el: HTMLElement | null) => void;
   onOpen: (item: NasMapItem) => void;
   items: NasMapView["items"];
@@ -112,11 +123,16 @@ function useMap(): MapContextValue {
   return ctx;
 }
 
+/** How long the trace stays after the pointer or focus leaves a thing, before it lets go. */
+const TRACE_LET_GO_MS = 180;
+
 /** What a thing on the map takes from the map. */
 interface ItemProps {
   ref: (el: HTMLElement | null) => void;
   "data-key": string;
   "data-trace": "lit" | "dim" | undefined;
+  /** The one thing a click opens now (foundation 7.2, "Row in focus"). */
+  "data-target": "" | undefined;
   tabIndex: number;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
@@ -126,17 +142,22 @@ interface ItemProps {
 }
 
 /**
- * A thing on the map: lit when the trace names it, as it is on a lit row, dimmed otherwise. On the
+ * A thing on the map: lit when the trace names it, as it is on a lit row, receded otherwise. A thing
+ * on a row that recedes whole (another row is in focus) does not recede again on its own. On the
  * rows it is part of one roving tab stop; in the band each is its own.
  */
 function useItem(key: string, rowId: string | null, roving = true): ItemProps {
   const ctx = useMap();
+  const state = traceState(ctx.trace, key, rowId);
+  const rowRecedes =
+    rowId !== null && rowFocus(ctx.trace, rowId) === "out" && state === "dim";
   return {
     ref: (el) => {
       ctx.register(key, el);
     },
     "data-key": key,
-    "data-trace": traceState(ctx.trace, key, rowId),
+    "data-trace": rowRecedes ? undefined : state,
+    "data-target": ctx.target === key ? "" : undefined,
     tabIndex: roving ? (ctx.current === key ? 0 : -1) : 0,
     onPointerEnter: () => {
       ctx.onTrace(key);
@@ -166,15 +187,95 @@ function rowTrace(trace: NasTrace | null, rowId: string) {
   return trace.rows.has(rowId) ? "lit" : "dim";
 }
 
-// A plain button on the ground: no box, the focus ring of the system, underline on hover.
+/**
+ * The row in focus (owner, 2026-12-07): while the trace lights rows, those rows come forward (`in`)
+ * and every other row recedes whole (`out`). A trace from the band lights no row; the rows then keep
+ * their things' own lit and receded states.
+ */
+function rowFocus(
+  trace: NasTrace | null,
+  rowId: string,
+): "in" | "out" | undefined {
+  if (!trace || trace.rows.size === 0) {
+    return undefined;
+  }
+  return trace.rows.has(rowId) ? "in" : "out";
+}
+
+// What a click on a row's own space must not take over: a control, or a thing on the map.
+const OWN_CLICK = "a, button, input, select, textarea, label, [data-key]";
+
+/**
+ * The whole row answers the pointer, not only the things on it: anywhere on a row lights that row
+ * (owner, 2026-12-07: the gaps between the things on a row were dead), and the row's own space
+ * belongs to one of its things (`rowTarget`): it stands as the target, and a click there presses it.
+ * That click is a pointer convenience only: no tab stop, no role, no name of its own; the thing it
+ * presses is in the roving tab stop already. Selecting words in the row does not open anything.
+ */
+function useRowHover(rowId: string) {
+  const { onRow, rowTargets, openRow } = useMap();
+  const opens = (rowTargets.get(rowId) ?? null) !== null;
+  return {
+    onPointerEnter: () => {
+      onRow(rowId);
+    },
+    onPointerLeave: () => {
+      onRow(null);
+    },
+    onClick: opens
+      ? (event: React.MouseEvent<HTMLElement>) => {
+          const hit =
+            event.target instanceof Element
+              ? event.target.closest(OWN_CLICK)
+              : null;
+          if (hit !== null && event.currentTarget.contains(hit)) {
+            return;
+          }
+          if ((window.getSelection()?.toString() ?? "") !== "") {
+            return;
+          }
+          openRow(rowId);
+        }
+      : undefined,
+    "data-opens": opens || undefined,
+  };
+}
+
+/**
+ * The sign that a target opens something: a small chevron at its end, shown and slid in only while
+ * it is the target (css-ui-style `src/nas-map.css`). Decorative.
+ */
+function TargetChevron() {
+  return (
+    <span aria-hidden="true" data-part="target-chevron">
+      <ChevronRight className="size-3" strokeWidth={2.25} />
+    </span>
+  );
+}
+
+// The look of a thing the trace leaves out: it steps back (lower opacity, less colour) and its
+// captions take the secondary ink, so no word drops under 3:1 (foundation 7.2, "Row in focus").
+const recede =
+  "data-[trace=dim]:opacity-65 data-[trace=dim]:saturate-50 data-[trace=dim]:[--theme-tertiary-foreground:var(--theme-muted-foreground)]";
+// The transitions of a thing that is lit, receded or the target.
+const thingMotion =
+  "transition-[background-color,color,opacity,filter] duration-base ease-standard";
+
+// A plain button on the ground: no box, the focus ring of the system; the target is its hover.
+// No padding of its own: a thing with a lit fill sets the room around its words (owner, 2026-12-07).
 const plainButton =
-  "cursor-pointer rounded-sm border-0 bg-transparent p-0 text-start text-inherit";
+  "cursor-pointer rounded-sm border-0 bg-transparent text-start text-inherit";
+
+// A target on a row: its plate and target fill are css-ui-style `src/nas-map.css` (`data-plate`),
+// drawn round the thing by --plate-x and --plate-y so its words do not move, the target fill reaching
+// --target-end further at its end to hold the chevron. The lit fill gives way to the target fill:
+// one fill per thing.
 
 // ─── Connectors ───────────────────────────────────────────────────────────────────────────────
 
 const wireClass = cva(
   "h-0 self-center border-t-2 transition-[border-color,opacity] duration-base ease-standard " +
-    "group-data-[trace=dim]/row:opacity-40 " +
+    "group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-40 " +
     "@max-[37.5rem]/nasmap:me-0 @max-[37.5rem]/nasmap:mt-0.5 @max-[37.5rem]/nasmap:mb-1 @max-[37.5rem]/nasmap:ms-6 @max-[37.5rem]/nasmap:h-3 @max-[37.5rem]/nasmap:w-0 @max-[37.5rem]/nasmap:flex-none @max-[37.5rem]/nasmap:self-start @max-[37.5rem]/nasmap:border-t-0 @max-[37.5rem]/nasmap:border-s-2",
   {
     variants: {
@@ -231,6 +332,7 @@ function Slot({
   disk,
   healthShown,
   className,
+  children,
   ...props
 }: {
   rowId: string;
@@ -245,16 +347,23 @@ function Slot({
       {...props}
       {...item}
       type="button"
+      data-plate=""
       aria-label={words.diskLabel({ ...disk, healthShown })}
       title={disk.alsoIn.length > 0 ? words.alsoIn(disk.alsoIn) : undefined}
       className={cn(
         className,
-        "cursor-pointer border-0 bg-transparent text-inherit",
-        "hover:[&_.font-mono]:underline hover:[&_.font-mono]:underline-offset-3",
-        "data-[trace=lit]:bg-selected data-[trace=lit]:[&_.font-mono]:text-selected-label",
-        "data-[trace=dim]:[&_*]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45",
+        // The plate stands 2px inside the slot, so the plates of slots side by side do not touch; the
+        // chevron sits beside the caddy, inside the slot. The bay's own hover gives way to the target.
+        "cursor-pointer border-0 bg-transparent text-inherit hover:bg-transparent",
+        "[--chevron-pad:0.125rem] [--chevron-top:1rem] [--plate-x:-0.125rem] [&_[data-part=target-chevron]_svg]:size-2.5",
+        thingMotion,
+        "data-[trace=lit]:not-data-[target]:bg-selected data-[trace=lit]:[&_.font-mono]:text-selected-label data-[target]:[&_.font-mono]:text-selected-label",
+        recede,
       )}
-    />
+    >
+      {children}
+      <TargetChevron />
+    </button>
   );
 }
 
@@ -274,10 +383,13 @@ function Strip({
       {...item}
       type="button"
       data-part="strip"
+      data-plate=""
       className={cn(
         plainButton,
-        "flex max-w-50 flex-col gap-1.5 p-1 text-foreground hover:[&>span:last-child]:underline",
-        "data-[trace=dim]:text-tertiary-foreground",
+        "flex max-w-50 flex-col gap-1.5 p-1 text-foreground",
+        "[--plate-x:0.25rem] [--plate-y:0.125rem] [--target-end:0.875rem]",
+        thingMotion,
+        recede,
       )}
     >
       <span aria-hidden="true" className="flex flex-wrap items-center gap-0.75">
@@ -297,6 +409,7 @@ function Strip({
       <span className="text-xs text-muted-foreground">
         {words.strip({ ...stripCounts(disks), more })}
       </span>
+      <TargetChevron />
     </button>
   );
 }
@@ -405,11 +518,12 @@ function DiskCell({
 // ─── The storage ──────────────────────────────────────────────────────────────────────────────
 
 const storageClass = cva(
-  "relative flex w-full min-w-0 flex-col gap-1.5 compact:gap-0.5 transition-colors duration-base",
+  "relative flex w-full min-w-0 flex-col gap-1.5 compact:gap-0.5 " +
+    thingMotion,
   {
     variants: {
       variant: {
-        real: "data-[trace=dim]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45",
+        real: recede,
         // A picture of what will be: secondary ink, nothing to press.
         ghost: "text-tertiary-foreground",
       },
@@ -434,7 +548,10 @@ interface NasMapStorageCellProps extends Omit<
   state?: { tone: NasRowTone; label: React.ReactNode };
   /** The space used: the meter (or the segment bar) the page draws, under the name. */
   meter?: React.ReactNode;
-  /** The name as a button, or a link (`render`), that opens the storage. Without it, plain text. */
+  /**
+   * The name as a button, or a link (`render`), that opens the storage. Without it, plain text. With
+   * it, the cell keeps room at its end for the target's chevron.
+   */
   action?: useRender.ComponentProps<"button">;
   /** `ghost`: the example row's picture, in secondary ink. */
   variant?: "real" | "ghost";
@@ -503,7 +620,7 @@ function NasMapStorageCell({
       className: cn(
         plainButton,
         mainClass,
-        "hover:[&_[data-part=storage-name]]:underline hover:[&_[data-part=storage-name]]:underline-offset-3 focus-visible:outline-offset-4",
+        "p-0 focus-visible:outline-offset-4",
         action?.className,
       ),
       children: main,
@@ -513,7 +630,7 @@ function NasMapStorageCell({
   return (
     <div
       data-slot="nas-map-storage"
-      className={cn(storageClass({ variant }), className)}
+      className={cn(storageClass({ variant }), action && "pe-5", className)}
       {...props}
     >
       {action ? button : <span className={mainClass}>{main}</span>}
@@ -525,6 +642,7 @@ function NasMapStorageCell({
           {meter}
         </div>
       ) : null}
+      {action ? <TargetChevron /> : null}
     </div>
   );
 }
@@ -540,13 +658,23 @@ function StorageCell({
   const s = row.storage;
   const item = useItem(storageKey(s.id), row.id);
   const own = s.health === "warning" || s.health === "critical";
-  const { ref, onPointerEnter, onPointerLeave, ...focus } = item;
+  const {
+    ref,
+    onPointerEnter,
+    onPointerLeave,
+    "data-target": target,
+    ...focus
+  } = item;
+  // The plate takes in the name and the meter: the storage is the whole cell.
   return (
     <NasMapStorageCell
       kind={s.kind}
       name={s.name}
       tech={s.tech}
       data-trace={item["data-trace"]}
+      data-plate=""
+      data-target={target}
+      className="[--plate-x:0.5rem] [--plate-y:0.375rem] data-[target]:[&_[data-part=storage-name]]:text-selected-label"
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
       state={
@@ -560,19 +688,25 @@ function StorageCell({
 
 // ─── The shared folders ───────────────────────────────────────────────────────────────────────
 
+// The chip is its own plate: it stands 10px clear of the chip's words, and a negative margin keeps
+// the words where they were (owner, 2026-12-07: hover fills had no padding). The height leaves 5px
+// above and below. The target fill reaches 14px past its end to hold the chevron, so the chips stand
+// 32px apart. The lit fill and the target fill are the one hover look: no underline besides them.
+const folderTarget =
+  plainButton +
+  " [--target-end:0.875rem] " +
+  thingMotion +
+  " data-[trace=lit]:not-data-[target]:bg-selected " +
+  recede;
 const folderClass = cva(
-  "inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-0.5 text-sm text-foreground compact:min-h-6.5",
+  "-mx-2.5 inline-flex min-h-7.5 max-w-full min-w-0 items-center gap-1.75 rounded-sm px-2.5 text-sm text-foreground compact:min-h-6.5",
   {
     variants: {
       variant: {
         real:
-          plainButton +
-          " transition-colors duration-base hover:[&_[data-part=folder-name]]:underline hover:[&_[data-part=folder-name]]:underline-offset-3 " +
-          "data-[trace=lit]:bg-selected data-[trace=lit]:[&_[data-part=folder-name]]:text-selected-label " +
-          "data-[trace=dim]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45",
-        more:
-          plainButton +
-          " text-link hover:underline data-[trace=dim]:text-tertiary-foreground",
+          folderTarget +
+          " data-[trace=lit]:[&_[data-part=folder-name]]:text-selected-label data-[target]:[&_[data-part=folder-name]]:text-selected-label",
+        more: folderTarget + " text-link",
         ghost: "text-tertiary-foreground",
       },
     },
@@ -649,6 +783,7 @@ function NasMapFolderChip({
           {state.label}
         </span>
       ) : null}
+      {variant === "ghost" ? null : <TargetChevron />}
     </>
   );
   const element = useRender({
@@ -657,6 +792,7 @@ function NasMapFolderChip({
     props: {
       type: variant === "ghost" || render ? undefined : "button",
       "data-slot": "nas-map-folder",
+      "data-plate": variant === "ghost" ? undefined : "",
       ...props,
       className: cn(folderClass({ variant }), className),
       children,
@@ -713,10 +849,12 @@ function MoreFolders({ row }: { row: NasStorageRow }) {
       {...item}
       type="button"
       data-slot="nas-map-folder"
+      data-plate=""
       className={folderClass({ variant: "more" })}
       style={{ "--i": row.folders.shown.length } as React.CSSProperties}
     >
       {words.moreFolders(row.folders.hidden.length, allOk(row.folders.hidden))}
+      <TargetChevron />
     </button>
   );
 }
@@ -762,7 +900,7 @@ function FoldersCell({
       <NasMapWire place="folders" tone={row.tone ?? "none"} />
       <span
         data-part="folders"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5.5 gap-y-1 self-center py-0.5 @max-[37.5rem]/nasmap:gap-x-4 @max-[37.5rem]/nasmap:self-stretch"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-8 gap-y-1 self-center py-0.5 @max-[37.5rem]/nasmap:self-stretch"
       >
         {row.folders.shown.map((f, i) => (
           <FolderChip key={f.id} folder={f} row={row} index={i} />
@@ -775,10 +913,15 @@ function FoldersCell({
 
 // ─── Rows ─────────────────────────────────────────────────────────────────────────────────────
 
+// The row in focus comes forward on its lit fill; every other row recedes whole, its captions in the
+// secondary ink so no word drops under 3:1. A row whose own space opens one of its things shows the
+// hand there.
 const rowClass =
   "group/row relative col-span-full grid grid-cols-subgrid items-center min-h-18 py-2.5 border-t border-border " +
-  "transition-colors duration-base ease-standard data-[trace=lit]:bg-selected compact:min-h-0 compact:py-1 " +
-  "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7";
+  "transition-[background-color,opacity,filter] duration-base ease-standard data-[trace=lit]:bg-selected " +
+  "data-[focus]:[--theme-tertiary-foreground:var(--theme-muted-foreground)] data-[focus=out]:opacity-55 data-[focus=out]:saturate-25 " +
+  "data-[opens]:cursor-pointer compact:min-h-0 compact:py-1 " +
+  "@max-[37.5rem]/nasmap:flex @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-stretch @max-[37.5rem]/nasmap:py-3.5 @max-[37.5rem]/nasmap:ps-7 @max-[37.5rem]/nasmap:pe-3";
 const cellClass =
   "flex min-w-0 items-center @max-[37.5rem]/nasmap:flex-col @max-[37.5rem]/nasmap:items-start";
 const foldersCellClass = "self-stretch @max-[37.5rem]/nasmap:items-stretch";
@@ -789,7 +932,8 @@ function Edge({ tone }: { tone?: NasRowTone | null }) {
     <span
       aria-hidden="true"
       className={cn(
-        "inline-flex items-center self-center transition-opacity duration-base group-data-[trace=dim]/row:opacity-40 [&_svg]:size-4.5",
+        // Inset from the row's start, so the lit row's fill does not touch the icon.
+        "inline-flex items-center self-center ps-1.5 transition-opacity duration-base group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-40 [&_svg]:size-4.5",
         "@max-[37.5rem]/nasmap:absolute @max-[37.5rem]/nasmap:start-0 @max-[37.5rem]/nasmap:top-5.5",
         tone === "warning" && "text-warning-label",
         tone === "critical" && "text-critical-label",
@@ -820,6 +964,7 @@ function StorageRowView({
   reads: NasMapView["reads"];
 }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const folders = [...row.folders.shown, ...row.folders.hidden];
   const label = words.rowLabel({
     name: row.storage.name,
@@ -843,9 +988,11 @@ function StorageRowView({
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="storage"
       data-tone={row.tone ?? undefined}
       data-trace={rowTrace(trace, row.id)}
+      data-focus={rowFocus(trace, row.id)}
       data-fresh={fresh || undefined}
       data-arrival={arrival || undefined}
       aria-label={label}
@@ -881,13 +1028,16 @@ function RaidRowView({
   reads,
 }: RowCommon & { row: NasRaidRow; reads: NasMapView["reads"] }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const devices = row.disks.map((d) => d.device);
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="raid"
       data-tone={row.tone ?? undefined}
       data-trace={rowTrace(trace, row.id)}
+      data-focus={rowFocus(trace, row.id)}
       data-fresh={fresh || undefined}
       aria-label={words.raidMembersLabel({
         devices,
@@ -906,13 +1056,13 @@ function RaidRowView({
       <span className={cellClass}>
         <span
           data-part="raid-note"
-          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base group-data-[trace=dim]/row:text-tertiary-foreground"
+          className="grid w-full grid-cols-[auto_minmax(0,1fr)] items-center gap-2 text-sm text-muted-foreground transition-colors duration-base group-data-[trace=dim]/row:not-group-data-[focus=out]/row:text-tertiary-foreground"
         >
           <Icon
             name="raid-array"
             size={20}
             motion="none"
-            className="group-data-[trace=dim]/row:opacity-45"
+            className="group-data-[trace=dim]/row:not-group-data-[focus=out]/row:opacity-45"
           />
           <span className="text-balance">{words.raidMembers(devices)}</span>
         </span>
@@ -930,8 +1080,9 @@ function AddStorage({
   render: React.ReactElement;
 }) {
   const item = useItem(ADD_STORAGE_KEY, rowId);
-  // The app's own button opens the page; the map adds its tab stop and its tracing.
-  return useRender({
+  // The app's own button opens the page; the map adds its tab stop and its tracing. Its plate is
+  // round the button, with no chevron: a button carries none (style guide 10).
+  const button = useRender({
     render,
     ref: item.ref,
     props: {
@@ -944,6 +1095,15 @@ function AddStorage({
       onBlur: item.onBlur,
     },
   });
+  return (
+    <span
+      data-plate=""
+      data-target={item["data-target"]}
+      className="inline-flex [--plate-x:0.375rem] [--plate-y:0.25rem]"
+    >
+      {button}
+    </span>
+  );
 }
 
 function UnusedRowView({
@@ -960,12 +1120,15 @@ function UnusedRowView({
   reads: NasMapView["reads"];
 }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const devices = row.disks.map((d) => d.device);
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="unused"
       data-trace={rowTrace(trace, row.id)}
+      data-focus={rowFocus(trace, row.id)}
       data-fresh={fresh || undefined}
       aria-label={words.unusedLabel(devices)}
       className={rowClass}
@@ -1002,6 +1165,7 @@ function UnusedRowView({
 
 function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
   const { trace, words } = useMap();
+  const hover = useRowHover(row.id);
   const item = useItem(MORE_ROWS_KEY, row.id);
   const names = row.hidden.map((r) => r.storage.name);
   const disks = row.hidden.reduce((n, r) => n + r.disks.length, 0);
@@ -1014,8 +1178,10 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
   return (
     <li
       data-slot="nas-map-row"
+      {...hover}
       data-kind="more"
       data-trace={rowTrace(trace, row.id)}
+      data-focus={rowFocus(trace, row.id)}
       aria-label={link}
       className={rowClass}
       style={{ "--r": index } as React.CSSProperties}
@@ -1029,12 +1195,17 @@ function MoreRowView({ row, index }: RowCommon & { row: NasMoreRow }) {
           {...item}
           type="button"
           data-part="more-rows"
+          data-plate=""
           className={cn(
             plainButton,
-            "text-sm text-link hover:underline focus-visible:outline-offset-4 data-[trace=dim]:text-tertiary-foreground",
+            "p-0 text-sm text-link focus-visible:outline-offset-4",
+            "[--plate-x:0.625rem] [--plate-y:0.375rem] [--target-end:0.875rem]",
+            thingMotion,
+            recede,
           )}
         >
           {link}
+          <TargetChevron />
         </button>
       </span>
       <span className={cn(cellClass, foldersCellClass)}>
@@ -1148,16 +1319,16 @@ const stubBefore =
   "group-data-[lit]/band:before:border-selected-mark @max-[37.5rem]/nasmap:before:hidden";
 
 const bandItemClass = cva(
-  "grid min-h-9.5 w-full grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 rounded-sm px-2 py-1 text-start text-foreground compact:min-h-7.5 compact:py-0.5 " +
-    "transition-colors duration-base ease-standard",
+  "-mx-0.5 grid min-h-9.5 w-[calc(100%+0.25rem)] grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 rounded-sm px-2.5 py-1 text-start text-foreground compact:min-h-7.5 compact:py-0.5 " +
+    thingMotion,
   {
     variants: {
       variant: {
         button:
           plainButton +
-          " hover:[&_[data-part=band-name]]:underline hover:[&_[data-part=band-name]]:underline-offset-3 " +
+          " " +
           "data-[trace=lit]:bg-selected data-[trace=lit]:[&_[data-part=band-name]]:text-selected-label " +
-          "data-[trace=dim]:text-tertiary-foreground data-[trace=dim]:[&_svg]:opacity-45 data-[trace=dim]:[&_*]:text-tertiary-foreground",
+          recede,
         plain: "",
       },
     },
@@ -1565,6 +1736,8 @@ interface NasMapProps extends Omit<
   /** Read a failed lane again; the lanes being read again show their button busy. */
   onRetry?: (lane: NasLane) => void;
   retrying?: readonly NasLane[];
+  /** An icon before the heading, in the area's colour (owner, 2026-12-07). */
+  icon?: React.ReactElement;
 }
 
 const gridClass =
@@ -1583,7 +1756,13 @@ const gridClass =
  * the rows, one band: the ways in that are on, fanning into the network through one bus.
  *
  * Tracing is highlighting: pointing at or focusing a thing lights what it belongs to and reaches, the
- * rest is shown at reduced emphasis (never under 3:1 for text). The rows are one tab stop, moved by
+ * rest recedes (lower opacity and less colour, never under 3:1 for text). A row holds several things
+ * that open different pages, so the row in focus says which one a click opens (owner, 2026-12-07):
+ * the row comes forward and the other rows recede whole (`data-focus`), each of its things shows a
+ * faint plate (`data-plate`), and exactly one is the target (`data-target`), with the full fill
+ * swept in from its start, a chevron at its end and the hand: the thing under the pointer or
+ * focused, else the one the row's own space belongs to (`rowTarget`), which a click there presses.
+ * The rows are one tab stop, moved by
  * the arrow keys. The rows share their column tracks (a subgrid), so the eye scans a column as easily
  * as a row. Under 600px of its own width each row stacks, its connectors vertical.
  *
@@ -1605,6 +1784,7 @@ function NasMap({
   tip,
   onTraced,
   headingLevel = 2,
+  icon,
   seen = true,
   onSeen,
   replay = false,
@@ -1621,6 +1801,7 @@ function NasMap({
   const loading = readOf(view.reads, "storage") === "loading";
   const storageFailed = readOf(view.reads, "storage") === "failed";
   const [hot, setHot] = React.useState<string | null>(null);
+  const [hotRow, setHotRow] = React.useState<string | null>(null);
   const [active, setActive] = React.useState<string | null>(null);
   const elementsRef = React.useRef(new Map<string, HTMLElement>());
 
@@ -1659,10 +1840,32 @@ function NasMap({
   const flat = grid.flat(2);
   const current =
     active !== null && flat.includes(active) ? active : (flat[0] ?? null);
-  const trace = React.useMemo(
-    () => (hot === null ? null : traceOf(view, hot)),
-    [hot, view],
+  // What each row's own space opens; while the pointer is on a row but on none of its things, that
+  // thing is the target.
+  const rowTargets = React.useMemo(
+    () =>
+      new Map(
+        loading || storageFailed
+          ? []
+          : view.rows.map((r) => [r.id, rowTarget(r, Boolean(addStorage))]),
+      ),
+    [view.rows, loading, storageFailed, addStorage],
   );
+  const target =
+    hot ?? (hotRow === null ? null : (rowTargets.get(hotRow) ?? null));
+  // A thing under the pointer traces its own reach; else the row under it lights, with its ways in.
+  const trace = React.useMemo((): NasTrace | null => {
+    if (hot !== null) {
+      return traceOf(view, hot);
+    }
+    return hotRow === null ? null : traceRow(view, hotRow);
+  }, [hot, hotRow, view]);
+  React.useEffect(() => {
+    if (trace === null && tracedRef.current) {
+      tracedRef.current = false;
+      onTraced?.();
+    }
+  }, [trace, onTraced]);
   const arrivalRow =
     arrival === null
       ? undefined
@@ -1680,17 +1883,71 @@ function NasMap({
       elementsRef.current.delete(key);
     }
   }, []);
+  // Leaving a thing lets the trace go only after a moment, and reaching the next thing in that moment
+  // keeps it: the pointer crosses the gaps between rows and cells without the map blinking from lit
+  // to plain and back (owner, 2026-12-07).
+  const letGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowGoRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Someone traced: said to the page only when the trace ends, so a tip it closes does not move the
+  // rows under the pointer (owner, 2026-12-07).
+  const tracedRef = React.useRef(false);
+  const holdOn = () => {
+    if (letGoRef.current !== null) {
+      clearTimeout(letGoRef.current);
+      letGoRef.current = null;
+    }
+  };
+  const holdRow = () => {
+    if (rowGoRef.current !== null) {
+      clearTimeout(rowGoRef.current);
+      rowGoRef.current = null;
+    }
+  };
+  React.useEffect(
+    () => () => {
+      holdOn();
+      holdRow();
+    },
+    [],
+  );
+  const onRow = React.useCallback((rowId: string | null) => {
+    holdRow();
+    if (rowId === null) {
+      rowGoRef.current = setTimeout(() => {
+        rowGoRef.current = null;
+        setHotRow(null);
+      }, TRACE_LET_GO_MS);
+      return;
+    }
+    setHotRow(rowId);
+    tracedRef.current = true;
+  }, []);
   const onTrace = React.useCallback(
     (key: string | null) => {
+      holdOn();
+      if (key === null) {
+        letGoRef.current = setTimeout(() => {
+          letGoRef.current = null;
+          setHot(null);
+        }, TRACE_LET_GO_MS);
+        return;
+      }
       setHot(key);
-      if (key !== null) {
-        if (flat.includes(key)) {
-          setActive(key);
-        }
-        onTraced?.();
+      if (flat.includes(key)) {
+        setActive(key);
+      }
+      tracedRef.current = true;
+    },
+    [flat],
+  );
+  const openRow = React.useCallback(
+    (rowId: string) => {
+      const key = rowTargets.get(rowId);
+      if (key) {
+        elementsRef.current.get(key)?.click();
       }
     },
-    [flat, onTraced],
+    [rowTargets],
   );
   const onKeyDown = (event: React.KeyboardEvent<HTMLUListElement>) => {
     if (current === null) {
@@ -1707,8 +1964,12 @@ function NasMap({
 
   const ctx: MapContextValue = {
     trace,
+    target,
     current,
     onTrace,
+    onRow,
+    rowTargets,
+    openRow,
     register,
     onOpen,
     items: view.items,
@@ -1752,9 +2013,12 @@ function NasMap({
         {...props}
       >
         <header className="mb-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 compact:mb-1.5">
-          <Heading id={titleId} className="text-section text-foreground">
-            {words.title}
-          </Heading>
+          <div className="flex min-w-0 items-center gap-2">
+            {icon ? <AreaTile size="section">{icon}</AreaTile> : null}
+            <Heading id={titleId} className="text-section text-foreground">
+              {words.title}
+            </Heading>
+          </div>
           {tip ? <div className="min-w-0 basis-full">{tip}</div> : null}
         </header>
 

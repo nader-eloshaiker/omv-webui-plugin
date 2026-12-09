@@ -2,7 +2,7 @@
 // A firewall rule in plain words (phase 5 network design 11.3, 11.10, D20): the parts of a row that
 // network/ruleWords.ts names as copy keys, turned into sentences. Addresses, ports and values set in
 // the classic interface are text in the mono face, isolated (UI-2); a rule's own note is text.
-import { IsolatedIdentifier } from "@omv-webui/react-ui-components";
+import { IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";

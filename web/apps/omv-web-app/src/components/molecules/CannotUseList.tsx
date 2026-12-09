@@ -5,7 +5,7 @@
 // disclosure, open by itself when nothing can be used. The RAID forms (RAID design 0.7) list theirs
 // here too: a blocked disk, a disk connected by USB, and a disk too small for the array. The ZFS forms
 // (ZFS design 0.8) add a disk without the stable ID ZFS needs.
-import type { MdArray } from "@omv-webui/react-api-omv/generated";
+import type { MdArray } from "@atrium-ui/react-api-omv/generated";
 import {
   Disclosure,
   DisclosurePanel,
@@ -14,7 +14,7 @@ import {
   Identifier,
   type DrivePictureKind,
   type IconName,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

@@ -19,7 +19,7 @@ import type {
   RsyncdSettings,
   ServiceStatus,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { statusView } from "../sharedFolders/table.ts";
 import {
   checkClient,

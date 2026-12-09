@@ -11,14 +11,14 @@ import type {
   DiskDevice,
   MdArray,
   MdDisk,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Identifier,
   PageSection,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -325,6 +325,8 @@ export function ArrayDeleteSection({
       id="array-delete"
       heading={t("raidDelete.title")}
       lead={t("raidDelete.intro")}
+      // What deleting loses stays in view.
+      leadVisible
       // After a rule: the destructive act sits apart (style guide 5.2).
       className="border-t border-border pt-6"
     >

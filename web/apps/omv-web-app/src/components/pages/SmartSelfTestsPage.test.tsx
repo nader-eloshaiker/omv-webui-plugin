@@ -43,13 +43,11 @@ describe("Scheduled self-tests", () => {
     await selfTests();
     expect(
       await screen.findByText(
-        "No self-tests are scheduled. A regular short test lets each disk find problems early.",
+        "No self-tests are scheduled. A regular short test finds problems early.",
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        "Monitoring is off for the whole NAS, so no self-test runs.",
-      ),
+      screen.getByText("No self-test runs because monitoring is off."),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Open the settings" }),
@@ -91,9 +89,7 @@ describe("Scheduled self-tests", () => {
     );
     await waitFor(() =>
       expect(rowValues(rows[2]!)).toMatch(
-        new RegExp(
-          `^/dev/sdc.*Every day at ${at(2)}No, the disk is not watched`,
-        ),
+        new RegExp(`^/dev/sdc.*Every day at ${at(2)}No, disk not watched`),
       ),
     );
     expect(text[3]).toMatch(
@@ -105,7 +101,7 @@ describe("Scheduled self-tests", () => {
     await waitFor(() =>
       expect(rowValues(rows[5]!)).toMatch(
         new RegExp(
-          `^/dev/disk/by-id/.+Not connectedShort self-testEvery Saturday at ${at(1)}No, the disk is not connected`,
+          `^/dev/disk/by-id/.+Not connectedShort self-testEvery Saturday at ${at(1)}No, disk not connected`,
         ),
       ),
     );
@@ -125,7 +121,7 @@ describe("Scheduled self-tests", () => {
       "Start a short self-test on /dev/sda now?",
     );
     expect(dialog).toHaveTextContent(
-      "The disk checks itself for a few minutes. It wakes up if it is asleep.",
+      "The disk checks itself for a few minutes. Your files do not change.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -142,7 +138,7 @@ describe("Scheduled self-tests", () => {
     );
     expect(
       await screen.findByText(
-        "/dev/sda started a short self-test. The disk runs it by itself; the result appears in its health details when it finishes, in a few minutes.",
+        "/dev/sda started a short self-test. See its health details in a few minutes.",
         {},
         { timeout: 5000 },
       ),
@@ -171,7 +167,7 @@ describe("Scheduled self-tests", () => {
     );
     expect(
       await screen.findByText(
-        "The NAS sent the test to /dev/sda, but the disk's reply does not say it started. Read the output for the reason.",
+        "/dev/sda did not confirm the test. The output shows why.",
         {},
         { timeout: 5000 },
       ),
@@ -187,14 +183,14 @@ describe("Scheduled self-tests", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Run now" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "The disk reads its whole surface. This takes hours on a large disk",
+      "The disk reads its whole surface for hours and is slower.",
     );
     await user.click(
       within(dialog).getByRole("button", { name: "Start the test" }),
     );
     expect(
       await screen.findByText(
-        "The test could not be started on /dev/sdb.",
+        "The test did not start on /dev/sdb.",
         {},
         { timeout: 5000 },
       ),
@@ -206,16 +202,14 @@ describe("Scheduled self-tests", () => {
     const { user } = await selfTests({ scenario: "disksNas" });
     const sdc = await actions("short self-test of /dev/sdc");
     await waitFor(() =>
-      expect(
-        within(table()).getAllByText("No, the disk is not watched"),
-      ).toHaveLength(1),
+      expect(within(table()).getAllByText("No, disk not watched")).toHaveLength(
+        1,
+      ),
     );
     await user.click(sdc);
     const run = await screen.findByRole("menuitem", { name: /^Run now/ });
     expect(run).toHaveAttribute("aria-disabled", "true");
-    expect(run).toHaveTextContent(
-      "Watch this disk first; the NAS starts tests only on watched disks.",
-    );
+    expect(run).toHaveTextContent("Watch this disk first.");
   });
 
   it("adds a test in the stock interface's exact forms, then the saved line and the band", async () => {
@@ -229,9 +223,7 @@ describe("Scheduled self-tests", () => {
       name: "Add a self-test",
     });
     expect(
-      within(dialog).getByText(
-        "A self-test runs only on a watched disk. Turn on watching on the disk's page.",
-      ),
+      within(dialog).getByText("Self-tests run only on watched disks."),
     ).toBeInTheDocument();
     // How often is the library's ScheduleField (phase 5 services design 15.3), minutes hidden.
     expect(
@@ -248,9 +240,7 @@ describe("Scheduled self-tests", () => {
     );
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(
-      await screen.findByText(
-        "Saved. The changes take effect when you apply them in the band at the top of the page.",
-      ),
+      await screen.findByText("Saved. Apply the changes to use them."),
     ).toBeInTheDocument();
     expect(params("Smart.setScheduledTest")).toEqual({
       uuid: NEW_OBJECT_UUID,
@@ -268,7 +258,7 @@ describe("Scheduled self-tests", () => {
     expect(
       await screen.findByRole("region", { name: "Pending changes" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("Not applied yet")).toBeInTheDocument();
+    expect(await screen.findByText("Not applied")).toBeInTheDocument();
   });
 
   it("opens a stored test on its preset, warns about a long test every day and refuses one every hour", async () => {
@@ -276,7 +266,7 @@ describe("Scheduled self-tests", () => {
     await user.click(await actions("long self-test of /dev/sdb"));
     await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the self-test",
+      name: "Edit self-test",
     });
     expect(
       within(dialog).getByRole("combobox", { name: "How often" }),
@@ -284,21 +274,17 @@ describe("Scheduled self-tests", () => {
     await chooseOften(user, dialog, "Every day");
     expect(
       within(dialog).getByText(
-        "A long test every day keeps the disk busy for hours each day.",
+        "A daily long test keeps the disk busy for hours.",
       ),
     ).toBeInTheDocument();
     await chooseOften(user, dialog, "Custom");
     expect(
-      within(dialog).getByText(
-        "The test runs when all four match. With both a day of the month and a weekday, it runs only on days that are both.",
-      ),
+      within(dialog).getByText("The test runs when all four match."),
     ).toBeInTheDocument();
     await user.click(within(dialog).getByRole("combobox", { name: "Hour" }));
     await user.click(await screen.findByRole("option", { name: "Every hour" }));
     expect(
-      within(dialog).getByText(
-        "A long test takes hours. Choose an hour, or it would start again before it finishes.",
-      ),
+      within(dialog).getByText("A long test takes hours. Choose one hour."),
     ).toBeInTheDocument();
     const save = within(dialog).getByRole("button", { name: "Save" });
     expect(save).toHaveAttribute("aria-disabled", "true");
@@ -333,7 +319,7 @@ describe("Scheduled self-tests", () => {
     await user.click(await actions("short self-test of /dev/sda"));
     await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Change the self-test",
+      name: "Edit self-test",
     });
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(
@@ -349,7 +335,7 @@ describe("Scheduled self-tests", () => {
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("Delete the short self-test of /dev/sda?");
     expect(dialog).toHaveTextContent(
-      "It no longer runs once you apply the changes. The disk's past results are kept.",
+      "It stops after you apply the changes. Past results stay.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -358,7 +344,7 @@ describe("Scheduled self-tests", () => {
       within(dialog).getByRole("button", { name: "Delete self-test" }),
     );
     expect(
-      await screen.findByText(/^Saved\. The changes take effect/),
+      await screen.findByText(/^Saved\. Apply the changes to use them/),
     ).toBeInTheDocument();
     expect(params("Smart.deleteScheduledTest")).toEqual({
       uuid: "00000000-0000-4000-8000-000000000701",
@@ -375,7 +361,7 @@ describe("Scheduled self-tests", () => {
       },
     });
     expect(
-      await screen.findByText("Could not read the scheduled self-tests."),
+      await screen.findByText("Cannot read the scheduled self-tests."),
     ).toBeInTheDocument();
     expect(screen.getByText("The list is unreadable.")).toBeInTheDocument();
   });

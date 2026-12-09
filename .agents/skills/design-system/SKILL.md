@@ -71,9 +71,16 @@ Rules:
   `backdrop-blur-*` and `blur-*` generate nothing, and the tests of `css-ui-style` fail if an
   ambient token or utility comes back.
 - **Elevation by meaning**: `shadow-control` (pressable, at rest), `shadow-raised` or
-  `surface-raised` (cards, panels, tables), `shadow-floating` or `surface-floating` (dialogs, menus,
-  popovers, toasts, drawers) over `bg-scrim` when modal. In dark each carries a 1px inner top
+  `surface-raised` (cards, panels, tables), `shadow-floating` or `surface-floating` (dialogs and
+  drawers, over `bg-scrim`), and `surface-popover` for what floats with no scrim (popovers, the (i)
+  explanation, menus, select lists, the palette, toasts, chart tooltips): the `popover` ground a step
+  above the page, the `popover-border` edge, the floating shadow; its highlighted item is
+  `popover-hover` (shadcn `accent`). In dark each carries a 1px inner top
   highlight. `shadow-sm`, `shadow-md` and `shadow-lg` no longer exist.
+- **Rows that open something** are one target: `RowLink` (the stretched link, with its chevron) in a
+  `TableRow`, `ListRow` or picker row; other controls in the row in `RowControl`; the row icon is
+  `RowIcon`, with no tile. The hover (a fill that sweeps in once) is css-ui-style `src/rows.css`. A
+  row with no `RowLink` has no hover.
 - **Radii**: `rounded-control` (12px, 16px squircle) and `rounded-card` (20px, 30px squircle);
   `rounded-sm` (6px) for checkboxes and inner marks; meters, rings, count badges and removable
   filter tokens `rounded-full`. A status is never a pill.
@@ -104,7 +111,7 @@ Rules:
 - **The surfaces nobody drew are still ours to theme**: text selection (`selection`), the caret, the
   focus ring, link underline offset. Give each a `--theme-*` pair for both themes and apply it once in
   the base layer.
-- `css-ui-style` is built from `design/tokens.css` (`pnpm --filter @omv-webui/css-ui-style tokens`
+- `css-ui-style` is built from `design/tokens.css` (`pnpm --filter @atrium-ui/css-ui-style tokens`
   writes its `generated/tokens.css`; `pnpm test` fails on a stale copy); `design/preview.html`
   mirrors the tokens for a no-build specimen. A token change updates both and the style guide's
   quoted numbers.
@@ -216,7 +223,7 @@ Everything under `/ui/` is served with `style-src 'self'` and `script-src 'self'
 
 1. [ ] No hex or primitive in components; mapping consumes `--theme-*` only?
 2. [ ] Every touched token defined for light and `.dark`; status fills and washes theme-invariant?
-   Density, radii, elevation and motion from tokens, never fixed values?
+       Density, radii, elevation and motion from tokens, never fixed values?
 3. [ ] `dark:` overrides rare and justified?
 4. [ ] cva variants, native props, `className` last, ref forwarded?
 5. [ ] No app, DTO or router import in the library; catalog-pinned, justified dependencies?

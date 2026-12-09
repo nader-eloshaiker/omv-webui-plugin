@@ -5,8 +5,8 @@
 // confirmation (typed when the job deletes, UI-8), and the end. The run lives in memory for the
 // session (addJobFlow.ts), so this view shows it again when the reader comes back. Nothing retries by
 // itself (UI-14).
-import type { SharedFolder } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
@@ -24,7 +24,7 @@ import {
   TypeToConfirmDialog,
   type JobStep,
   type TaskStatus,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   useEffect,

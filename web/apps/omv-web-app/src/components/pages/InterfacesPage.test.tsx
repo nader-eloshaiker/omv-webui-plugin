@@ -4,7 +4,7 @@
 // line, VM fact 18.2 #7), "Set up…" with its reasons, the table with members under their bond or
 // bridge, "This page uses it", "Part of", "Runs on", how and the address of each family, the pending
 // mark, virtual interfaces counted; the states of 3.3; hostile values as inert text; a normal user.
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { screen, waitFor, within } from "@testing-library/react";
 import { delay, http } from "msw";
 import { describe, expect, it } from "vitest";
@@ -43,10 +43,8 @@ describe("3.2: the populated page", () => {
   it("says which interface this page uses, and lists each one with its connection and addresses", async () => {
     await page("networkOne");
     await table();
-    expect(
-      screen.getByText(/^This page reaches the NAS at/u),
-    ).toHaveTextContent(
-      "This page reaches the NAS at 192.0.2.10 through enp2s0.",
+    expect(screen.getByText(/^This page uses (?!it$)/u)).toHaveTextContent(
+      "This page uses enp2s0 at 192.0.2.10.",
     );
     const enp2s0 = row("enp2s0");
     expect(enp2s0).toHaveTextContent("Network port");
@@ -109,7 +107,7 @@ describe("3.2: the populated page", () => {
     await table();
     expect(
       screen.getByText(
-        "Also 1 virtual interface, used by containers or VPNs, not shown.",
+        "1 virtual interface for containers or VPNs is not shown.",
       ),
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "wg0" })).toBeNull();
@@ -118,11 +116,9 @@ describe("3.2: the populated page", () => {
   it("marks settings not applied yet, and leads with them in the attention lines", async () => {
     await page("networkPending");
     await table();
-    expect(row("enp3s0")).toHaveTextContent("Not applied yet");
-    const line = screen.getByText(/has settings that are not applied yet/u);
-    expect(line).toHaveTextContent(
-      "enp3s0 has settings that are not applied yet.",
-    );
+    expect(row("enp3s0")).toHaveTextContent("Not applied");
+    const line = screen.getByText(/: settings not applied/u);
+    expect(line).toHaveTextContent("enp3s0: settings not applied.");
     expect(within(line).getByRole("link", { name: "enp3s0" })).toHaveAttribute(
       "href",
       "/ui/network/interfaces/enp3s0",
@@ -132,8 +128,8 @@ describe("3.2: the populated page", () => {
   it("says plainly when this page's port has no settings here, with no offer to set it up as it is (VM fact)", async () => {
     await page("networkUnmanaged");
     await table();
-    expect(screen.getByText(/which has no settings here/u)).toHaveTextContent(
-      "This page reaches the NAS through enp2s0, which has no settings here. Its address is set outside these settings, and network changes made here leave it as it is.",
+    expect(screen.getByText(/It is set up elsewhere/u)).toHaveTextContent(
+      "This page uses enp2s0. It is set up elsewhere and changes here leave it as it is.",
     );
     expect(screen.queryByText(/Set it up as it is now/u)).toBeNull();
     expect(screen.queryByText(/may leave it without an address/u)).toBeNull();
@@ -168,16 +164,14 @@ describe("3.2 item 4: Set up…", () => {
     const port = within(menu).getByRole("menuitem", {
       name: /A network port/u,
     });
-    expect(port).toHaveTextContent("Every network port is set up already.");
+    expect(port).toHaveTextContent("Every port is set up.");
     expect(port).toHaveAttribute("aria-disabled", "true");
     expect(
       within(menu).getByRole("menuitem", { name: /Wi-Fi/u }),
-    ).toHaveTextContent("The NAS has no Wi-Fi hardware that is free.");
+    ).toHaveTextContent("No free Wi-Fi hardware.");
     expect(
       within(menu).getByRole("menuitem", { name: /A bond/u }),
-    ).toHaveTextContent(
-      "A bond needs at least one network port with no settings.",
-    );
+    ).toHaveTextContent("A bond needs a port with no settings.");
     // A VLAN can run on the port with settings.
     expect(
       within(menu).getByRole("menuitem", { name: "A VLAN" }),
@@ -217,7 +211,7 @@ describe("3.3: states", () => {
     );
     await app.router.navigate({ to: "/network/interfaces" });
     expect(
-      await screen.findByText("Working out which interface this page uses…"),
+      await screen.findByText("Finding the interface this page uses…"),
     ).toBeVisible();
     expect(screen.queryByRole("table")).toBeNull();
   });
@@ -225,18 +219,18 @@ describe("3.3: states", () => {
   it("when the interfaces cannot be read: the server's message, Try again, and Set up… unavailable", async () => {
     const { user } = await page("networkReadFails");
     expect(
-      await screen.findByText("Could not read the network interfaces."),
+      await screen.findByText("Cannot read the network interfaces."),
     ).toBeVisible();
     expect(screen.getByText(/Cannot open netlink socket/u)).toBeVisible();
     expect(
       screen.getByText(
-        "This page could not read the NAS's interfaces, so it cannot tell which one it uses.",
+        "The interface this page uses is unknown because the interfaces cannot be read.",
       ),
     ).toBeVisible();
     const setUp = screen.getByRole("button", { name: "Set up…" });
     expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(
-      screen.getAllByText("Could not read the network interfaces.").length,
+      screen.getAllByText("Cannot read the network interfaces.").length,
     ).toBe(2);
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(
@@ -247,11 +241,11 @@ describe("3.3: states", () => {
   it("when the settings cannot be read: what is in use, Settings not read, and Set up… unavailable with the reason", async () => {
     await page("networkReadFailsList");
     await table();
-    expect(row("enp2s0")).toHaveTextContent("Settings not read192.0.2.10/24");
+    expect(row("enp2s0")).toHaveTextContent("Not read192.0.2.10/24");
     const setUp = screen.getByRole("button", { name: "Set up…" });
     expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(setUp).toHaveAccessibleDescription(
-      "Could not read the network settings.",
+      "Cannot read the network settings.",
     );
   });
 
@@ -289,9 +283,7 @@ describe("3.3: states", () => {
     };
     await page("networkOne", { networkEnumerateDevicesList: () => empty });
     expect(
-      await screen.findByText(
-        "This NAS reports no network port besides virtual ones.",
-      ),
+      await screen.findByText("No network ports. There are only virtual ones."),
     ).toBeVisible();
   });
 });
@@ -314,9 +306,7 @@ describe("14.1: a normal user", () => {
       path: "/network/interfaces",
     });
     expect(
-      await screen.findByText(
-        "Only administrators can open this page. Your account is a normal user account.",
-      ),
+      await screen.findByText("Only administrators can open this page."),
     ).toBeVisible();
     await waitFor(() => expect(callNames()).toContain("System.getInformation"));
     for (const call of callNames()) {

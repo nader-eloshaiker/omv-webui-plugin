@@ -8,11 +8,11 @@
 // hands them the lab's readings as plain arrays and the lab's words, as a page will. Only the
 // readings this page took are drawn, by the time each arrived, and each chart is an image with a
 // text alternative giving the value now and the range seen.
-import type { LiveSummary } from "@omv-webui/react-ui-components";
+import type { LiveSummary } from "@atrium-ui/react-ui-components";
 import {
   LiveMirrorChart,
   LivePercentChart,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { Series } from "./feed.ts";
 import {
   clock,

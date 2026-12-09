@@ -9,7 +9,7 @@
 //
 // The view (search, filter, page, columns) is the page's, held in memory only, never in the address
 // (UI-4) or storage (UI-13). Everything from the server is text (UI-2).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   buttonClass,
@@ -22,6 +22,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   PairStack,
+  RowControl,
   SearchField,
   ServerMessage,
   Skeleton,
@@ -38,7 +39,7 @@ import {
   TableSkeletonRows,
   TableStateRow,
   TableToolbar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Ellipsis, KeyRound, Trash2 } from "lucide-react";
 import { useRef, type ReactNode } from "react";
@@ -413,7 +414,7 @@ function PersonRow({
           <PersonAvatar name={user.name} />
           <span className="flex min-w-0 flex-col gap-line pt-1">
             <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <PersonLink name={user.name} className="font-semibold" />
+              <PersonLink name={user.name} row />
               {self ? (
                 <span className="text-sm text-muted-foreground">
                   {t("users.you")}
@@ -468,7 +469,11 @@ function PersonRow({
         </TableCell>
       ) : null}
       <TableCell narrow="aside" className="text-end">
-        {hasOwnPage(user.name) ? <RowMenu name={user.name} /> : null}
+        {hasOwnPage(user.name) ? (
+          <RowControl className="inline-flex">
+            <RowMenu name={user.name} />
+          </RowControl>
+        ) : null}
       </TableCell>
     </TableRow>
   );

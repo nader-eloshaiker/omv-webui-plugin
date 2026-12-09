@@ -15,7 +15,7 @@ import type {
   ShareCandidate,
   SharedFolder,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   fsState,
   fsUsage,
@@ -397,7 +397,7 @@ export function repointRefusal(input: {
 export type DeleteBlocker =
   /** "It is shared with Windows and Mac computers." (any share, even one turned off) */
   | { kind: "smb"; share: SmbShareRow }
-  /** "It is shared with Linux and Unix computers." (services design 2.7: any NFS entry) */
+  /** "It is shared with Linux computers." (services design 2.7: any NFS entry) */
   | { kind: "nfs" }
   /** "It is offered to the rsync server as {{name}}." */
   | { kind: "rsyncModule"; module: RsyncdModuleRow }

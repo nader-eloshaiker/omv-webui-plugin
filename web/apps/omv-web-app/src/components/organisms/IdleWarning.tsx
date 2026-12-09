@@ -8,7 +8,7 @@
 import {
   getWebGuiGetAutoLogoutSettingsQueryKey,
   useWebGuiGetAutoLogoutSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   Dialog,
@@ -18,7 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNow } from "../../hooks/useNow.ts";

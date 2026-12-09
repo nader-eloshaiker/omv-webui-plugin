@@ -10,7 +10,7 @@
 // What is offered is the stricter of the plugin's list and the disk-use model, at least as large as
 // the disk it replaces, with smaller disks listed as too small (0.8); nothing when a read fails. The
 // disk to replace comes from the pool's page in memory, never from the address.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   ActionBar,
   Button,
@@ -26,7 +26,7 @@ import {
   StatementRow,
   useFormLayoutWide,
   type DrivePictureKind,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

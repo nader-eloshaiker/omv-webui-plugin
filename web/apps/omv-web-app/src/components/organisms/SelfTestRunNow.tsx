@@ -5,10 +5,10 @@
 // server counts only a wrong command as a failure, so the result reads the task's output to say
 // whether the disk started the test. Each result stays until dismissed; the handle never leaves the
 // task helper (UI-5): the session keeps only the registry's id (diskSession.ts).
-import type { SmartScheduleEntry } from "@omv-webui/react-api-omv/generated";
-import { useSmartExecuteScheduledTest } from "@omv-webui/react-api-omv/generated";
-import { taskRegistry, useTask } from "@omv-webui/react-api-omv/tasks";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { SmartScheduleEntry } from "@atrium-ui/react-api-omv/generated";
+import { useSmartExecuteScheduledTest } from "@atrium-ui/react-api-omv/generated";
+import { taskRegistry, useTask } from "@atrium-ui/react-api-omv/tasks";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ConfirmDialog,
@@ -18,7 +18,7 @@ import {
   InlineAlert,
   ServerMessage,
   TaskLog,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";

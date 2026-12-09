@@ -6,8 +6,8 @@
 // menu item they pressed), so the mark starts there. It never builds a call or reads a reply. Under
 // reduced motion, or when the control is gone or off screen, nothing flies; the pill and the band
 // still say what happened.
-import { onPendingChanges } from "@omv-webui/react-api-omv/transport";
-import { flyPendingMark } from "@omv-webui/react-ui-components";
+import { onPendingChanges } from "@atrium-ui/react-api-omv/transport";
+import { flyPendingMark } from "@atrium-ui/react-ui-components";
 import { useEffect, type RefObject } from "react";
 
 /** A press this long before the change was reported is still the one that saved. */

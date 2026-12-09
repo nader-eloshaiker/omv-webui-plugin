@@ -8,13 +8,13 @@
 // a description that is not valid, a change made elsewhere) is an error summary whose links move to
 // the place. After a save it says once what the NAS lists as not applied (users 0.4); the reconnect line
 // is under Who is in it (users 4.1).
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   ErrorSummary,
   RunSteps,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { isolateName } from "../../format/isolate.ts";

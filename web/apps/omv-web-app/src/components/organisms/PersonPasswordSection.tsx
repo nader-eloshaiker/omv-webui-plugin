@@ -10,8 +10,8 @@
 // component's state while typed, and in the one request (the transport takes it out of the reply). It
 // is never in a toast, a dialog's text, the address, storage or a log. For the signed-in person the
 // section points to Your account instead (0.8). Nothing retries by itself (UI-14).
-import type { UserAccount } from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import type { UserAccount } from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Dialog,
@@ -25,7 +25,7 @@ import {
   PageSection,
   ServerMessage,
   useToast,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -211,7 +211,7 @@ export function PersonPasswordSection({
     <PageSection id={id} heading={t("password.title")}>
       {self === "self" ? (
         <ActionRow
-          icon={<KeyRound aria-hidden="true" className="size-5" />}
+          icon={<KeyRound aria-hidden="true" />}
           title={t("password.title")}
           line={
             <>
@@ -224,7 +224,7 @@ export function PersonPasswordSection({
         />
       ) : (
         <ActionRow
-          icon={<KeyRound aria-hidden="true" className="size-5" />}
+          icon={<KeyRound aria-hidden="true" />}
           title={t("password.title")}
           line={t("personPage.password.line", { name: isolateName(name) })}
           action={

@@ -6,7 +6,7 @@ import type {
   RsyncdModuleRow,
   RsyncJobRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import { folderUse } from "../sharedFolders/folderPage.ts";
 import { deleteBlockers } from "../sharedFolders/shareActions.ts";

@@ -4,12 +4,12 @@
 // It lists every page of the navigation the session's role sees, classic pages marked, and, for an
 // administrator with changes waiting, "Apply N pending changes", which opens the band's own apply
 // confirmation (pending/requests.ts). Nothing else for now: it only navigates and asks to apply.
-import type { Role } from "@omv-webui/react-api-omv/generated";
+import type { Role } from "@atrium-ui/react-api-omv/generated";
 import {
   CommandPalette,
   useCommandKeys,
   type CommandItem,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useNavGroups } from "../../hooks/useNavGroups.ts";

@@ -2,7 +2,7 @@
 // The group picture's words and marks (redesign-users 1.2), for a group as its page, the add form or
 // the delete dialog has it now: the members (who is not saved yet in the pending stroke), the group,
 // and the folders its own entries open. Names from the NAS are made inert (no bidirectional controls).
-import type { GroupPictureProps } from "@omv-webui/react-ui-components";
+import type { GroupPictureProps } from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { inertBidi } from "../format/isolate.ts";
 import type { GroupOpensNow } from "../groups/groupDraft.ts";

@@ -15,7 +15,7 @@
 import type {
   NetworkDevice,
   SystemInformation,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { memoryUsage } from "../dashboard/dashboard.ts";
 import { parseByteCount } from "../format/format.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";

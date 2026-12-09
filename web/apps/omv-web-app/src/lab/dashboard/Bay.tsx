@@ -5,7 +5,7 @@
 // *BayStrip (spec 8 row 1). Development only (UI-11). A slot whose disk goes to sleep turns its
 // platter arc a quarter and stops, and a moon fades in beside "Asleep" (7.6); only on a change,
 // never on page load.
-import { StatusIcon } from "@omv-webui/react-ui-components";
+import { StatusIcon } from "@atrium-ui/react-ui-components";
 import { useState } from "react";
 import type { MapDisk } from "./model.ts";
 import { celsius, stripWords } from "./model.ts";

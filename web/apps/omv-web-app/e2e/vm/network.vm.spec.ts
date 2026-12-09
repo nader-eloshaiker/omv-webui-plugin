@@ -17,7 +17,7 @@
 //   Set" on reopening; then off, the stored password removed, the address cleared, applied;
 // - the name: a test name (the page is opened by address, so not affected), applied, shown in the top
 //   bar; then the name it had, applied;
-// - this page's own port moved through the change flow: skipped unless OMV_WEBUI_VM_NETWORK_MOVE=yes,
+// - this page's own port moved through the change flow: skipped unless ATRIUM_UI_VM_NETWORK_MOVE=yes,
 //   and run by hand last (design 18.2 #5).
 //
 // It refuses to start (beforeAll fails, and nothing is changed or cleaned) unless nothing is pending,
@@ -35,7 +35,7 @@ import type { Account, VmTarget } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 /** The port this page and SSH use: never changed here. */
@@ -259,7 +259,7 @@ async function setUpPort(page: Page, port: string) {
   // Another interface than this page's: Not affected (VM fact 22 #2).
   await expect(page.getByText("This page keeps working.")).toBeVisible();
   await page
-    .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+    .getByRole("button", { name: copy.common.save, exact: true })
     .click();
   await expect(
     page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
@@ -608,7 +608,7 @@ async function restore(page: Page, was: Before): Promise<string[]> {
       .getByRole("textbox", { name: copy.netGeneral.name, exact: true })
       .fill(was.hostname);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await applyPending(page);
   });
@@ -712,7 +712,7 @@ test.describe.serial("network on the VM", () => {
       .getByRole("textbox", { name: new RegExp(`^${copy.ifaceForm.mtu.size}`) })
       .fill(MTU);
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
       page.getByText(sentence(copy.ifaceForm.saved)).first(),
@@ -737,7 +737,7 @@ test.describe.serial("network on the VM", () => {
       .click();
     await expect(page.getByText("This page keeps working.")).toBeVisible();
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
       page.getByRole("heading", { level: 1, name: copy.interfaces.title }),
@@ -806,14 +806,10 @@ test.describe.serial("network on the VM", () => {
     await page.getByRole("combobox", { name: "Main port" }).click();
     await page.getByRole("option", { name: new RegExp(`^${PORT}$`) }).click();
     await page
-      .getByRole("button", { name: copy.ifaceForm.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
-      page
-        .getByText(
-          "The bond is saved. It takes effect when you apply the changes.",
-        )
-        .first(),
+      page.getByText("Saved. Apply the changes to use them.").first(),
     ).toBeVisible(SLOW);
     expect(seen.calls).toContain("Network.setBondIface");
     await applyPending(page);
@@ -863,7 +859,7 @@ test.describe.serial("network on the VM", () => {
     const label = ((await undo.textContent()) ?? "").trim();
     await undo.click();
     const dialog = page.getByRole("alertdialog", { name: `${label}?` });
-    await expect(dialog).toContainText(/The NAS also queued a job to switch/);
+    await expect(dialog).toContainText(/A queued job still turns/);
     const applies = seen.applies.length;
     await dialog.getByRole("button", { name: label }).click();
     // The queued jobs and the network are applied at once, forced (10.4).
@@ -1026,14 +1022,10 @@ test.describe.serial("network on the VM", () => {
     await expect(name).not.toHaveValue("", SLOW);
     await name.fill(TEST_NAME);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await expect(
-      page
-        .getByText(
-          "The new name is saved. It takes effect when you apply the changes.",
-        )
-        .first(),
+      page.getByText("Saved. Apply the changes to use them.").first(),
     ).toBeVisible(SLOW);
     await applyPending(page);
     await expect(page.getByRole("banner")).toContainText(TEST_NAME, SLOW);
@@ -1042,7 +1034,7 @@ test.describe.serial("network on the VM", () => {
     await expect(name).toHaveValue(TEST_NAME, SLOW);
     await name.fill(was.hostname);
     await page
-      .getByRole("button", { name: copy.netGeneral.save, exact: true })
+      .getByRole("button", { name: copy.common.save, exact: true })
       .click();
     await applyPending(page);
     await expect(page.getByRole("banner")).not.toContainText(TEST_NAME, SLOW);
@@ -1056,7 +1048,7 @@ test.describe.serial("network on the VM", () => {
   // by hand, last; it never runs in this file's ordinary run.
   test("moves this page's own port through the change flow (by hand, design 18.2 #5)", () => {
     test.skip(
-      process.env.OMV_WEBUI_VM_NETWORK_MOVE !== "yes",
+      process.env.ATRIUM_UI_VM_NETWORK_MOVE !== "yes",
       "Changes enp2s0, which carries this page and SSH: run by hand, last (design 18.2 #5).",
     );
     test.skip(

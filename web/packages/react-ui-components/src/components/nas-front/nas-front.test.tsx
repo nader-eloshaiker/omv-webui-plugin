@@ -85,7 +85,9 @@ describe("NasFront, large", () => {
       expect(svg).toHaveAttribute("aria-hidden", "true");
     }
     // The host's name is drawn on the chassis, said only in the label.
-    expect(screen.getByText(FRONT_HOST)).toHaveAttribute("aria-hidden", "true");
+    expect(
+      screen.getByText(FRONT_HOST).closest("[aria-hidden]"),
+    ).toHaveAttribute("aria-hidden", "true");
   });
 
   it("draws one bay per disk as its kind, and the stick upright in an M.2 slot", () => {

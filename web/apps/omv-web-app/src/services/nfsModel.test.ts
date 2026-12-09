@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The NFS model (phase 5 services design 0.3, 0.5, 0.10, 0.11, 1, 2, 12.1) on the contract's captured
 // examples, and every write body checked against the contract's request schema.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import {
   NfsSetSettingsRequestSchema,
   NfsSetShareRequestSchema,
-} from "@omv-webui/react-api-omv/forms";
+} from "@atrium-ui/react-api-omv/forms";
 import type {
   NfsShare,
   NfsShareRow,
   ServiceStatus,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import { describe, expect, it } from "vitest";
 import {
   changedShareRequest,
@@ -76,7 +76,7 @@ const folder = (over: Partial<SharedFolder> = {}): SharedFolder => ({
   ...over,
 });
 
-describe("Linux and Unix sharing's state (0.3)", () => {
+describe("Linux sharing's state (0.3)", () => {
   it.each([
     ["off", { enable: false }, services({ running: false }), [], "off"],
     ["on and running", { enable: true }, services({}), [], "on"],
@@ -371,7 +371,7 @@ describe("writing back (0.11)", () => {
 });
 
 describe("the Shared folders list (12.1)", () => {
-  it("says Linux and Unix for a folder with an entry, and Not known when the read failed", () => {
+  it("says Linux for a folder with an entry, and Not known when the read failed", () => {
     expect(nfsSharingCell(MEDIA, read(ROWS))).toBe("nfs");
     expect(nfsSharingCell("other", read(ROWS))).toBe("none");
     expect(nfsSharingCell(MEDIA, read(undefined))).toBe("none");

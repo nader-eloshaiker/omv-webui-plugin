@@ -8,7 +8,7 @@ import type {
   NasLane,
   NasMapAction,
   NasMapItem,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import {
   Button,
   Crossfade,
@@ -25,7 +25,7 @@ import {
   nasMapActions,
   nasMapView,
   SegmentBar,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Play } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { useTranslation } from "react-i18next";

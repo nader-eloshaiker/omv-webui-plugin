@@ -7,7 +7,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 export const THEME_PREFERENCES = ["system", "light", "dark"] as const;
 export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
-export const THEME_STORAGE_KEY = "omv-webui.theme";
+export const THEME_STORAGE_KEY = "atrium-ui.theme";
 
 export const isThemePreference = (value: unknown): value is ThemePreference =>
   typeof value === "string" &&

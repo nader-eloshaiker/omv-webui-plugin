@@ -2,12 +2,12 @@
 // Disk health > Settings, the form (phase 5 disks design 5.2, 5.3): edit, Save (Smart.setSettings with
 // all five fields), then Apply in the pending band, which the transport's x-omv-dirty signal brings
 // up. A refetch never overwrites unsaved edits; while clean, the form follows the server.
-import type { SmartSettings } from "@omv-webui/react-api-omv/generated";
+import type { SmartSettings } from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetSettingsQueryKey,
   useSmartSetSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
@@ -19,7 +19,7 @@ import {
   RadioGroupField,
   RadioOption,
   ServerMessage,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";

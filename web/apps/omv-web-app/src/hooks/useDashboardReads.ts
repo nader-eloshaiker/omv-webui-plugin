@@ -23,8 +23,8 @@ import {
   getShareMgmtGetListQueryOptions,
   getSmbGetShareListQueryOptions,
   getZfsGetPoolStatusQueryOptions,
-} from "@omv-webui/react-api-omv/generated";
-import type { NasLane } from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-api-omv/generated";
+import type { NasLane } from "@atrium-ui/react-ui-components";
 import { useDiskCheck } from "./useDiskCheck.ts";
 import { ALL_DISKS, useDiskList, useSmartSettings } from "./useDiskReads.ts";
 import { useDriveKinds } from "./useDriveKinds.ts";

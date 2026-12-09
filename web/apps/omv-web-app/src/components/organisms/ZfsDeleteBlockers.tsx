@@ -4,8 +4,8 @@
 // shared folder's own page, shares design 9.1); what
 // this interface does not manage (a volume, a clone, a locked file system) is said to be dealt with in
 // the classic interface, without a link that could be taken for a way round the refusal.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
-import { Identifier, ServerMessage } from "@omv-webui/react-ui-components";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
+import { Identifier, ServerMessage } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";

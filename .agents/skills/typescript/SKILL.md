@@ -15,8 +15,8 @@ The workspace runs strict TypeScript, ESM only, with packages consumed from sour
 
 - **Types describe the domain**: a share, a device file, a task handle, a byte count carried as a
   decimal string.
-- **Never duplicate generated types.** Anything server-shaped comes from `@omv-webui/ts-api-omv`
-  (React code may take it through the `@omv-webui/react-api-omv/generated` barrel). A missing type is
+- **Never duplicate generated types.** Anything server-shaped comes from `@atrium-ui/ts-api-omv`
+  (React code may take it through the `@atrium-ui/react-api-omv/generated` barrel). A missing type is
   fixed in the contract and regenerated, never forked.
 - **Make illegal states unrepresentable.** Discriminated unions over optional-field soups:
   `{ state: 'running' } | { state: 'done'; output: string } | { state: 'failed'; error: RpcError }`.
@@ -24,7 +24,7 @@ The workspace runs strict TypeScript, ESM only, with packages consumed from sour
 
 ## 2. Strictness and escape hatches
 
-- `strict: true` everywhere, inherited from `@omv-webui/ts-app-tooling`'s `tsconfig.base.json`.
+- `strict: true` everywhere, inherited from `@atrium-ui/ts-app-tooling`'s `tsconfig.base.json`.
   Never loosen a package's tsconfig to make an error go away.
 - **No `any`.** Use `unknown` at untyped boundaries and narrow. A cast needs a comment stating the
   invariant that makes it safe; `as unknown as T` fails review.
@@ -66,10 +66,10 @@ The workspace runs strict TypeScript, ESM only, with packages consumed from sour
 
 ## 6. Modules and packages
 
-- Packages are named `{tech}-{category}-{domain}` under the `@omv-webui/` scope and consumed from
+- Packages are named `{tech}-{category}-{domain}` under the `@atrium-ui/` scope and consumed from
   source through `exports`. New public surface means a new `exports` entry; nothing deep-imports
   past it.
-- Relative imports inside a package; `@omv-webui/*` across packages; `@app/*` for the app's own
+- Relative imports inside a package; `@atrium-ui/*` across packages; `@app/*` for the app's own
   `src/`.
 - Dependency direction: `ts-*` never imports React; `spec-api-omv`, `ts-api-omv` and `react-api-omv`
   never import the app or the component library (D12).

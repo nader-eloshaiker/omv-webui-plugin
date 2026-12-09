@@ -15,7 +15,7 @@
 import type {
   ConfiguredFilesystem,
   UserGroup,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
   Field,
@@ -26,7 +26,7 @@ import {
   FormSection,
   MoreOptions,
   NewPasswordFields,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";

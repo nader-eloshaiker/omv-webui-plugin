@@ -6,7 +6,7 @@
 //
 // It stands on its own strip because it is read as one line: the whole NAS in four readings, the
 // way an instrument's status row is read before its dials.
-import { StatusLabel } from "@omv-webui/react-ui-components";
+import { StatusLabel } from "@atrium-ui/react-ui-components";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { LabNas } from "./model.ts";

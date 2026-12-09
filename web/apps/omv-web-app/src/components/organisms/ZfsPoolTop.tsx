@@ -5,7 +5,7 @@
 // drawn beside it: its disks in their basin, each as its kind and wearing its role, under each group's
 // bracket. When the report could not be read the picture claims nothing and is left out. Also the
 // pool's facts for its technical details: its folder, compression, and encryption when encrypted.
-import type { ZfsObject } from "@omv-webui/react-api-omv/generated";
+import type { ZfsObject } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   FactList,
@@ -13,11 +13,10 @@ import {
   FactListLabel,
   FactListValue,
   Identifier,
-  panelClass,
   ProgressBar,
   Skeleton,
   StatusIcon,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useTranslation } from "react-i18next";
 import { useZfsPageWords } from "../../hooks/useZfsPageWords.tsx";
 import type { PoolView } from "../../hooks/useZfsView.ts";
@@ -106,17 +105,11 @@ export function ZfsPoolAnswer({
   );
 }
 
-/** The pool drawn (1.1), large, on its plate beside the answer. */
+/** The pool drawn (1.1), large, on the page ground beside the answer: no frame round it. */
 export function ZfsPoolAside({ picture }: { picture: PoolPictureData }) {
   const page = useZfsPageWords();
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className:
-          "flex max-w-full justify-center overflow-x-auto px-7 pt-5 pb-4",
-      })}
-    >
+    <div className="flex max-w-full min-w-0 justify-center overflow-x-auto">
       <PoolPicture
         groups={picture.groups}
         spares={picture.spares}

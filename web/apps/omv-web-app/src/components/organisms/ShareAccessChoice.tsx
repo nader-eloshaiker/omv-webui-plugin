@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "Who can open it?" (redesign-shares 3.3, 4), one component for the add form and a folder's page, so a
 // folder is changed with what it was made with: three cards, "Everyone here can read and change
-// files", "Everyone can read; some can change" and "Only the people I choose" (accessChoice: the card
+// files", "Everyone can read files, and some can change them" and "Only the people I choose" (accessChoice: the card
 // that matches the rows is chosen; choosing one changes the rows), then the rows: the library's
 // PeoplePicker (groups first, each saying who is in it, then people, each with one choice of Read and
 // change, Read only or No access, Blocked only on a row that stores it; "Changed" on a changed row;
@@ -19,7 +19,7 @@ import {
   ChoiceCards,
   PeoplePicker,
   type PeoplePickerRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { TriangleAlert } from "lucide-react";
 import { useState, type ReactNode, type Ref } from "react";

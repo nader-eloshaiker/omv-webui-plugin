@@ -82,7 +82,7 @@ describe("AccessGridSection", () => {
       screen.getByText(/^Also gets Read and change through .family.$/),
     ).toBeVisible();
     expect(
-      screen.getByText(/^Blocked: cannot open it, even through .family.$/),
+      screen.getByText(/^No access here overrides the access from .family.$/),
     ).toBeVisible();
     expect(screen.getByText("Sam's laptop")).toBeVisible();
     expect(
@@ -94,7 +94,7 @@ describe("AccessGridSection", () => {
     await renderGrid();
     expect(
       screen.getByText(
-        "The web interface's administrator account cannot be given access to shared folders.",
+        "The web interface's admin account cannot have access to shared folders.",
       ),
     ).toBeVisible();
   });

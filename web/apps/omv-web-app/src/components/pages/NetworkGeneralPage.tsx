@@ -7,7 +7,7 @@
 // is an ordinary save to the band. The stored values are read again just before every save (R4), and
 // the connection with them. A normal user who types the address gets the "only administrators" page,
 // and nothing is called.
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   Card,
@@ -26,7 +26,7 @@ import {
   Skeleton,
   useToast,
   type NowAfterRow,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
@@ -168,8 +168,10 @@ function General() {
 
   return (
     <Page>
-      <PageHeader title={<PageTitle>{t("netGeneral.title")}</PageTitle>}>
-        <p className="max-w-prose">{t("network.term.hostname")}</p>
+      <PageHeader
+        title={<PageTitle>{t("netGeneral.title")}</PageTitle>}
+        about={t("network.term.hostname")}
+      >
         {change === null && openedByName(connection) !== null ? (
           <NetworkConnectionLine connection={connection} />
         ) : null}

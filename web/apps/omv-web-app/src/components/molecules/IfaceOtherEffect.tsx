@@ -3,7 +3,7 @@
 // 7.2, 9.1): an address that changes, an address the router may still hand out, a new hardware
 // address, Wake-on-LAN turned off, and the hardware address of a new bond or bridge. Under the form's
 // class line and in the change flow's summary.
-import { IsolatedIdentifier } from "@omv-webui/react-ui-components";
+import { IsolatedIdentifier } from "@atrium-ui/react-ui-components";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import type { OtherEffect } from "../../network/impact.ts";

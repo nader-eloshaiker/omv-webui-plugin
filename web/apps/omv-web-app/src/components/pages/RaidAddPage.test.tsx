@@ -61,19 +61,21 @@ describe("adding a disk", () => {
       ),
     ).toBeVisible();
     await user.click(await card("/dev/sdb"));
-    expect(summary()).toHaveTextContent(/^Erases sdb/);
-    expect(summary()).toHaveTextContent(/md0 rebuilds onto sdb\./);
+    expect(summary()).toHaveTextContent(/^Wipes sdb/);
+    expect(summary()).toHaveTextContent(
+      /md0 rebuilds onto sdb\. This takes hours/,
+    );
     expect(summary()).toHaveTextContent("Then it can lose 1 disk again.");
-    await user.click(primary("Erase sdb and replace the missing disk"));
+    await user.click(primary("Wipe sdb and replace the missing disk"));
     const dialog = await screen.findByRole("alertdialog");
-    expect(dialog).toHaveAccessibleName("Erase sdb?");
+    expect(dialog).toHaveAccessibleName("Wipe sdb?");
     await waitFor(() =>
       expect(
         within(dialog).getByRole("button", { name: "Cancel" }),
       ).toHaveFocus(),
     );
     const button = within(dialog).getByRole("button", {
-      name: "Erase sdb and replace the missing disk",
+      name: "Wipe sdb and replace the missing disk",
     });
     expect(button).toHaveAttribute("aria-disabled", "true");
     const field = within(dialog).getByRole("textbox", {
@@ -115,7 +117,7 @@ describe("adding a disk", () => {
     expect(summary()).toHaveTextContent(
       /Then takes the failed disk \/dev\/sdb/,
     );
-    await confirm(user, "Erase sdd and replace the failed disk", "/dev/sdd");
+    await confirm(user, "Wipe sdd and replace the failed disk", "/dev/sdd");
     expect(
       await screen.findByRole(
         "heading",
@@ -123,7 +125,7 @@ describe("adding a disk", () => {
         LONG,
       ),
     ).toBeVisible();
-    expect(screen.getByText(/You can now disconnect \/dev\/sdb/)).toBeVisible();
+    expect(screen.getByText(/You can disconnect \/dev\/sdb/)).toBeVisible();
     expect(calls("MdMgmt.remove")[0]?.params).toEqual({
       devicefile: "/dev/md0",
       devices: ["/dev/sdb"],
@@ -144,8 +146,10 @@ describe("adding a disk", () => {
       ),
     ).toBeVisible();
     expect(await card("/dev/sdd")).toBeChecked();
-    expect(summary()).toHaveTextContent(/sdd waits as a spare\./);
-    await confirm(user, "Erase sdd and keep it as a spare", "/dev/sdd");
+    expect(summary()).toHaveTextContent(
+      /sdd waits as a spare and takes over when a disk fails\./,
+    );
+    await confirm(user, "Wipe sdd and keep it as a spare", "/dev/sdd");
     expect(
       await screen.findByText(
         "/dev/sdd is now a spare of RAID /dev/md0.",
@@ -200,7 +204,7 @@ describe("adding a disk", () => {
     await add("raidSyncing");
     expect(
       await screen.findByText(
-        "It is busy now (synchronising its disks). Wait until this ends.",
+        "It is busy (synchronising its disks). Wait until this ends.",
         {},
         LONG,
       ),
@@ -214,11 +218,7 @@ describe("adding a disk", () => {
       path: "/storage/md/md0x/add",
     });
     expect(
-      await screen.findByText(
-        /There is no array with this name on this NAS/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/No array has this name\./, {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("MdMgmt.getDetail");
   });
@@ -228,14 +228,14 @@ describe("adding a disk", () => {
     // The RAID5's three disks are all in it: none to add.
     expect(
       await screen.findByText(
-        /No disk can be added right now\. Connect a disk at least/,
+        /No disk can be added\. Connect a disk at least/,
         {},
         LONG,
       ),
     ).toBeVisible();
     expect(
       screen.getByText(
-        "A disk taken out of an array keeps the array's marks, so it is listed with the disks that hold something, and erased first.",
+        "A disk taken out of an array shows with the disks that hold something.",
       ),
     ).toBeVisible();
     expect(

@@ -161,7 +161,7 @@ function DayChoice({
             }}
             data-slot="day-choice-item"
             className={cn(
-              "relative flex min-h-10 min-w-0 cursor-default items-center justify-center rounded-sm text-base text-foreground tabular-nums select-none",
+              "relative flex min-h-10 min-w-0 items-center justify-center rounded-sm text-base text-foreground tabular-nums select-none",
               "transition-[background-color,color,box-shadow] duration-fast ease-standard hover:bg-muted-strong focus-visible:z-10",
               // Checked is more than colour, as on the segmented choice: raised, semibold, Sky's ink, an inset edge.
               "data-checked:bg-surface data-checked:font-semibold data-checked:text-selected-label data-checked:shadow-control data-checked:inset-ring data-checked:inset-ring-selected-label data-checked:hover:bg-surface",

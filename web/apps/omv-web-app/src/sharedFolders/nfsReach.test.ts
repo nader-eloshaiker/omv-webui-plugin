@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// sharedFolders/nfsReach.ts: "Which computers?" (redesign-shares 3.5, 7.4; services 0.4).
+// sharedFolders/nfsReach.ts: "Computers" (redesign-shares 3.5, 7.4; services 0.4).
 import { describe, expect, it } from "vitest";
 import { firstNfsReach, reachClient } from "./nfsReach.ts";
 
-describe("Which computers?", () => {
+describe("Computers", () => {
   it("starts on the NAS's own network when it is known, else one computer, read only", () => {
     expect(firstNfsReach("192.0.2.0/24")).toEqual({
       reach: "home",

@@ -22,7 +22,7 @@ import type {
   SmbSettings,
   SmbShare,
   SmbShareRow,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 
 /** The SMB row's name in Services.getStatus (observed). */
 export const SMB_SERVICE = "samba";

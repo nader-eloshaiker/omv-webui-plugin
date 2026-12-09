@@ -7,7 +7,7 @@
 import type {
   ConfiguredFilesystem,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   Disclosure,
@@ -20,7 +20,8 @@ import {
   Icon,
   Identifier,
   PageSection,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
+import { FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
@@ -77,6 +78,7 @@ export function FolderDetails({
       <PageSection
         id={id}
         heading={t("sharedFolder.page.details.title")}
+        icon={<FileText />}
         besideHeading={descriptionPending ? <PendingMark /> : undefined}
       >
         <FactList>

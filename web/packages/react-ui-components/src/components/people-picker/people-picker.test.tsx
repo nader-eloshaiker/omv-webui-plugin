@@ -191,7 +191,10 @@ describe("PeoplePicker", () => {
     const alex = screen.getByRole("link", { name: "alex" });
     expect(alex).toHaveAttribute("href", "/users/alex");
     expect(alex).toHaveAttribute("data-router", "yes");
-    expect(alex).toHaveAttribute("data-slot", "people-picker-name");
+    // The name is the row's link: the whole row opens it (RowLink).
+    expect(alex).toHaveAttribute("data-slot", "row-link");
+    expect(alex).toHaveAttribute("data-name-slot", "people-picker-name");
+    expect(alex.closest("li")).toHaveAttribute("data-row");
     expect(screen.queryByRole("link", { name: "kim" })).toBeNull();
     expect(screen.getByText("kim")).toHaveAttribute(
       "data-slot",

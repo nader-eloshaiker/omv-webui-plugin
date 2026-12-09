@@ -2,9 +2,9 @@
 // The ZFS plugin in the mock (phase 5 ZFS design 14): absent from every story but the zfs* ones; in
 // those, every reply has the contract's shape, the reports are written as zpool status writes them
 // (the captured ones exactly), and the answers remember what the reader did, as the test VM showed.
-import { CONTRACT_EXAMPLES } from "@omv-webui/react-api-omv/examples";
-import * as F from "@omv-webui/react-api-omv/forms";
-import type { FixedAnswer } from "@omv-webui/react-api-omv/mocks";
+import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
+import * as F from "@atrium-ui/react-api-omv/forms";
+import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
 import { describe, expect, it } from "vitest";
 // Test code only: the contract's tables, to check every reply and every request sent here.
 import {

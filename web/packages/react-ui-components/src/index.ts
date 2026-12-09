@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The public surface of @omv-webui/react-ui-components. App-agnostic: nothing here knows the API, the
+// The public surface of @atrium-ui/react-ui-components. App-agnostic: nothing here knows the API, the
 // router or an OMV concept beyond the style guide's vocabulary, and no component carries its own words.
 export * from "./components/access-grid/access-grid";
 export * from "./components/address-fields/address-fields";
+export * from "./components/area-tile/area-tile";
 export * from "./components/arrangement/arrangement";
 export * from "./components/arrangement/arrangement-model";
 export * from "./components/banner/notice-banner";
@@ -35,6 +36,7 @@ export * from "./components/disclosure/disclosure";
 export * from "./components/drive-bay/drive-bay";
 export * from "./components/empty-pending-picture/empty-pending-picture";
 export * from "./components/empty-state/empty-state";
+export * from "./components/explain/explain";
 export * from "./components/external-link/external-link";
 export * from "./components/fact-list/fact-list";
 export * from "./components/field/field";
@@ -45,6 +47,7 @@ export {
   prefersReducedMotion,
   whenLanded,
 } from "./components/flight/flight";
+export * from "./components/flow-picture/flow-picture";
 export * from "./components/health-list/health-list";
 export * from "./components/help/help";
 export * from "./components/icon/icon";
@@ -98,6 +101,8 @@ export * from "./components/reconnect-watch/reconnect-watch";
 export * from "./components/reconnect-watch/use-elapsed-seconds";
 export * from "./components/recovery-card/recovery-card";
 export * from "./components/ring/ring";
+export * from "./components/row-icon/row-icon";
+export * from "./components/row-link/row-link";
 export * from "./components/schedule-field/schedule-field";
 export * from "./components/schedule-field/schedule-value";
 export * from "./components/search-field/search-field";
@@ -141,6 +146,7 @@ export * from "./components/top-bar/top-bar";
 export * from "./components/type-to-confirm/type-to-confirm-field";
 export { typedMatches } from "./components/type-to-confirm/typed-matches";
 export * from "./components/ui-provider/ui-provider";
+export type { UiWords } from "./components/ui-provider/ui-words";
 export * from "./components/used-by/used-by-panel";
 // The hand-drawn charts the owner chose (journal 2026-11-26, "The charts are settled"): no Recharts.
 export * from "./components/disk-temperatures/disk-temperatures";

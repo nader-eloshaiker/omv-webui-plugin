@@ -10,7 +10,7 @@
 // the dashboard, or this page's "Read health details" share the cache entry, and teach the store);
 // this page never reads it by itself, since the read can wake a sleeping disk. Until one is known the
 // disk is drawn as a plain drive that claims no kind.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import {
   CopyButton,
   Disclosure,
@@ -21,11 +21,11 @@ import {
   FactListItem,
   FactListLabel,
   FactListValue,
+  Icon,
   Identifier,
   PageSection,
-  panelClass,
   StatusLabel,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -160,12 +160,7 @@ export function DiskAside({ disk }: { disk: DiskDevice }) {
     settings.data?.tempmax ?? 0,
   );
   return (
-    <div
-      className={panelClass({
-        ground: "plate",
-        className: "flex items-center gap-8",
-      })}
-    >
+    <div className="flex min-w-0 items-center gap-8">
       <DrivePicture
         kind={kind}
         size="large"
@@ -238,7 +233,11 @@ export function DiskHolds({ disk }: { disk: DiskDevice }) {
       ? undefined
       : rows.find((row) => fsAddress(row) === address);
   return (
-    <PageSection id="disk-holds" heading={t("disk.holds.title")}>
+    <PageSection
+      id="disk-holds"
+      heading={t("disk.holds.title")}
+      icon={<Icon name="file-system" size={20} />}
+    >
       {inventory.useState === "loading" || result === undefined ? (
         <p className="text-muted-foreground">{t("app.loading")}</p>
       ) : (
@@ -340,7 +339,11 @@ export function DiskAbout({ disk }: { disk: DiskDevice }) {
   const serial = disk.serialnumber.trim();
   const size = sizeOf(disk.size);
   return (
-    <PageSection id="disk-about" heading={t("disk.about.title")}>
+    <PageSection
+      id="disk-about"
+      heading={t("disk.about.title")}
+      icon={<Icon name="disk" size={20} />}
+    >
       <FactList className="max-w-3xl">
         <FactListItem>
           <FactListLabel>{t("disk.fact.model")}</FactListLabel>

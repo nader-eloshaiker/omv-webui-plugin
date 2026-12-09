@@ -11,15 +11,16 @@
 import type {
   NfsShareRow,
   SharedFolder,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   Button,
+  Icon,
   Identifier,
   InlineAlert,
   PageSection,
   SegmentedChoice,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import type { ReactElement, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
@@ -292,6 +293,7 @@ export function FolderNfsSection({
     <PageSection
       id={id}
       heading={t("sharedFolder.page.nfs.title")}
+      icon={<Icon name="service-nfs" size={20} />}
       besideHeading={pending ? <PendingMark /> : undefined}
     >
       {body}

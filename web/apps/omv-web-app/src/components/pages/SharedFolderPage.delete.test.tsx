@@ -61,11 +61,7 @@ describe("the delete section (8.1)", () => {
       LONG,
     );
     expect(keepButton()).not.toHaveAttribute("aria-disabled", "true");
-    expect(
-      screen.getByText(
-        /It is the whole file system .+Deleting all its files would erase everything/,
-      ),
-    ).toBeVisible();
+    expect(screen.getByText(/^It is the whole file system/)).toBeVisible();
   });
 
   it("refuses deleting the files of a folder another one is inside", async () => {
@@ -78,7 +74,7 @@ describe("the delete section (8.1)", () => {
       screen.getByText(
         (_, el) =>
           el?.tagName === "SPAN" &&
-          el.textContent === "Movies uses Media/Movies, inside this folder.",
+          el.textContent === "Movies uses Media/Movies inside this folder.",
       ),
     ).toBeVisible();
     expect(
@@ -92,11 +88,7 @@ describe("the delete section (8.1)", () => {
       () => expect(filesButton()).toHaveAttribute("aria-disabled", "true"),
       LONG,
     );
-    expect(
-      screen.getByText(
-        "Its folder cannot be found, so this page cannot tell what would be deleted.",
-      ),
-    ).toBeVisible();
+    expect(screen.getByText("Its folder is not found.")).toBeVisible();
     expect(keepButton()).not.toHaveAttribute("aria-disabled", "true");
   });
 });
@@ -126,11 +118,11 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
-    expect(within(dialog).getByText(/The files stay on/)).toBeVisible();
+    expect(within(dialog).getByText(/The files stay in/)).toBeVisible();
     // The picture of what stays, said in words for a screen reader.
     expect(
       within(dialog).getByText(
-        /Its files stay on .+Computers no longer reach them/,
+        /Its files stay on .+Computers cannot open them/,
       ),
     ).toBeInTheDocument();
     await user.click(confirm);
@@ -140,7 +132,7 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
       recursive: false,
     });
     expect(
-      await screen.findByText(/was removed\. Its files are still on/, {}, RUN),
+      await screen.findByText(/is removed\. Its files stay/, {}, RUN),
     ).toBeVisible();
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(
@@ -166,11 +158,7 @@ describe("removing it, keeping the files (8.3, 8.5)", () => {
     await user.click(keepButton());
     const dialog = await screen.findByRole("alertdialog");
     expect(
-      await within(dialog).findByRole(
-        "button",
-        { name: "Apply them now" },
-        LONG,
-      ),
+      await within(dialog).findByRole("button", { name: "Apply them" }, LONG),
     ).toBeVisible();
     expect(
       within(dialog).getByRole("button", { name: "Undo them" }),
@@ -202,9 +190,7 @@ describe("deleting it with all its files (8.4, 8.5)", () => {
     ).toHaveFocus();
     expect(confirm).toHaveAttribute("aria-disabled", "true");
     expect(
-      within(dialog).getByText(
-        /is deleted from the NAS, at once\. This cannot be undone/,
-      ),
+      within(dialog).getByText(/is deleted\. You cannot undo this/),
     ).toBeVisible();
     const field = within(dialog).getByRole("textbox");
     await user.type(field, "big{Enter}");
@@ -221,7 +207,7 @@ describe("deleting it with all its files (8.4, 8.5)", () => {
       recursive: true,
     });
     expect(
-      await screen.findByText(/and its files were deleted\./, {}, RUN),
+      await screen.findByText(/and its files are deleted\./, {}, RUN),
     ).toBeVisible();
   }, 40000);
 
@@ -300,17 +286,13 @@ describe("deleting it with all its files (8.4, 8.5)", () => {
       within(dialog).getByRole("button", { name: "Delete folder and files" }),
     );
     expect(
-      await screen.findByText(
-        /Could not tell whether .Huge. was removed\./,
-        {},
-        RUN,
-      ),
+      await screen.findByText(/Cannot tell if .Huge. is removed\./, {}, RUN),
     ).toBeVisible();
     expect(calls("Config.applyChangesBg")).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: "Check again" }));
     // The server finished deleting it: the run carries on and saves the change.
     expect(
-      await screen.findByText(/and its files were deleted\./, {}, RUN),
+      await screen.findByText(/and its files are deleted\./, {}, RUN),
     ).toBeVisible();
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
   }, 40000);

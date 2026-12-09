@@ -8,18 +8,19 @@
 import type {
   DiskDevice,
   SmartDeviceSettings,
-} from "@omv-webui/react-api-omv/generated";
+} from "@atrium-ui/react-api-omv/generated";
 import {
   getSmartGetDeviceSettingsQueryKey,
   useSmartSetDeviceSettings,
-} from "@omv-webui/react-api-omv/generated";
-import { isRpcError } from "@omv-webui/react-api-omv/transport";
+} from "@atrium-ui/react-api-omv/generated";
+import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
   CheckboxField,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  Icon,
   InlineAlert,
   NumberField,
   PageSection,
@@ -27,7 +28,7 @@ import {
   RadioOption,
   ServerMessage,
   Skeleton,
-} from "@omv-webui/react-ui-components";
+} from "@atrium-ui/react-ui-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
@@ -99,7 +100,11 @@ export function DiskMonitoring({
   }
 
   return (
-    <PageSection id="disk-monitoring" heading={t("disk.monitoring.title")}>
+    <PageSection
+      id="disk-monitoring"
+      heading={t("disk.monitoring.title")}
+      icon={<Icon name="check-health" size={20} motion="none" />}
+    >
       {form}
       {children}
     </PageSection>

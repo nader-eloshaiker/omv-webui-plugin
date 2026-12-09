@@ -3,7 +3,7 @@
 // and on a pool's page each disk's path from getPoolDevices. Each disk is named by its device on this
 // NAS when it is among the NAS's disks, else by the name ZFS prints; its kind is the one kept in OMV's
 // per-user store (never read from a disk), else a plain disk.
-import type { DiskDevice } from "@omv-webui/react-api-omv/generated";
+import type { DiskDevice } from "@atrium-ui/react-api-omv/generated";
 import { diskOf } from "../raid/raidChoices.ts";
 import { deviceOf } from "../zfs/zfsChoices.ts";
 import type { PoolDisks, PoolReport, PoolState } from "../zfs/zfsModel.ts";

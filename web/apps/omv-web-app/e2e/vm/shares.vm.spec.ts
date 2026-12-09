@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Shared folders, access and Windows and Mac sharing (SMB) on the test VM, as rebuilt by
-// redesign-shares.md 2 to 4. Read-only by default: the list with its summary, its "Reached by" and
+// redesign-shares.md 2 to 4. Read-only by default: the list with its summary, its "Shared with" and
 // "Who can open it" columns, the SMB page, the existing shared folder's page (who can open it, its
 // Windows and Mac and Linux sections and its delete section, nothing saved), and the add form's
 // questions, left without creating. The existing shared folder and its file system are never changed.
 //
-// A real journey runs ONLY when OMV_WEBUI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
+// A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it and
 // hands over to "Add a shared folder", which makes a shared folder there with the test person given
 // Read and change and shares it with Windows and Mac computers (turning SMB on when it is off); its
@@ -27,7 +27,7 @@ import type { Account } from "./support/vmTarget.ts";
 
 test.skip(
   target === null,
-  "No VM env file ($OMV_WEBUI_ENV); the VM suite is skipped.",
+  "No VM env file ($ATRIUM_UI_ENV); the VM suite is skipped.",
 );
 
 const DISK_NAME = /^[a-z][a-z0-9]{0,31}$/;
@@ -172,15 +172,7 @@ async function saveChanges(page: Page, folder: string) {
     .getByRole("button", { name: /^Save (the change|\d+ changes)$/ })
     .click();
   await expect(
-    page
-      .getByText(
-        named(
-          "",
-          folder,
-          " saved\\. Apply the changes to reach your computers\\.",
-        ),
-      )
-      .first(),
+    page.getByText(named("", folder, " saved\\. Apply the changes\\.")).first(),
   ).toBeVisible({ timeout: 60_000 });
   await expect(saveBar(page)).toHaveCount(0, { timeout: 30_000 });
 }
@@ -314,14 +306,14 @@ test.describe("shares on the VM", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("makes, shares, changes, stops and deletes shared folders on OMV_WEBUI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
+  test("makes, shares, changes, stops and deletes shared folders on ATRIUM_UI_VM_SCRATCH_DISK, only when Flow A offers it empty", async ({
     page,
     vm,
   }) => {
-    const name = process.env.OMV_WEBUI_VM_SCRATCH_DISK?.trim() ?? "";
+    const name = process.env.ATRIUM_UI_VM_SCRATCH_DISK?.trim() ?? "";
     test.skip(
       !DISK_NAME.test(name),
-      "OMV_WEBUI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
+      "ATRIUM_UI_VM_SCRATCH_DISK does not name a disk (such as sdd); nothing is created.",
     );
     test.setTimeout(900_000);
     const device = `/dev/${name}`;
@@ -368,13 +360,13 @@ test.describe("shares on the VM", () => {
       .getByRole("textbox", { name: copy.filesystem.settings.tags })
       .fill("webui-test");
     await page
-      .getByRole("button", { name: `Erase ${name} and add storage` })
+      .getByRole("button", { name: `Wipe ${name} and add storage` })
       .click();
-    const erase = page.getByRole("alertdialog", { name: `Erase ${name}?` });
+    const erase = page.getByRole("alertdialog", { name: `Wipe ${name}?` });
     await erase
       .getByRole("textbox", { name: `Type ${device} to confirm.` })
       .fill(device);
-    await erase.getByRole("button", { name: `Erase ${name} and add` }).click();
+    await erase.getByRole("button", { name: `Wipe ${name} and add` }).click();
     await expect(
       page.getByRole("heading", { name: copy.addStorage.doneTitle }),
     ).toBeVisible({ timeout: 240_000 });
@@ -494,7 +486,7 @@ test.describe("shares on the VM", () => {
       .getByRole("button", { name: copy.shareDelete.keep.confirm })
       .click({ timeout: 30_000 });
     await expect(
-      page.getByText(/ was removed\. Its files are still on /),
+      page.getByText(/ is removed\. Its files stay on /),
     ).toBeVisible({
       timeout: 120_000,
     });
@@ -537,7 +529,7 @@ test.describe("shares on the VM", () => {
     await dialog
       .getByRole("button", { name: copy.shareDelete.files.confirm })
       .click();
-    await expect(page.getByText(/ and its files were deleted\.$/)).toBeVisible({
+    await expect(page.getByText(/ and its files are deleted\.$/)).toBeVisible({
       timeout: 120_000,
     });
     expect(seen.calls.filter((c) => c === "ShareMgmt.delete")).toHaveLength(2);

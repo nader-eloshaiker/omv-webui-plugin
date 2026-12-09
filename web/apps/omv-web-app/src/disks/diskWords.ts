@@ -2,7 +2,7 @@
 // The disks slice's small rules (phase 5 disks design 0.1, 0.2, 0.5, 1.3.2, 2.4): a disk's name in an
 // address, its power word, its spin-down time, its label size, its temperature status, and the words
 // for what smartctl reports. Pure, so each is tested by itself; the components only render them.
-import type { RpcError } from "@omv-webui/react-api-omv/transport";
+import type { RpcError } from "@atrium-ui/react-api-omv/transport";
 import { parseDecimal } from "../format/format.ts";
 
 // ---- A disk in an address (0.5) ------------------------------------------------------------------
