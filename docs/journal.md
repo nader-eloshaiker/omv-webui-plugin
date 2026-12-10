@@ -1400,3 +1400,12 @@ The disposable OMV 8 test VM now runs in UTM on Apple silicon. The VMware Fusion
 ## 2026-12-09 — Renamed to Atrium UI (owner)
 
 The plugin is now **Atrium UI** (D2). The package, the repository and the local folder are `openmediavault-atrium-ui`. Before, the package was `openmediavault-webui` and the repository `omv-webui-plugin`; GitHub redirects the old address. The internal names follow: the workspace scope `@atrium-ui/`, the `ATRIUM_UI_*` environment variables, the env folder `~/.config/atrium-ui/`, the browser storage keys `atrium-ui.*`, the server-side key `atriumui_drivekinds` and the stock-menu file `atrium-ui.yaml`. The URL `/ui/`, the menu text and the test accounts on the VM are unchanged. Settings that a browser or the server stored under the old keys are not carried over.
+
+## 2026-12-10 — Services lab: fewer words, no door (owner)
+
+The owner reviewed the services and copy-job prototypes. The pages were "too full of words and instructions" and read "like I am reading a book rather than interacting with an app". So much text looks uninviting, intimidates new users and is easily ignored. The door picture "is not obvious and feels silly". Decided:
+
+- **A picture or animation first**, where it can say the same as the words.
+- **One-time explanations go behind the (i)**, as decided on 2026-12-07, with no exceptions for lab pages. No "What is …?" disclosures, section leads, help lines under settings, jump links or "Read at" lines stay in view.
+- **In view stays** the status, a count, a warning, a value, and what a change cuts when it is about to happen.
+- **The services draw the cable picture** the live pages use (`FlowPicture`), not a door. The spec ([design/redesign-services.md](design/redesign-services.md)) and the lab follow.

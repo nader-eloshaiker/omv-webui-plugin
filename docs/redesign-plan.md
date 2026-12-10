@@ -276,5 +276,7 @@ Open (2026-12-06): `e2e/vm/users.vm.spec.ts` was updated from the code and not y
 The lab's users fixtures still draw the spec's first-draft access rule (the person's own entry
 winning); the pages follow the shares slice's 0.4.
 
-Next: services (SMB, NFS, rsync, SSH): their spec and lab prototypes for the owner (step 6). After
-them, in the order of step 5, network, logs and processes, and the account pages.
+Next: services (SMB, NFS, rsync, SSH). The spec is [design/redesign-services.md](design/redesign-services.md)
+and the lab prototypes are at `/ui/lab?screen=services-pictures` and the eight screens after it;
+they wait for the owner (step 6). After them, in the order of step 5, network, logs and processes,
+and the account pages.

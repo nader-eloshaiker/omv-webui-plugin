@@ -1,0 +1,523 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The copy job prototypes (docs/design/redesign-services.md 1.2, 7, 8 and 9). Development only
+   (UI-11): the lab's files are not a Tailwind source, so the layout the library's props do not give
+   lives here, on the system's tokens only. No colour literal; both themes follow the tokens. The
+   large copy picture is the library's FlowPicture, whose motion lives in css-ui-style; the row's
+   travel below honours both the OS preference and the lab's Animations toggle. */
+
+/* ─── CopyPicture, the row (the list) ─────────────────────────────────────────────────────────── */
+.lzj-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.lzj-row-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.lzj-row-glyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--theme-muted-foreground);
+}
+.lzj-row-name {
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.lzj-row-name[data-broken] {
+  color: var(--theme-muted-foreground);
+}
+.lzj-row-arrow {
+  flex: none;
+  overflow: visible;
+}
+[dir="rtl"] .lzj-row-arrow {
+  transform: scaleX(-1);
+}
+.lzj-row-line,
+.lzj-row-head {
+  fill: none;
+  stroke: var(--theme-art-line);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lzj-row[data-state="manual"] .lzj-row-line,
+.lzj-row[data-state="trial"] .lzj-row-line {
+  stroke-dasharray: 3 3.5;
+}
+.lzj-row[data-state="pending"] .lzj-row-line,
+.lzj-row[data-state="pending"] .lzj-row-head {
+  stroke: var(--theme-pending-stroke);
+}
+.lzj-row[data-state="pending"] .lzj-row-line {
+  stroke-dasharray: 4 3;
+}
+.lzj-row-travel {
+  fill: none;
+  stroke: var(--theme-trace);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.16 1;
+  animation: lzj-row-travel 1.3s var(--ease-standard) infinite;
+}
+@keyframes lzj-row-travel {
+  from {
+    stroke-dashoffset: 0.16;
+  }
+  to {
+    stroke-dashoffset: -0.9;
+  }
+}
+[data-motion="reduced"] .lzj-row-travel {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lzj-row-travel {
+    display: none;
+  }
+}
+.lzj-row-cut circle {
+  fill: var(--ground, var(--theme-page));
+  stroke: var(--theme-critical-stroke);
+  stroke-width: 1.5;
+}
+.lzj-row-cut path {
+  fill: none;
+  stroke: var(--theme-critical-stroke);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* ─── CopyPicture, large: FlowPicture on the page, its marks under the sides ───────────────────── */
+.lzj-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 24rem;
+  min-width: 0;
+}
+.lzj-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lzj-join > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.lzj-join[data-tone="warning"] {
+  font-weight: 600;
+  color: var(--theme-warning-label);
+}
+.lzj-join[data-tone="warning"] > svg {
+  color: var(--theme-warning-stroke);
+}
+.lzj-join[data-tone="critical"] {
+  font-weight: 600;
+  color: var(--theme-critical-label);
+}
+.lzj-join[data-tone="critical"] > svg {
+  color: var(--theme-critical-stroke);
+}
+.lzj-marks {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lzj-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--theme-warning-label);
+}
+.lzj-mark > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--theme-warning-stroke);
+}
+.lzj-mark[data-end="end"] {
+  margin-inline-start: auto;
+}
+.lzj-empty-picture {
+  max-width: 18rem;
+}
+.lzj-empty-hold {
+  flex: 0 1 18rem;
+  min-width: 0;
+}
+.lzj-dialog-picture {
+  display: flex;
+  justify-content: center;
+  padding-block: 8px;
+}
+
+/* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
+.lzj-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 48px 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lzj-gallery-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.lzj-gallery-item figcaption {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* ─── The title, the status and its lines ─────────────────────────────────────────────────────── */
+.lzj-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lzj-mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.lzj-count {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+/* A line in the shape of the services' warning line, for a job that cannot run or a pending change. */
+.lzj-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 65ch;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-foreground);
+}
+.lzj-line > svg,
+.lzj-line > [data-icon] {
+  flex: none;
+  margin-top: 2px;
+}
+.lzj-line[data-tone="critical"] {
+  color: var(--theme-critical-label);
+}
+.lzj-line[data-tone="pending"] {
+  color: var(--theme-pending-label);
+}
+.lzj-head-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ─── The list (7) ────────────────────────────────────────────────────────────────────────────── */
+.lzj-job {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.lzj-job-cell {
+  min-width: 14rem;
+}
+.lzj-session {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+.lzj-task-time {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.lzj-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 22rem;
+}
+.lzj-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 18rem;
+}
+.lzj-menu-why {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--theme-muted-foreground);
+}
+
+/* ─── A job's page (8) ────────────────────────────────────────────────────────────────────────── */
+.lzj-run-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.lzj-why {
+  max-width: 48ch;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* What it copies: From and To as statements, each opening its question in place. */
+.lzj-copies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  max-width: 50rem;
+}
+.lzj-side {
+  padding-block-end: var(--space-group);
+  border-block-end: 1px solid var(--theme-border);
+}
+.lzj-side-question {
+  margin-top: var(--space-group);
+  padding-inline-start: 34px;
+}
+.lzj-subquestion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lzj-subhead {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.lzj-side-label {
+  display: inline-block;
+  min-width: 2.5rem;
+  color: var(--theme-muted-foreground);
+}
+/* Delete stands apart at the foot of the page; what it deletes and keeps is in its dialog. */
+.lzj-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+/* How it signs in. */
+.lzj-signin {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 14px;
+  max-width: 50rem;
+}
+.lzj-signin-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--theme-muted-foreground);
+}
+.lzj-signin-words {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+.lzj-key {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 44rem;
+  margin-top: 8px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzj-key code {
+  padding-top: 4px;
+}
+
+/* The save bar: the shares' bar, with the trial's need and the password asked again. */
+.lzj-bar-need {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--theme-warning-label);
+}
+.lzj-bar-need svg {
+  flex: none;
+  margin-top: 2px;
+}
+.lzj-bar-secret {
+  flex: 1 1 18rem;
+  max-width: 24rem;
+}
+.lzj-savebar[data-panel] {
+  display: block;
+}
+.lzj-panel {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: var(--space-group) 28px;
+}
+@container (max-width: 40rem) {
+  .lzj-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.lzj-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.lzj-panel-steps,
+.lzj-panel-result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ─── The questions (8.4, 9) ──────────────────────────────────────────────────────────────────── */
+.lzj-question,
+.lzj-remote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-group);
+  min-width: 0;
+}
+.lzj-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-group) 16px;
+}
+.lzj-anchor {
+  scroll-margin-top: 6rem;
+}
+.lzj-locked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.lzj-rail-picture {
+  padding-block: 4px 8px;
+}
+.lzj-note {
+  margin-top: var(--space-group);
+}
+
+/* The rail's two buttons, and the narrow bar's. */
+.lzj-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lzj-actions-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lzj-form-head {
+  margin-block-end: 32px;
+}
+
+/* ─── The trial's result and a run's task ─────────────────────────────────────────────────────── */
+.lzj-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--theme-foreground);
+}
+.lzj-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 600;
+}
+.lzj-result-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--theme-warning-label);
+}
+.lzj-result-warn svg {
+  flex: none;
+  margin-top: 3px;
+}
+.lzj-result-list ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Whole lines only: nine rows of 1.25rem and their gaps, so no row is cut in half. */
+  max-height: calc(9 * 1.25rem + 8 * 2px);
+  margin-top: 4px;
+  overflow-y: auto;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--theme-muted-foreground);
+}
+.lzj-result-list li {
+  line-height: 1.25rem;
+}
+.lzj-result-list code {
+  overflow-wrap: anywhere;
+}
+.lzj-result-list-head {
+  font-weight: 600;
+  color: var(--theme-muted-foreground);
+}
+.lzj-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.lzj-task {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 56rem;
+}
+.lzj-task-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.lzj-task-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+.lzj-job .lzp-name {
+  text-align: start;
+}
