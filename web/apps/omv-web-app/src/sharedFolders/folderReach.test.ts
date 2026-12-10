@@ -244,6 +244,14 @@ describe("the picture's props", () => {
     expect(p.folderBreak).toEqual(["Gone"]);
   });
 
+  it("says files pass the Windows and Mac way only while it is shared and running", () => {
+    expect(reachProps(m(), words).smb.flowing).toBe(true);
+    for (const smb of ["off", "nasOff", "notRunning", "pending"] as const) {
+      expect(reachProps(m({ smb }), words).smb.flowing).toBe(false);
+    }
+    expect(reachProps(m({ nfs: "on" }), words).nfs.flowing).toBeUndefined();
+  });
+
   it("puts not applied under a pending way and under pending access", () => {
     const p = reachProps(m({ smb: "pending", accessPending: true }), words);
     expect(p.smb).toMatchObject({ state: "pending", line: "Not applied yet" });

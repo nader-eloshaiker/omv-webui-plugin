@@ -357,7 +357,9 @@ export function reachProps(
       name: m.folder,
       line: anyWay ? undefined : words.noComputer,
     },
-    smb: way(words.smb, m.smb, words),
+    // Shared with Windows and Mac and the service running: files pass that way now (a state, so its
+    // route moves while it holds, as the SMB page's cable does).
+    smb: { ...way(words.smb, m.smb, words), flowing: m.smb === "on" },
     nfs: way(words.nfs, m.nfs, words, m.nfsWho),
     people: {
       avatars: names.map((name) => ({

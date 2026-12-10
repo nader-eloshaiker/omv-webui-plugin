@@ -3,6 +3,7 @@ import { CircleAlert, CircleHelp } from "lucide-react";
 import * as React from "react";
 import { cn } from "../../utils";
 import { Button } from "../button/button";
+import { List, ListRow, RowLink } from "../row-link/row-link";
 import { ServerMessage } from "../text/server-message";
 
 interface Referrer {
@@ -25,10 +26,24 @@ interface Referrer {
    */
   nameStyle?: "identifier" | "text";
   /**
-   * A control that opens it, such as a router link. Give it the full name, not just "Open":
-   * `aria-label="Open SMB share media"`, since several rows sit side by side.
+   * Where the entry opens. The whole row is then one target (`RowLink`): pointing anywhere on it
+   * lights it, the chevron at its end says it opens, and pressing it opens the page. Leave it out
+   * for an entry that opens nothing; that row has no hover at all.
    */
-  action?: React.ReactNode;
+  open?: ReferrerOpen;
+}
+
+interface ReferrerOpen {
+  /**
+   * The link, with no children and no class: the row's words are its content. With the router:
+   * `<Link to="/services/rsync/jobs/$job" params={{ job }} />`; otherwise `<a href="…" />`.
+   */
+  render: React.ReactElement;
+  /**
+   * Its accessible name, in full, since several rows sit side by side: "Open SMB share media". Keep
+   * the row's own words in it, so a person who reads them can say them to open it (WCAG 2.5.3).
+   */
+  label: string;
 }
 
 interface Retry {
@@ -98,6 +113,40 @@ function RetryNotice({ notice }: { notice: Retry }) {
 
 const HEADINGS = { 2: "h2", 3: "h3", 4: "h4" } as const;
 
+/** What it is beside its name, side by side from `sm` up and stacked below it. */
+const wordsClass =
+  "flex min-w-0 flex-1 flex-col gap-x-3 gap-y-1 sm:flex-row sm:items-center";
+
+function ReferrerWords({ referrer }: { referrer: Referrer }) {
+  if (!referrer.name) {
+    // An entry that is only a sentence reads as the row's title.
+    return (
+      <span className="min-w-0 flex-1 text-sm text-foreground">
+        {referrer.kind}
+      </span>
+    );
+  }
+  return (
+    <>
+      <span className="text-sm font-normal text-muted-foreground sm:w-32 sm:shrink-0">
+        {referrer.kind}
+      </span>
+      <span
+        data-slot="used-by-name"
+        dir={referrer.nameStyle === "text" ? "auto" : undefined}
+        className={cn(
+          "min-w-0 flex-1 text-sm text-foreground [overflow-wrap:anywhere]",
+          referrer.nameStyle === "text"
+            ? "font-medium"
+            : "font-mono font-normal",
+        )}
+      >
+        {referrer.name}
+      </span>
+    </>
+  );
+}
+
 /**
  * Pattern G, "Used by" (UX audit 4.8): on a file system, shared folder, user or certificate, what
  * refers to it, so a delete, unmount or wipe that is unavailable says why. A state it could not read
@@ -129,30 +178,32 @@ function UsedByPanel({
     body = <RetryNotice notice={error} />;
   } else if (referrers.length > 0) {
     body = (
-      <ul className="flex flex-col">
-        {referrers.map((referrer) => (
-          <li
-            key={referrer.id}
-            className="flex flex-col gap-x-3 gap-y-1 border-t border-border py-row first:border-t-0 sm:flex-row sm:items-center"
-          >
-            <span className="text-sm text-muted-foreground sm:w-32 sm:shrink-0">
-              {referrer.kind}
-            </span>
-            {/* Present even without a name, so the action keeps its place at the end of the row. */}
-            <span
-              data-slot="used-by-name"
-              dir={referrer.nameStyle === "text" ? "auto" : undefined}
-              className={cn(
-                "min-w-0 flex-1 text-sm text-foreground [overflow-wrap:anywhere] empty:hidden sm:empty:block",
-                referrer.nameStyle === "text" ? "font-medium" : "font-mono",
-              )}
+      // The rows reach into the card's padding by their own, so the words line up with the title
+      // and the hover fill stands clear of them.
+      <List className="-mx-cell-x border-y-0">
+        {referrers.map((referrer) => {
+          const words = <ReferrerWords referrer={referrer} />;
+          return (
+            <ListRow
+              key={referrer.id}
+              ground="surface"
+              className="[--row-radius:var(--radius-sm)]"
             >
-              {referrer.name}
-            </span>
-            {referrer.action}
-          </li>
-        ))}
-      </ul>
+              {referrer.open ? (
+                <RowLink
+                  render={referrer.open.render}
+                  aria-label={referrer.open.label}
+                  className={cn(wordsClass, "font-normal")}
+                >
+                  {words}
+                </RowLink>
+              ) : (
+                <div className={wordsClass}>{words}</div>
+              )}
+            </ListRow>
+          );
+        })}
+      </List>
     );
   } else if (unknownUse) {
     body = (
@@ -208,4 +259,4 @@ function UsedByPanel({
 }
 
 export { UsedByPanel };
-export type { Referrer, UsedByPanelProps };
+export type { Referrer, ReferrerOpen, UsedByPanelProps };

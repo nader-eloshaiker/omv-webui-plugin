@@ -266,6 +266,70 @@ describe("ReachPicture", () => {
     expect(column).toHaveTextContent("No computer can open it");
   });
 
+  it("rides documents both ways along a way that carries files, and only then", () => {
+    const packets = (props: Partial<ReachPictureProps>) => {
+      const { root } = picture(props);
+      return Array.from(root.querySelectorAll("[data-part=packets]"));
+    };
+    const flowing = {
+      label: "Windows and Mac",
+      state: "used",
+      flowing: true,
+    } as const;
+    const [smb, ...others] = packets({ smb: flowing });
+    expect(others).toHaveLength(0);
+    // Two lanes, there and back, two documents each, looping on the cable's cycles.
+    expect(
+      Array.from(smb?.querySelectorAll("[data-way]") ?? []).map((lane) => [
+        lane.getAttribute("data-way"),
+        lane.querySelectorAll("[data-part=packet]").length,
+      ]),
+    ).toEqual([
+      ["there", 2],
+      ["back", 2],
+    ]);
+    const motions = Array.from(smb?.querySelectorAll("animateMotion") ?? []);
+    expect(motions.map((m) => m.getAttribute("dur"))).toEqual([
+      "4.2s",
+      "4.2s",
+      "5.3s",
+      "5.3s",
+    ]);
+    expect(
+      motions.every((m) => m.getAttribute("repeatCount") === "indefinite"),
+    ).toBe(true);
+    expect(motions.map((m) => m.getAttribute("keyPoints"))).toEqual([
+      "0;1;1",
+      "0;1;1",
+      "1;0;0",
+      "1;0;0",
+    ]);
+
+    // Nothing passes: not said, not shared that way, cut, or nobody to reach.
+    expect(packets({})).toHaveLength(0);
+    expect(packets({ smb: { ...flowing, state: "notRunning" } })).toHaveLength(
+      0,
+    );
+    expect(
+      packets({ smb: flowing, folderBreak: ["Not", "mounted"] }),
+    ).toHaveLength(0);
+    expect(
+      packets({
+        smb: flowing,
+        people: { avatars: [], label: "Nobody yet", nobody: true },
+      }),
+    ).toHaveLength(0);
+
+    // Never under reduced motion.
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("reduce"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }));
+    expect(packets({ smb: flowing })).toHaveLength(0);
+  });
+
   it("runs the light once when live turns true, and not under reduced motion", () => {
     const animate = vi.fn(() => ({ cancel: vi.fn() }));
     Object.defineProperty(Element.prototype, "animate", {

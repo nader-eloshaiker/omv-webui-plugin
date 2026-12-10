@@ -45,6 +45,14 @@ interface ReachPictureWay {
   line?: string;
   /** For `offForNas` and `notRunning`: the words over the cut, one or two lines: ["Not", "running"]. */
   breakWords?: readonly string[];
+  /**
+   * Files pass this way now: the folder is shared this way and its service is on and running. A
+   * state, so it loops for as long as it holds (foundation 7.2, "Working connection"): documents ride
+   * the way's route from the folder through the way to the people and back, on `FlowPicture`'s
+   * cycle. Only with `state` `used` and someone to reach; never under reduced motion. Leave it out
+   * where nothing passes yet (the add form's preview of a folder still to be made).
+   */
+  flowing?: boolean;
 }
 
 /** One person drawn in the people slot. */
@@ -448,6 +456,87 @@ function Line({
   );
 }
 
+/**
+ * The working connection's motion (foundation 7.2), as `FlowPicture` draws it on its cable (css-ui-style
+ * src/flow-picture.css), along a way's curved route: one lane each way like traffic, the way there
+ * above the line and the way back below it (beside it in the column), two documents on each. Each
+ * packet eases out of the folder and into the people over the first 40% of its cycle, fading in and
+ * out at the ends, and is unseen for the rest; the lane back runs on a longer cycle, so the two never
+ * fall in step, and each packet sets off at its own point of it. The same cycles, offsets and curve
+ * as the cable's packets.
+ *
+ * SVG's own motion along a path (`animateMotion`): CSS can move a thing along a curve only through
+ * `offset-path`, which Safari does not apply to SVG elements. No style is set (UI-1). Drawn before the
+ * nodes, so a packet passes under the way's plate. Under reduced motion the caller draws none, and the
+ * classes hide them too.
+ */
+const PACKET_LANES = [
+  { way: "there", cycle: 4.2, starts: [-0.3, -1.4] },
+  { way: "back", cycle: 5.3, starts: [-2.2, -4.1] },
+] as const;
+/** `ease-in-out`, the cable packets' curve, on each step of a cycle. */
+const EASE_IN_OUT = "0.42 0 0.58 1";
+
+function Packets({ d, orient }: { d: string; orient: "row" | "column" }) {
+  return (
+    <g
+      data-part="packets"
+      className="text-area motion-reduce:hidden in-data-[motion=reduced]:hidden"
+    >
+      {PACKET_LANES.map((lane) => {
+        // Close beside the line, so a document clears the way's words under its plate.
+        const side = lane.way === "there" ? -5 : 5;
+        const offset =
+          orient === "row" ? `0 ${String(side)}` : `${String(side)} 0`;
+        return (
+          <g
+            key={lane.way}
+            data-way={lane.way}
+            transform={`translate(${offset})`}
+          >
+            {lane.starts.map((start) => {
+              const timing = {
+                dur: `${String(lane.cycle)}s`,
+                begin: `${String(start)}s`,
+                repeatCount: "indefinite",
+                calcMode: "spline",
+              } as const;
+              return (
+                <g key={start} data-part="packet" opacity={0}>
+                  <animate
+                    attributeName="opacity"
+                    values="0;1;1;0;0"
+                    keyTimes="0;0.05;0.35;0.4;1"
+                    keySplines={Array(4).fill(EASE_IN_OUT).join(";")}
+                    {...timing}
+                  />
+                  <animateMotion
+                    path={d}
+                    keyPoints={lane.way === "there" ? "0;1;1" : "1;0;0"}
+                    keyTimes="0;0.4;1"
+                    keySplines={`${EASE_IN_OUT};0 0 1 1`}
+                    {...timing}
+                  />
+                  {/* FlowPicture's document at its size (14 for 10), its corner folded, centred
+                      on the route. */}
+                  <g transform="translate(-7 -7) scale(1.4)">
+                    <path d="M2 0.5h4V3h2.5v6.5H2z" fill="currentColor" />
+                    <path
+                      d="M6 0.5 8.5 3H6z"
+                      fill="currentColor"
+                      opacity="0.45"
+                    />
+                  </g>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
 /** A node: its plate and its icon. `new` dashed until named; `off` dashed and faint. */
 function Node({
   box,
@@ -733,6 +822,7 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
   const lightWay = reaches(smb) ? "smb" : reaches(nfs) ? "nfs" : null;
   const light = useLight(live);
   const popsIn = usePopsIn(people.avatars, peopleRead);
+  const reduced = useReducedMotion();
 
   // Storage and folder: their words under the node in a row, on the same two baselines, beside it in
   // the column.
@@ -828,6 +918,14 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
         ? `${draw(p.fs)} ${join(p.smb)} ${join(p.smbPeople)}`
         : `${draw(p.fs)} ${join(p.nfs)} ${join(p.nfsPeople)}`;
 
+  // The ways whose files pass now: from the folder, through the way, to the people (`flowing`).
+  const flows = (w: ReachPictureWay) =>
+    w.flowing === true && w.state === "used" && !cut && anyone && !reduced;
+  const flowPaths = [
+    flows(smb) ? `${draw(p.smb)} ${join(p.smbPeople)}` : null,
+    flows(nfs) ? `${draw(p.nfs)} ${join(p.nfsPeople)}` : null,
+  ];
+
   const peopleLabelY = pp.y + l.peopleGap(people.guest === true);
   const edge = { w: l.w, bleed: l.bleed };
 
@@ -875,6 +973,11 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
             pathLength={1}
             className="fill-none stroke-trace stroke-4 opacity-0 [stroke-dasharray:0.14_1] [stroke-dashoffset:0.14] [stroke-linecap:round]"
           />
+        )}
+        {flowPaths.map((d, i) =>
+          d === null ? null : (
+            <Packets key={i === 0 ? "smb" : "nfs"} d={d} orient={l.orient} />
+          ),
         )}
 
         <Node
@@ -1042,8 +1145,9 @@ function Drawing({ l, model }: { l: Layout; model: DrawingModel }) {
  * ways in and the people who may open it, left to right, joined by lines. Where the path stops, the
  * line is cut at that place and the break is named over the cut; everything a computer cannot reach
  * is faded. Lines draw along their length when a switch or a save turns them on, and after a save
- * that applies one light runs once from the storage to the people (`live`); under reduced motion the
- * lines crossfade and the light does not run.
+ * that applies one light runs once from the storage to the people (`live`); while a way carries files
+ * (`flowing`), documents ride its route both ways, as on `FlowPicture`'s cable. Under reduced motion
+ * the lines crossfade, the light does not run and no document rides.
  *
  * Decorative (`aria-hidden`): the answer and the sections say everything it shows. Every word comes
  * in through props. JSX from props, never an SVG string (UI-2).

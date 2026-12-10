@@ -127,6 +127,35 @@ describe("a row that opens something", () => {
     assert.match(control, /z-index: 1;/);
   });
 
+  it("opens the whole row in view from a pinned first cell, with the fill as the row's background", () => {
+    // The sticky cell holds the overlay: it reaches the frame's visible width from there.
+    assert.match(
+      block(String.raw`\[data-row-pin\] \[data-slot="row-link"\]::after`),
+      /inset-inline-end: calc\(100% - 100cqw\);/,
+    );
+    // No sweep from inside the cell, which stands above the rest of the row and would cover it.
+    assert.match(
+      block(String.raw`\[data-row-pin\] \[data-slot="row-link"\]::before`),
+      /content: none;/,
+    );
+    assert.match(
+      block(String.raw`\[data-row-pin\]`),
+      /background-color: var\(--row-pin-ground, var\(--theme-surface\)\);/,
+    );
+    assert.match(
+      block(
+        String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):hover,\s*\[data-row\]:hover > \[data-row-pin\]:has\(\[data-slot="row-link"\]\)`,
+      ),
+      /background-color: var\(--row-fill, var\(--theme-row-hover\)\);/,
+    );
+    assert.match(
+      block(
+        String.raw`\[data-row\]:has\(> \[data-row-pin\] \[data-slot="row-link"\]\):active,\s*\[data-row\]:active > \[data-row-pin\]:has\(\[data-slot="row-link"\]\)`,
+      ),
+      /background-color: var\(--row-fill-pressed, var\(--theme-row-pressed\)\);/,
+    );
+  });
+
   it("has no glow, edge strip, pulse or scale of the row", () => {
     const rows = css.slice(css.indexOf('[data-slot="row-link"]'));
     assert.doesNotMatch(

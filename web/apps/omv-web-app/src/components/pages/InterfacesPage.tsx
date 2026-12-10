@@ -47,6 +47,7 @@ import {
   useConnection,
   useNetworkDevices,
 } from "../../hooks/useNetworkReads.ts";
+import { useWiderThanFrame } from "../../hooks/useWiderThanFrame.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
 import {
   attentionLines,
@@ -295,16 +296,20 @@ function SetUpMenu({ menu }: { menu: Record<SetUpItem, SetUpAvailability> }) {
 }
 
 /**
- * Below 720px, while the table still has its columns, it scrolls in its own region with the first
- * column fixed (3.2 item 5). Narrower than 40rem it stacks instead ("Table"), and nothing is fixed.
+ * While the table is wider than its frame it scrolls in its own region with the first column fixed
+ * (3.2 item 5): at any window width, since the side navigation narrows the page too. Narrower than
+ * 40rem it stacks instead ("Table"), fits, and nothing is fixed. The pinned cell holds the row's link,
+ * so it is marked `data-row-pin` (css-ui-style src/rows.css): the whole row in view still opens the
+ * interface, and the chevron keeps its room at the pinned cell's end.
  */
-const FIXED_FIRST =
-  "@min-[40rem]:max-[720px]:sticky @min-[40rem]:max-[720px]:left-0 @min-[40rem]:max-[720px]:z-10 @min-[40rem]:max-[720px]:bg-surface";
+const PINNED = "sticky start-0 z-10";
+const PINNED_CELL = `${PINNED} pe-[calc(var(--density-cell-x)+1.5rem)]`;
 
 /** 3.2 item 5. */
 function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
   const { t } = useTranslation();
   const tableRef = useRef<HTMLTableElement>(null);
+  const pinned = useWiderThanFrame(tableRef);
   // A new interface was just saved on the add page: its row takes focus once listed (5.7).
   const wanted = useMemoryStore(newIfaceFocus).devicename;
   useEffect(() => {
@@ -324,9 +329,7 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
     <Table ref={tableRef} frameLabel={t("interfaces.title")}>
       <TableHeader>
         <TableRow>
-          <TableHead
-            className={`${FIXED_FIRST} @min-[40rem]:max-[720px]:bg-muted`}
-          >
+          <TableHead className={pinned ? `${PINNED} bg-muted` : undefined}>
             {t("interfaces.col.iface")}
           </TableHead>
           <TableHead>{t("interfaces.col.connection")}</TableHead>
@@ -347,7 +350,8 @@ function InterfacesTable({ rows }: { rows: readonly IfaceListRow[] }) {
           >
             <TableCell
               narrow="title"
-              className={`@min-[40rem]:max-w-72 @min-[40rem]:min-w-40 ${FIXED_FIRST}`}
+              data-row-pin={pinned ? "" : undefined}
+              className={`@min-[40rem]:max-w-72 @min-[40rem]:min-w-40 ${pinned ? PINNED_CELL : ""}`}
             >
               <div
                 className={

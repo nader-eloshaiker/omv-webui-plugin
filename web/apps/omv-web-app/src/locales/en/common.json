@@ -1415,8 +1415,8 @@
     },
     "usedBy": {
       "title": "Used by",
-      "homeKind": "Home folders",
-      "home": "Home folders of every person"
+      "home": "Home folders of every person",
+      "openHome": "Open the setting for the home folders of every person"
     },
     "unsaved": {
       "title": "Your changes are not saved.",
@@ -3515,7 +3515,6 @@
     "usedBy": {
       "title": "Used by",
       "sharedFolder": "Shared folder",
-      "openShared": "Open its page",
       "openSharedName": "Open shared folder {{name}}",
       "other": "Used by another setting like a quota.",
       "none": "Nothing uses this file system.",
@@ -6971,8 +6970,7 @@
       "jobFrom": "Copied by the copy job",
       "jobTo": "Copied to by the copy job"
     },
-    "openRsyncd": "Open the rsync server",
-    "openJob": "Open the copy job",
+    "openRsyncd": "Open the rsync server that offers it as {{name}}",
     "openJobLabel": "Open the copy job {{job}}",
     "addOn": "Used by an add-on. See the classic interface."
   },

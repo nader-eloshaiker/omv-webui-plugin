@@ -609,7 +609,7 @@ foundation](visual-foundation.md), section 10. The stacking order and the skip l
   real link stretched over the row, so pointing anywhere on the row lights it and pressing it opens
   the page. The name reads as the row's title (body ink, medium weight, no underline) and shows no
   hover of its own; a chevron at the row's end says it opens. The hover fill sweeps in once
-  (`muted`, pressed `muted-strong`; foundation 7.2, "Row hover"), and the focus ring goes round the
+  (`row-hover`, pressed `row-pressed`; foundation 7.2, "Row hover"), and the focus ring goes round the
   row, inside it. Any other control in the row (`RowControl`) stays pressable. **A row that opens
   nothing has no hover at all.** **Selected** is the `selected` tint plus a checked checkbox. A row
   is never selected by colour alone.

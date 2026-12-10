@@ -14,7 +14,6 @@ import { useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useJobWords } from "../../hooks/useJobWords.ts";
 import type { FolderUse } from "../../sharedFolders/folderPage.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
 
 export function FolderUsedBy({
   use,
@@ -30,13 +29,11 @@ export function FolderUsedBy({
   const { rowName } = useJobWords();
   const home: Referrer = {
     id: "home",
-    kind: t("sharedFolder.usedBy.homeKind"),
-    name: "",
-    action: (
-      <Link to="/usermgmt/settings" className={routerLinkClass}>
-        {t("sharedFolder.usedBy.home")}
-      </Link>
-    ),
+    kind: t("sharedFolder.usedBy.home"),
+    open: {
+      render: <Link to="/usermgmt/settings" />,
+      label: t("sharedFolder.usedBy.openHome"),
+    },
   };
   const referrers: Referrer[] = [];
   if (use.kind === "home") {
@@ -48,11 +45,12 @@ export function FolderUsedBy({
           id: `module-${each.module.uuid}`,
           kind: t("usedBy.kind.rsyncModule"),
           name: inertBidi(each.module.name),
-          action: (
-            <Link to="/services/rsync/server" className={routerLinkClass}>
-              {t("usedBy.openRsyncd")}
-            </Link>
-          ),
+          open: {
+            render: <Link to="/services/rsync/server" />,
+            label: t("usedBy.openRsyncd", {
+              name: inertBidi(each.module.name),
+            }),
+          },
         });
       } else {
         const name = rowName(each.job);
@@ -61,16 +59,15 @@ export function FolderUsedBy({
           kind: t(each.into ? "usedBy.kind.jobTo" : "usedBy.kind.jobFrom"),
           name: inertBidi(name),
           nameStyle: "text",
-          action: (
-            <Link
-              to="/services/rsync/jobs/$job"
-              params={{ job: each.job.uuid }}
-              aria-label={t("usedBy.openJobLabel", { job: inertBidi(name) })}
-              className={routerLinkClass}
-            >
-              {t("usedBy.openJob")}
-            </Link>
-          ),
+          open: {
+            render: (
+              <Link
+                to="/services/rsync/jobs/$job"
+                params={{ job: each.job.uuid }}
+              />
+            ),
+            label: t("usedBy.openJobLabel", { job: inertBidi(name) }),
+          },
         });
       }
     }

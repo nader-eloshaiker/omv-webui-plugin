@@ -108,9 +108,11 @@ function List({ className, ...props }: React.ComponentProps<"ul">) {
 
 /*
  * The fill and its press, by the ground the row stands on (foundation 3.1): on the page ground the
- * hover is muted-strong and the press the row-pressed step; on a card the hover is muted and the press
- * muted-strong. The fill reaches 10px past the row's inline edges with a small radius on the page,
- * so it stands clear of the icon and the words (owner, 2026-12-07: hover fills had no padding).
+ * hover is muted-strong and the press the row-pressed step; on a card they are row-hover and
+ * row-pressed, as a table's rows (foundation 7.2: a clear step off the card; muted is 1.07:1 off it,
+ * too faint to see). The fill reaches 10px past the row's inline edges with a small radius on the
+ * page, so it stands clear of the icon and the words (owner, 2026-12-07: hover fills had no padding);
+ * on a card the row's own inline padding gives that room.
  */
 const listRowVariants = cva(
   "flex min-w-0 items-center gap-x-3 border-t border-border py-row first:border-t-0 [--row-chevron-end:0px] has-[[data-slot=row-link]]:pe-6",
@@ -119,7 +121,7 @@ const listRowVariants = cva(
       ground: {
         page: "[--row-bleed:--spacing(2.5)] [--row-fill-pressed:var(--theme-row-pressed)] [--row-fill:var(--theme-muted-strong)] [--row-radius:var(--radius-sm)]",
         surface:
-          "px-cell-x [--row-fill-pressed:var(--theme-muted-strong)] [--row-fill:var(--theme-muted)] has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)] [--row-chevron-end:var(--density-cell-x)]",
+          "px-cell-x [--row-fill-pressed:var(--theme-row-pressed)] [--row-fill:var(--theme-row-hover)] has-[[data-slot=row-link]]:pe-[calc(var(--density-cell-x)+1.5rem)] [--row-chevron-end:var(--density-cell-x)]",
       },
     },
     defaultVariants: { ground: "page" },
