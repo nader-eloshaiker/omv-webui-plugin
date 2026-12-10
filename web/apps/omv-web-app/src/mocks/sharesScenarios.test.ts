@@ -226,7 +226,18 @@ describe("the shares stories of the mock", () => {
   it("the default story answers the new operations with captured examples, and marks writes", () => {
     const s = story("admin");
     expect(s.ask("shareMgmtGetCandidates")).toBe("dataOnly");
-    expect(s.ask("smbGetShareList", ALL)).toBe("none");
+    // Its one folder is open to people and shared with Windows and Mac, so sharing shows at work.
+    const folder = CONTRACT_EXAMPLES.shareMgmtGetList.populated.value.data[0];
+    const shares = s.value<{ data: { sharedfolderref: string }[] }>(
+      "smbGetShareList",
+      ALL,
+    ).data;
+    expect(shares.map((share) => share.sharedfolderref)).toEqual([folder.uuid]);
+    const folders = s.value<{
+      data: { uuid: string; privileges: unknown }[];
+    }>("shareMgmtGetList", ALL).data;
+    expect(folders.map((f) => f.uuid)).toEqual([folder.uuid]);
+    expect(folders[0]?.privileges).not.toBe("");
     // On in the default scenario, so its page shows sharing at work.
     expect(s.ask("smbGetSettings")).toBe("on");
     expect(s.pending()).toEqual([]);
