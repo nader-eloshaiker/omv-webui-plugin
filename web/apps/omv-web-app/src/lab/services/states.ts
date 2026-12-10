@@ -24,7 +24,7 @@ export const SERVICES_STATES: Record<
   ServicesScreen,
   readonly { id: string; name: string }[]
 > = {
-  "services-pictures": [{ id: "all", name: "Every way the door can stand" }],
+  "services-pictures": [{ id: "all", name: "Every state of each picture" }],
   "services-smb": [
     { id: "running", name: "Running, one folder with guests" },
     { id: "off", name: "Off, with folders set up" },

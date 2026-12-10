@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: Add a copy job, redesigned (docs/design/redesign-services.md 9) on the add forms' pattern:
-// the four questions on the left; the rail on the right with CopyPicture (live), the summary of
-// services 5.5 and the two buttons ("Save and try it" in the accent, "Save and turn on" only when
-// nothing is deleted); the run in the rail (services 5.6's steps, the trial's output, its result with
-// the destination's files struck once per listed deletion), then turning on (5.7) and the end.
-// Development only (UI-11): the run is a scripted simulation on timers; nothing is read or written
-// (UI-4); a password is never pre-filled or shown (UI-6).
+// Prototype: Add a copy job, redesigned (docs/design/redesign-services.md 9) on the add forms' pattern
+// and the service pages' density (owner, 2026-12-10: show before telling). Four questions on the
+// left, each headed by the thing it sets (From, To, Files only at the destination, When), an option
+// saying more than its title only when it warns or gives a value. The rail on the right is the copy
+// picture, live as the questions are answered, the warning that must be seen when the job deletes,
+// and the two buttons ("Save and try it" in the accent, "Save and turn on" only when nothing is
+// deleted); what each button does waits behind an (i). Then the run in the rail (services 5.6's
+// steps, the trial's output, its result), turning on (5.7) and the end. Development only (UI-11): the
+// run is a scripted simulation on timers; nothing is read or written (UI-4); a password is never
+// pre-filled or shown (UI-6).
 import {
+  BreadcrumbItem,
+  Breadcrumbs,
   Button,
+  Explain,
   Field,
   FieldControl,
   FieldHint,
@@ -17,28 +23,24 @@ import {
   TaskLog,
   useFormLayoutWide,
 } from "@atrium-ui/react-ui-components";
-import { useId, useRef, useState } from "react";
-import type { Sentence } from "../forms/model.ts";
+import { type ReactNode, useId, useRef, useState } from "react";
 import {
-  ConsequenceList,
   ErrorSummary,
-  FormHeader,
   FormLayout,
   FormSection,
   MoreOptions,
   RunSteps,
-  SettingRow,
 } from "../forms/parts.tsx";
 import { useFocusOnPhase } from "../forms/states.ts";
+import { SwitchRow, WarnLine } from "../services/servicePage.tsx";
 import { EMPTY_REMOTE, type SideChoice, sideOfChoice } from "./choice.ts";
 import { CopyPicture } from "./CopyPicture.tsx";
 import {
   type ComputerSide,
   defaultWhen,
+  deletesSentence,
   directionSentence,
-  folderNamed,
   HOST_KEY_LINES,
-  howWords,
   jobName,
   KEEP_TRIAL,
   KEEP_TRIAL_LINES,
@@ -59,12 +61,16 @@ import {
   TASK_WORDS,
   WEEKDAYS,
   WEEKDAYS_SHORT,
-  whenInSentence,
   whenOfSchedule,
   whenWords,
 } from "./data.ts";
-import { TrialFailed, TrialResult, TurnOnDialog } from "./jobParts.tsx";
-import { DeletionQuestion, SideQuestion } from "./questions.tsx";
+import {
+  JobHeader,
+  TrialFailed,
+  TrialResult,
+  TurnOnDialog,
+} from "./jobParts.tsx";
+import { DeletionQuestion, DeletionTip, SideQuestion } from "./questions.tsx";
 import {
   ON_STEPS,
   type Script,
@@ -208,100 +214,6 @@ function tryScript(form: Form, failing: boolean): Script {
     : { steps: TRY_STEPS, trialAt: 3, lines };
 }
 
-/** The summary of services 5.5, as the rail's sentences (odd parts in bold). */
-function sentencesOf(form: Form): Sentence[] {
-  const job = jobOf(form);
-  const out: Sentence[] = [];
-  if (job.complete) {
-    out.push({
-      id: "direction",
-      icon: "made",
-      parts: [directionSentence(job)],
-    });
-  } else {
-    out.push({
-      id: "direction",
-      icon: "made",
-      parts: ["Choose both sides to see what this job does."],
-    });
-  }
-  out.push({
-    id: "when",
-    icon: "effect",
-    parts:
-      job.when.kind === "manual"
-        ? ["Only when you start it."]
-        : [`When: ${whenInSentence(job.when)} (NAS time).`],
-  });
-  if (job.complete && job.deletes) {
-    out.push({
-      id: "deletes",
-      icon: "warning",
-      tone: "warning",
-      parts: [
-        "Also deletes files in ",
-        sideShort(job.to),
-        " that are not in ",
-        sideShort(job.from),
-        ".",
-      ],
-    });
-  }
-  const remote = job.complete ? remoteOf(job) : null;
-  if (remote) {
-    if (remote.via === "ssh") {
-      out.push({
-        id: "signs-in",
-        icon: "tag",
-        parts: [
-          "Signs in to ",
-          remote.host,
-          " as ",
-          remote.user || "…",
-          " with the SSH key ",
-          remote.key ?? "",
-          ".",
-        ],
-      });
-    } else {
-      out.push({
-        id: "signs-in",
-        icon: "tag",
-        parts: [
-          "Signs in to the rsync server on ",
-          remote.host,
-          remote.user ? ` as ${remote.user}` : "",
-          "",
-          ".",
-        ],
-      });
-      out.push({
-        id: "plain",
-        icon: "warning",
-        tone: "warning",
-        parts: [
-          "An rsync server does not encrypt. The files and the password cross the network as they are.",
-        ],
-      });
-    }
-  }
-  if (form.email) {
-    out.push({
-      id: "email",
-      icon: "nas",
-      parts: ["The output is emailed after each run."],
-    });
-  }
-  out.push({
-    id: "trial",
-    icon: "survive",
-    parts: [
-      "Saving runs a trial first: you see what it would copy and delete before it changes anything.",
-    ],
-  });
-  return out;
-}
-
 function problemsOf(form: Form) {
   const problems: { field: string; text: string }[] = [];
   const need = (choice: SideChoice, field: string, what: string) => {
@@ -382,8 +294,15 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
 
   const job = jobOf(form);
   const trial = trialOf(form, failing);
+  const src =
+    job.from.kind === "folder" && job.from.folder === ""
+      ? "the source"
+      : sideShort(job.from);
+  const dest =
+    job.to.kind === "folder" && job.to.folder === ""
+      ? "the destination"
+      : sideShort(job.to);
   const name = job.complete ? jobName(job) : "the new copy job";
-  const sentences = sentencesOf(form);
   const busy = phase === "trying" || phase === "turningOn";
 
   const set = (patch: Partial<Form>) => {
@@ -415,7 +334,6 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       from={sidePicture(form.from, "from")}
       to={sidePicture(form.to, "to")}
       when={whenWords(job.when)}
-      how={job.complete ? howWords(job) : null}
       state={
         phase === "trying"
           ? "running"
@@ -433,11 +351,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
             : 0
           : undefined
       }
-      sentence={
-        job.complete
-          ? directionSentence(job)
-          : "Choose both sides to see what this job does."
-      }
+      sentence={job.complete ? directionSentence(job) : "Nothing chosen yet."}
     />
   );
 
@@ -457,7 +371,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       {wide ? null : errorSummary}
       <div id="q-from" className="lzj-anchor">
         <FormSection
-          question="What should be copied?"
+          question="From"
           flagged={problems.some((p) => p.field === "q-from")}
         >
           <SideQuestion
@@ -472,7 +386,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       </div>
       <div id="q-to" className="lzj-anchor">
         <FormSection
-          question="Where should the copy go?"
+          question="To"
           flagged={problems.some((p) => p.field === "q-to")}
         >
           <SideQuestion
@@ -485,27 +399,32 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
           />
         </FormSection>
       </div>
-      <FormSection question="What about files that are only there?">
+      <FormSection
+        question="Files only at the destination"
+        help={
+          <Explain label="About files only at the destination">
+            <DeletionTip src={src} dest={dest} />
+          </Explain>
+        }
+      >
         <DeletionQuestion
           deletes={form.deletes}
-          src={
-            job.from.kind === "folder" && job.from.folder === ""
-              ? "the source"
-              : sideShort(job.from)
-          }
-          dest={
-            job.to.kind === "folder" && job.to.folder === ""
-              ? "the destination"
-              : sideShort(job.to)
-          }
+          src={src}
+          dest={dest}
           onChange={(deletes) => {
             set({ deletes });
           }}
         />
       </FormSection>
-      <FormSection question="When should it run?">
+      <FormSection
+        question="When"
+        help={<Explain label="About the time">{NAS_CLOCK}</Explain>}
+      >
         <ScheduleField
-          labels={SCHEDULE_LABELS}
+          labels={{
+            ...SCHEDULE_LABELS,
+            legend: <span className="sr-only">When</span>,
+          }}
           weekdayNames={WEEKDAYS}
           weekdayShortNames={WEEKDAYS_SHORT}
           monthNames={MONTHS}
@@ -513,7 +432,6 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
           onValueChange={(schedule) => {
             set({ schedule });
           }}
-          clock={NAS_CLOCK}
         />
         <MoreOptions
           what="email and note"
@@ -521,14 +439,16 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
           open={more}
           onOpenChange={setMore}
         >
-          <SettingRow
-            label="Email the output after each run"
-            hint="The NAS sends what the run printed to the administrator's address."
-            checked={form.email}
-            onChange={(email) => {
-              set({ email });
-            }}
-          />
+          <div className="ls-settings">
+            <SwitchRow
+              label="Email the output after each run"
+              tip="The NAS sends what the run printed to the administrator's address."
+              checked={form.email}
+              onChange={(email) => {
+                set({ email });
+              }}
+            />
+          </div>
           <Field className="lf-field lzj-note">
             <FieldLabel>Note</FieldLabel>
             <FieldControl
@@ -541,7 +461,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
               }}
             />
             <FieldHint>
-              Names the job in lists. Without one, it is called{" "}
+              Names the job in lists. Without one it is called{" "}
               {job.complete
                 ? `${sideName(job.from)} to ${sideName(job.to)}`
                 : "by its two folders"}
@@ -561,15 +481,9 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       role={placement === "bar" ? "region" : undefined}
       aria-label={placement === "bar" ? "Save" : undefined}
     >
-      {placement === "bar" ? (
-        <p className="lzj-actions-first">
-          {sentences[0]?.parts.join("") ?? ""}
-        </p>
-      ) : null}
       <div className="lzj-actions-buttons">
         <Button
           variant="primary"
-          size={placement === "rail" ? "lg" : undefined}
           onClick={() => {
             submit("try");
           }}
@@ -579,7 +493,6 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
         {form.deletes ? null : (
           <Button
             variant="neutral"
-            size={placement === "rail" ? "lg" : undefined}
             onClick={() => {
               submit("on");
             }}
@@ -587,8 +500,19 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
             Save and turn on
           </Button>
         )}
+        <Explain label="About the two ways to save">
+          <p>
+            Save and try it saves the job for trial runs only and runs a trial.
+            You see what it would copy and delete before it changes anything.
+          </p>
+          <p>
+            Save and turn on saves the job and turns it on at once. A job that
+            deletes files always starts with a trial.
+          </p>
+        </Explain>
         <Button
           variant="plain"
+          size={placement === "rail" ? "sm" : undefined}
           onClick={() => {
             onNote("Cancel would return to Copy jobs.");
           }}
@@ -605,26 +529,12 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       {phase === "edit" ? (
         <>
           {wide ? errorSummary : null}
-          <h2 id={railHeadingId} tabIndex={-1} className="lf-rail-title">
-            What this does
-          </h2>
-          <ConsequenceList
-            sentences={sentences}
-            iconFor={{
-              made: "shared-folder",
-              effect: "info",
-              tag: "give-access",
-              nas: "info",
-            }}
-          />
           {wide ? actions("rail") : null}
         </>
       ) : null}
       {phase === "trying" || phase === "failed" ? (
         <div className="lf-runbox">
-          <h2 id={railHeadingId} tabIndex={-1} className="lf-rail-title">
-            Trying {name}
-          </h2>
+          <RunHeading id={railHeadingId}>Trying {name}</RunHeading>
           <RunSteps steps={run.steps} stepMs={STEP_MS} accent />
           {phase === "trying" ? (
             <>
@@ -637,9 +547,6 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
                   busy
                 />
               ) : null}
-              <p className="lf-secondary">
-                You can leave this page; the work carries on.
-              </p>
             </>
           ) : null}
         </div>
@@ -687,13 +594,8 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
       ) : null}
       {phase === "turningOn" ? (
         <div className="lf-runbox">
-          <h2 id={railHeadingId} tabIndex={-1} className="lf-rail-title">
-            Turning on {name}
-          </h2>
+          <RunHeading id={railHeadingId}>Turning on {name}</RunHeading>
           <RunSteps steps={run.steps} stepMs={STEP_MS} accent />
-          <p className="lf-secondary">
-            You can leave this page; the work carries on.
-          </p>
         </div>
       ) : null}
       {phase === "end" ? (
@@ -707,12 +609,7 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
             {name} is on
           </h2>
           <p className="lf-line">{whenWords(job.when)}.</p>
-          {form.deletes ? (
-            <p className="lf-line lzp-muted">
-              Each run deletes the files in {sideShort(job.to)} that are not in{" "}
-              {sideShort(job.from)}.
-            </p>
-          ) : null}
+          {form.deletes ? <WarnLine>{deletesSentence(job)}</WarnLine> : null}
           <div className="lf-actions">
             <Button
               variant="primary"
@@ -740,10 +637,23 @@ export function AddJobLab({ state, onNote }: { state: string; onNote: Note }) {
 
   return (
     <>
-      <FormHeader
-        parent="Copy jobs"
+      <JobHeader
+        before={
+          <Breadcrumbs aria-label="Breadcrumb">
+            <BreadcrumbItem
+              href="#jobs"
+              onClick={(event) => {
+                event.preventDefault();
+                onNote("Opens Copy jobs.");
+              }}
+            >
+              Copy jobs
+            </BreadcrumbItem>
+          </Breadcrumbs>
+        }
         title="Add a copy job"
-        line="A copy job keeps a second copy of a shared folder, on another drive of this NAS or on another computer."
+        className="lzj-form-head"
+        about="A copy job keeps a second copy of a shared folder, on another drive of this NAS or on another computer."
       />
       <FormLayout
         layoutRef={layoutRef}
@@ -783,14 +693,24 @@ function sidePicture(choice: SideChoice, which: "from" | "to") {
   if (side === null) {
     return {
       kind: "new" as const,
-      name: which === "from" ? "What to copy" : "Where it goes",
+      name: which === "from" ? "From" : "To",
     };
   }
   return side.kind === "folder"
-    ? {
-        kind: "folder" as const,
-        name: side.folder,
-        line: `on ${folderNamed(side.folder).drive}`,
-      }
-    : { kind: "computer" as const, name: side.host, line: side.path };
+    ? { kind: "folder" as const, name: side.folder }
+    : { kind: "computer" as const, name: side.host };
+}
+
+/** A run's heading in the rail, focused when the run starts; leaving the page is fine. */
+function RunHeading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div className="lzj-panel-head">
+      <h2 id={id} tabIndex={-1} className="lf-rail-title">
+        {children}
+      </h2>
+      <Explain label="About this run">
+        You can leave this page. The work carries on.
+      </Explain>
+    </div>
+  );
 }

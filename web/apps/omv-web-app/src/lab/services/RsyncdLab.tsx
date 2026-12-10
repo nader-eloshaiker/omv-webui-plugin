@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: the rsync server, redesigned (docs/design/redesign-services.md 5). The answer, "Not
-// encrypted" once under it, and the door switch, with the door picture beside them; the folders
-// offered as the page's reason, second. The save bar counts the door switch only: offering, changing
+// Prototype: the rsync server, redesigned (docs/design/redesign-services.md 5). The status, "Not
+// encrypted" and the switch in the header with the cable picture beside them; the folders offered,
+// second, a folder without a password warned in the status and in its row. What the rsync server is
+// waits behind the (i) (owner, 2026-12-10). The save bar counts the switch only: offering, changing
 // and stopping a folder keep their dialogs, which write when their button is pressed, because a sign-in
 // holds a password that never waits in a save bar (services 0.8, UI-6). Development only (UI-11):
 // every button only changes this page's state, shows a note or opens its dialog; nothing is read or
@@ -15,8 +16,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Explain,
   Field,
-  FieldHint,
   FieldLabel,
   Icon,
   Input,
@@ -38,13 +39,11 @@ import {
   TableToolbar,
 } from "@atrium-ui/react-ui-components";
 import { Ellipsis, LockKeyhole, TriangleAlert } from "lucide-react";
-import { type ReactNode, useState } from "react";
-import { routerLinkClass } from "../../shell/linkClass.ts";
-import { ChoiceCards, SettingRow } from "../forms/parts.tsx";
+import { type ReactNode, useId, useState } from "react";
+import { ChoiceCards } from "../forms/parts.tsx";
 import {
   HOME_RANGE,
   HOST,
-  RSYNC_ITEMS,
   RSYNC_MODULES,
   RSYNC_NOT_OFFERED,
   type RsyncModule,
@@ -52,19 +51,21 @@ import {
 import {
   Answer,
   ClassicLine,
-  DoorPlate,
-  DoorSwitch,
   FolderCell,
-  HeaderFoot,
   type Note,
   NothingYet,
+  ServiceFlow,
   ServiceHeader,
   ServiceSaveBar,
+  ServiceSwitch,
+  SwitchRow,
   WarnLine,
-  WhatIs,
 } from "./servicePage.tsx";
 import { Address } from "./SmbLab.tsx";
 import { count, listWords } from "./words.ts";
+
+const ABOUT =
+  "Other computers copy files to and from this NAS with rsync, for example another NAS that keeps its copies here. It listens on port 873. To copy encrypted, use SSH instead.";
 
 interface Fixture {
   enable: boolean;
@@ -115,7 +116,6 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
   const [saved, setSaved] = useState(f.enable);
   const [enable, setEnable] = useState(f.enable);
   const [pending, setPending] = useState(false);
-  const [light, setLight] = useState(0);
   const [dialog, setDialog] = useState<Dialogs>(f.dialog ?? null);
 
   // Problems first (a folder without a password), then by name.
@@ -125,98 +125,53 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
       a.name.localeCompare(b.name),
   );
   const names = [...f.modules].map((m) => m.name).sort();
-  const doorChanged = enable !== saved;
-  const notApplied = pending || (doorChanged && enable);
+  const open = modules.filter((m) => m.signIn === null);
+  const enableChanged = enable !== saved;
 
-  const picture = {
-    kind: "rsync" as const,
-    knock: ["Other computers", "with rsync"],
-    door: "rsync",
-    port: "Port 873",
-    state: enable ? ("running" as const) : ("off" as const),
-    stateWord: !enable ? "Off" : notApplied ? "Not applied yet" : "Running",
-    cutWords: ["Off"],
-    pending: notApplied && enable,
-    lineWord: "Not encrypted",
-    items: RSYNC_ITEMS,
-    emptyWord: "No folder offered yet",
-    light,
-  };
+  // The picture follows the switch: turning it on or off shows at once, before the save.
+  const notApplied = pending || (enableChanged && enable);
+  const run = !enable ? "off" : notApplied ? "pending" : "running";
 
   const notEncrypted = (
     <WarnLine plain icon={<OpenLockGlyph />}>
-      The rsync server does not encrypt. Files and passwords cross the network
-      as they are. Use it only on a network you trust.{" "}
-      <button
-        type="button"
-        className={routerLinkClass}
-        onClick={() => {
-          onNote("Opens SSH.");
-        }}
-      >
-        Copy over SSH instead
-      </button>
+      Not encrypted. Use it only on a network you trust.
     </WarnLine>
   );
-  const port = <p className="lzp-small lzp-muted">It listens on port 873.</p>;
 
   let answer: ReactNode;
   if (!saved) {
-    answer = (
-      <Answer
-        status="disabled"
-        word="Off"
-        after={
-          <>
-            {names.length > 0 ? (
-              <p className="lzp-small lzp-muted">
-                {count(names.length, "folder stays", "folders stay")} offered
-                for when it is on again: {listWords(names)}.
-              </p>
-            ) : null}
-            {notEncrypted}
-          </>
-        }
-      >
-        No folder is offered to other computers over rsync.
-      </Answer>
-    );
+    answer = <Answer status="disabled" word="Off" />;
   } else if (pending) {
     answer = (
-      <Answer status={null} word="Turned on." after={notEncrypted}>
-        It starts when you apply the pending changes.
-      </Answer>
+      <Answer
+        status={null}
+        word="Turned on, not applied yet"
+        after={notEncrypted}
+      />
     );
   } else if (names.length === 0) {
     answer = (
-      <Answer
-        status="ok"
-        word="OK"
-        after={
-          <>
-            {port}
-            {notEncrypted}
-          </>
-        }
-      >
-        It is on, but no folder is offered yet.
+      <Answer status="ok" word="On" after={notEncrypted}>
+        No folder offered yet
       </Answer>
     );
   } else {
     answer = (
       <Answer
         status="ok"
-        word="OK"
+        word="On"
         after={
           <>
-            {port}
+            {open.map((m) => (
+              <WarnLine key={m.name}>
+                {m.name} opens without a password.
+              </WarnLine>
+            ))}
             {notEncrypted}
           </>
         }
       >
-        Other computers can copy to and from{" "}
-        {count(names.length, "shared folder", "shared folders")} with rsync:{" "}
-        {listWords(names)}.
+        {count(names.length, "folder offered", "folders offered")}
       </Answer>
     );
   }
@@ -239,49 +194,21 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
         icon="service-rsync"
         name="Rsync server"
         term="rsync"
-        picture={<DoorPlate {...picture} />}
+        about={ABOUT}
+        picture={<ServiceFlow kind="rsync" run={run} />}
       >
         {answer}
-        <DoorSwitch
-          label="Let other computers copy with rsync"
+        <ServiceSwitch
+          label="Server"
           checked={enable}
-          changed={doorChanged}
+          changed={enableChanged}
           onChange={setEnable}
-          line={
-            enable
-              ? "When it is off, other computers cannot copy to or from this NAS over rsync."
-              : names.length > 0
-                ? `When it is on, the ${count(names.length, "folder", "folders")} below are offered again.`
-                : "When it is on, other computers can copy the folders you offer."
-          }
         />
-        <HeaderFoot
-          what="the rsync server"
-          onNote={onNote}
-          jumps={[
-            ["rsyncd-offered", "Folders offered"],
-            ["rsyncd-settings", "Settings"],
-          ]}
-        />
-        <WhatIs question="What is the rsync server?">
-          <p>
-            The rsync server lets other computers copy files to and from this
-            NAS with rsync, for example another NAS that keeps its copies here.
-          </p>
-        </WhatIs>
       </ServiceHeader>
 
       <PageSection id="rsyncd-offered" heading="Folders offered">
         {modules.length === 0 ? (
-          <NothingYet
-            title={
-              enable
-                ? "No folder is offered to the rsync server yet."
-                : "The rsync server is off, and no folder is offered to it yet."
-            }
-            line="Choose a folder, say what other computers may do with it, and who may connect."
-            action={offer}
-          />
+          <NothingYet title="No folder offered yet." action={offer} />
         ) : (
           <PairStack>
             <TableToolbar aria-label="Folders offered" className="lg-toolbar">
@@ -321,21 +248,15 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
                       {m.signIn ? (
                         <span className="ls-icon-word">
                           <LockKeyhole aria-hidden="true" className="size-4" />
-                          Name and password: {m.signIn}
+                          {m.signIn}
                         </span>
                       ) : (
-                        <span className="ls-address-stack">
-                          <span className="ls-warn-word">
-                            <TriangleAlert
-                              aria-hidden="true"
-                              className="size-4"
-                            />
-                            No password
-                          </span>
-                          <span className="ls-cell-line">
-                            Anyone who may connect can use it without a
-                            password.
-                          </span>
+                        <span className="ls-warn-word">
+                          <TriangleAlert
+                            aria-hidden="true"
+                            className="size-4"
+                          />
+                          No password
                         </span>
                       )}
                     </TableCell>
@@ -388,21 +309,20 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
 
       <PageSection id="rsyncd-settings" heading="Settings">
         <ClassicLine
-          line="The port and other rsync server options are in the classic interface."
-          link="Rsync server settings in the classic interface"
+          link="Settings in the classic interface"
           href="/#/services/rsync/server/settings"
         />
       </PageSection>
 
       <ServiceSaveBar
-        count={doorChanged ? 1 : 0}
+        count={enableChanged ? 1 : 0}
         words={`The rsync server turned ${enable ? "on" : "off"}`}
         cuts={
           !enable && names.length > 0
             ? [
                 {
                   id: "off",
-                  text: `Turns off the rsync server. Other computers can no longer copy to or from ${listWords(names)}. Copy jobs on other computers that use them fail until it is on again. The files stay.`,
+                  text: `Other computers can no longer copy to or from ${listWords(names)}. Their copy jobs fail until it is on again. The files stay.`,
                 },
               ]
             : []
@@ -414,9 +334,6 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
         onSaved={() => {
           setSaved(enable);
           setPending(enable && !saved);
-          if (enable) {
-            setLight((n) => n + 1);
-          }
           onNote(
             "Saved. The page wrote the rsync server's settings (Rsyncd.setSettings, read-change-write)",
           );
@@ -440,20 +357,19 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
       {dialog?.kind === "stop" ? (
         <ConfirmDialog
           open
-          onOpenChange={(open) => {
-            if (!open) {
+          onOpenChange={(isOpen) => {
+            if (!isOpen) {
               setDialog(null);
             }
           }}
           className="lzp-dialog"
           variant="destructive"
-          title={`Stop offering ${dialog.folder} to the rsync server?`}
+          title={`Stop offering ${dialog.folder}?`}
           description={
             <>
-              After the changes are applied, other computers cannot reach{" "}
-              <code className="ls-mono">{address(dialog.folder)}</code>. Copy
-              jobs on other computers that use it fail. The files stay on the
-              NAS.
+              Once applied, other computers cannot reach{" "}
+              <code className="ls-mono">{address(dialog.folder)}</code> and
+              their copy jobs fail. The files stay on the NAS.
               {f.modules.find((m) => m.name === dialog.folder)?.signIn
                 ? " Its name and password are removed with it."
                 : ""}
@@ -475,10 +391,32 @@ export function RsyncdLab({ state, onNote }: { state: string; onNote: Note }) {
 
 type Connect = "signIn" | "one" | "network";
 
+/** A step of the dialog: its heading, an (i) when it needs one, then its choice. */
+function Step({
+  head,
+  tip,
+  children,
+}: {
+  head: string;
+  tip?: ReactNode;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div className="ls-dialog-step">
+      <p className="ls-dialog-step-head ls-tip-label">
+        <span id={id}>{head}</span>
+        {tip ? <Explain nameId={id}>{tip}</Explain> : null}
+      </p>
+      {children}
+    </div>
+  );
+}
+
 /**
  * "Offer a folder…" and "Change…" (services 10, recomposed): the folder as choice rows, "Other
- * computers may" as two cards, "Ask for a name and password" as a switch with its fields, who may
- * connect as cards. It writes when its button is pressed; the password is cleared on close (UI-6).
+ * computers may" as two cards, "Name and password" as a switch with its fields, who may connect as
+ * cards. It writes when its button is pressed; the password is cleared on close (UI-6).
  */
 function OfferDialog({
   change,
@@ -509,8 +447,8 @@ function OfferDialog({
   return (
     <Dialog
       open
-      onOpenChange={(open) => {
-        if (!open) {
+      onOpenChange={(isOpen) => {
+        if (!isOpen) {
           onClose();
         }
       }}
@@ -518,20 +456,21 @@ function OfferDialog({
       <DialogContent className="ls-dialog">
         <DialogHeader>
           <DialogTitle>
-            {change
-              ? `Change how ${change.name} is offered`
-              : "Offer a folder to the rsync server"}
+            {change ? `Change ${change.name}` : "Offer a folder"}
           </DialogTitle>
           <DialogDescription>
-            Other computers reach it at{" "}
-            <code className="ls-mono">{address(name || "…")}</code>.
+            <code className="ls-mono">{address(name || "…")}</code>
           </DialogDescription>
         </DialogHeader>
+        {serverOff ? (
+          <p className="lzp-small">
+            The rsync server is off. This does not turn it on.
+          </p>
+        ) : null}
         {change ? null : (
-          <div className="ls-dialog-step">
-            <p className="ls-dialog-step-head">Which folder?</p>
+          <Step head="Folder">
             <ChoiceCards<string>
-              label="Which folder"
+              label="Folder"
               name="rsyncd-folder"
               value={folder}
               onChange={(v) => {
@@ -544,7 +483,7 @@ function OfferDialog({
                 line: x.storage,
               }))}
             />
-          </div>
+          </Step>
         )}
         <Field>
           <FieldLabel>Offered as</FieldLabel>
@@ -556,12 +495,11 @@ function OfferDialog({
               setName(event.target.value);
             }}
           />
-          <FieldHint>
-            Other computers use this name: {address(name || "…")}.
-          </FieldHint>
         </Field>
-        <div className="ls-dialog-step">
-          <p className="ls-dialog-step-head">Other computers may</p>
+        <Step
+          head="Other computers may"
+          tip={`Files copied in belong to the NAS's account for the rsync server, so the people given access to ${folder} can use them as usual.`}
+        >
           <ChoiceCards<"from" | "both">
             label="Other computers may"
             name="rsyncd-may"
@@ -571,32 +509,27 @@ function OfferDialog({
               {
                 value: "from",
                 title: "Copy from it",
-                line: "They can read and copy its files.",
+                line: "Read and copy its files",
               },
               {
                 value: "both",
                 title: "Copy to and from it",
-                line: `They can also change and delete files in ${folder}.`,
+                line: `Also change and delete files in ${folder}`,
               },
             ]}
           />
-          <p className="lzp-small lzp-muted">
-            Files copied in belong to the NAS&apos;s account for the rsync
-            server, so the people given access to {folder} can use them as
-            usual.
-          </p>
-        </div>
+        </Step>
         <div className="ls-settings">
-          <SettingRow
-            label="Ask for a name and password"
-            hint="A name and password only for the rsync server. They are not a person on this NAS."
+          <SwitchRow
+            label="Name and password"
+            tip="A name and password only for the rsync server. They are not a person on this NAS."
             checked={ask}
             onChange={setAsk}
-            {...(ask
-              ? {}
-              : {
-                  warn: `Without a name and password, every computer allowed below can ${mayWords} ${folder} over rsync.`,
-                })}
+            warn={
+              ask
+                ? undefined
+                : `Every computer allowed below can ${mayWords} ${folder} without a password.`
+            }
           />
         </div>
         {ask ? (
@@ -630,8 +563,10 @@ function OfferDialog({
             />
           </>
         ) : null}
-        <div className="ls-dialog-step">
-          <p className="ls-dialog-step-head">Who may connect?</p>
+        <Step
+          head="Who may connect"
+          tip="Who can use the folder, on its own page, does not apply here. Only this sign-in and who may connect decide."
+        >
           <ChoiceCards<Connect>
             label="Who may connect"
             name="rsyncd-connect"
@@ -643,32 +578,23 @@ function OfferDialog({
                     {
                       value: "signIn" as const,
                       title: "Any computer with the name and password",
-                      line: "The name and password decide.",
+                      line: "The sign-in decides",
                     },
                   ]
                 : []),
               {
                 value: "one",
                 title: "One computer",
-                line: "Only the computer at 192.0.2.10 may connect.",
+                line: "192.0.2.10",
               },
               {
                 value: "network",
                 title: "Computers on one network",
-                line: `Every computer on ${HOME_RANGE} may connect.`,
+                line: HOME_RANGE,
               },
             ]}
           />
-          <p className="lzp-small lzp-muted">
-            Who can use it, on the folder&apos;s page, does not apply to the
-            rsync server: only these sign-ins and who may connect decide.
-          </p>
-        </div>
-        {serverOff ? (
-          <p className="lzp-small">
-            The rsync server is off. Offering a folder does not turn it on.
-          </p>
-        ) : null}
+        </Step>
         <DialogFooter>
           <Button variant="neutral" onClick={onClose}>
             Cancel

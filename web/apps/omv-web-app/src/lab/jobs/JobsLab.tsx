@@ -29,6 +29,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FormIcon } from "../forms/FormIcon.tsx";
 import "../forms/forms.css";
 import { Toggle } from "../forms/FormsLab.tsx";
+import "../services/services.css";
 import "../shares/shares.css";
 import "../users/people.css";
 import "../zfs/zfs-pages.css";
@@ -186,15 +187,17 @@ export default function JobsLab() {
             </SideNav>
           }
         >
-          {view.screen === "jobs-list" ? (
-            <JobsListLab key={key} state={view.state} onNote={onNote} />
-          ) : view.screen === "jobs-job" ? (
-            <JobLab key={key} state={view.state} onNote={onNote} />
-          ) : view.screen === "jobs-add" ? (
-            <AddJobLab key={key} state={view.state} onNote={onNote} />
-          ) : (
-            <JobsPictures key={key} />
-          )}
+          <div data-area="services" className="contents">
+            {view.screen === "jobs-list" ? (
+              <JobsListLab key={key} state={view.state} onNote={onNote} />
+            ) : view.screen === "jobs-job" ? (
+              <JobLab key={key} state={view.state} onNote={onNote} />
+            ) : view.screen === "jobs-add" ? (
+              <AddJobLab key={key} state={view.state} onNote={onNote} />
+            ) : (
+              <JobsPictures key={key} />
+            )}
+          </div>
         </Shell>
         <p className="lf-note" role="status">
           {note ? <span key={note.id}>{note.text}</span> : null}

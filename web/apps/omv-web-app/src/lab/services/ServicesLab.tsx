@@ -194,17 +194,19 @@ export default function ServicesLab() {
             </SideNav>
           }
         >
-          {view.screen === "services-smb" ? (
-            <SmbLab key={key} state={view.state} onNote={onNote} />
-          ) : view.screen === "services-nfs" ? (
-            <NfsLab key={key} state={view.state} onNote={onNote} />
-          ) : view.screen === "services-rsyncd" ? (
-            <RsyncdLab key={key} state={view.state} onNote={onNote} />
-          ) : view.screen === "services-ssh" ? (
-            <SshLab key={key} state={view.state} onNote={onNote} />
-          ) : (
-            <ServicesPictures key={key} />
-          )}
+          <div data-area="services" className="contents">
+            {view.screen === "services-smb" ? (
+              <SmbLab key={key} state={view.state} onNote={onNote} />
+            ) : view.screen === "services-nfs" ? (
+              <NfsLab key={key} state={view.state} onNote={onNote} />
+            ) : view.screen === "services-rsyncd" ? (
+              <RsyncdLab key={key} state={view.state} onNote={onNote} />
+            ) : view.screen === "services-ssh" ? (
+              <SshLab key={key} state={view.state} onNote={onNote} />
+            ) : (
+              <ServicesPictures key={key} />
+            )}
+          </div>
         </Shell>
         <p className="lf-note" role="status">
           {note ? <span key={note.id}>{note.text}</span> : null}

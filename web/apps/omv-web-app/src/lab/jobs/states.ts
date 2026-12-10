@@ -22,9 +22,7 @@ export const JOBS_STATES: Record<
   JobsScreen,
   readonly { id: string; name: string }[]
 > = {
-  "jobs-pictures": [
-    { id: "all", name: "Every state of the copy picture, row and large" },
-  ],
+  "jobs-pictures": [{ id: "all", name: "Every state of the copy picture" }],
   "jobs-list": [
     {
       id: "three",
@@ -41,7 +39,7 @@ export const JOBS_STATES: Record<
     { id: "push", name: "A push job to another computer" },
     { id: "running", name: "Running now, with its output" },
     { id: "deleting", name: "A job that also deletes" },
-    { id: "trial-only", name: "Trial runs only: what to do now" },
+    { id: "trial-only", name: "Trial runs only: turn it on" },
     { id: "side-changed", name: "A side changed: Save and try it" },
     { id: "save-trying", name: "Save and try it: the trial over the bar" },
     { id: "schedule-changed", name: "Only When changed: Save" },

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: Linux sharing, redesigned (docs/design/redesign-services.md 4). The answer, "NFS asks for
-// no password" once, and the door switch, with the door picture beside them; the folders shared this
-// way grouped by folder, each entry drawn as a folder's page draws it, its access a segmented control
-// and Remove a change in the save bar; "Share a folder…" adds an entry as a new row. Development only
+// Prototype: Linux sharing, redesigned (docs/design/redesign-services.md 4). The status and the switch
+// in the header with the cable picture beside them; the folders shared this way grouped by folder,
+// each entry with its reach glyph, its access a segmented control and Remove a change in the save bar;
+// "Share a folder…" adds an entry as a new row. What NFS is, and that it asks for no password, wait
+// behind the (i) (owner, 2026-12-10); a folder any computer can open stays in view. Development only
 // (UI-11): every button only changes this page's state, shows a note or opens its dialog; nothing is
 // read or written (UI-4).
 import {
@@ -13,6 +14,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Explain,
   Icon,
   Page,
   PageSection,
@@ -22,7 +24,6 @@ import { Network, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { ChoiceCards } from "../forms/parts.tsx";
-import type { DoorItem } from "./DoorPicture.tsx";
 import {
   HOME_RANGE,
   HOST,
@@ -34,22 +35,25 @@ import {
 import {
   Answer,
   ClassicLine,
-  DoorPlate,
-  DoorSwitch,
   FolderCell,
   GoRow,
-  HeaderFoot,
   type Note,
   NothingYet,
   NotRunningCard,
   Pending,
+  ServiceFlow,
   ServiceHeader,
   ServiceSaveBar,
+  ServiceSwitch,
   WarnLine,
-  WhatIs,
 } from "./servicePage.tsx";
 import { Address } from "./SmbLab.tsx";
 import { count, listWords } from "./words.ts";
+
+const NAME = "Linux sharing";
+
+const ABOUT =
+  "Linux computers and some media players open shared folders over NFS. NFS asks for no password: it lets computers in by their network address, so let in only computers you trust.";
 
 interface Row {
   folder: string;
@@ -97,7 +101,7 @@ function whoWords(e: NfsEntry): string {
     case "any":
       return "Any computer";
     default:
-      return `${e.who} (set in the classic interface)`;
+      return e.who;
   }
 }
 
@@ -157,26 +161,6 @@ function ReachGlyph({ reach }: { reach: Reach }) {
   );
 }
 
-/** The open door: NFS asks for no password (rethink 5.5, guest access). */
-function OpenDoorGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width={18}
-      height={18}
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18" />
-      <path d="M5 3.4l6.5 1.8v16.6L5 21Z" />
-    </svg>
-  );
-}
-
 export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
   const f = FIXTURES[state] ?? base;
   const [savedEnable, setSavedEnable] = useState(f.enable);
@@ -187,14 +171,9 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
       f.removed?.includes(r.entry.id) ? { ...r, removed: true } : r,
     ),
   );
-  const [pending, setPending] = useState({ door: false, rows: false });
-  const [light, setLight] = useState(0);
+  const [pending, setPending] = useState({ enable: false, rows: false });
   const [dialog, setDialog] = useState(f.dialog ?? false);
 
-  const live = rows.filter((r) => !r.removed);
-  const folders = [...new Set(live.map((r) => r.folder))].sort((a, b) =>
-    a.localeCompare(b),
-  );
   const savedFolders = [...new Set(saved.map((r) => r.folder))].sort();
   const anyWide = [
     ...new Set(
@@ -203,7 +182,7 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
   ];
 
   // What changed, entry by entry.
-  const doorChanged = enable !== savedEnable;
+  const enableChanged = enable !== savedEnable;
   const savedById = new Map(saved.map((r) => [r.entry.id, r]));
   const lines: { id: string; text: string }[] = [];
   for (const r of rows) {
@@ -220,9 +199,7 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
       lines.push({
         id: r.entry.id,
         text: `Stops letting ${whoObject(r.entry)} open ${r.folder}.${
-          last
-            ? ` ${r.folder} is then not shared with Linux computers at all.`
-            : ""
+          last ? ` ${r.folder} is then not shared with Linux at all.` : ""
         }`,
       });
     } else if (before && before.entry.rw !== r.entry.rw) {
@@ -235,112 +212,43 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
       });
     }
   }
-  const changes = (doorChanged ? 1 : 0) + lines.length;
-  const notApplied = pending.door || (doorChanged && enable);
+  const changes = (enableChanged ? 1 : 0) + lines.length;
 
-  const items: DoorItem[] = folders.map((name) => {
-    const entries = live.filter((r) => r.folder === name);
-    const widest =
-      entries.find((r) => r.entry.reach === "any") ??
-      entries.find((r) => r.entry.reach === "network") ??
-      entries.find((r) => r.entry.reach === "classic") ??
-      entries[0];
-    return {
-      id: name,
-      name,
-      word:
-        widest?.entry.reach === "any"
-          ? "Any computer"
-          : (widest?.entry.who ?? ""),
-      warn: widest?.entry.reach === "any",
-      pending: entries.some((r) => r.added),
-    };
-  });
-
-  const picture = {
-    kind: "nfs" as const,
-    knock: ["Linux computers", "and media players"],
-    door: "NFS",
-    state: !enable
-      ? ("off" as const)
-      : f.running || notApplied
-        ? ("running" as const)
-        : ("notRunning" as const),
-    stateWord: !enable
-      ? "Off"
-      : notApplied
-        ? "Not applied yet"
-        : f.running
-          ? "Running"
-          : "Not running",
-    cutWords: !enable ? ["Off"] : ["Not running"],
-    pending: notApplied && enable,
-    items,
-    emptyWord: "No shared folder yet",
-    light,
-  };
-
-  const noPassword = (
-    <p className="ls-note-line">
-      <OpenDoorGlyph />
-      <span>
-        <strong>NFS asks for no password.</strong> A computer that is let in
-        says which person is using it, by number, and the NAS believes it. Let
-        in only computers you trust.
-      </span>
-    </p>
-  );
+  // The picture follows the switch: turning it on or off shows at once, before the save.
+  const notApplied = pending.enable || (enableChanged && enable);
+  const run = !enable
+    ? "off"
+    : notApplied
+      ? "pending"
+      : f.running
+        ? "running"
+        : "notRunning";
 
   let answer: ReactNode;
   if (!savedEnable) {
-    answer = (
-      <Answer
-        status="disabled"
-        word="Off"
-        after={
-          savedFolders.length > 0 ? (
-            <p className="lzp-small lzp-muted">
-              {count(savedFolders.length, "folder is", "folders are")} set up
-              for it: {listWords(savedFolders)}.
-            </p>
-          ) : null
-        }
-      >
-        No folder can be reached over NFS.
-      </Answer>
-    );
-  } else if (pending.door) {
-    answer = (
-      <Answer status={null} word="Turned on.">
-        It starts when you apply the pending changes.
-      </Answer>
-    );
+    answer = <Answer status="disabled" word="Off" />;
+  } else if (pending.enable) {
+    answer = <Answer status={null} word="Turned on, not applied yet" />;
+  } else if (!f.running) {
+    answer = <Answer status="critical" word="Not running" />;
   } else if (savedFolders.length === 0) {
     answer = (
-      <Answer status="ok" word="OK" after={noPassword}>
-        It is on, but no folder is shared this way yet.
+      <Answer status="ok" word="On">
+        No folder shared yet
       </Answer>
     );
   } else {
     answer = (
       <Answer
         status="ok"
-        word="OK"
+        word="On"
         after={
-          <>
-            {anyWide.length > 0 ? (
-              <WarnLine>
-                Any computer that can reach the NAS can open{" "}
-                {listWords(anyWide)}.
-              </WarnLine>
-            ) : null}
-            {noPassword}
-          </>
+          anyWide.length > 0 ? (
+            <WarnLine>Any computer can open {listWords(anyWide)}.</WarnLine>
+          ) : null
         }
       >
-        Linux computers and media players can open{" "}
-        {count(savedFolders.length, "shared folder", "shared folders")}:{" "}
-        {listWords(savedFolders)}.
+        {count(savedFolders.length, "folder shared", "folders shared")}
       </Answer>
     );
   }
@@ -353,12 +261,9 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
     setSaved(kept);
     setRows(kept);
     setPending((p) => ({
-      door: p.door || (doorChanged && enable),
+      enable: p.enable || (enableChanged && enable),
       rows: p.rows || lines.length > 0,
     }));
-    if (enable && savedEnable) {
-      setLight((n) => n + 1);
-    }
     onNote(
       "Saved. The page wrote Linux sharing's settings, then each entry (NFS.setShare or NFS.deleteShare, each read-change-write), in that order",
     );
@@ -380,73 +285,51 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
     <Page className="max-w-5xl">
       <ServiceHeader
         icon="service-nfs"
-        name="Linux sharing"
+        name={NAME}
         term="NFS"
-        picture={<DoorPlate {...picture} />}
+        about={ABOUT}
+        picture={<ServiceFlow kind="nfs" run={run} />}
       >
         {answer}
-        <DoorSwitch
-          label="Share folders with Linux computers and media players"
+        <ServiceSwitch
+          label="Sharing"
           checked={enable}
-          changed={doorChanged}
+          changed={enableChanged}
           onChange={setEnable}
-          line={
-            enable
-              ? "When it is off, no folder can be reached over NFS."
-              : savedFolders.length > 0
-                ? `When it is on, the ${count(savedFolders.length, "folder", "folders")} below can be reached again.`
-                : "When it is on, Linux computers can reach the folders you share with them."
-          }
           unavailable={
-            f.noVersion
-              ? "No NFS version is chosen, so it cannot be turned on. Choose them in the classic interface."
-              : undefined
+            f.noVersion ? (
+              <>
+                No NFS version is chosen.{" "}
+                <button
+                  type="button"
+                  className={routerLinkClass}
+                  onClick={() => {
+                    onNote("Opens the NFS settings in the classic interface.");
+                  }}
+                >
+                  Choose one in the classic interface
+                </button>
+              </>
+            ) : undefined
           }
         />
-        <HeaderFoot
-          what="Linux sharing"
-          onNote={onNote}
-          jumps={[
-            ["nfs-shared", "Shared with Linux and media players"],
-            ["nfs-settings", "Settings"],
-          ]}
-        />
-        <WhatIs question="What is Linux sharing?">
-          <p>
-            Linux and Unix computers, and some media players, reach shared
-            folders over NFS. NFS does not ask for a password: it lets in
-            computers by their network address.
-          </p>
-        </WhatIs>
       </ServiceHeader>
 
-      {savedEnable && !f.running && !pending.door ? (
-        <NotRunningCard
-          sentence="Folders shared over NFS cannot be reached. The NFS service details may say why."
-          button="Open the NFS service details"
-          onNote={onNote}
-        />
+      {savedEnable && !f.running && !pending.enable ? (
+        <NotRunningCard button="Open the service details" onNote={onNote} />
       ) : null}
 
       <PageSection
         id="nfs-shared"
         heading={
           <>
-            Shared with Linux and media players
+            Shared with Linux
             {pending.rows ? <Pending /> : null}
           </>
         }
       >
         {rows.length === 0 ? (
-          <NothingYet
-            title={
-              enable
-                ? "No folder is shared with Linux computers yet."
-                : "Linux sharing is off, and no folder is shared with Linux computers yet."
-            }
-            line="Choose a folder and say which computers may open it."
-            action={add}
-          />
+          <NothingYet title="No folder shared yet." action={add} />
         ) : (
           <div className="ls-section-body">
             <div>{add}</div>
@@ -482,6 +365,11 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
                   />
                 ))}
             </div>
+            <GoRow
+              icon={<Network className="size-5" />}
+              link="What is shared now"
+              onNote={onNote}
+            />
           </div>
         )}
       </PageSection>
@@ -490,23 +378,22 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
         <div className="ls-section-body">
           <div className="ls-settings">
             <p className="ls-statement">
-              <span className="ls-statement-label">NFS versions offered</span>
-              <span className="lzp-muted">
-                {f.noVersion
-                  ? "None is chosen."
-                  : "NFSv3, NFSv4, NFSv4.1 and NFSv4.2."}
-              </span>
+              <span className="ls-statement-label">NFS versions</span>
+              {f.noVersion ? (
+                <span className="ls-warn-word">
+                  <TriangleAlert aria-hidden="true" className="size-4" />
+                  None
+                </span>
+              ) : (
+                <span className="lzp-muted">
+                  NFSv3, NFSv4, NFSv4.1, NFSv4.2
+                </span>
+              )}
             </p>
           </div>
           <ClassicLine
-            line="NFS versions and other NFS options are in the classic interface."
-            link="NFS settings in the classic interface"
+            link="More settings in the classic interface"
             href="/#/services/nfs/settings"
-          />
-          <GoRow
-            icon={<Network className="size-5" />}
-            link="See what is shared now"
-            onNote={onNote}
           />
         </div>
       </PageSection>
@@ -515,29 +402,31 @@ export function NfsLab({ state, onNote }: { state: string; onNote: Note }) {
         count={changes}
         words={listWords(
           [
-            doorChanged ? `Linux sharing turned ${enable ? "on" : "off"}` : "",
+            enableChanged
+              ? `Linux sharing turned ${enable ? "on" : "off"}`
+              : "",
             lines.length > 0
               ? count(lines.length, "entry", "entries") + " changed"
               : "",
           ].filter(Boolean),
         )}
         cuts={[
-          ...(doorChanged && !enable && savedFolders.length > 0
+          ...(enableChanged && !enable && savedFolders.length > 0
             ? [
                 {
                   id: "off",
-                  text: `Turns off Linux sharing. ${listWords(savedFolders)} can no longer be opened from Linux computers or media players. The files stay.`,
+                  text: `${listWords(savedFolders)} can no longer be opened from Linux computers. The files stay.`,
                 },
                 {
                   id: "off-close",
-                  text: "Computers that use these folders may stop responding until they are told the folders are gone. Close their files first.",
+                  text: "Close the files open on those computers first, or they may stop responding.",
                 },
               ]
             : []),
           ...lines,
         ]}
         writes={[
-          ...(doorChanged ? [{ what: "Linux sharing's settings" }] : []),
+          ...(enableChanged ? [{ what: "Linux sharing's settings" }] : []),
           ...lines.map((l) => ({ what: `the entry: ${l.text}` })),
         ]}
         onDiscard={() => {
@@ -616,12 +505,7 @@ function NfsFolderRows({
                   Any computer
                 </span>
               ) : r.entry.reach === "classic" ? (
-                <>
-                  <code className="ls-mono">{r.entry.who}</code>{" "}
-                  <span className="lzp-muted">
-                    (set in the classic interface)
-                  </span>
-                </>
+                <code className="ls-mono">{r.entry.who}</code>
               ) : (
                 whoWords(r.entry)
               )}
@@ -645,17 +529,18 @@ function NfsFolderRows({
             ) : null}
             {r.entry.rootSquashOff && !r.removed ? (
               <WarnLine>
-                The administrator of the computers let in by this entry acts as
-                this NAS&apos;s administrator on the files of {folder}: they can
-                read, change and delete every file, whatever its permissions.
-                This was set in the classic interface.
+                Their administrator can change every file in {folder}.{" "}
+                <Explain label="More about this warning">
+                  This entry has no_root_squash, set in the classic interface.
+                  The administrator of a computer it lets in acts as this
+                  NAS&apos;s administrator on these files, whatever their
+                  permissions.
+                </Explain>
               </WarnLine>
             ) : null}
             {r.entry.options && !r.removed ? (
               <span className="lzp-small lzp-muted">
-                Other NFS options:{" "}
-                <code className="ls-mono">{r.entry.options}</code> (set in the
-                classic interface)
+                Options <code className="ls-mono">{r.entry.options}</code>
               </span>
             ) : null}
           </span>
@@ -711,16 +596,13 @@ function ShareDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="ls-dialog">
         <DialogHeader>
-          <DialogTitle>Share a folder with Linux computers</DialogTitle>
-          <DialogDescription>
-            It is added as a new row. Nothing reaches a computer until you save
-            and apply.
-          </DialogDescription>
+          <DialogTitle>Share a folder with Linux</DialogTitle>
+          <DialogDescription>It waits in the save bar.</DialogDescription>
         </DialogHeader>
         <div className="ls-dialog-step">
-          <p className="ls-dialog-step-head">Which folder?</p>
+          <p className="ls-dialog-step-head">Folder</p>
           <ChoiceCards<string>
-            label="Which folder"
+            label="Folder"
             name="nfs-folder"
             value={folder}
             onChange={setFolder}
@@ -733,7 +615,7 @@ function ShareDialog({
           />
         </div>
         <div className="ls-dialog-step">
-          <p className="ls-dialog-step-head">Which computers?</p>
+          <p className="ls-dialog-step-head">Computers</p>
           <ChoiceCards<Which>
             label="Which computers may open it"
             name="nfs-which"
@@ -742,26 +624,26 @@ function ShareDialog({
             options={[
               {
                 value: "network",
-                title: "Computers on my home network",
-                line: `Every computer on ${HOME_RANGE}, the NAS’s own network.`,
+                title: "My home network",
+                line: HOME_RANGE,
                 recommended: true,
               },
               {
                 value: "one",
                 title: "One computer",
-                line: "Only the computer at the address you type.",
+                line: "The address you type",
               },
               {
                 value: "any",
                 title: "Any computer",
-                line: "Anyone who can reach the NAS.",
-                warn: `Any computer that can reach this NAS may use ${folder}. NFS asks for no password, so this includes visitors' computers and anything that gets into your network.`,
+                line: "Anyone who can reach the NAS",
+                warn: `NFS asks for no password. Any computer that reaches the NAS can open ${folder}.`,
               },
             ]}
           />
         </div>
         <div className="ls-dialog-step">
-          <p className="ls-dialog-step-head">What may they do?</p>
+          <p className="ls-dialog-step-head">Access</p>
           <SegmentedChoice
             aria-label="What they may do"
             options={[

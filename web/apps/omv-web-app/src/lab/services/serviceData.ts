@@ -4,11 +4,9 @@
 // the read it would come from in the page: SMB.getSettings and getShareList, NFS.getSettings and
 // getShareList, Rsyncd.getSettings and getModuleList, SSH.get, the SSH group's members from
 // UserMgmt.getGroup, Services.getStatus and ShareMgmt.getList. Development only (UI-11).
-import type { DoorItem, DoorPictureProps, DoorState } from "./DoorPicture.tsx";
 
 export const HOST = "nas";
 export const HOME_RANGE = "192.0.2.0/24";
-export const READ_AT = "08:57 PM";
 
 // ---- Windows and Mac sharing (3) ----------------------------------------------------------------
 
@@ -50,42 +48,6 @@ export const SMB_NOT_SHARED = [
   { name: "Media", storage: "On Media drive, 2.1 TiB free" },
   { name: "Backup", storage: "On Data drive, 1.4 TiB free" },
 ] as const;
-
-export const SMB_ITEMS: readonly DoorItem[] = SMB_FOLDERS.map((f) => ({
-  id: f.name,
-  name: f.name,
-  word: f.who,
-  warn: f.whoTone === "warning",
-}));
-
-const SMB_STATE_WORD: Record<DoorState, string> = {
-  running: "Running",
-  off: "Off",
-  notRunning: "Not running",
-  blocked: "Blocked by the firewall",
-  nobody: "Nobody can sign in",
-};
-
-const CUT_WORDS: Partial<Record<DoorState, readonly string[]>> = {
-  off: ["Off"],
-  notRunning: ["Not running"],
-};
-
-export function smbDoor(
-  state: DoorState,
-  items: readonly DoorItem[],
-): Omit<DoorPictureProps, "size"> {
-  return {
-    kind: "smb",
-    knock: ["Windows and Mac", "computers"],
-    door: "SMB",
-    state,
-    stateWord: SMB_STATE_WORD[state],
-    cutWords: CUT_WORDS[state],
-    items,
-    emptyWord: "No shared folder yet",
-  };
-}
 
 // ---- Linux sharing (4) ------------------------------------------------------------------------
 
@@ -149,12 +111,6 @@ export const NFS_NOT_SHARED = [
   },
 ] as const;
 
-export const NFS_ITEMS: readonly DoorItem[] = [
-  { id: "Backup", name: "Backup", word: "Any computer", warn: true },
-  { id: "Films", name: "Films", word: "*.example.org" },
-  { id: "Media", name: "Media", word: HOME_RANGE },
-];
-
 // ---- The rsync server (5) ---------------------------------------------------------------------
 
 export interface RsyncModule {
@@ -185,13 +141,6 @@ export const RSYNC_MODULES: readonly RsyncModule[] = [
   },
 ];
 
-export const RSYNC_ITEMS: readonly DoorItem[] = RSYNC_MODULES.map((m) => ({
-  id: m.name,
-  name: m.name,
-  word: m.may === "both" ? "Read and change" : "Read only",
-  lock: m.signIn !== null,
-}));
-
 export const RSYNC_NOT_OFFERED = [
   { name: "Photos", storage: "On Data drive, 1.4 TiB free" },
   { name: "Music", storage: "On Data drive, 1.4 TiB free" },
@@ -209,40 +158,3 @@ export const SSH_GROUP: readonly SshPerson[] = [
   { name: "lee", line: "Lee at work, an administrator" },
   { name: "alex", line: "Alex at home" },
 ];
-
-export const SSH_PEOPLE: readonly DoorItem[] = SSH_GROUP.map((p) => ({
-  id: p.name,
-  name: p.name,
-  word: p.line.split(",")[0],
-  initials: p.name.slice(0, 2),
-}));
-
-export function sshDoor(
-  gates: { key: boolean; password: boolean },
-  people: readonly DoorItem[],
-  root = false,
-): Omit<DoorPictureProps, "size"> {
-  return {
-    kind: "ssh",
-    knock: ["Your computer"],
-    door: "SSH",
-    port: "Port 22",
-    state: "running",
-    stateWord: "Running",
-    gates,
-    items: root
-      ? [
-          ...people,
-          {
-            id: "root",
-            name: "root",
-            word: "With a password",
-            warn: true,
-            initials: "rt",
-            root: true,
-          },
-        ]
-      : people,
-    emptyWord: "Nobody may sign in yet",
-  };
-}

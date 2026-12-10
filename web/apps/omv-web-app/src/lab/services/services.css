@@ -1,330 +1,28 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The service page prototypes (docs/design/redesign-services.md 1.1 to 6). Development only (UI-11).
-   The lab's files are not a Tailwind source, so their layout and the door picture's colours live
-   here, every colour a theme token. */
+   The lab's files are not a Tailwind source, so their layout lives here, every colour a theme token.
+   The cable picture is the library's FlowPicture, styled by css-ui-style. */
 
-/* ─── The door picture (1.1) ──────────────────────────────────────────────────────────────────── */
-.ld-picture {
-  width: 100%;
-  min-width: 0;
-}
-.ld-picture svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: 30rem;
-  margin-inline: auto;
-  overflow: visible;
-  font-family: var(--font-sans);
-}
-.ld-picture[data-size="compact"] svg {
-  max-width: 26rem;
-}
-.ld-plane {
-  fill: var(--theme-art-plane);
-  stroke: none;
-}
-.ld-door-glyph {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  color: var(--theme-foreground);
-  transition: color var(--duration-base) var(--ease-standard);
-}
-.ld-leaf {
-  fill: var(--theme-art-surface);
-}
-.ld-leaf-shut {
-  fill: var(--theme-art-plane);
-}
-.ld-knob {
-  fill: currentColor;
-  stroke: none;
-}
-.ld-door-plate {
-  fill: var(--theme-art-surface);
-  stroke: var(--theme-art-line);
-  stroke-width: 1.5;
-  transition:
-    fill var(--duration-base) var(--ease-standard),
-    stroke var(--duration-base) var(--ease-standard);
-}
-.ld-door[data-off] .ld-door-plate {
-  fill: transparent;
-  stroke: var(--theme-art-faint);
-  stroke-dasharray: 5 4;
-}
-.ld-door[data-off] .ld-door-glyph {
-  color: var(--theme-tertiary-foreground);
-}
-
-/* The cut: a gap the ground's colour, a ring and a cross in the status's stroke. */
-.ld-cut-gap,
-.ld-cut-ring {
-  fill: var(--ground, var(--theme-page));
-}
-.ld-cut-ring,
-.ld-cut-x {
-  stroke-width: 1.75;
-}
-.ld-cut-x {
-  fill: none;
-  stroke-linecap: round;
-}
-.ld-cut-word {
-  font-size: 11px;
-  font-weight: 600;
-}
-.ld-cut[data-tone="critical"] :is(.ld-cut-ring, .ld-cut-x) {
-  stroke: var(--theme-critical-stroke);
-}
-.ld-cut[data-tone="critical"] .ld-cut-word {
-  fill: var(--theme-critical-label);
-}
-.ld-cut[data-tone="warning"] :is(.ld-cut-ring, .ld-cut-x) {
-  stroke: var(--theme-warning-stroke);
-}
-.ld-cut[data-tone="warning"] .ld-cut-word {
-  fill: var(--theme-warning-label);
-}
-.ld-cut[data-tone="muted"] :is(.ld-cut-ring, .ld-cut-x) {
-  stroke: var(--theme-muted-foreground);
-}
-.ld-cut[data-tone="muted"] .ld-cut-word {
-  fill: var(--theme-muted-foreground);
-}
-
-.ld-lock-ground {
-  fill: var(--ground, var(--theme-page));
-  stroke: var(--theme-art-line);
-  stroke-width: 1;
-}
-.ld-lock rect {
-  fill: var(--theme-muted-foreground);
-}
-.ld-lock path {
-  fill: none;
-  stroke: var(--theme-muted-foreground);
-  stroke-width: 1.3;
-}
-
-/* The state under the door: its mark and its word, in its status family. */
-.ld-state-mark {
-  fill: none;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ld-state-word {
-  font-size: 12px;
-  font-weight: 600;
-}
-.ld-state[data-tone="ok"] .ld-state-mark {
-  stroke: var(--theme-ok-stroke);
-}
-.ld-state[data-tone="ok"] .ld-state-word {
-  fill: var(--theme-ok-label);
-}
-.ld-state[data-tone="critical"] .ld-state-mark {
-  stroke: var(--theme-critical-stroke);
-}
-.ld-state[data-tone="critical"] .ld-state-word {
-  fill: var(--theme-critical-label);
-}
-.ld-state[data-tone="warning"] .ld-state-mark {
-  stroke: var(--theme-warning-stroke);
-}
-.ld-state[data-tone="warning"] .ld-state-word {
-  fill: var(--theme-warning-label);
-}
-.ld-state[data-tone="muted"] .ld-state-mark {
-  stroke: var(--theme-muted-foreground);
-}
-.ld-state[data-tone="muted"] .ld-state-word {
-  fill: var(--theme-muted-foreground);
-}
-.ld-state[data-tone="pending"] .ld-state-mark {
-  stroke: var(--theme-pending-stroke);
-}
-.ld-state[data-tone="pending"] .ld-state-word {
-  fill: var(--theme-pending-label);
-}
-
-/* SSH's gates: solid when that way of signing in is allowed, dashed when not. */
-.ld-gate-plate {
-  fill: transparent;
-  stroke: var(--theme-art-faint);
-  stroke-width: 1.25;
-  stroke-dasharray: 3 3;
-  transition:
-    fill var(--duration-base) var(--ease-standard),
-    stroke var(--duration-base) var(--ease-standard);
-}
-.ld-gate[data-open] .ld-gate-plate {
-  fill: var(--theme-art-surface);
-  stroke: var(--theme-art-line);
-  stroke-dasharray: none;
-}
-.ld-gate-word {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--theme-tertiary-foreground);
-}
-.ld-gate[data-open] .ld-gate-word {
-  fill: var(--theme-foreground);
-}
-.ld-ghost-avatar {
-  fill: none;
-  stroke: var(--theme-art-faint);
-  stroke-width: 1.25;
-  stroke-dasharray: 3 3;
-}
-.ld-root-ring {
-  fill: none;
-  stroke: var(--theme-warning-stroke);
-  stroke-width: 1.75;
-}
-
-/* After a cut that is a fault, all after it is faded. */
-.ld-after {
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-.ld-after[data-faded] {
-  opacity: 0.4;
-}
-
-/* The chips fan out from the bracket when the door opens, and draw back when it shuts. */
-.ld-row {
-  transition:
-    translate var(--duration-slow) var(--ease-settle),
-    opacity var(--duration-base) var(--ease-standard);
-}
-.ld-row:not([data-open]) {
-  translate: -14px 0;
-  opacity: 0.55;
-}
-.ld-row:nth-child(2) {
-  transition-delay: 45ms;
-}
-.ld-row:nth-child(3) {
-  transition-delay: 90ms;
-}
-.ld-row:nth-child(4) {
-  transition-delay: 135ms;
-}
-[data-motion="reduced"] .ld-row {
-  translate: none;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-  transition-delay: 0ms;
-}
-
-/* After a save that applies: one light runs once from the computers to what they reach. */
-.ld-light {
-  fill: none;
-  stroke: var(--theme-action-stroke);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-dasharray: 0.08 1.2;
-  stroke-dashoffset: 0.08;
-  opacity: 0;
-  animation: ld-light 1300ms var(--ease-standard) both;
-}
-@keyframes ld-light {
-  from {
-    stroke-dashoffset: 0.08;
-    opacity: 1;
-  }
-  88% {
-    opacity: 1;
-  }
-  to {
-    stroke-dashoffset: -1;
-    opacity: 0;
-  }
-}
-[data-motion="reduced"] .ld-light {
-  stroke-dasharray: none;
-  stroke-width: 2;
-  animation: ld-light-fade 900ms var(--ease-standard) both;
-}
-@keyframes ld-light-fade {
-  from {
-    opacity: 0;
-  }
-  40% {
-    opacity: 0.8;
-  }
-  to {
-    opacity: 0;
-  }
-}
-
-/* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
-.ls-gallery-head {
-  margin-top: var(--space-section);
-}
+/* ─── The pictures screen: each cable picture with its caption, no frame ─────────────────────── */
 .ls-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-  gap: 20px;
+  gap: 28px 20px;
 }
-.ls-gallery[data-size="compact"] {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-}
-.ls-figure-actions {
+.ls-gallery-item {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: var(--space-pair);
+  margin: 0;
+}
+.ls-gallery-item figcaption {
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
 }
 
 /* ─── The service page (2) ────────────────────────────────────────────────────────────────────── */
-.ls-plate {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  min-width: 0;
-  padding: 18px 16px 12px;
-}
-@media (min-width: 64rem) {
-  .ls-plate {
-    width: 31rem;
-  }
-}
-.ls-at-compact {
-  display: none;
-  width: 100%;
-}
-.ls-at-large {
-  width: 100%;
-}
-@media (max-width: 39.99rem) {
-  .ls-at-compact {
-    display: block;
-  }
-  .ls-at-large {
-    display: none;
-  }
-}
-.ls-title-words {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.ls-term {
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
-}
-.ls-answer-word[data-status="disabled"],
-.ls-answer-word[data-status="unknown"] {
-  color: var(--theme-muted-foreground);
-}
 .ls-answer-pending {
   margin-inline-end: 4px;
-}
-.ls-answer-block .lzp-small {
-  font-size: var(--text-sm);
 }
 .ls-warn-line {
   display: flex;
@@ -343,65 +41,6 @@
 .ls-warn-line[data-tone="plain"] {
   color: var(--theme-foreground);
 }
-.ls-note-line {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: 65ch;
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--theme-foreground);
-}
-.ls-note-line > svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--theme-muted-foreground);
-}
-
-/* The door switch: a settings row on the page ground, at the section title's size. */
-.ls-door {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px 24px;
-  max-width: 40rem;
-  margin-top: var(--space-pair);
-}
-.ls-door-words {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-line);
-  min-width: 0;
-}
-.ls-door-label {
-  font-size: var(--text-section);
-  font-weight: var(--text-section--font-weight);
-  line-height: var(--text-section--line-height);
-  color: var(--theme-foreground);
-}
-.ls-door-line {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
-}
-.ls-door-control {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  padding-top: 4px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--theme-muted-foreground);
-}
-.ls-door[data-changed] .ls-door-state {
-  color: var(--theme-foreground);
-}
-.ls-head-foot {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-group);
-}
 .ls-skeleton-switch {
   width: 60%;
   height: 2.5rem;
@@ -414,11 +53,6 @@
   flex-direction: column;
   gap: var(--space-group);
   min-width: 0;
-}
-.ls-section-lead {
-  max-width: 65ch;
-  margin: 0;
-  color: var(--theme-muted-foreground);
 }
 .ls-cell-line {
   font-size: var(--text-sm);
@@ -499,11 +133,6 @@
   font-weight: 500;
   color: var(--theme-foreground);
 }
-.ls-setting-help {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
-}
 .ls-setting-field {
   flex: 0 1 auto;
   max-width: 20rem;
@@ -540,7 +169,7 @@
   color: var(--theme-muted-foreground);
 }
 
-/* The ghost of the door's empty column. */
+/* The faint folder or person of an empty list (NothingYet). */
 .ls-ghost :is(rect, path, circle) {
   fill: none;
   stroke: var(--theme-tertiary-foreground);
@@ -705,7 +334,7 @@
 .ls-way[data-on] {
   border-color: var(--theme-selected-mark);
 }
-.ls-way:has(:focus-visible) {
+.ls-way:has(:focus-visible:not([data-slot="explain"])) {
   outline: 2px solid var(--theme-focus-ring);
   outline-offset: 2px;
 }
@@ -724,17 +353,18 @@
   background: var(--theme-muted-strong);
   color: var(--theme-foreground);
 }
-.ls-way-title {
+.ls-way-name {
+  display: inline-flex;
   flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.ls-way-title {
   font-weight: 600;
 }
 .ls-way[data-on] .ls-way-title {
   color: var(--theme-selected-label);
-}
-.ls-way-line {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
 }
 .ls-people {
   display: flex;
@@ -763,15 +393,6 @@
   font-weight: 600;
   color: var(--theme-foreground);
 }
-.ls-people-more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  padding-block: 10px;
-  border-block-start: 1px solid var(--theme-border);
-  font-size: var(--text-sm);
-}
 .ls-advanced textarea {
   width: 100%;
   max-width: 40rem;
@@ -790,4 +411,64 @@
   flex: none;
   margin-top: 3px;
   color: var(--theme-muted-foreground);
+}
+
+/* ---- Second pass (owner, 2026-12-10): show before telling ---------------------------------- */
+
+/* The status in a word or two, then any warning, a line step apart. */
+.ls-status-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-line);
+}
+.ls-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--text-body);
+}
+.ls-status-words {
+  color: var(--theme-foreground);
+}
+
+/* The service's switch: its label and the switch on one line, as a control, not a paragraph. */
+.ls-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.ls-switch-label {
+  font-weight: 600;
+  color: var(--theme-foreground);
+}
+.ls-switch-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--theme-muted-foreground);
+}
+.ls-switch[data-changed] .ls-switch-state {
+  color: var(--theme-foreground);
+}
+.ls-switch-why {
+  flex-basis: 100%;
+  max-width: 40rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--theme-muted-foreground);
+}
+
+/* A label with its (i). */
+.ls-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.ls-setting[data-warn] .ls-warn-line {
+  margin-top: 2px;
 }

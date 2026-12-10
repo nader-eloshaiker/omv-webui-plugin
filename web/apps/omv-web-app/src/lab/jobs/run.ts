@@ -5,13 +5,7 @@
 import { useEffect, useState } from "react";
 import type { RunStep } from "../forms/parts.tsx";
 import type { CopyPictureProps } from "./CopyPicture.tsx";
-import {
-  directionSentence,
-  folderNamed,
-  howWords,
-  type LabJob,
-  whenWords,
-} from "./data.ts";
+import { directionSentence, type LabJob, whenWords } from "./data.ts";
 
 export const STEP_MS = 900;
 const LINE_MS = 70;
@@ -239,19 +233,13 @@ export function pictureOf(
 ): CopyPictureProps {
   const side = (s: LabJob["from"]) =>
     s.kind === "folder"
-      ? {
-          kind: "folder" as const,
-          name: s.folder,
-          line: `on ${folderNamed(s.folder).drive}`,
-          broken: s.broken,
-        }
-      : { kind: "computer" as const, name: s.host, line: s.path };
+      ? { kind: "folder" as const, name: s.folder, broken: s.broken }
+      : { kind: "computer" as const, name: s.host };
   return {
     size: "large",
     from: side(job.from),
     to: side(job.to),
     when: whenWords(job.when),
-    how: howWords(job),
     state:
       job.session?.state === "running"
         ? "running"

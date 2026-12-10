@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: Windows and Mac sharing, redesigned (docs/design/redesign-services.md 3). The answer and
-// the door switch in the header with the door picture beside it; the folders shared this way as the
-// page's reason, second; the workgroup as a settings row; who is connected now. The switch and the
-// workgroup are counted by one save bar, which says what turning the door off cuts. Development only
+// Prototype: Windows and Mac sharing, redesigned (docs/design/redesign-services.md 3). The status and
+// the switch in the header with the cable picture beside it; the folders shared this way, second; the
+// workgroup as a settings row. The switch and the workgroup are counted by one save bar, which says
+// what turning sharing off cuts. Explanations wait behind the (i) (owner, 2026-12-10). Development only
 // (UI-11): every button only changes this page's state, shows a note or opens its dialog; nothing is
 // read or written (UI-4).
 import {
@@ -40,32 +40,31 @@ import { ChoiceCards } from "../forms/parts.tsx";
 import {
   HOST,
   SMB_FOLDERS,
-  SMB_ITEMS,
   SMB_NOT_SHARED,
-  smbDoor,
   type SmbFolder,
 } from "./serviceData.ts";
 import {
   Answer,
   ClassicLine,
-  DoorPlate,
-  DoorSwitch,
   FieldRow,
   FolderCell,
   GoRow,
-  HeaderFoot,
   LoadingPage,
   NothingYet,
   NotRunningCard,
   Pending,
+  ServiceFlow,
   ServiceHeader,
   ServiceSaveBar,
+  ServiceSwitch,
   UnreadPage,
   WarnLine,
-  WhatIs,
   type Note,
 } from "./servicePage.tsx";
 import { count, listWords } from "./words.ts";
+
+const ABOUT =
+  "Windows and Mac computers open shared folders over SMB, the file-sharing method both understand. Linux computers can use it too.";
 
 const NAME = "Windows and Mac sharing";
 const TERM = "SMB";
@@ -127,7 +126,7 @@ export function SmbLab({ state, onNote }: { state: string; onNote: Note }) {
         icon="service-smb"
         name={NAME}
         term={TERM}
-        sentence="Could not read whether Windows and Mac sharing is on."
+        sentence="Could not read Windows and Mac sharing."
         onNote={onNote}
       />
     );
@@ -139,10 +138,9 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
   const [saved, setSaved] = useState<Settings>(f.saved);
   const [now, setNow] = useState<Settings>({ ...f.saved, ...f.edited });
   const [pending, setPending] = useState({
-    door: f.pending ?? false,
+    service: f.pending ?? false,
     workgroup: false,
   });
-  const [light, setLight] = useState(0);
   const [dialog, setDialog] = useState(f.dialog ?? false);
   const [technical, setTechnical] = useState(false);
   const folders = [...f.folders].sort((a, b) => a.name.localeCompare(b.name));
@@ -150,87 +148,47 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
   const host = f.host ?? HOST;
   const tooLong = host.length > 15;
 
-  const doorChanged = now.enable !== saved.enable;
+  const switchChanged = now.enable !== saved.enable;
   const workgroupChanged = now.workgroup !== saved.workgroup;
   const workgroupError = WORKGROUP_RULE.test(now.workgroup)
     ? undefined
     : "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~.";
-  const changes = (doorChanged ? 1 : 0) + (workgroupChanged ? 1 : 0);
+  const changes = (switchChanged ? 1 : 0) + (workgroupChanged ? 1 : 0);
 
-  // The picture follows the switch: turning it draws or retracts the line before the save.
-  const notApplied = pending.door || (doorChanged && now.enable);
-  const doorState = !now.enable
+  // The picture follows the switch: turning it on or off shows at once, before the save.
+  const notApplied = pending.service || (switchChanged && now.enable);
+  const run = !now.enable
     ? "off"
-    : f.running || notApplied
-      ? "running"
-      : "notRunning";
-  const picture = {
-    ...smbDoor(doorState, f.tableFailed ? [] : SMB_ITEMS),
-    ...(notApplied && now.enable
-      ? { pending: true, stateWord: "Not applied yet" }
-      : {}),
-    ...(f.tableFailed ? { emptyWord: "Could not be read" } : {}),
-    light,
-  };
+    : notApplied
+      ? "pending"
+      : f.running
+        ? "running"
+        : "notRunning";
 
   const guests = folders.filter((x) => x.whoTone === "warning");
   let answer;
   if (!saved.enable) {
-    answer = (
-      <Answer
-        status="disabled"
-        word="Off"
-        after={
-          names.length > 0 ? (
-            <p className="lzp-small lzp-muted">
-              {count(names.length, "folder is", "folders are")} set up for it:{" "}
-              {listWords(names)}.
-            </p>
-          ) : null
-        }
-      >
-        No shared folder can be opened from Windows or Mac computers.
-      </Answer>
-    );
-  } else if (pending.door) {
-    answer = (
-      <Answer status={null} word="Turned on.">
-        It starts when you apply the pending changes.
-      </Answer>
-    );
+    answer = <Answer status="disabled" word="Off" />;
+  } else if (pending.service) {
+    answer = <Answer status={null} word="Turned on, not applied yet" />;
   } else if (!f.running) {
+    answer = <Answer status="critical" word="Not running" />;
+  } else if (f.tableFailed || names.length === 0) {
     answer = (
-      <Answer status="critical" word="Critical">
-        On, but not running. Windows and Mac computers cannot open any shared
-        folder.
-      </Answer>
-    );
-  } else if (f.tableFailed) {
-    answer = (
-      <Answer status="ok" word="OK">
-        It is on. Which folders it shares could not be read.
-      </Answer>
-    );
-  } else if (names.length === 0) {
-    answer = (
-      <Answer status="ok" word="OK">
-        It is on, but no folder is shared this way yet.
+      <Answer status="ok" word="On">
+        {f.tableFailed ? null : "No folder shared yet"}
       </Answer>
     );
   } else {
     answer = (
       <Answer
         status="ok"
-        word="OK"
+        word="On"
         after={guests.map((g) => (
-          <WarnLine key={g.name}>
-            Anyone on your network can open {g.name}, without a password.
-          </WarnLine>
+          <WarnLine key={g.name}>{g.name} opens without a password.</WarnLine>
         ))}
       >
-        Windows and Mac computers can open{" "}
-        {count(names.length, "shared folder", "shared folders")}:{" "}
-        {listWords(names)}.
+        {count(names.length, "folder shared", "folders shared")}
       </Answer>
     );
   }
@@ -238,12 +196,9 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
   const save = () => {
     setSaved(now);
     setPending((p) => ({
-      door: p.door || (doorChanged && now.enable),
+      service: p.service || (switchChanged && now.enable),
       workgroup: p.workgroup || workgroupChanged,
     }));
-    if (doorChanged && now.enable) {
-      setLight((n) => n + 1);
-    }
     onNote(
       "Saved. The page wrote Windows and Mac sharing's settings (SMB.setSettings, read-change-write), then showed the band",
     );
@@ -267,30 +222,22 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
         icon="service-smb"
         name={NAME}
         term={TERM}
-        picture={<DoorPlate {...picture} />}
+        about={ABOUT}
+        picture={<ServiceFlow kind="smb" run={run} host={host} />}
       >
         {answer}
-        <DoorSwitch
-          label="Share folders with Windows and Mac computers"
+        <ServiceSwitch
+          label="Sharing"
           checked={now.enable}
-          changed={doorChanged}
+          changed={switchChanged}
           onChange={(enable) => {
             setNow((n) => ({ ...n, enable }));
           }}
-          line={
-            now.enable
-              ? "When it is off, no folder can be opened from Windows or Mac computers."
-              : names.length > 0
-                ? `When it is on, the ${count(names.length, "folder", "folders")} below can be opened again.`
-                : "When it is on, Windows and Mac computers can open the folders you share with them."
-          }
           unavailable={
             tooLong && !now.enable ? (
               <>
-                Windows and Mac sharing needs a NAS name of 15 characters or
-                fewer. This NAS is called{" "}
-                <code className="ls-mono">{host}</code> ({host.length}{" "}
-                characters).{" "}
+                The NAS name <code className="ls-mono">{host}</code> is longer
+                than 15 characters.{" "}
                 <button
                   type="button"
                   className={routerLinkClass}
@@ -298,42 +245,23 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
                     onNote("Opens Network in the classic interface.");
                   }}
                 >
-                  Change its name under Network in the classic interface
+                  Change it under Network
                 </button>
               </>
             ) : undefined
           }
         />
-        <HeaderFoot
-          what="Windows and Mac sharing"
-          onNote={onNote}
-          jumps={[
-            ["smb-shared", "Shared with Windows and Mac"],
-            ["smb-settings", "Settings"],
-            ["smb-connected", "Connected now"],
-          ]}
-        />
-        <WhatIs question="What is Windows and Mac sharing?">
-          <p>
-            Windows and Mac computers reach shared folders over SMB, the
-            file-sharing method both understand. Linux computers can use it too.
-          </p>
-        </WhatIs>
       </ServiceHeader>
 
-      {saved.enable && !f.running && !pending.door ? (
-        <NotRunningCard
-          sentence="Windows and Mac computers cannot open any shared folder until it runs. The NAS's service details may say why."
-          button="Open the SMB service details"
-          onNote={onNote}
-        />
+      {saved.enable && !f.running && !pending.service ? (
+        <NotRunningCard button="Open the service details" onNote={onNote} />
       ) : null}
 
       <PageSection id="smb-shared" heading="Shared with Windows and Mac">
         {f.tableFailed ? (
           <EmptyState
             variant="error"
-            title="Could not read the folders shared with Windows and Mac computers."
+            title="Could not read the shared folders."
             serverMessage={{
               label: "The server said",
               text: "Failed to execute XPath query '//system/shares/sharedfolder[uuid='00000000-0000-4000-8000-000000000004']'.",
@@ -349,19 +277,10 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
               </Button>
             }
           >
-            Windows and Mac sharing itself is not changed; the switch above
-            still works.
+            {null}
           </EmptyState>
         ) : folders.length === 0 ? (
-          <NothingYet
-            title={
-              now.enable
-                ? "No folder is shared with Windows and Mac computers yet."
-                : "Windows and Mac sharing is off, and no folder is shared with Windows and Mac computers yet."
-            }
-            line="Choose a folder and say who may open it."
-            action={add}
-          />
+          <NothingYet title="No folder shared yet." action={add} />
         ) : (
           <PairStack>
             <TableToolbar aria-label="Shared folders" className="lg-toolbar">
@@ -397,6 +316,11 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
                 ))}
               </TableBody>
             </Table>
+            <GoRow
+              icon={<MonitorSmartphone className="size-5" />}
+              link="Who is connected now"
+              onNote={onNote}
+            />
           </PairStack>
         )}
       </PageSection>
@@ -409,8 +333,7 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
           <div className="ls-settings">
             <FieldRow
               label="Workgroup"
-              help="The name Windows computers use to group computers on a network. Most networks use WORKGROUP."
-              hint="Use the same workgroup as your Windows computers. Changing it does not stop shared folders working; some computers may take a while to list the NAS under the new one."
+              help="Windows computers list the computers of one workgroup together. Use the same one as your Windows computers. Most networks use WORKGROUP."
               width="address"
               value={now.workgroup}
               error={workgroupError}
@@ -420,25 +343,16 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
             />
           </div>
           <ClassicLine
-            line="Home folders, protocol versions and other options are in the classic interface."
-            link="SMB/CIFS settings in the classic interface"
+            link="More settings in the classic interface"
             href="/#/services/smb/settings"
           />
         </div>
       </PageSection>
 
-      <PageSection id="smb-connected" heading="Connected now">
-        <GoRow
-          icon={<MonitorSmartphone className="size-5" />}
-          link="See which computers are connected now"
-          onNote={onNote}
-        />
-      </PageSection>
-
       <ServiceSaveBar
         count={changes}
         words={[
-          doorChanged
+          switchChanged
             ? `Windows and Mac sharing turned ${now.enable ? "on" : "off"}`
             : "",
           workgroupChanged ? "the workgroup" : "",
@@ -446,11 +360,11 @@ function SmbPage({ f, onNote }: { f: Fixture; onNote: Note }) {
           .filter(Boolean)
           .join(", ")}
         cuts={
-          doorChanged && !now.enable && names.length > 0
+          switchChanged && !now.enable && names.length > 0
             ? [
                 {
                   id: "off",
-                  text: `Turns off Windows and Mac sharing. ${listWords(names)} can no longer be opened from Windows or Mac computers. The files stay.`,
+                  text: `${listWords(names)} can no longer be opened from Windows or Mac computers. The files stay.`,
                 },
               ]
             : []
@@ -600,14 +514,8 @@ function ShareDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="ls-dialog">
         <DialogHeader>
-          <DialogTitle>
-            Share a folder with Windows and Mac computers
-          </DialogTitle>
-          <DialogDescription>
-            Choose the folder. Its page opens at Windows and Mac with sharing
-            turned on as a change, so you can say who may open it before you
-            save.
-          </DialogDescription>
+          <DialogTitle>Share a folder</DialogTitle>
+          <DialogDescription>Next, choose who may open it.</DialogDescription>
         </DialogHeader>
         <ChoiceCards<string>
           label="Folder to share"

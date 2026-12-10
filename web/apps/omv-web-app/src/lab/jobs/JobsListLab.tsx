@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: Copy jobs, redesigned (docs/design/redesign-services.md 7), with the users list's
-// anatomy: the title with the copy job icon, the summary line answering first (what deletes, what
-// only tries, what cannot run), the log line, "What is a copy job?", the toolbar (Add a copy job in
-// the accent, the search, the quick filters, Technical columns) and one table grouped by where the
+// Prototype: Copy jobs, redesigned (docs/design/redesign-services.md 7) on the service page pattern
+// (owner, 2026-12-10: show before telling). The header says what must not be missed and nothing
+// else: the count, how many run on a schedule and how many run now, and one short line per job that
+// deletes files at its destination, only does trial runs or cannot run, each naming the job as its
+// link. What a copy job is and where the run output lives wait behind (i)s. Then the toolbar (Add a
+// copy job, the search, the quick filters, Technical columns) and one table grouped by where the
 // copies go, each job's row with CopyPicture size="row". Development only (UI-11): the filters, the
 // search and the dialogs change this page's state only; every other action shows the lab's note;
 // nothing is read or written (UI-4).
@@ -10,15 +12,14 @@ import {
   Button,
   CopyButton,
   EmptyState,
-  ExternalLink,
-  HelpDisclosure,
+  Explain,
+  Icon,
   Menu,
   MenuContent,
   MenuItem,
   MenuSeparator,
   MenuTrigger,
   Page,
-  PageHeader,
   PageSection,
   SearchField,
   StatusIcon,
@@ -35,10 +36,11 @@ import {
   TableToolbar,
 } from "@atrium-ui/react-ui-components";
 import { Ellipsis } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { useId, useState } from "react";
 import { QuickFilters } from "../../components/molecules/QuickFilters.tsx";
 import { routerLinkClass } from "../../shell/linkClass.ts";
-import { CopyJobPlate, CopyPicture, GhostCopyPicture } from "./CopyPicture.tsx";
+import { ClassicLine, WarnLine } from "../services/servicePage.tsx";
+import { CopyPicture, EmptyCopyPicture } from "./CopyPicture.tsx";
 import {
   folderNamed,
   folderSide,
@@ -56,11 +58,18 @@ import {
   storedAddress,
   whenWords,
 } from "./data.ts";
-import { CopyJobIcon } from "./glyphs.tsx";
-import { DeleteJobDialog, RunNowDialog } from "./jobParts.tsx";
+import { DeleteJobDialog, JobHeader, RunNowDialog } from "./jobParts.tsx";
 import { pictureOf, useElapsed } from "./run.ts";
 
 type Filter = "all" | "schedule" | "deletes" | "trial";
+
+const ABOUT = (
+  <p>
+    A copy job copies the files of one folder into another, on this NAS or with
+    another computer, by itself on a schedule. It keeps one copy, not earlier
+    versions, so a file changed or deleted by mistake is copied as it is.
+  </p>
+);
 
 function fixture(state: string): readonly LabJob[] {
   switch (state) {
@@ -87,6 +96,17 @@ function fixture(state: string): readonly LabJob[] {
 }
 
 const onSchedule = (j: LabJob) => j.when.kind !== "manual" && !j.trialOnly;
+
+/** The shared folder a job cannot reach, or null. */
+function brokenFolder(j: LabJob): string | null {
+  if (j.from.kind === "folder" && j.from.broken) {
+    return j.from.folder;
+  }
+  if (j.to.kind === "folder" && j.to.broken) {
+    return j.to.folder;
+  }
+  return null;
+}
 
 function matches(j: LabJob, filter: Filter, search: string): boolean {
   const q = search.trim().toLowerCase();
@@ -115,17 +135,12 @@ function matches(j: LabJob, filter: Filter, search: string): boolean {
 /** Why Run now is unavailable (services 7.1), or null. */
 function runBlock(j: LabJob, pending: boolean): string | null {
   if (pending) {
-    return "Apply the pending changes first. The NAS runs each job as it was when changes were last applied.";
+    return "Apply the pending changes first.";
   }
   if (j.session?.state === "running") {
     return "It is running now.";
   }
-  const broken =
-    j.from.kind === "folder" && j.from.broken
-      ? j.from.folder
-      : j.to.kind === "folder" && j.to.broken
-        ? j.to.folder
-        : null;
+  const broken = brokenFolder(j);
   return broken ? `${broken} cannot be reached.` : null;
 }
 
@@ -150,6 +165,7 @@ export function JobsListLab({
         ? { kind: "delete", job: PHOTOS_PUSH }
         : null,
   );
+  const sessionId = useId();
   const pending = jobs.some((j) => j.pending);
   const running = jobs.some((j) => j.session?.state === "running");
   const elapsed = useElapsed(running, 134);
@@ -178,79 +194,34 @@ export function JobsListLab({
   const add = () => {
     onNote("Opens Add a copy job.");
   };
-
-  const title = (
-    <div className="lzp-title">
-      <CopyJobPlate />
-      <div className="lzj-title-words">
-        <h1 className="text-title text-foreground">Copy jobs</h1>
-        <span className="lzj-term">rsync</span>
-      </div>
-    </div>
+  const addButton = (
+    <Button variant="primary" onClick={add}>
+      <Icon name="copy-job" mark="create" size={16} />
+      Add a copy job
+    </Button>
   );
 
   return (
     <Page>
-      <PageHeader title={title}>
-        {none ? null : (
-          <div className="pl-head">
-            <div className="lzp-summary-row">
-              <Summary jobs={jobs} onOpen={open} />
-              <p className="lzp-read-at">
-                <span>Read at 08:57 PM</span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    onNote("Reads the copy jobs again.");
-                  }}
-                >
-                  Refresh
-                </Button>
-              </p>
-            </div>
-            <p className="lzj-log-line">
-              This page cannot tell whether a job&apos;s last run worked. Each
-              run&apos;s output is in the Rsync jobs log.{" "}
-              <button
-                type="button"
-                className={routerLinkClass}
-                onClick={() => {
-                  onNote("Opens System logs.");
-                }}
-              >
-                Open System logs
-              </button>
-            </p>
-            {pending ? (
-              <p className="lzj-pending-line">
-                <StatusIcon status="pending" className="size-4" />
-                Copy jobs cannot be started here until the pending changes are
-                applied.
-              </p>
-            ) : null}
-            <HelpDisclosure question="What is a copy job?">
-              <p>
-                A copy job copies the files of one folder into another, on this
-                NAS or with another computer, by itself on a schedule. It keeps
-                one copy, not earlier versions: a file changed or deleted by
-                mistake is copied as it is.
-              </p>
-            </HelpDisclosure>
-          </div>
-        )}
-      </PageHeader>
+      <JobHeader title="Copy jobs" term="rsync" about={ABOUT}>
+        {none ? null : <JobsStatus jobs={jobs} onOpen={open} />}
+      </JobHeader>
 
       <PageSection>
         {none ? (
-          <NoJob onAdd={add} />
+          <div className="lzp-empty">
+            <div className="lzj-empty-hold">
+              <EmptyCopyPicture />
+            </div>
+            <div className="lzp-empty-words">
+              <p className="lzp-empty-title">No copy jobs yet.</p>
+              <div className="lzp-empty-action">{addButton}</div>
+            </div>
+          </div>
         ) : (
           <div className="pl-stack">
             <TableToolbar aria-label="Copy jobs" className="pl-toolbar">
-              <Button variant="primary" onClick={add}>
-                <CopyJobIcon size={16} />
-                Add a copy job
-              </Button>
+              {addButton}
               <SearchField
                 size="sm"
                 label={<span className="sr-only">Search copy jobs</span>}
@@ -309,7 +280,31 @@ export function JobsListLab({
                   <TableHead>Job</TableHead>
                   <TableHead>When</TableHead>
                   <TableHead>Files only there</TableHead>
-                  <TableHead>This session</TableHead>
+                  <TableHead>
+                    <span className="lzj-head-tip">
+                      <span id={sessionId}>This session</span>
+                      <Explain nameId={sessionId}>
+                        <p>
+                          A run shows here only while this page has been open
+                          since it started. Every run&apos;s output is in the
+                          Rsync jobs log.
+                        </p>
+                        <p>
+                          <button
+                            type="button"
+                            className={routerLinkClass}
+                            onClick={() => {
+                              onNote(
+                                "Opens System logs at the Rsync jobs log.",
+                              );
+                            }}
+                          >
+                            Open System logs
+                          </button>
+                        </p>
+                      </Explain>
+                    </span>
+                  </TableHead>
                   {technical ? <TableHead>Address</TableHead> : null}
                   {technical ? <TableHead>Signs in</TableHead> : null}
                   <TableHead>
@@ -378,23 +373,11 @@ export function JobsListLab({
             </Table>
           </div>
         )}
+        <ClassicLine
+          link="More options in the classic interface"
+          href="/#/services/rsync/tasks"
+        />
       </PageSection>
-
-      <footer className="lzp-footer">
-        <div className="lzp-footer-classic">
-          <p className="lzp-muted">
-            Advanced rsync options are in the classic interface.
-          </p>
-          <p>
-            <ExternalLink
-              href="/#/services/rsync/tasks"
-              newTabLabel="(opens in a new tab)"
-            >
-              Rsync tasks in the classic interface
-            </ExternalLink>
-          </p>
-        </div>
-      </footer>
 
       {dialog ? (
         <>
@@ -434,9 +417,14 @@ export function JobsListLab({
   );
 }
 
-// ---- The summary line -----------------------------------------------------------------------------
+// ---- The status ---------------------------------------------------------------------------------
 
-function Summary({
+/**
+ * The count first, then one line per thing that must not be missed, each naming its job as a link:
+ * a job that cannot run, a job that deletes at its destination, a job that only does trial runs, and
+ * the pending changes that hold every run back.
+ */
+function JobsStatus({
   jobs,
   onOpen,
 }: {
@@ -444,14 +432,7 @@ function Summary({
   onOpen: (j: LabJob) => void;
 }) {
   const scheduled = jobs.filter(onSchedule).length;
-  const manual = jobs.length - scheduled;
-  const deleting = jobs.filter((j) => j.deletes);
-  const trial = jobs.filter((j) => j.trialOnly);
-  const broken = jobs.filter(
-    (j) =>
-      (j.from.kind === "folder" && j.from.broken) ||
-      (j.to.kind === "folder" && j.to.broken),
-  );
+  const runningNow = jobs.filter((j) => j.session?.state === "running").length;
   const link = (j: LabJob) => (
     <button
       type="button"
@@ -463,66 +444,49 @@ function Summary({
       {jobName(j)}
     </button>
   );
-  const names = (list: readonly LabJob[]): ReactNode =>
-    list.map((j, i) => (
-      <span key={j.id}>
-        {i > 0 ? (i === list.length - 1 ? " and " : ", ") : null}
-        {link(j)}
-      </span>
-    ));
   return (
-    <p role="status" className="lzp-summary lzj-summary">
-      <span className="lzp-summary-lead">
-        {jobs.length} {jobs.length === 1 ? "copy job" : "copy jobs"}.{" "}
-      </span>
-      <span>
-        {scheduled} {scheduled === 1 ? "runs" : "run"} on a schedule, {manual}{" "}
-        only when started here.
-      </span>
-      {broken.map((j) => {
-        const side = j.from.kind === "folder" && j.from.broken ? j.from : j.to;
-        const folder = side.kind === "folder" ? side.folder : "";
-        return (
-          <span
-            key={`broken-${j.id}`}
-            className="lzp-summary-problem pl-summary-warn"
-            data-status="critical"
-          >
+    <div role="status" className="ls-status-block">
+      <p className="ls-status">
+        <span className="lzj-count">
+          {jobs.length} {jobs.length === 1 ? "copy job" : "copy jobs"}
+        </span>
+        <span className="ls-status-words">{scheduled} on a schedule</span>
+        {runningNow > 0 ? (
+          <StatusLabel status="running">{runningNow} running now</StatusLabel>
+        ) : null}
+      </p>
+      {jobs.map((j) => {
+        const broken = brokenFolder(j);
+        return broken ? (
+          <p key={`broken-${j.id}`} className="lzj-line" data-tone="critical">
             <StatusIcon status="critical" className="size-4" />
             <span>
-              {link(j)} cannot run: {folder}&apos;s drive is not mounted.
+              {link(j)} cannot run. {folderNamed(broken).drive} is not mounted.
             </span>
-          </span>
-        );
+          </p>
+        ) : null;
       })}
-      {deleting.length > 0 ? (
-        <span
-          className="lzp-summary-problem pl-summary-warn"
-          data-status="warning"
-        >
-          <StatusIcon status="warning" className="size-4" />
-          <span>
-            {deleting.length} also{" "}
-            {deleting.length === 1 ? "deletes" : "delete"} files at{" "}
-            {deleting.length === 1 ? "its destination" : "their destinations"}:{" "}
-            {names(deleting)}.
-          </span>
-        </span>
+      {jobs
+        .filter((j) => j.deletes)
+        .map((j) => (
+          <WarnLine key={`deletes-${j.id}`}>
+            {link(j)} deletes files at its destination.
+          </WarnLine>
+        ))}
+      {jobs
+        .filter((j) => j.trialOnly)
+        .map((j) => (
+          <WarnLine key={`trial-${j.id}`}>
+            {link(j)} only does trial runs. It copies nothing yet.
+          </WarnLine>
+        ))}
+      {jobs.some((j) => j.pending) ? (
+        <p className="lzj-line" data-tone="pending">
+          <StatusIcon status="pending" className="size-4" />
+          Apply the pending changes before you run a job.
+        </p>
       ) : null}
-      {trial.length > 0 ? (
-        <span
-          className="lzp-summary-problem pl-summary-warn"
-          data-status="warning"
-        >
-          <StatusIcon status="warning" className="size-4" />
-          <span>
-            {trial.length} {trial.length === 1 ? "does" : "do"} trial runs only,
-            so {trial.length === 1 ? "it copies" : "they copy"} nothing yet:{" "}
-            {names(trial)}.
-          </span>
-        </span>
-      ) : null}
-    </p>
+    </div>
   );
 }
 
@@ -550,12 +514,7 @@ function JobRow({
   const name = jobName(j);
   const remote = remoteOf(j);
   const running = j.session?.state === "running";
-  const broken =
-    j.from.kind === "folder" && j.from.broken
-      ? j.from.folder
-      : j.to.kind === "folder" && j.to.broken
-        ? j.to.folder
-        : null;
+  const broken = brokenFolder(j);
   return (
     <TableRow>
       <TableCell narrow="title" className="lzj-job-cell">
@@ -576,9 +535,9 @@ function JobRow({
           </span>
           <CopyPicture {...pictureOf(j)} size="row" />
           {broken ? (
-            <span className="lzj-cell-problem" data-status="critical">
+            <span className="lzj-line" data-tone="critical">
               <StatusIcon status="critical" className="size-4" />
-              Cannot run: {folderNamed(broken).drive} is not mounted.
+              {folderNamed(broken).drive} is not mounted.
             </span>
           ) : null}
         </span>
@@ -707,30 +666,5 @@ function JobRow({
         </Menu>
       </TableCell>
     </TableRow>
-  );
-}
-
-// ---- No job yet ---------------------------------------------------------------------------------
-
-function NoJob({ onAdd }: { onAdd: () => void }) {
-  return (
-    <div className="lzp-empty">
-      <div className="lzp-empty-picture">
-        <GhostCopyPicture />
-      </div>
-      <div className="lzp-empty-words">
-        <p className="lzp-empty-title">No copy jobs yet.</p>
-        <p>
-          A copy job keeps a second copy of a shared folder, on another drive of
-          this NAS or on another computer.
-        </p>
-        <div className="lzp-empty-action">
-          <Button variant="primary" onClick={onAdd}>
-            <CopyJobIcon size={16} />
-            Add a copy job
-          </Button>
-        </div>
-      </div>
-    </div>
   );
 }

@@ -1,85 +1,153 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The service page pattern (docs/design/redesign-services.md 2), shared by the Windows and Mac, Linux,
-// rsync server and SSH prototypes: the header (the service icon on its plate, the plain name and the
-// technical term), the answer, the door switch, "Read at" and Refresh, the jump links, the door picture
-// on its plate, "What to do now" when it is not running, the section heads, the settings rows, the
-// loading and unread states, and the one save bar. Development only (UI-11): every button only changes
-// the page's state, shows a note or opens its dialog; nothing is read or written (UI-4).
+// rsync server and SSH prototypes. The page shows before it tells (owner, 2026-12-10: the first pass
+// read "like a book"): the cable picture says what the service does and whether it is working, the
+// status says it in one or two words, and every sentence that helps only the first time waits behind
+// an (i). What stays in view is what must not be missed: a status, a count, a warning, and what a
+// change cuts at the moment it is about to happen (the save bar). Development only (UI-11): every
+// button only changes the page's state, shows a note or opens its dialog; nothing is read or written
+// (UI-4).
 import {
+  AreaTile,
   Button,
   EmptyState,
+  Explain,
   ExternalLink,
   Field,
   FieldError,
   FieldLabel,
   type FieldWidth,
-  HelpDisclosure,
+  FlowPicture,
   Icon,
   type IconName,
   Input,
   Page,
   PageAnswerHeadlineSkeleton,
   PageHeader,
-  panelClass,
   Skeleton,
   type Status,
-  StatusIcon,
+  StatusLabel,
   Switch,
   Table,
   TableBody,
   TableSkeletonRows,
 } from "@atrium-ui/react-ui-components";
-import { Check, LoaderCircle, TriangleAlert } from "lucide-react";
-import { type ReactNode, useEffect, useId, useState } from "react";
+import {
+  Check,
+  Laptop,
+  LoaderCircle,
+  Monitor,
+  SquareTerminal,
+  TriangleAlert,
+} from "lucide-react";
+import {
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useId,
+  useState,
+} from "react";
 import { NowNotice } from "../../components/molecules/NowNotice.tsx";
 import { routerLinkClass } from "../../shell/linkClass.ts";
-import { type Note, ReadAt } from "../users/groupParts.tsx";
-import { DoorPicture, type DoorPictureProps } from "./DoorPicture.tsx";
+import type { Note } from "../users/groupParts.tsx";
 
 export type { Note };
 
-// ---- The header (2.1) ----------------------------------------------------------------------
+// ---- The picture (1.1) ----------------------------------------------------------------------
 
-/** The picture on its plate: large beside the answer, compact on a narrow screen. */
-export function DoorPlate(props: Omit<DoorPictureProps, "size">) {
+export type ServiceKind = "smb" | "nfs" | "rsync" | "ssh";
+
+/**
+ * How the service stands, as the cable shows it:
+ * - `running`: packets travel along the cable and the port lights flicker, for as long as it holds.
+ * - `off`, `notRunning`, `pending`, `blocked`, `nobody`: the cable lies still and says why.
+ */
+export type ServiceRun =
+  "running" | "off" | "notRunning" | "pending" | "blocked" | "nobody";
+
+const FROM: Record<ServiceKind, { icon: ReactElement; name: string }> = {
+  smb: { icon: <Monitor />, name: "Windows and Mac" },
+  nfs: { icon: <SquareTerminal />, name: "Linux computers" },
+  rsync: { icon: <Icon name="nas" size={24} />, name: "Another NAS" },
+  ssh: { icon: <Laptop />, name: "Your computer" },
+};
+
+const STILL_WORD: Record<Exclude<ServiceRun, "running">, string> = {
+  off: "Off",
+  notRunning: "Not running",
+  pending: "Not applied yet",
+  blocked: "Blocked",
+  nobody: "No way in",
+};
+
+/**
+ * What the service does, drawn beside the title in place of a sentence: the computers that use it,
+ * the cable and what passes along it, and the NAS. The same picture the live service pages draw
+ * (ServicePicture), so the redesign keeps the look the owner chose on 2026-12-07.
+ */
+export function ServiceFlow({
+  kind,
+  run,
+  host = "nas",
+}: {
+  kind: ServiceKind;
+  run: ServiceRun;
+  host?: string;
+}) {
+  const from = FROM[kind];
+  const carries = kind === "ssh" ? "commands" : "files";
+  const live = run === "running";
   return (
-    <div className={panelClass({ ground: "plate", className: "ls-plate" })}>
-      <div className="ls-at-large">
-        <DoorPicture {...props} size="large" />
-      </div>
-      <div className="ls-at-compact">
-        <DoorPicture {...props} size="compact" />
-      </div>
-    </div>
+    <FlowPicture
+      className="max-w-sm"
+      label={`${from.name} and ${host}: ${live ? "working now" : STILL_WORD[run]}`}
+      steps={[
+        { id: "from", icon: from.icon, name: from.name },
+        {
+          id: "nas",
+          icon: <Icon name="nas" size={24} />,
+          name: host,
+          current: true,
+        },
+      ]}
+      joins={[live ? (kind === "ssh" ? "Commands" : "Files") : STILL_WORD[run]]}
+      both={kind !== "ssh"}
+      carries={carries}
+      live={live}
+    />
   );
 }
+
+// ---- The header (2.1) ----------------------------------------------------------------------
 
 export function ServiceHeader({
   icon,
   name,
   term,
+  about,
   picture,
   children,
 }: {
   icon: IconName;
   name: string;
   term: string;
+  /** What the service is: behind the (i) beside the title. */
+  about?: ReactNode;
   picture?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <PageHeader
       title={
-        <div className="lzp-title">
-          <span className="lzp-plate" aria-hidden="true">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <AreaTile area="services">
             <Icon name={icon} size={24} />
-          </span>
-          <span className="ls-title-words">
-            <h1 className="text-title text-foreground">{name}</h1>
-            {term ? <span className="ls-term">{term}</span> : null}
-          </span>
+          </AreaTile>
+          <h1 className="text-title text-foreground">{name}</h1>
         </div>
       }
+      subtitle={term || undefined}
+      about={about}
       aside={picture}
     >
       {children}
@@ -87,7 +155,7 @@ export function ServiceHeader({
   );
 }
 
-/** The state said once (2.1): its icon and word, then one sentence at the answer size. */
+/** The state in a word or two: its status, then the count or fact that matters. */
 export function Answer({
   status,
   word,
@@ -97,30 +165,26 @@ export function Answer({
   /** Null for a state with no status of its own (turned on, not applied: the pending mark). */
   status: Status | null;
   word: string;
-  children: ReactNode;
-  /** Lines under the sentence: a warning, "It listens on port 873." */
+  children?: ReactNode;
+  /** Lines under it that must not be missed: a warning. */
   after?: ReactNode;
 }) {
   return (
-    <div role="status" className="lzp-answer-block ls-answer-block">
-      <p className="lzp-answer">
+    <div role="status" className="ls-status-block">
+      <p className="ls-status">
         {status ? (
-          <span className="lzp-answer-word ls-answer-word" data-status={status}>
-            <StatusIcon status={status} className="size-5" />
-            {word}
-            <span className="sr-only">.</span>
-          </span>
+          <StatusLabel status={status}>{word}</StatusLabel>
         ) : (
           <span className="lzs-pending ls-answer-pending">{word}</span>
-        )}{" "}
-        {children}
+        )}
+        {children ? <span className="ls-status-words">{children}</span> : null}
       </p>
       {after}
     </div>
   );
 }
 
-/** A line under the answer in the warning shape, on the page's ground: its icon, then the words. */
+/** A line in the warning shape: its icon, then a few words. */
 export function WarnLine({
   children,
   icon,
@@ -140,19 +204,17 @@ export function WarnLine({
 }
 
 /**
- * The door switch (2.1): one settings row on the page ground at the section title's size, its label
- * the door, its line the consequence of the other position. A change counted by the save bar.
+ * The service's switch (2.1): a short label and the switch. What turning it off cuts is said by the
+ * save bar when it is about to happen, not here all the time.
  */
-export function DoorSwitch({
+export function ServiceSwitch({
   label,
-  line,
   checked,
   onChange,
   unavailable,
   changed,
 }: {
   label: string;
-  line: string;
   checked: boolean;
   onChange: (on: boolean) => void;
   /** Why it cannot be turned on now, with its link; the switch is unavailable. */
@@ -161,72 +223,41 @@ export function DoorSwitch({
 }) {
   const id = useId();
   return (
-    <div className="ls-door" data-changed={changed || undefined}>
-      <div className="ls-door-words">
-        <label htmlFor={id} className="ls-door-label">
-          {label}
-        </label>
-        <p id={`${id}-line`} className="ls-door-line">
-          {unavailable ?? line}
-        </p>
-      </div>
-      <span className="ls-door-control">
+    <div className="ls-switch" data-changed={changed || undefined}>
+      <label htmlFor={id} className="ls-switch-label">
+        {label}
+      </label>
+      <span className="ls-switch-control">
         <Switch
           id={id}
-          aria-describedby={`${id}-line`}
+          aria-describedby={unavailable ? `${id}-why` : undefined}
           checked={checked}
           disabled={unavailable !== undefined}
           onCheckedChange={onChange}
         />
-        <span className="ls-door-state" aria-hidden="true">
+        <span className="ls-switch-state" aria-hidden="true">
           {checked ? "On" : "Off"}
         </span>
       </span>
+      {unavailable ? (
+        <p id={`${id}-why`} className="ls-switch-why">
+          {unavailable}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-/** "Read at" and Refresh, then the jump links to the page's sections. */
-export function HeaderFoot({
-  what,
-  jumps,
-  onNote,
-}: {
-  what: string;
-  jumps: readonly (readonly [string, string])[];
-  onNote: Note;
-}) {
-  return (
-    <div className="ls-head-foot">
-      <ReadAt what={what} onNote={onNote} />
-      <nav aria-label="On this page">
-        <ul className="lzp-jump">
-          {jumps.map(([id, label]) => (
-            <li key={id}>
-              <a href={`#${id}`} className={routerLinkClass}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </div>
-  );
-}
-
-/** On, not running (2.1): "What to do now" in the critical family, its link as the button. */
+/** On, not running (2.1): the critical notice and the one thing to do. */
 export function NotRunningCard({
-  sentence,
   button,
   onNote,
 }: {
-  sentence: string;
   button: string;
   onNote: Note;
 }) {
   return (
-    <NowNotice tone="critical" heading="It is not running">
-      <p className="lzp-prose">{sentence}</p>
+    <NowNotice tone="critical" heading="Not running">
       <div>
         <Button
           variant="primary"
@@ -246,7 +277,7 @@ export function Pending() {
   return <span className="lzs-pending lzs-heading-mark">Not applied yet</span>;
 }
 
-/** A shared folder's name as the link to its page, its icon on a plate and a line under it. */
+/** A shared folder's name as the link to its page, its icon and a short line under it. */
 export function FolderCell({
   name,
   line,
@@ -284,11 +315,37 @@ export function FolderCell({
   );
 }
 
-/** A settings row with a field (2.3): the label and its help left, the control sized to its content. */
+/** A label with its explanation behind an (i). */
+export function TipLabel({
+  label,
+  tip,
+  htmlFor,
+}: {
+  label: string;
+  tip?: ReactNode;
+  htmlFor?: string;
+}) {
+  const id = useId();
+  return (
+    <span className="ls-tip-label">
+      {htmlFor ? (
+        <label id={id} htmlFor={htmlFor} className="ls-setting-label">
+          {label}
+        </label>
+      ) : (
+        <span id={id} className="ls-setting-label">
+          {label}
+        </span>
+      )}
+      {tip ? <Explain nameId={id}>{tip}</Explain> : null}
+    </span>
+  );
+}
+
+/** A settings row with a field (2.3): the label and its (i) left, the control sized to its content. */
 export function FieldRow({
   label,
   help,
-  hint,
   value,
   onChange,
   width,
@@ -296,8 +353,8 @@ export function FieldRow({
   inputMode,
 }: {
   label: string;
-  help: string;
-  hint?: string;
+  /** Behind the (i). */
+  help?: ReactNode;
   value: string;
   onChange: (value: string) => void;
   width: FieldWidth;
@@ -307,11 +364,7 @@ export function FieldRow({
   return (
     <div className="ls-setting">
       <div className="ls-setting-words">
-        <span className="ls-setting-label" aria-hidden="true">
-          {label}
-        </span>
-        <p className="ls-setting-help">{help}</p>
-        {hint ? <p className="ls-setting-help">{hint}</p> : null}
+        <TipLabel label={label} tip={help} />
       </div>
       <Field className="ls-setting-field" invalid={error !== undefined}>
         <FieldLabel className="sr-only">{label}</FieldLabel>
@@ -329,19 +382,37 @@ export function FieldRow({
   );
 }
 
-/** The options left to the classic interface: one line and its link (2.3). */
-export function ClassicLine({
-  line,
-  link,
-  href,
+/** A settings row with a switch: the label and its (i), and a warning in view only while it is on. */
+export function SwitchRow({
+  label,
+  tip,
+  checked,
+  onChange,
+  warn,
 }: {
-  line: string;
-  link: string;
-  href: string;
+  label: string;
+  tip?: ReactNode;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  /** Its consequence while on, in the warning shape: it must not be missed. */
+  warn?: string;
 }) {
+  const id = useId();
+  return (
+    <div className="ls-setting" data-warn={warn ? true : undefined}>
+      <div className="ls-setting-words">
+        <TipLabel label={label} tip={tip} htmlFor={id} />
+        {warn ? <WarnLine>{warn}</WarnLine> : null}
+      </div>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
+
+/** The options left to the classic interface: one link. */
+export function ClassicLine({ link, href }: { link: string; href: string }) {
   return (
     <p className="ls-classic">
-      <span className="lzp-muted">{line}</span>{" "}
       <ExternalLink href={href} newTabLabel="(opens in a new tab)">
         {link}
       </ExternalLink>
@@ -349,16 +420,14 @@ export function ClassicLine({
   );
 }
 
-/** A row that goes to another page: its icon, the words and the link. */
+/** A link to another page with its icon. */
 export function GoRow({
   icon,
   link,
-  line,
   onNote,
 }: {
   icon: ReactNode;
   link: string;
-  line?: string;
   onNote: Note;
 }) {
   return (
@@ -366,66 +435,45 @@ export function GoRow({
       <span className="ls-go-icon" aria-hidden="true">
         {icon}
       </span>
-      <span>
-        <button
-          type="button"
-          className={routerLinkClass}
-          onClick={() => {
-            onNote(`Opens ${link}.`);
-          }}
-        >
-          {link}
-        </button>
-        {line ? <span className="lzp-muted"> {line}</span> : null}
-      </span>
+      <button
+        type="button"
+        className={routerLinkClass}
+        onClick={() => {
+          onNote(`Opens ${link}.`);
+        }}
+      >
+        {link}
+      </button>
     </p>
   );
 }
 
-/** What the service is, once, as the intro paragraph goes (2.1). */
-export function WhatIs({
-  question,
-  children,
-}: {
-  question: string;
-  children: ReactNode;
-}) {
-  return <HelpDisclosure question={question}>{children}</HelpDisclosure>;
-}
-
-/** Nothing comes through yet (2.2): the door's empty column as a ghost, the sentence and the add action. */
+/** Nothing shared yet (2.2): a faint folder or person, a few words and the add action. */
 export function NothingYet({
   title,
-  line,
   action,
   people,
 }: {
   title: string;
-  line: string;
   action: ReactNode;
   people?: boolean;
 }) {
   return (
     <div className="lzp-empty">
       <div className="lzp-empty-picture" aria-hidden="true">
-        <svg viewBox="0 0 200 80" width={200} height={80} className="ls-ghost">
-          <rect x={14} y={8} width={64} height={64} rx={12} />
-          <path d="M34 58V27a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v31M29 58h34M39 58V29l9 3v28Z" />
-          <path d="M78 40H118" />
+        <svg viewBox="0 0 96 80" width={96} height={80} className="ls-ghost">
           {people ? (
             <>
-              <circle cx={146} cy={40} r={18} />
-              <circle cx={146} cy={35} r={5} />
-              <path d="M136 50a10 10 0 0 1 20 0" />
+              <circle cx={48} cy={30} r={13} />
+              <path d="M24 70a24 24 0 0 1 48 0" />
             </>
           ) : (
-            <path d="M126 26H142L147 31H182a3 3 0 0 1 3 3V54a3 3 0 0 1-3 3H126a3 3 0 0 1-3-3V29a3 3 0 0 1 3-3Z" />
+            <path d="M14 18H38L45 25H82a4 4 0 0 1 4 4V62a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4Z" />
           )}
         </svg>
       </div>
       <div className="lzp-empty-words">
         <p className="lzp-empty-title">{title}</p>
-        <p>{line}</p>
         <div className="lzp-empty-action">{action}</div>
       </div>
     </div>
@@ -501,7 +549,7 @@ export function UnreadPage({
             </Button>
           }
         >
-          Nothing on this page can be shown or changed until it is read.
+          {null}
         </EmptyState>
       </ServiceHeader>
     </Page>
@@ -517,8 +565,8 @@ export interface SaveWrite {
 
 /**
  * The service page's save bar (2.4): sticky at the foot while anything is changed, the count and
- * what changed, what turning a door off cuts, then Discard and Save. Saving shows each write as a
- * line while it runs, in a fixed order; done, the page marks what it saved as pending.
+ * what changed, what turning the service off cuts, then Discard and Save. Saving shows each write as
+ * a line while it runs, in a fixed order; done, the page marks what it saved as pending.
  */
 export function ServiceSaveBar({
   count: n,

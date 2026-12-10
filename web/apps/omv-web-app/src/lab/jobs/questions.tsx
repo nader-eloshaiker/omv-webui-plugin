@@ -2,9 +2,10 @@
 // The copy job's questions, shared by Add a copy job (docs/design/redesign-services.md 9) and a job's
 // page, where a side opens the same question in place (8.4): which side (a shared folder on this NAS
 // or a folder on another computer), the folder as choice rows or the other computer's fields
-// (services 5.3), and what happens to files that are only at the destination (5.4). Every value is
-// local state; nothing is read or written (UI-4). A password is never pre-filled or shown (UI-6).
-// Development only (UI-11).
+// (services 5.3), and what happens to files that are only at the destination (5.4). An option says
+// more than its title only when it warns or gives a value (a folder's free space); what helps only
+// the first time waits behind an (i) (owner, 2026-12-10). Every value is local state; nothing is read
+// or written (UI-4). A password is never pre-filled or shown (UI-6). Development only (UI-11).
 import {
   ChoiceCard,
   ChoiceCards,
@@ -18,12 +19,63 @@ import {
   FieldHint,
   FieldLabel,
   Identifier,
-  InlineAlert,
   SecretField,
 } from "@atrium-ui/react-ui-components";
-import { ChoiceCards as LabChoiceCards } from "../forms/parts.tsx";
+import type { ReactNode } from "react";
+import { TipLabel } from "../services/servicePage.tsx";
 import type { SideChoice } from "./choice.ts";
 import { type ComputerSide, folderNamed, FOLDERS, SSH_KEYS } from "./data.ts";
+
+interface Option<V extends string> {
+  value: V;
+  title: string;
+  /** Only a value (a folder's drive); never a description. */
+  line?: ReactNode;
+  fact?: ReactNode;
+  used?: number;
+  /** What the choice risks: the one description an option keeps in view. */
+  warn?: ReactNode;
+  recommended?: boolean;
+  unavailable?: ReactNode;
+}
+
+/** The library's choice cards, an option's line left out unless it carries a value. */
+function Options<V extends string>({
+  label,
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  name: string;
+  value: V;
+  options: readonly Option<V>[];
+  onChange: (value: V) => void;
+}) {
+  return (
+    <ChoiceCards<V>
+      aria-label={label}
+      name={name}
+      value={value}
+      onValueChange={onChange}
+    >
+      {options.map((o) => (
+        <ChoiceCard
+          key={o.value}
+          value={o.value}
+          title={o.title}
+          line={o.line}
+          fact={o.fact}
+          used={o.used}
+          warning={o.warn}
+          recommended={o.recommended ? "Recommended" : undefined}
+          unavailable={o.unavailable}
+        />
+      ))}
+    </ChoiceCards>
+  );
+}
 
 export function SideQuestion({
   which,
@@ -52,7 +104,7 @@ export function SideQuestion({
       : FOLDERS;
   return (
     <div className="lzj-question">
-      <LabChoiceCards<"folder" | "computer">
+      <Options<"folder" | "computer">
         label={
           which === "from" ? "What should be copied" : "Where the copy goes"
         }
@@ -65,18 +117,10 @@ export function SideQuestion({
           {
             value: "folder",
             title: "A shared folder on this NAS",
-            line:
-              which === "from"
-                ? "Its files are copied somewhere else."
-                : "The copies are kept in a shared folder here.",
           },
           {
             value: "computer",
             title: "A folder on another computer",
-            line:
-              which === "from"
-                ? "The NAS fetches the files from it."
-                : "The NAS sends the files to it.",
             unavailable: otherRemote
               ? "One side must be a shared folder on this NAS."
               : undefined,
@@ -84,7 +128,7 @@ export function SideQuestion({
         ]}
       />
       {value.kind === "folder" ? (
-        <LabChoiceCards<string>
+        <Options<string>
           label={
             which === "from"
               ? "The folder to copy"
@@ -113,7 +157,7 @@ export function SideQuestion({
               f.name !== source &&
               sourceDrive !== null &&
               f.drive === sourceDrive
-                ? `On the same drive as ${source ?? ""}: if the drive fails, both copies are lost with it.`
+                ? `Same drive as ${source ?? ""}. If it fails, both copies are lost.`
                 : undefined,
           }))}
         />
@@ -151,7 +195,7 @@ function RemoteFields({
   return (
     <div className="lzj-remote">
       <p className="lf-sub">How the NAS reaches it</p>
-      <LabChoiceCards<"ssh" | "rsyncd">
+      <Options<"ssh" | "rsyncd">
         label="How the NAS reaches it"
         name={`${which}-via`}
         value={r.via}
@@ -161,15 +205,13 @@ function RemoteFields({
         options={[
           {
             value: "ssh",
-            title: "Over SSH, with one of the NAS's keys",
-            line: "The other computer lets the NAS sign in with a key. The files travel encrypted.",
+            title: "Over SSH, with a key",
             recommended: true,
           },
           {
             value: "rsyncd",
             title: "Through its rsync server",
-            line: "The other computer offers folders to copy with rsync.",
-            warn: "An rsync server does not encrypt. The files and the password cross the network as they are. Use it only on a network you trust.",
+            warn: "Not encrypted. Use it only on a network you trust.",
           },
         ]}
       />
@@ -263,7 +305,30 @@ function RemoteFields({
       )}
       {ssh ? (
         <>
-          <p className="lf-sub">Key</p>
+          <div className="lf-sub">
+            <TipLabel
+              label="Key"
+              tip={
+                <>
+                  <p>
+                    Add the public key to the account {user} on {host} before
+                    the job first runs.
+                  </p>
+                  <p>
+                    If the trial then fails with &quot;Host key verification
+                    failed&quot;, connect the NAS to {host} once from the SSH
+                    keys page.{" "}
+                    <ExternalLink
+                      href="/#/system/certificates/ssh"
+                      newTabLabel="(opens in a new tab)"
+                    >
+                      SSH keys in the classic interface
+                    </ExternalLink>
+                  </p>
+                </>
+              }
+            />
+          </div>
           <ChoiceCards<string>
             aria-label="The NAS's SSH key"
             name={`${which}-key`}
@@ -273,16 +338,7 @@ function RemoteFields({
             }}
           >
             {SSH_KEYS.map((k) => (
-              <ChoiceCard
-                key={k.comment}
-                value={k.comment}
-                title={k.comment}
-                line={
-                  k.comment === "example-key"
-                    ? "Made for copy jobs"
-                    : "Made in the classic interface"
-                }
-              />
+              <ChoiceCard key={k.comment} value={k.comment} title={k.comment} />
             ))}
           </ChoiceCards>
           <Disclosure>
@@ -293,32 +349,13 @@ function RemoteFields({
               <PublicKey comment={r.key ?? "example-key"} />
             </DisclosurePanel>
           </Disclosure>
-          <p className="lzj-help">
-            Add this public key to the account {user} on {host} before the job
-            first runs. If the trial run then fails with &quot;Host key
-            verification failed&quot;, the NAS has not connected to {host}{" "}
-            before; copying the key from the classic interface&apos;s SSH keys
-            page (System &gt; Certificates &gt; SSH) connects it.{" "}
-            <ExternalLink
-              href="/#/system/certificates/ssh"
-              newTabLabel="(opens in a new tab)"
-            >
-              SSH keys in the classic interface
-            </ExternalLink>
-          </p>
         </>
       ) : (
-        <>
-          <SecretField
-            label="Password (optional)"
-            hint={passwordHint}
-            revealLabel="Show password"
-          />
-          <InlineAlert tone="neutral" icon="warning">
-            An rsync server does not encrypt. The files and the password cross
-            the network as they are. Use it only on a network you trust.
-          </InlineAlert>
-        </>
+        <SecretField
+          label="Password (optional)"
+          hint={passwordHint}
+          revealLabel="Show password"
+        />
       )}
     </div>
   );
@@ -343,24 +380,38 @@ export function PublicKey({ comment }: { comment: string }) {
   );
 }
 
-/** What about files that are only there? (redesign 9 question 3; services 5.4's three lines.) */
+/** The one-time explanation of the two answers, for the (i) beside the question's heading. */
+export function DeletionTip({ src, dest }: { src: string; dest: string }) {
+  return (
+    <>
+      <p>
+        Keep them: files already in {dest} stay. Files with the same name are
+        replaced by the version from {src}.
+      </p>
+      <p>
+        Delete them: on the first run, that is everything {dest} holds now that
+        did not come from {src}. A copy job keeps no earlier versions to get
+        them back from.
+      </p>
+    </>
+  );
+}
+
+/** Files only at the destination (redesign 9 question 3; services 5.4). The delete option warns. */
 export function DeletionQuestion({
   deletes,
   src,
   dest,
   onChange,
-  trialLine = true,
 }: {
   deletes: boolean;
   src: string;
   dest: string;
   onChange: (deletes: boolean) => void;
-  /** Whether saving makes the job trial-only first: in the add form, or when deletion is newly chosen. */
-  trialLine?: boolean;
 }) {
   return (
     <div className="lzj-question">
-      <LabChoiceCards<"keep" | "delete">
+      <Options<"keep" | "delete">
         label="Files that are only at the destination"
         name="only-there"
         value={deletes ? "delete" : "keep"}
@@ -368,38 +419,14 @@ export function DeletionQuestion({
           onChange(v === "delete");
         }}
         options={[
-          {
-            value: "keep",
-            title: "Keep them",
-            line: `Files already in ${dest} stay. Files with the same name are replaced by the version from ${src}.`,
-          },
+          { value: "keep", title: "Keep them" },
           {
             value: "delete",
             title: `Delete them, so ${dest} is an exact copy`,
-            line: `Use this only for a folder that holds nothing but this copy.`,
+            warn: `Deletes the files in ${dest} that are not in ${src}. They cannot be got back.`,
           },
         ]}
       />
-      {deletes ? (
-        <InlineAlert tone="neutral" icon="warning" className="lzj-delete-warn">
-          <p>
-            Each run deletes every file in {dest} that is not in {src}. On the
-            first run, that is everything {dest} holds now that did not come
-            from {src}.
-          </p>
-          <p>
-            If {dest} is the wrong folder, or the job runs the wrong way round,
-            those files are lost. A copy job keeps no earlier versions to get
-            them back from.
-          </p>
-          {trialLine ? (
-            <p>
-              So the job is saved for trial runs only. You see what it would
-              delete before it deletes anything.
-            </p>
-          ) : null}
-        </InlineAlert>
-      ) : null}
     </div>
   );
 }

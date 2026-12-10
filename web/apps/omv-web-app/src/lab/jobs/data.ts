@@ -269,18 +269,6 @@ export const whenInSentence = (when: When): string => {
   return words.charAt(0).toLowerCase() + words.slice(1);
 };
 
-/** How the NAS reaches the other computer, under the picture's line. */
-export function howWords(job: Pick<LabJob, "from" | "to">): string | null {
-  const remote = job.from.kind === "computer" ? job.from : job.to;
-  if (remote.kind !== "computer") {
-    return null;
-  }
-  if (remote.via === "ssh") {
-    return `over SSH, with ${remote.key ?? "a key"}`;
-  }
-  return `${job.from.kind === "computer" ? "from" : "to"} its rsync server, as ${remote.user}`;
-}
-
 /** The technical columns' stored address. */
 export function storedAddress(side: ComputerSide): string {
   return side.via === "ssh"

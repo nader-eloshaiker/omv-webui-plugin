@@ -1,32 +1,87 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The copy job prototypes' shared pieces: Run now's confirmation (services 7.2), turning a job on
-// (5.7), deleting one (8, with CopyPicture's struck line), the trial's result (5.7) and the task of a
-// run in this session (7.3). Every button only changes the prototype's state or shows the lab's note;
-// nothing is read or written (UI-4). Words quoted from phase-5-services.md. Development only (UI-11).
+// The copy job prototypes' shared pieces: the page header (the area's copy job icon, the title, the
+// one-time explanation behind the (i) beside it, the picture beside the words), Run now's
+// confirmation (services 7.2), turning a job on (5.7), deleting one (8), the trial's result (5.7) and
+// the task of a run in this session (7.3). The dialogs carry what an action deletes or keeps, at the
+// moment it is about to happen, so the pages do not have to say it all the time. Every button only
+// changes the prototype's state or shows the lab's note; nothing is read or written (UI-4).
+// Development only (UI-11).
 import {
+  AreaTile,
   Button,
   ConfirmDialog,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  Icon,
+  PageHeader,
   StatusIcon,
   StatusLabel,
   TaskLog,
   TypeToConfirmDialog,
 } from "@atrium-ui/react-ui-components";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import type { TrialReading } from "../../services/trialOutput.ts";
 import { CopyPicture } from "./CopyPicture.tsx";
 import {
-  directionSentence,
   jobName,
   type LabJob,
-  sideName,
   sideShort,
   TASK_WORDS,
   whenInSentence,
 } from "./data.ts";
 import { pictureOf } from "./run.ts";
+
+// ---- The header ---------------------------------------------------------------------------------
+
+/** The copy job pages' header: the copy job icon in the area's colour, the title and its (i). */
+export function JobHeader({
+  title,
+  term,
+  about,
+  before,
+  picture,
+  className,
+  children,
+}: {
+  title: string;
+  className?: string;
+  /** The technical term under the title: "rsync". */
+  term?: string;
+  /** What the page is for: behind the (i) beside the title. */
+  about?: ReactNode;
+  /** The parent page's link. */
+  before?: ReactNode;
+  picture?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <PageHeader
+      className={className}
+      before={before}
+      title={
+        <div className="lzj-title">
+          <AreaTile area="services">
+            <Icon name="copy-job" size={24} />
+          </AreaTile>
+          <h1 className="text-title text-foreground" dir="auto">
+            {title}
+          </h1>
+        </div>
+      }
+      subtitle={term}
+      about={about}
+      aside={picture}
+    >
+      {children}
+    </PageHeader>
+  );
+}
+
+/** A picture in a dialog: on the dialog's own ground, no plate. */
+function DialogPicture({ children }: { children: ReactNode }) {
+  return <div className="lzj-dialog-picture">{children}</div>;
+}
 
 // ---- Run now (services 7.2) ---------------------------------------------------------------------
 
@@ -41,8 +96,8 @@ export function RunNowDialog({
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 }) {
-  const name = sideName(job.from);
-  const dest = sideName(job.to);
+  const name = sideShort(job.from);
+  const dest = sideShort(job.to);
   if (job.trialOnly) {
     return (
       <ConfirmDialog
@@ -69,12 +124,9 @@ export function RunNowDialog({
           : `Copy ${name} to ${dest} now?`
       }
       description={
-        <>
-          {directionSentence(job)}{" "}
-          {job.deletes
-            ? `Files in ${sideShort(job.to)} that are not in ${sideShort(job.from)} are deleted, and cannot be got back.`
-            : `Files in ${sideShort(job.to)} with the same name are replaced by the versions in ${sideShort(job.from)}.`}
-        </>
+        job.deletes
+          ? `Files in ${dest} that are not in ${name} are deleted. They cannot be got back.`
+          : `Files in ${dest} with the same name are replaced by the versions in ${name}.`
       }
       confirmLabel={job.deletes ? "Copy and delete" : "Start copying"}
       cancelLabel="Cancel"
@@ -100,10 +152,6 @@ export function TurnOnDialog({
   onConfirm: () => void;
 }) {
   const name = jobName(job);
-  const when =
-    job.when.kind === "manual"
-      ? "Only when you start it."
-      : `When: ${whenInSentence(job.when)}.`;
   if (!job.deletes) {
     return (
       <ConfirmDialog
@@ -112,9 +160,9 @@ export function TurnOnDialog({
         className="lzp-dialog"
         title={`Turn on the copy job ${name}?`}
         description={
-          <>
-            {directionSentence(job)} {when}
-          </>
+          job.when.kind === "manual"
+            ? "It runs only when you start it."
+            : `From now on it runs ${whenInSentence(job.when)}.`
         }
         confirmLabel="Turn on the job"
         cancelLabel="Cancel"
@@ -136,17 +184,18 @@ export function TurnOnDialog({
       cancelLabel="Cancel"
       onConfirm={onConfirm}
     >
-      <div className="lzp-dialog-picture">
+      <DialogPicture>
         <CopyPicture
           {...pictureOf(job, { state: "on", deleteCount: listed })}
         />
-      </div>
+      </DialogPicture>
     </TypeToConfirmDialog>
   );
 }
 
 // ---- Delete (services 8) ------------------------------------------------------------------------
 
+/** Deleting the job: what it keeps is said here, when it is about to happen, not on the page. */
 export function DeleteJobDialog({
   job,
   open,
@@ -164,16 +213,16 @@ export function DeleteJobDialog({
       onOpenChange={onOpenChange}
       className="lzp-dialog"
       title={`Delete the copy job ${jobName(job)}?`}
-      description={`It no longer runs once you apply the changes. The files it copied stay in ${sideShort(job.to)}, and ${sideShort(job.from)} is not touched.`}
+      description={`It stops once you apply the changes. The files it copied stay in ${sideShort(job.to)}, and ${sideShort(job.from)} is not touched.`}
       confirmLabel="Delete copy job"
       cancelLabel="Cancel"
       onConfirm={onConfirm}
     >
-      <div className="lzp-dialog-picture">
+      <DialogPicture>
         <CopyPicture
           {...pictureOf(job, { state: "unlinked", deletes: false })}
         />
-      </div>
+      </DialogPicture>
     </ConfirmDialog>
   );
 }
@@ -205,8 +254,8 @@ export function TrialResult({
       aria-label="The trial's result"
     >
       <p className="lzj-result-head">
-        <StatusLabel status="succeeded">Succeeded</StatusLabel>
-        <span>The trial run finished. Nothing was changed.</span>
+        <StatusLabel status="succeeded">Trial finished</StatusLabel>
+        <span>Nothing was changed.</span>
       </p>
       <p>
         {reading.copies === 1
@@ -215,7 +264,7 @@ export function TrialResult({
       </p>
       {job.deletes ? (
         reading.deleteCount === 0 ? (
-          <p>It would delete nothing from {dest} now.</p>
+          <p>It would delete nothing from {dest}.</p>
         ) : (
           <>
             <p className="lzj-result-warn">
@@ -287,20 +336,15 @@ export function TrialFailed({
       aria-label="The trial's result"
     >
       <p className="lzj-result-head">
-        <StatusLabel status="failed">Failed</StatusLabel>
-        <span>The trial run failed.</span>
+        <StatusLabel status="failed">Trial failed</StatusLabel>
       </p>
-      <p className="lzj-result-list-head">Its last lines</p>
       <TaskLog
         lines={lines.slice(-4)}
         label="The last lines of the trial run"
         {...TASK_WORDS}
         follow={false}
       />
-      <p>
-        The NAS has not connected to {host} before. See the line about the key
-        above.
-      </p>
+      <p>The NAS has not connected to {host} before.</p>
       <div className="lzj-result-actions">
         <Button variant="primary" onClick={onAgain}>
           Run the trial again
@@ -333,17 +377,16 @@ export function RunTask({
   const name = jobName(job);
   return (
     <div className="lzj-task">
-      <h3 className="lzj-task-title" tabIndex={-1}>
-        Copy job: {name}
+      <p className="lzj-task-title">
         <StatusLabel status={state}>
           {state === "running"
             ? "Running"
             : state === "succeeded"
-              ? "Succeeded"
-              : "Cancelled"}
+              ? "Finished"
+              : "Stopped"}
         </StatusLabel>
         <span className="lzj-task-time">{elapsed}</span>
-      </h3>
+      </p>
       <TaskLog
         lines={lines}
         label={`Output of ${name}`}
@@ -370,11 +413,8 @@ export function RunTask({
         }
       />
       {state === "running" ? null : (
-        <p className="lzj-task-end" aria-live="polite">
-          {state === "succeeded"
-            ? `${name} finished. The output is kept until you dismiss it.`
-            : `${name} was stopped.`}{" "}
-          <Button variant="plain" size="sm" onClick={onDismiss}>
+        <p className="lzj-task-end">
+          <Button variant="neutral" size="sm" onClick={onDismiss}>
             Dismiss
           </Button>
         </p>

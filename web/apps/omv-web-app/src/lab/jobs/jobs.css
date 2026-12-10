@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The copy job prototypes (docs/design/redesign-services.md 1.2, 7, 8 and 9). Development only
    (UI-11): the lab's files are not a Tailwind source, so the layout the library's props do not give
-   lives here, on the system's tokens only, as the shares and users prototypes' does. No colour
-   literal; both themes follow the tokens. Reduced motion comes two ways, the OS preference and the
-   lab's Animations toggle (data-motion="reduced"); both keep the meaning and drop the travel. */
+   lives here, on the system's tokens only. No colour literal; both themes follow the tokens. The
+   large copy picture is the library's FlowPicture, whose motion lives in css-ui-style; the row's
+   travel below honours both the OS preference and the lab's Animations toggle. */
 
 /* ─── CopyPicture, the row (the list) ─────────────────────────────────────────────────────────── */
 .lzj-row {
@@ -77,6 +77,14 @@
     stroke-dashoffset: -0.9;
   }
 }
+[data-motion="reduced"] .lzj-row-travel {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lzj-row-travel {
+    display: none;
+  }
+}
 .lzj-row-cut circle {
   fill: var(--ground, var(--theme-page));
   stroke: var(--theme-critical-stroke);
@@ -89,321 +97,139 @@
   stroke-linecap: round;
 }
 
-/* ─── CopyPicture, large: across when there is room, down when there is not ──────────────────── */
+/* ─── CopyPicture, large: FlowPicture on the page, its marks under the sides ───────────────────── */
 .lzj-copy {
-  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   width: 100%;
+  max-width: 24rem;
   min-width: 0;
 }
-.lzj-picture {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin-inline: auto;
-  overflow: visible;
-  font-family: var(--font-sans);
+.lzj-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-.lzj-across {
-  max-width: 30rem;
+.lzj-join > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
 }
-.lzj-down {
-  max-width: 300px;
-}
-@container (max-width: 23.99rem) {
-  .lzj-across {
-    display: none;
-  }
-}
-@container (min-width: 24rem) {
-  .lzj-down {
-    display: none;
-  }
-}
-.lzj-name {
-  fill: var(--theme-foreground);
-  font-size: 13px;
+.lzj-join[data-tone="warning"] {
   font-weight: 600;
-  text-anchor: middle;
+  color: var(--theme-warning-label);
 }
-.lzj-name[data-mono] {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-.lzj-name[data-new] {
-  fill: var(--theme-tertiary-foreground);
-  font-weight: 500;
-}
-.lzj-name[data-broken] {
-  fill: var(--theme-muted-foreground);
-}
-.lzj-fact {
-  fill: var(--theme-muted-foreground);
-  font-size: 11px;
-  text-anchor: middle;
-}
-.lzj-fact[data-mono] {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-}
-.lzj-nas {
-  fill: var(--theme-muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-  text-anchor: middle;
-}
-.lzj-nas-side {
-  text-anchor: start;
-}
-.lzj-ground {
-  fill: var(--ground, var(--theme-page));
-}
-
-/* The way: drawn solid when the job runs by itself, dashed when it does not, pending when saved. */
-.lzj-line-dashed {
-  fill: none;
-  stroke: var(--theme-art-line);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-dasharray: 4 5;
-}
-.lzj-line-pending {
-  fill: none;
-  stroke: var(--theme-pending-stroke);
-  stroke-width: 2;
-  stroke-dasharray: 5 4;
-}
-.lzj-head {
-  fill: none;
-  stroke: var(--theme-art-faint);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: stroke var(--duration-base) var(--ease-standard);
-}
-.lzj-way[data-ready] .lzj-head {
-  stroke: var(--theme-art-path);
-}
-.lzj-way[data-state="manual"] .lzj-head,
-.lzj-way[data-state="trial"] .lzj-head {
-  stroke: var(--theme-art-line);
-}
-.lzj-way[data-state="pending"] .lzj-head {
-  stroke: var(--theme-pending-stroke);
-}
-
-/* The schedule chip on the line. */
-.lzj-chip-plate {
-  fill: var(--theme-art-surface);
-  stroke: var(--theme-art-line);
-  stroke-width: 1.25;
-}
-.lzj-chip-icon {
-  color: var(--theme-muted-foreground);
-}
-.lzj-chip[data-state="trial"] .lzj-chip-icon {
+.lzj-join[data-tone="warning"] > svg {
   color: var(--theme-warning-stroke);
 }
-.lzj-chip[data-state="trial"] .lzj-chip-plate {
-  stroke: var(--theme-warning-stroke);
-}
-.lzj-chip-word {
-  fill: var(--theme-foreground);
-  font-size: 11px;
+.lzj-join[data-tone="critical"] {
   font-weight: 600;
+  color: var(--theme-critical-label);
 }
-.lzj-chip[data-state="trial"] .lzj-chip-word {
-  fill: var(--theme-warning-label);
+.lzj-join[data-tone="critical"] > svg {
+  color: var(--theme-critical-stroke);
 }
-.lzj-chip-run {
-  display: none;
+.lzj-marks {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
 }
-
-/* Files only at one side. */
-.lzj-file-page {
-  fill: var(--theme-art-surface);
-  stroke: var(--theme-muted-foreground);
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.lzj-file[data-struck] .lzj-file-page {
-  stroke: var(--theme-warning-stroke);
-}
-.lzj-file-strike {
-  fill: none;
-  stroke: var(--theme-warning-stroke);
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-.lzj-files-word {
-  fill: var(--theme-foreground);
-  font-size: 11px;
+.lzj-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-caption);
   font-weight: 600;
-  text-anchor: middle;
+  white-space: nowrap;
+  color: var(--theme-warning-label);
 }
-.lzj-files[data-tone="warning"] .lzj-files-word {
-  fill: var(--theme-warning-label);
+.lzj-mark > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--theme-warning-stroke);
 }
-.lzj-files-more {
-  fill: var(--theme-warning-label);
-  font-size: 11px;
-  font-weight: 600;
+.lzj-mark[data-end="end"] {
+  margin-inline-start: auto;
 }
-
-/* Running in this session: one file travels the line, again and again until the run ends. */
-.lzj-travel .lzj-file-page {
-  stroke: var(--theme-trace);
+.lzj-empty-picture {
+  max-width: 18rem;
 }
-.lzj-travel-across {
-  animation: lzj-across 1.6s var(--ease-standard) infinite;
+.lzj-empty-hold {
+  flex: 0 1 18rem;
+  min-width: 0;
 }
-.lzj-travel-down {
-  animation: lzj-down 1.6s var(--ease-standard) infinite;
-}
-@keyframes lzj-across {
-  0% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    translate: 190px 0;
-    opacity: 0;
-  }
-}
-@keyframes lzj-down {
-  0% {
-    translate: 0 0;
-    opacity: 0;
-  }
-  15%,
-  85% {
-    opacity: 1;
-  }
-  100% {
-    translate: 0 104px;
-    opacity: 0;
-  }
-}
-[data-motion="reduced"] .lzj-travel,
-[data-motion="reduced"] .lzj-row-travel {
-  display: none;
-}
-[data-motion="reduced"] .lzj-chip[data-state="running"] .lzj-chip-when {
-  display: none;
-}
-[data-motion="reduced"] .lzj-chip[data-state="running"] .lzj-chip-run {
-  display: inline;
-}
-@media (prefers-reduced-motion: reduce) {
-  .lzj-travel,
-  .lzj-row-travel {
-    display: none;
-  }
-  .lzj-chip[data-state="running"] .lzj-chip-when {
-    display: none;
-  }
-  .lzj-chip[data-state="running"] .lzj-chip-run {
-    display: inline;
-  }
-}
-
-/* No job yet: the ghost. */
-.lzj-ghost {
-  display: block;
-  width: 230px;
-  max-width: 100%;
-  height: auto;
-}
-.lzj-ghost-plate {
-  fill: transparent;
-  stroke: var(--theme-art-faint);
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
-}
-.lzj-ghost-line {
-  fill: none;
-  stroke: var(--theme-art-faint);
-  stroke-width: 1.5;
-  stroke-dasharray: 2 4;
-  stroke-linecap: round;
-}
-.lzj-ghost-head {
-  stroke-dasharray: none;
-  stroke-linejoin: round;
-}
-.lzj-ghost-icon {
-  color: var(--theme-tertiary-foreground);
+.lzj-dialog-picture {
+  display: flex;
+  justify-content: center;
+  padding-block: 8px;
 }
 
 /* ─── The pictures screen ─────────────────────────────────────────────────────────────────────── */
-.lzj-rows-gallery {
+.lzj-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 48px 56px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lzj-gallery-item {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+  margin: 0;
 }
-.lzj-rows-gallery li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 20px;
-}
-.lzj-rows-caption {
+.lzj-gallery-item figcaption {
   font-size: var(--text-sm);
   color: var(--theme-muted-foreground);
-}
-.lzj-figure-narrow {
-  max-width: 22rem;
-}
-.lzj-ghost-wrap {
-  display: flex;
-  justify-content: center;
-  padding-block: 12px;
 }
 
-/* ─── The title and its icon ──────────────────────────────────────────────────────────────────── */
-.lzj-icon {
-  flex: none;
-}
-.lzj-title-words {
+/* ─── The title, the status and its lines ─────────────────────────────────────────────────────── */
+.lzj-title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
-}
-.lzj-term {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
 }
 .lzj-mono {
   font-family: var(--font-mono);
   font-size: 0.92em;
   overflow-wrap: anywhere;
 }
-
-/* ─── The list (7) ────────────────────────────────────────────────────────────────────────────── */
-.lzj-log-line {
-  max-width: 70ch;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--theme-muted-foreground);
+.lzj-count {
+  font-weight: 600;
+  color: var(--theme-foreground);
 }
-.lzj-pending-line {
+/* A line in the shape of the services' warning line, for a job that cannot run or a pending change. */
+.lzj-line {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  max-width: 70ch;
+  max-width: 65ch;
+  margin: 0;
   font-size: var(--text-sm);
-  color: var(--theme-pending-label);
+  color: var(--theme-foreground);
 }
-.lzj-pending-line svg {
+.lzj-line > svg,
+.lzj-line > [data-icon] {
   flex: none;
   margin-top: 2px;
 }
+.lzj-line[data-tone="critical"] {
+  color: var(--theme-critical-label);
+}
+.lzj-line[data-tone="pending"] {
+  color: var(--theme-pending-label);
+}
+.lzj-head-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ─── The list (7) ────────────────────────────────────────────────────────────────────────────── */
 .lzj-job {
   display: flex;
   flex-direction: column;
@@ -413,17 +239,6 @@
 }
 .lzj-job-cell {
   min-width: 14rem;
-}
-.lzj-cell-problem {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 6px;
-  font-size: var(--text-sm);
-  color: var(--theme-critical-label);
-}
-.lzj-cell-problem svg {
-  flex: none;
-  margin-top: 2px;
 }
 .lzj-session {
   display: inline-flex;
@@ -455,31 +270,11 @@
 }
 
 /* ─── A job's page (8) ────────────────────────────────────────────────────────────────────────── */
-.lzj-answer-warn {
-  display: inline;
-  color: var(--theme-warning-label);
-}
-.lzj-answer-warn svg {
-  display: inline-block;
-  margin-inline-end: 6px;
-  vertical-align: -3px;
-}
-.lzj-answer-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: var(--text-sm);
-}
-.lzj-answer-line[data-status="warning"] {
-  color: var(--theme-warning-label);
-}
 .lzj-run-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  margin-top: var(--space-group);
 }
 .lzj-why {
   max-width: 48ch;
@@ -512,12 +307,17 @@
   font-weight: 600;
   color: var(--theme-foreground);
 }
-.lzj-settings {
+.lzj-side-label {
+  display: inline-block;
+  min-width: 2.5rem;
+  color: var(--theme-muted-foreground);
+}
+/* Delete stands apart at the foot of the page; what it deletes and keeps is in its dialog. */
+.lzj-delete {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-group);
-  padding-block-start: var(--space-group);
-  border-block-start: 1px solid var(--theme-border);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
 }
 
 /* How it signs in. */
@@ -527,6 +327,13 @@
   align-items: start;
   gap: 4px 14px;
   max-width: 50rem;
+}
+.lzj-signin-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--theme-muted-foreground);
 }
 .lzj-signin-words {
   display: flex;
@@ -545,10 +352,6 @@
 }
 .lzj-key code {
   padding-top: 4px;
-}
-.lzj-delete-section {
-  padding-top: var(--space-section);
-  border-top: 1px solid var(--theme-border);
 }
 
 /* The save bar: the shares' bar, with the trial's need and the password asked again. */
@@ -580,6 +383,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.lzj-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .lzj-panel-steps,
 .lzj-panel-result {
   display: flex;
@@ -601,15 +409,6 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--space-group) 16px;
-}
-.lzj-help {
-  max-width: 62ch;
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--theme-muted-foreground);
-}
-.lzj-delete-warn p + p {
-  margin-top: 8px;
 }
 .lzj-anchor {
   scroll-margin-top: 6rem;
@@ -637,15 +436,8 @@
   align-items: center;
   gap: 8px;
 }
-.lzj-actions[data-placement="rail"] .lzj-actions-buttons > :not(:last-child) {
-  flex: 1 1 auto;
-}
-.lzj-actions-first {
-  overflow: hidden;
-  font-size: var(--text-sm);
-  color: var(--theme-muted-foreground);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.lzj-form-head {
+  margin-block-end: 32px;
 }
 
 /* ─── The trial's result and a run's task ─────────────────────────────────────────────────────── */
@@ -728,11 +520,4 @@
 }
 .lzj-job .lzp-name {
   text-align: start;
-}
-/* A problem line that wraps keeps its icon at its first line. */
-.lzj-summary .lzp-summary-problem [data-icon],
-.lzj-summary .lzp-summary-problem svg {
-  flex: none;
-  align-self: flex-start;
-  margin-top: 0.3em;
 }

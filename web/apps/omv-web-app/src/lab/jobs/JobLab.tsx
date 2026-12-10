@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Prototype: a copy job's page, redesigned (docs/design/redesign-services.md 8). The answer is the
-// direction sentence with "from" and "to", the schedule and what happens to files only at the
-// destination, with Run now in the accent and CopyPicture beside it; What to do now when there is
-// something; Run it now with the session's task; What it copies as the add form's questions, changed
-// in place; How it signs in; and, after a rule, Delete. One save bar counts every change and says when
-// a change needs a trial first ("Save and try it", which runs the trial in a panel over the bar).
-// Development only (UI-11): every button only changes this page's state, shows the lab's note or opens
-// its dialog; the runs are scripted on timers; nothing is read or written (UI-4).
+// Prototype: a copy job's page, redesigned (docs/design/redesign-services.md 8) on the service page
+// pattern (owner, 2026-12-10: show before telling). The header has the copy picture beside the title,
+// the job's status in a word or two with a warning line when it deletes files at its destination,
+// and Run now as a button, its caveat behind an (i). The session's run follows when there is one.
+// What it copies is labels and values, each label's explanation behind its (i); an option says more
+// only when it warns. How it signs in, then one Delete… button whose consequence its dialog says.
+// One save bar counts every change and says when a change needs a trial first ("Save and try it",
+// which runs the trial in a panel over the bar). Development only (UI-11): every button only changes
+// this page's state, shows the lab's note or opens its dialog; the runs are scripted on timers;
+// nothing is read or written (UI-4).
 import {
   BreadcrumbItem,
   Breadcrumbs,
@@ -14,15 +16,10 @@ import {
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
-  Field,
-  FieldControl,
-  FieldHint,
-  FieldLabel,
+  Explain,
   Icon,
   Page,
-  PageHeader,
   PageSection,
-  panelClass,
   ScheduleField,
   type ScheduleFieldValue,
   SecretField,
@@ -31,21 +28,21 @@ import {
   StatusLabel,
   TaskLog,
 } from "@atrium-ui/react-ui-components";
-import { KeyRound, Trash2 } from "lucide-react";
+import { KeyRound, Monitor, Trash2 } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
-import {
-  NowNotice,
-  NowStep,
-  NowSteps,
-} from "../../components/molecules/NowNotice.tsx";
 import { routerLinkClass } from "../../shell/linkClass.ts";
-import { RunSteps, SettingRow } from "../forms/parts.tsx";
+import { RunSteps } from "../forms/parts.tsx";
+import {
+  FieldRow,
+  SwitchRow,
+  TipLabel,
+  WarnLine,
+} from "../services/servicePage.tsx";
 import { choiceOf, type SideChoice, sideOfChoice } from "./choice.ts";
-import { CopyJobPlate, CopyPicture } from "./CopyPicture.tsx";
+import { CopyPicture } from "./CopyPicture.tsx";
 import {
   type ComputerSide,
   deletesSentence,
-  directionSentence,
   folderNamed,
   jobName,
   type LabJob,
@@ -73,15 +70,20 @@ import {
   whenOfSchedule,
   whenWords,
 } from "./data.ts";
-import { ComputerGlyph } from "./glyphs.tsx";
 import {
   DeleteJobDialog,
+  JobHeader,
   RunNowDialog,
   RunTask,
   TrialResult,
   TurnOnDialog,
 } from "./jobParts.tsx";
-import { DeletionQuestion, PublicKey, SideQuestion } from "./questions.tsx";
+import {
+  DeletionQuestion,
+  DeletionTip,
+  PublicKey,
+  SideQuestion,
+} from "./questions.tsx";
 import {
   pictureOf,
   type Script,
@@ -293,9 +295,10 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
   const asksPassword = remote?.via === "rsyncd" && remote.passwordSet === true;
   const running = taskState === "running";
   const reasonId = useId();
+  const deleteWhyId = useId();
 
   const runReason = saved.pending
-    ? "Apply the pending changes first. The NAS runs each job as it was when changes were last applied."
+    ? "Apply the pending changes first."
     : running
       ? "It is running now."
       : null;
@@ -347,10 +350,21 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
       ? { ...saved, session: { state: "running", seconds: elapsed } }
       : saved,
   );
+  const logLink = (
+    <button
+      type="button"
+      className={routerLinkClass}
+      onClick={() => {
+        onNote("Opens System logs at the Rsync jobs log.");
+      }}
+    >
+      Open System logs
+    </button>
+  );
 
   return (
     <Page className="max-w-5xl">
-      <PageHeader
+      <JobHeader
         before={
           <Breadcrumbs aria-label="Breadcrumb">
             <BreadcrumbItem
@@ -364,24 +378,21 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
             </BreadcrumbItem>
           </Breadcrumbs>
         }
-        title={
-          <div className="lzp-title">
-            <CopyJobPlate />
-            <h1 className="text-title text-foreground" dir="auto">
-              {name}
-            </h1>
-          </div>
-        }
-        aside={
-          <div
-            className={panelClass({ ground: "plate", className: "lzs-plate" })}
-          >
-            <CopyPicture {...picture} />
-          </div>
-        }
+        title={name}
+        picture={<CopyPicture {...picture} />}
       >
-        <Answer job={saved} />
+        <JobStatus job={saved} running={running} />
         <div className="lzj-run-line">
+          {saved.trialOnly ? (
+            <Button
+              variant="primary"
+              onClick={() => {
+                setDialog("turnOn");
+              }}
+            >
+              Turn the job on…
+            </Button>
+          ) : null}
           <Button
             variant={saved.trialOnly ? "neutral" : "primary"}
             disabled={runReason !== null}
@@ -393,88 +404,33 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
               }
             }}
           >
-            Run now…
+            {saved.trialOnly ? "Run a trial…" : "Run now…"}
           </Button>
+          <Explain label={saved.trialOnly ? "About trial runs" : "About runs"}>
+            {saved.trialOnly ? (
+              <p>
+                A trial lists what the job would copy and delete, and changes
+                nothing. Read its last trial in the Rsync jobs log, then turn
+                the job on. From then on it copies {whenInSentence(saved.when)}.
+              </p>
+            ) : (
+              <p>
+                This page shows a run only when it started here. Every
+                run&apos;s output is in the Rsync jobs log.
+              </p>
+            )}
+            <p>{logLink}</p>
+          </Explain>
           {runReason ? (
             <span id={reasonId} className="lzj-why">
-              {runReason}{" "}
-              {running ? (
-                <a href="#job-run" className={routerLinkClass}>
-                  Show it
-                </a>
-              ) : null}
+              {runReason}
             </span>
           ) : null}
         </div>
-        <p className="lzp-read">
-          Read at 08:57 PM.{" "}
-          <button
-            type="button"
-            className={routerLinkClass}
-            onClick={() => {
-              onNote("Reads the job again.");
-            }}
-          >
-            Refresh
-          </button>
-        </p>
-        <nav aria-label="On this page">
-          <ul className="lzp-jump">
-            {[
-              ["run", "Run it now"],
-              ["copies", "What it copies"],
-              ...(remote ? [["signs-in", "How it signs in"]] : []),
-              ["delete", "Delete"],
-            ].map(([id, label]) => (
-              <li key={id}>
-                <a href={`#job-${id ?? ""}`} className={routerLinkClass}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </PageHeader>
+      </JobHeader>
 
-      {saved.trialOnly ? (
-        <NowNotice
-          tone="warning"
-          heading="This job only does trial runs, so it copies nothing."
-        >
-          <NowSteps>
-            <NowStep
-              number={1}
-              action={
-                <Button
-                  variant="primary"
-                  onClick={() => {
-                    setDialog("turnOn");
-                  }}
-                >
-                  Turn the job on…
-                </Button>
-              }
-            >
-              Read its last trial in the Rsync jobs log, then turn it on. From
-              then on it copies {when(saved)}.
-            </NowStep>
-          </NowSteps>
-        </NowNotice>
-      ) : null}
-      {saved.pending ? (
-        <NowNotice
-          tone="neutral"
-          heading="Apply the pending changes before the job can run."
-        >
-          <p className="lzp-prose">
-            The NAS runs each job as it was when changes were last applied. The
-            band at the top of the page applies them, or undoes them.
-          </p>
-        </NowNotice>
-      ) : null}
-
-      <PageSection id="job-run" heading="Run it now">
-        {task && taskState ? (
+      {task && taskState ? (
+        <PageSection id="job-run" heading="This run">
           <RunTask
             job={saved}
             lines={output.shown}
@@ -487,21 +443,8 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
               setTask(null);
             }}
           />
-        ) : (
-          <p className="lzj-log-line">
-            This page cannot tell whether its last run worked.{" "}
-            <button
-              type="button"
-              className={routerLinkClass}
-              onClick={() => {
-                onNote("Opens System logs at the Rsync jobs log.");
-              }}
-            >
-              Open System logs
-            </button>
-          </p>
-        )}
-      </PageSection>
+        </PageSection>
+      ) : null}
 
       <PageSection id="job-copies" heading="What it copies">
         <div className="lzj-copies">
@@ -540,12 +483,21 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
             />
           </SideRow>
           <div className="lzj-subquestion">
-            <h3 className="lzj-subhead">Files only at the destination</h3>
+            <h3 className="lzj-subhead">
+              <TipLabel
+                label="Files only at the destination"
+                tip={
+                  <DeletionTip
+                    src={sideShort(tried.from)}
+                    dest={sideShort(tried.to)}
+                  />
+                }
+              />
+            </h3>
             <DeletionQuestion
               deletes={draft.deletes}
               src={sideShort(tried.from)}
               dest={sideShort(tried.to)}
-              trialLine={draft.deletes && !saved.deletes}
               onChange={(deletes) => {
                 setDraft({ ...draft, deletes });
               }}
@@ -553,7 +505,10 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
           </div>
           <div className="lzj-subquestion">
             <ScheduleField
-              labels={SCHEDULE_LABELS}
+              labels={{
+                ...SCHEDULE_LABELS,
+                legend: <TipLabel label="When" tip={NAS_CLOCK} />,
+              }}
               weekdayNames={WEEKDAYS}
               weekdayShortNames={WEEKDAYS_SHORT}
               monthNames={MONTHS}
@@ -561,49 +516,49 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
               onValueChange={(schedule) => {
                 setDraft({ ...draft, schedule });
               }}
-              clock={NAS_CLOCK}
             />
           </div>
-          <div className="lzj-settings">
-            <SettingRow
+          <div className="ls-settings">
+            <SwitchRow
               label="Email the output after each run"
-              hint="The NAS sends what the run printed to the administrator's address."
+              tip="The NAS sends what the run printed to the administrator's address."
               checked={draft.email}
               onChange={(email) => {
                 setDraft({ ...draft, email });
               }}
             />
-            <Field className="lf-field lzj-note">
-              <FieldLabel>Note</FieldLabel>
-              <FieldControl
-                width="wide"
-                dir="auto"
-                autoComplete="off"
-                value={draft.note}
-                onChange={(event) => {
-                  setDraft({ ...draft, note: event.target.value });
-                }}
-              />
-              <FieldHint>
-                Names the job in lists. Without one, it is called{" "}
-                {sideName(tried.from)} to {sideName(tried.to)}.
-              </FieldHint>
-            </Field>
+            <FieldRow
+              label="Note"
+              help={`Names the job in lists. Without one it is called ${sideName(tried.from)} to ${sideName(tried.to)}.`}
+              width="wide"
+              value={draft.note}
+              onChange={(note) => {
+                setDraft({ ...draft, note });
+              }}
+            />
           </div>
         </div>
       </PageSection>
 
       {remote ? (
-        <PageSection id="job-signs-in" heading="How it signs in">
+        <PageSection
+          id="job-signs-in"
+          heading="How it signs in"
+          lead={
+            remote.via === "ssh"
+              ? `Add its public key to the account ${remote.user} on ${remote.host} before the job first runs.`
+              : "The NAS does not give the password back. To change it, type a new one when you save."
+          }
+        >
           <div className="lzj-signin">
-            <span className="lzs-gone-icon">
-              <KeyRound aria-hidden="true" className="size-5" />
+            <span className="lzj-signin-icon" aria-hidden="true">
+              <KeyRound className="size-5" />
             </span>
             {remote.via === "ssh" ? (
               <div className="lzj-signin-words">
                 <p>
                   The SSH key <strong>{remote.key}</strong>, as{" "}
-                  <strong>{remote.user}</strong> on {remote.host}.
+                  <strong>{remote.user}</strong>.
                 </p>
                 <Disclosure>
                   <DisclosureTrigger variant="inline">
@@ -617,56 +572,40 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
             ) : (
               <div className="lzj-signin-words">
                 <p>
-                  Its rsync server, as <strong>{remote.user}</strong>. A
-                  password: Set.
+                  Its rsync server, as <strong>{remote.user}</strong>, with a
+                  password.
                 </p>
-                <p className="lzp-muted lzp-small">
-                  An rsync server does not encrypt. The files and the password
-                  cross the network as they are.
-                </p>
+                <WarnLine>
+                  Not encrypted. The files and the password cross the network as
+                  they are.
+                </WarnLine>
               </div>
             )}
           </div>
         </PageSection>
       ) : null}
 
-      <PageSection
-        id="job-delete"
-        heading="Delete"
-        className="lzj-delete-section"
-      >
-        <div className="lzs-gone-rows">
-          <div className="lzs-gone-row" data-warn>
-            <span className="lzs-gone-icon">
-              <Trash2 aria-hidden="true" className="size-5" />
-            </span>
-            <span>
-              <span className="lzs-gone-title">Delete this copy job</span>
-              <p className="lzs-gone-line">
-                The files it copied stay in {sideName(saved.to)}, and{" "}
-                {sideName(saved.from)} is not touched.
-              </p>
-              {running ? (
-                <p className="lzs-blocked">
-                  Wait for it to finish, or stop it.
-                </p>
-              ) : null}
-            </span>
-            <Button
-              variant="neutral"
-              disabled={running}
-              focusableWhenDisabled
-              onClick={() => {
-                if (!running) {
-                  setDialog("delete");
-                }
-              }}
-            >
-              Delete…
-            </Button>
-          </div>
-        </div>
-      </PageSection>
+      <div className="lzj-delete">
+        <Button
+          variant="neutral"
+          disabled={running}
+          focusableWhenDisabled
+          aria-describedby={running ? deleteWhyId : undefined}
+          onClick={() => {
+            if (!running) {
+              setDialog("delete");
+            }
+          }}
+        >
+          <Trash2 aria-hidden="true" />
+          Delete…
+        </Button>
+        {running ? (
+          <span id={deleteWhyId} className="lzj-why">
+            Wait for it to finish, or stop it.
+          </span>
+        ) : null}
+      </div>
 
       {diff.count > 0 || panel !== "closed" ? (
         <div
@@ -701,7 +640,7 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
                   <SecretField
                     key={secretKey}
                     label="The rsync server's password"
-                    hint="Type the password again to save. The NAS does not give it back to this page."
+                    hint="The NAS does not give it back, so type it again to save."
                     revealLabel="Show password"
                     error={
                       passwordAsked && !passwordTyped
@@ -754,7 +693,7 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
               onLeave={() => {
                 keepForTrials();
                 onNote(
-                  "The job is saved for trial runs only. Its page says what to do now.",
+                  "The job is saved for trial runs only. Its page says so.",
                 );
               }}
               onClose={() => {
@@ -823,39 +762,35 @@ export function JobLab({ state, onNote }: { state: string; onNote: Note }) {
   );
 }
 
-const when = (job: LabJob) => whenInSentence(job.when);
+// ---- The status (8.1) ---------------------------------------------------------------------------
 
-// ---- The answer (8.1) ---------------------------------------------------------------------------
-
-function Answer({ job }: { job: LabJob }) {
-  const sentence = directionSentence(job).replace(/\.$/u, "");
+/**
+ * The job's state in a word or two; the picture beside it says what it copies and when. Under it, in
+ * the warning shape, what must not be missed: the files it deletes at its destination.
+ */
+function JobStatus({ job, running }: { job: LabJob; running: boolean }) {
+  let status: ReactNode;
+  if (running) {
+    // The time runs in the run's own section below.
+    status = <StatusLabel status="running">Running</StatusLabel>;
+  } else if (job.pending) {
+    status = <StatusLabel status="pending">Not applied yet</StatusLabel>;
+  } else if (job.trialOnly) {
+    status = (
+      <>
+        <StatusLabel status="warning">Trial runs only</StatusLabel>
+        <span className="ls-status-words">It copies nothing yet.</span>
+      </>
+    );
+  } else if (job.when.kind === "manual") {
+    status = <StatusLabel status="disabled">Not on a schedule</StatusLabel>;
+  } else {
+    status = <StatusLabel status="ok">On</StatusLabel>;
+  }
   return (
-    <div role="status" className="lzp-answer-block">
-      <p className="lzp-answer">
-        {sentence}, {whenInSentence(job.when)}.{" "}
-        {job.deletes ? (
-          <span className="lzj-answer-warn">
-            <StatusIcon status="warning" className="size-5" />
-            {deletesSentence(job)}
-          </span>
-        ) : (
-          "Files only there are kept."
-        )}
-      </p>
-      {job.trialOnly ? (
-        <p className="lzj-answer-line" data-status="warning">
-          <StatusIcon status="warning" className="size-4" />
-          It does trial runs only, so it copies nothing yet.
-        </p>
-      ) : null}
-      {job.pending ? (
-        <p className="lzj-answer-line">
-          <StatusLabel status="pending">Not applied yet</StatusLabel>
-          <span className="lzp-muted">
-            Saved. The NAS runs it this way once the changes are applied.
-          </span>
-        </p>
-      ) : null}
+    <div role="status" className="ls-status-block">
+      <p className="ls-status">{status}</p>
+      {job.deletes ? <WarnLine>{deletesSentence(job)}</WarnLine> : null}
     </div>
   );
 }
@@ -876,22 +811,21 @@ function SideRow({
   children: ReactNode;
 }) {
   const made = sideOfChoice(side);
-  const label = which === "from" ? "From" : "To";
-  let words: ReactNode;
+  let value: ReactNode;
   if (made === null) {
-    words = <span className="lzp-muted">Not chosen yet</span>;
+    value = <span className="lzp-muted">Not chosen yet</span>;
   } else if (made.kind === "folder") {
-    words = (
+    value = (
       <>
-        {label} <strong>{made.folder}</strong>, a shared folder on this NAS, on{" "}
-        {folderNamed(made.folder).drive}.
+        <strong>{made.folder}</strong>{" "}
+        <span className="lzp-muted">on {folderNamed(made.folder).drive}</span>
       </>
     );
   } else {
-    words = (
+    value = (
       <>
-        {label} <strong className="lzj-mono">{made.path}</strong> on{" "}
-        <strong className="lzj-mono">{made.host}</strong>, another computer.
+        <strong className="lzj-mono">{made.host}</strong>{" "}
+        <span className="lzj-mono lzp-muted">{made.path}</span>
       </>
     );
   }
@@ -902,9 +836,7 @@ function SideRow({
           side.kind === "folder" ? (
             <Icon name="shared-folder" size={20} motion="none" />
           ) : (
-            <svg viewBox="0 0 20 20" width={20} height={20}>
-              <ComputerGlyph />
-            </svg>
+            <Monitor className="size-5" />
           )
         }
         action={
@@ -918,7 +850,10 @@ function SideRow({
           </Button>
         }
       >
-        {words}
+        <span className="lzj-side-label">
+          {which === "from" ? "From" : "To"}
+        </span>{" "}
+        {value}
       </StatementRow>
       {open ? <div className="lzj-side-question">{children}</div> : null}
     </div>
@@ -948,15 +883,15 @@ function TryPanel({
   return (
     <div className="lzj-panel">
       <div className="lzj-panel-steps">
-        <h2 className="lf-rail-title" tabIndex={-1}>
-          {phase === "trying" ? `Trying ${name}` : `Turning on ${name}`}
-        </h2>
+        <div className="lzj-panel-head">
+          <h2 className="lf-rail-title" tabIndex={-1}>
+            {phase === "trying" ? `Trying ${name}` : `Turning on ${name}`}
+          </h2>
+          <Explain label="About this run">
+            You can leave this page. The work carries on.
+          </Explain>
+        </div>
         <RunSteps steps={run.steps} stepMs={STEP_MS} />
-        {run.phase === "running" ? (
-          <p className="lzp-muted lzp-small">
-            You can leave this page; the work carries on.
-          </p>
-        ) : null}
       </div>
       <div className="lzj-panel-result">
         {phase === "trying" && run.phase === "done" ? (
@@ -972,10 +907,8 @@ function TryPanel({
         {phase === "turningOn" && run.phase === "done" ? (
           <div className="lzj-result">
             <p className="lzj-result-head">
-              <StatusLabel status="succeeded">Succeeded</StatusLabel>
-              <span>
-                {name} is on. {whenWords(job.when)}.
-              </span>
+              <StatusLabel status="succeeded">On</StatusLabel>
+              <span>{whenWords(job.when)}.</span>
             </p>
             <div className="lzj-result-actions">
               <Button variant="neutral" onClick={onClose}>

@@ -1,6 +1,10 @@
 # Services: design spec (redesign step 5)
 
-Status (2026-12-06): **for the owner to agree** (section 13). The prototypes, in the dev-only lab:
+Status (2026-12-10): **second pass, for the owner to agree** (section 13). The owner's first review
+(2026-12-10) found the pages "too full of words and instructions" and the door picture "not obvious".
+This pass draws the service as the cable picture the live pages already use, and moves every
+sentence that helps only the first time behind an (i) (section 2.0). Where sections 3 to 9 still quote
+copy that this pass cut or tucked away, the prototypes win. The prototypes, in the dev-only lab:
 `/ui/lab?screen=services-pictures`, `screen=services-smb`, `screen=services-nfs`, `screen=services-ssh`,
 `screen=services-rsyncd`, `screen=jobs-pictures`, `screen=jobs-list`, `screen=jobs-job` and
 `screen=jobs-add`.
@@ -23,25 +27,23 @@ save bar this reuses; style guide 5.2, 5.4 and 10.
 
 ## 0. What the person needs from services
 
-Services are the NAS's doors. Each page has one question: **is this door open, and what comes through
-it?** Windows and Mac sharing, Linux sharing and the rsync server open shared folders to other
-computers; SSH opens the NAS itself to people who type commands. Copy jobs are not a door but a
-courier: **what is copied where, and when?**
+Each service page has one question: **is it on, and what does it share?** Windows and Mac sharing,
+Linux sharing and the rsync server open shared folders to other computers; SSH lets people type
+commands on the NAS. Copy jobs answer **what is copied where, and when?**
 
 Today every service page says its state three times (a status pill, a sentence, a card repeating
 "is off" with "Turn on"), puts a lone settings card with its own Save under it, and shows the most
-useful part, the folders that come through the door, last, as an empty state that looks like an
-error (rethink 2.2). Copy jobs are a five-column table of words; a job's page is a fact list with
-three sections of one button each; Add a copy job is a long single column whose consequence is said
-only after "Review the job…".
+useful part, the folders it shares, last, as an empty state that looks like an error (rethink 2.2).
+Copy jobs are a five-column table of words; a job's page is a fact list with three sections of one
+button each; Add a copy job is a long single column whose consequence is said only after "Review the
+job…".
 
-The redesign gives every service page the same shape, and draws the door:
+The redesign gives every service page the same short shape and draws what the service does:
 
-**The door picture.** Left to right: the computers that knock (Windows and Mac screens; a Linux tower
-and a media box; another NAS; your terminal) → the door itself, the service, with its state → what
-it lets them reach (shared folders with how much, or for SSH the people who may sign in). Where the
-door is shut the line is cut at the door and says why: "Off", "Not running", "Blocked by the
-firewall". So "why can't my Mac see the NAS?" is answered by where the line stops.
+**The cable picture.** The computers that use the service, a network cable and the NAS, as the live
+service pages draw them since 2026-12-07 (`FlowPicture` through `ServicePicture`). While the service
+runs, packets travel along the cable and the port lights flicker; off, not running or blocked, the
+cable lies still and says why in one word.
 
 **The copy picture.** A copy job is drawn as its two ends and the way between: the source, a line
 the files travel along with the schedule on it, and the destination; under the destination what
@@ -55,54 +57,23 @@ Mac sharing (SMB)"), the classic options one link away, and the copy job table's
 
 ## 1. The pictures
 
-JSX from props (UI-2), `aria-hidden`: the answer and the sections say everything each shows. They use
-the reach picture's parts (`PlateNode`, `PictureLine`, `Cut`, `Chip`, `Avatar`, `PictureWords`) so the
-shares, users and services pages read as one family. Relationships are carried by position, connectors
-join only neighbours and never cross (owner, 2026-11-25).
+Pictures stand on the page with no plate or card round them, and follow the motion rule: a state
+loops while it holds, an event plays once (visual foundation 7.2 and 9).
 
-### 1.1 `DoorPicture`: what a service lets in
+### 1.1 The cable picture: what a service does
 
 ```
-   [▭▭ ▭]        ┌────────┐          [Photos]   3 people
-   Windows        │ [door] │──────┬── [Music]    Everyone
-   and Mac  ──────│  SMB   │      └── [Films]    2 people
-                  └────────┘           and 2 more
-                   Running
+   [screen]  ▫━━━━━━ ▸ ▸ ━━━━━━▫  [nas]
+   Windows and Mac      Files       nas
 ```
 
-- **Column 1, who knocks**: the service's client glyph on a plate (rethink 5.3): a desktop screen and a
-  laptop for Windows and Mac; a tower and a media box for Linux; a second NAS for the rsync server; a
-  terminal for SSH. Under it the plain words ("Windows and Mac computers", "Linux computers and media
-  players", "Other computers with rsync", "Your computer").
-- **Column 2, the door**: the service icon on the larger plate, its plain name, and its state under it
-  in its status family (Running, Off, Not running). For SSH and the rsync server the port is under the
-  name ("Port 22"); the rsync server's line from column 1 carries "Not encrypted" in the warning label,
-  as a fact of the door, not a fault.
-- **Column 3, what comes through**: a bracket from the door to one chip per shared folder (the shared
-  folder icon and the name) with one short word under each: for Windows and Mac who can open it ("3
-  people", "Everyone", "Anyone on your network" in the warning label); for Linux which computers
-  ("192.0.2.0/24", "Any computer" in the warning label); for the rsync server "Read only" or "Read and
-  change", with a small lock when a sign-in is needed. At most four, then "and 2 more". For SSH the
-  column is the people who may sign in (initials avatars, then "+2"), and a root badge in the warning
-  stroke when root may sign in with a password.
-- **Cuts** (the reach picture's `Cut`):
-
-| Where          | When                                                   | Drawn                                                                          |
-| -------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Knock → door   | The service is off                                     | The door dashed in the muted stroke, the line cut with the muted mark, "Off"   |
-| Knock → door   | On, not running (critical)                             | The line cut with the critical mark, "Not running"; everything after it faded  |
-| Knock → door   | SSH: the firewall blocks it for every computer         | The line cut with the warning mark, "Blocked by the firewall"                  |
-| Door → through | On, but nothing comes through (no folder, nobody)      | One dashed chip, "No shared folder yet" / "Nobody may sign in yet", warning    |
-| Any line       | Saved, not applied                                     | The line in the pending stroke, "Not applied yet" under the door               |
-
-- **SSH's ways in**: the line from the terminal to the door forks into two short gates before the
-  door, "Key" and "Password", each solid when allowed and dashed when not. Both off: both dashed and
-  the line cut, "Nobody can sign in".
-- **Sizes**: `size="large"` beside each service page's answer, on its plate; `size="compact"` (no words
-  under the chips) at 390px.
-- **Motion**: turning the service's switch on draws the line through the door and the chips fan out
-  (the reach picture's draw); turning it off closes the door: the line retracts to the cut. After a
-  save that applies, one light runs once from the computers to the folders. Reduced motion: crossfade.
+- `FlowPicture` with two steps: the computers that use the service (a screen for Windows and Mac, a
+  terminal for Linux, another NAS for the rsync server, a laptop for SSH) and the NAS in the area's
+  colour. The join word is what passes ("Files", "Commands") while it runs.
+- **Still states** say one word on the cable: "Off", "Not running", "Not applied yet", "Blocked" (SSH
+  behind the firewall) and "No way in" (SSH with both ways of signing in off).
+- The folders, people and settings are not drawn: the table and rows under the header show them.
+- The door picture of the first pass is dropped (owner, 2026-12-10).
 
 ### 1.2 `CopyPicture`: what a copy job does
 
@@ -145,65 +116,60 @@ join only neighbours and never cross (owner, 2026-11-25).
 Windows and Mac sharing, Linux sharing, the rsync server and SSH share one composition (rethink 3.11,
 "the service page pattern"). What differs per service is in 3 to 6.
 
+### 2.0 Words
+
+- The page shows before it tells. A sentence that helps only the first time waits behind an (i):
+  what the service is (beside the title), what a section is for (beside its heading), what a setting
+  does (beside its label). The sentence stays in the page for assistive technology.
+- In view stays only what must not be missed: the status, a count, a warning, a value, and what a
+  change cuts when it is about to happen (the save bar, a confirmation).
+- No jump links, no "Read at" line and no "What is …?" disclosure. No sentence repeats what the
+  picture or the table already shows.
+
 ### 2.1 The header
 
 ```
- [▭▭] Windows and Mac sharing                              ┌──────────────────────────────┐
-      SMB                                                  │                              │
-                                                           │    [DoorPicture, large]      │
- ✓ Running  Windows and Mac computers can open 3 shared    │                              │
-            folders: Photos, Music and Films.              └──────────────────────────────┘
- Share folders with Windows and Mac computers        [●━]
- When it is off, no folder can be opened from Windows or Mac.
- Read at 08:57 PM  Refresh
- Shared folders  Settings  Connected now
+ [icon] Windows and Mac sharing (i)                     [screen] ▫━━ ▸ ━━▫ [nas]
+        SMB
+ ✓ On   4 folders shared
+ ⚠ Public opens without a password.
+ Sharing  [●━] On
 ```
 
-- **The title**: the service icon on its plate (rethink 5.3), the plain name, and the technical term on
-  the line under it in the secondary ink ("SMB", "NFS", "rsync", "SSH"), so a forum's instructions still
-  match (rethink N5). The intro paragraph goes; "What is Windows and Mac sharing?" stays as one
-  disclosure holding services 0.1's term sentence.
-- **The answer**: the state's icon and word (services 0.3, shares 5) and one sentence at the answer
-  size. The state is said once: the pill, the sentence and the "is off" card of today become this one
-  line.
-- **The door switch**, directly under the answer: one settings row on the page ground at the section
-  title's size, after the answer's gap (no card round it, style guide 10), the switch's label the door ("Share folders with Windows and Mac computers", "Share folders with Linux computers
-  and media players", "Let other computers copy with rsync", "Let people sign in over SSH"), its line
-  the consequence of the other position ("When it is off, no folder can be opened from Windows
-  or Mac computers." / "When it is on, the 3 folders below can be opened again."), never a bare
-  "Off:" beside a switch that is on. It is a change counted by the save bar
-  (2.4), not a button that writes at once.
-- **The picture** to the right at 1024px and wider, under the switch below that, on its plate.
-- **"Read at" and Refresh** under the switch; **jump links** to the sections.
-- **Not running** (critical): the answer says services 0.3's sentence and its link ("The NAS's service
-  details may say why." to the service's diagnostics page) as a "What to do now" card under the switch,
-  as RAID's and ZFS's: the critical family's ground, its icon, an `h2`, and the link as its button.
+- **The title**: the service icon in the area's colour, the plain name, the (i) with what the service
+  is, and the technical term under it in the secondary ink ("SMB", "NFS", "rsync", "SSH"), so a forum's
+  instructions still match (rethink N5).
+- **The status**: its label (On, Off, Not running) and the one count that matters ("4 folders
+  shared"), then any warning line. The state is said once.
+- **The switch**, under the status: a short label ("Sharing", "Sign-in over SSH") and the switch. What
+  turning it off cuts is said by the save bar when it is about to happen (2.4). It is a change counted
+  by the save bar, not a button that writes at once.
+- **The picture** to the right at 1024px and wider, under the switch below that.
+- **Not running** (critical): a "Not running" notice under the switch with one button to the
+  service's details page.
 
 ### 2.2 What comes through
 
 The section that is the page's reason, second, never an empty state centred in a void (rethink 2.2):
 
-- **A table of what the door lets through**, in the table pattern (rethink 4): problems first, then
+- **A table of what the service shares**, in the table pattern (rethink 4): problems first, then
   by name; every row's first column the shared folder icon, its name as the link to its page, the
   description under it. Its other columns are per service (3 to 6). It stacks under 40rem (style guide
   5.2).
 - **The add action** first in the section's toolbar, in the accent ("Share a folder…", "Offer a
   folder…").
-- **Nothing yet**: the door picture's empty column drawn as a ghost (a dashed folder beside the door),
-  one sentence that teaches ("No folder is shared with Windows and Mac computers yet. Choose a folder
-  and say who may open it.") and the add action in the accent. With the service off, the sentence says
-  it is off first.
+- **Nothing yet**: a faint folder, "No folder shared yet." and the add action in the accent.
 
 ### 2.3 Settings
 
-The service's own settings as settings rows (foundation 11): the label and one line of help on the
-left, the control on the right, sized to its content (a port field four digits wide, the workgroup
-fifteen characters). Options left to the classic interface are named in one line with its link, under
-the rows (services 2's footers move here).
+The service's own settings as settings rows (foundation 11): the label and its (i) on the left, the
+control on the right, sized to its content (a port field four digits wide, the workgroup fifteen
+characters). A warning that applies while a setting is on stays in view under its label. One link,
+"More settings in the classic interface", follows the rows.
 
 ### 2.4 One save bar for the page
 
-Every change on a service page (the door switch, the settings rows, and per service the rows of 3 and
+Every change on a service page (the switch, the settings rows, and per service the rows of 3 and
 5) is counted by one save bar, sticky at the foot while anything is changed, as a folder's and a
 person's page ([redesign-shares.md](redesign-shares.md) 3.7):
 
@@ -211,7 +177,7 @@ person's page ([redesign-shares.md](redesign-shares.md) 3.7):
  2 changes: Windows and Mac sharing turned off, the workgroup              [Discard]  [Save 2 changes]
 ```
 
-- **Turning a door off** says what it cuts in the bar, in place of services 1.3's and 9.3's dialogs
+- **Turning a service off** says what it cuts in the bar, in place of services 1.3's and 9.3's dialogs
   and shares 5's: "Turns off Windows and Mac sharing. Photos, Music and Films can no longer be opened
   from Windows or Mac computers. The files stay." (at most five names, then "and 2 more"), with
   services 1.3's second line for NFS ("Computers that use these folders may stop responding…") and 9.3's
@@ -252,8 +218,7 @@ The question: can Windows and Mac computers open my folders, and which ones.
 | On, not running              | Critical: "On, but not running. Windows and Mac computers cannot open any shared folder."                 |
 | Turned on, not applied       | The pending mark and "It starts when you apply the pending changes."                                       |
 
-- **The picture**: Windows and Mac screens → the SMB door → the shared folders, each with who can open
-  it.
+- **The picture**: the cable picture (1.1), a screen to the NAS.
 - **Shared with Windows and Mac** (2.2):
 
 | Column          | Shows                                                                                                                    |
@@ -272,7 +237,7 @@ The question: can Windows and Mac computers open my folders, and which ones.
   with its link.
 - **Connected now**: one row with the connections icon, "See which computers are connected now" to the
   service's diagnostics page.
-- **The 15-character name rule** (shares 4.4): the door switch is unavailable with its sentence and
+- **The 15-character name rule** (shares 4.4): the switch is unavailable with its sentence and
   link while the NAS's name is longer.
 
 ---
@@ -288,8 +253,7 @@ The question: which computers can open which folders, without a password.
 - **"NFS asks for no password."** Services 0.5's first sentence stays visible under the answer, once,
   with the open-door glyph (rethink 5.5, guest access), because it is what a person must know before
   letting anything in.
-- **The picture**: the Linux tower and media box → the NFS door → the folders, each with its widest
-  entry under it ("192.0.2.0/24", "Any computer" in the warning label).
+- **The picture**: the cable picture (1.1), a terminal to the NAS.
 - **Shared with Linux and media players**, grouped by folder: the folder's row (icon, link, its
   addresses to copy: `nas:/export/Media` and, with an NFSv4 version on, "NFSv4 `nas:/Media`"), then one
   row per entry as a folder's page draws it ([redesign-shares.md](redesign-shares.md) 3.5): the NFS
@@ -321,8 +285,7 @@ The question: can other computers copy to and from this NAS, and which folders, 
   surface, the open-lock glyph: "The rsync server does not encrypt. Files and passwords cross the
   network as they are. Use it only on a network you trust." with "Copy over SSH instead" to the SSH
   page. The picture's line carries "Not encrypted" too.
-- **The picture**: another NAS → the rsync door ("Port 873") → the offered folders, each with "Read
-  only" or "Read and change" and a lock when a name and password are asked.
+- **The picture**: the cable picture (1.1), another NAS to this one.
 - **Folders offered** (2.2):
 
 | Column               | Shows                                                                                                        |
@@ -341,7 +304,7 @@ The question: can other computers copy to and from this NAS, and which folders, 
   button is pressed, as today: it holds a password (services 0.8), which never waits in a save bar.
   **Stop offering…** keeps 10.4's dialog for the same reason when the folder has a sign-in, and for
   symmetry when it has none.
-- **The save bar** (2.4) counts the door switch only.
+- **The save bar** (2.4) counts the switch only.
 - **Settings**: "The port and other rsync server options are in the classic interface." with its
   link.
 
@@ -362,13 +325,12 @@ The question: who may sign in to the NAS itself, and how.
 | Nobody may sign in                   | Warning label: "Nobody may sign in over SSH yet: allow it on a person's page." with "Choose people"           |
 | Both ways of signing in off          | Warning label: "With both ways of signing in turned off, nobody can sign in."                                  |
 
-- **The picture**: your computer (a terminal) → the two gates, Key and Password → the SSH door ("Port
-  22") → the people who may sign in, and the root badge in the warning stroke when root may sign in
-  with a password.
+- **The picture**: the cable picture (1.1), a laptop to the NAS, with commands on the cable; "Blocked"
+  behind the firewall and "No way in" with both ways of signing in off.
 - **Who may sign in** (2.2): the people in the SSH group as rows (the initials avatar, the name as the
   link to their page, their description), five then "and 3 more" with "See them all" to the Users list
   filtered to SSH. "Who may sign in is chosen on each person's page." under the heading. Nobody: a ghost
-  avatar beside the door, the nobody sentence and "Choose people" (accent) to the Users list.
+  avatar, the nobody sentence and "Choose people" (accent) to the Users list.
 - **How people sign in**: two toggle cards side by side, each with its glyph and a switch: "With a key"
   ("A file on their computer proves who they are. There is nothing to guess.", with the keys hint and
   its Users link) and "With a password". Turning the password off with keys on shows the keys-only
@@ -569,8 +531,7 @@ server, SSH. The command palette finds each by both names. Routes do not change.
 
 ## 11. States the prototypes show
 
-- **Pictures**: the door for each service running, off, not running, pending, nothing through; SSH's
-  gates (both, keys only, none) and the root badge; the copy picture for a local, a push and a pull job,
+- **Pictures**: the cable picture for each service in each state it can have; the copy picture for a local, a push and a pull job,
   keeping and deleting, off, trial-only, a folder gone, running; at 390px.
 - **Windows and Mac sharing**: running with folders (one with guests); off with folders set up; on and
   not running; nothing shared yet; changes not saved (turned off, the workgroup) in the save bar.
@@ -589,7 +550,8 @@ server, SSH. The command palette finds each by both names. Routes do not change.
 
 ## 12. What the build changes besides the composition
 
-- `DoorPicture` and `CopyPicture` move into the library with stories and the axe check;
+- `CopyPicture` moves into the library with stories and the axe check (the service pages reuse
+  `ServicePicture`);
   `CopyDirection` is replaced by `CopyPicture size="row"` where it is used.
 - The service pages' save bar is one shared organism (`ServiceSaveBar`), on `FolderSaveBar`'s pattern.
 - The services' browser tests and `e2e/vm/services.vm.spec.ts` follow the new pages.
@@ -612,3 +574,5 @@ server, SSH. The command palette finds each by both names. Routes do not change.
    every other add form, and "Save and try it" stays the default.
 6. **A job's page changes in place with one save bar** (8.5): the bar says when a change needs a trial
    run, and runs it there.
+7. **Fewer words** (2.0, owner 2026-12-10): one-time explanations behind the (i), the cable picture
+   in place of the door, no jump links or "Read at" lines.
