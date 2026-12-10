@@ -67,7 +67,9 @@ describe("Used by and the delete's blockers (2.7)", () => {
     await within(panel).findByText("Offered to the rsync server as", {}, LONG);
     expect(panel).toHaveTextContent("photos");
     expect(
-      within(panel).getByRole("link", { name: "Open the rsync server" }),
+      within(panel).getByRole("link", {
+        name: "Open the rsync server that offers it as photos",
+      }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(within(panel).getByText("Copied by the copy job")).toBeVisible();
     expect(

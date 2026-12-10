@@ -174,16 +174,15 @@ function FsUsedByPanel({
       id: `share:${s.uuid}`,
       kind: t("zfsFs.usedBy.share"),
       name: s.name,
-      action: (
-        <Link
-          to="/storage/shared-folders/$folder"
-          params={{ folder: s.uuid }}
-          aria-label={t("zfsFs.usedBy.openShare", { name: s.name })}
-          className={routerLinkClass}
-        >
-          {t("filesystem.usedBy.openShared")}
-        </Link>
-      ),
+      open: {
+        render: (
+          <Link
+            to="/storage/shared-folders/$folder"
+            params={{ folder: s.uuid }}
+          />
+        ),
+        label: t("zfsFs.usedBy.openShare", { name: s.name }),
+      },
     })),
     ...used.inside.map((r) => ({
       id: `inside:${r.path}`,
@@ -191,16 +190,12 @@ function FsUsedByPanel({
         ? t("zfsFs.usedBy.volume")
         : t("zfsFs.usedBy.inside"),
       name: r.path,
-      action: isVolumeRow(r) ? undefined : (
-        <Link
-          to="/storage/zfs/fs/$"
-          params={{ _splat: r.path }}
-          aria-label={t("zfsFs.usedBy.openFs", { fs: r.path })}
-          className={routerLinkClass}
-        >
-          {t("zfsPool.fs.open", { fs: r.path })}
-        </Link>
-      ),
+      open: isVolumeRow(r)
+        ? undefined
+        : {
+            render: <Link to="/storage/zfs/fs/$" params={{ _splat: r.path }} />,
+            label: t("zfsFs.usedBy.openFs", { fs: r.path }),
+          },
     })),
     ...used.clones.map(({ clone, snapshot }) => ({
       id: `clone:${clone.path}`,

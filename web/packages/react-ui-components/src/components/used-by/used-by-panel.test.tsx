@@ -56,7 +56,7 @@ describe("UsedByPanel", () => {
       screen.getByRole("heading", { level: 2, name: "Used by" }),
     ).toBeInTheDocument();
   });
-  it("shows a referrer with no action as a named entry with what it is and no control", () => {
+  it("shows a referrer that opens nothing as a named entry with no control and no hover", () => {
     render(
       <UsedByPanel
         {...base}
@@ -75,7 +75,40 @@ describe("UsedByPanel", () => {
     );
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.queryByRole("link")).toBeNull();
+    expect(item.querySelector('[data-slot="row-link"]')).toBeNull();
+    expect(item.querySelector('[data-part="row-chevron"]')).toBeNull();
     expect(screen.queryByText(base.emptyText)).toBeNull();
+  });
+
+  it("opens a referrer from its whole row, named in full, with the chevron and the card's fill", () => {
+    render(
+      <UsedByPanel
+        {...base}
+        referrers={[
+          {
+            id: "smb-1",
+            kind: "SMB share",
+            name: "media",
+            open: {
+              render: <a href="/services/smb/shares/1" />,
+              label: "Open SMB share media",
+            },
+          },
+        ]}
+      />,
+    );
+    const link = screen.getByRole("link", { name: "Open SMB share media" });
+    expect(link).toHaveAttribute("href", "/services/smb/shares/1");
+    expect(link).toHaveAttribute("data-slot", "row-link");
+    // The row's words are the link's content, so pointing at any of them opens it.
+    expect(link).toHaveTextContent("SMB sharemedia");
+    expect(link.querySelector('[data-part="row-chevron"]')).not.toBeNull();
+    // No underline or link ink of its own: only the row answers the pointer.
+    expect(link.className.split(" ")).not.toContain("underline");
+    expect(link.className).not.toMatch(/text-link/);
+    const row = screen.getByRole("listitem");
+    expect(row).toHaveAttribute("data-row");
+    expect(row.className).toMatch(/--row-fill:var\(--theme-row-hover\)/);
   });
 
   it("says an unknown use in words alone when no link is given", () => {
@@ -122,7 +155,7 @@ describe("UsedByPanel names", () => {
     expect(screen.getByText("Photos")).toHaveClass("font-mono");
   });
 
-  it("shows an entry that is only a sentence, with its link", () => {
+  it("shows an entry that is only a sentence, opening from its whole row", () => {
     render(
       <UsedByPanel
         {...base}
@@ -130,15 +163,19 @@ describe("UsedByPanel names", () => {
           {
             id: "home",
             kind: "Holds the home folders.",
-            action: <a href="/usermgmt/settings">Open home folders</a>,
+            open: {
+              render: <a href="/usermgmt/settings" />,
+              label: "Open the setting that holds the home folders",
+            },
           },
         ]}
       />,
     );
-    const item = screen.getByRole("listitem");
-    expect(item).toHaveTextContent("Holds the home folders.Open home folders");
-    expect(
-      screen.getByRole("link", { name: "Open home folders" }),
-    ).toBeInTheDocument();
+    const link = screen.getByRole("link", {
+      name: "Open the setting that holds the home folders",
+    });
+    expect(link).toHaveTextContent("Holds the home folders.");
+    expect(link).toHaveAttribute("href", "/usermgmt/settings");
+    expect(link.querySelector('[data-slot="used-by-name"]')).toBeNull();
   });
 });

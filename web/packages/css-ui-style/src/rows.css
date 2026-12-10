@@ -5,9 +5,10 @@
  * `::after`, so middle-click, a modified click and the link's accessible name all still work. The
  * row is the link's containing block: a row component marks itself with `data-row`, and a row that
  * holds a row link turns `relative` and isolates, so the link's pseudo-elements stand on the row and
- * nothing between the row and its link may be positioned. Other controls in the row (a switch, a
- * segmented choice, a button, a second link) sit above the overlay (`RowControl`, `relative z-1`) and
- * keep working without opening the row.
+ * nothing between the row and its link may be positioned (one exception: a pinned first cell,
+ * `data-row-pin`, below). Other controls in the row (a switch, a segmented choice, a button, a second
+ * link) sit above the overlay (`RowControl`, `relative z-1`) and keep working without opening the
+ * row.
  *
  * Only the row answers the pointer: the link shows no hover of its own. Hover is an event, so it
  * plays once and rests (foundation 7.2, "State or event"): the fill sweeps in from the row's inline
@@ -120,6 +121,35 @@
   }
   [data-slot="row-link"]:dir(rtl) [data-part="row-chevron"] > svg {
     scale: -1 1;
+  }
+
+  /* A pinned first cell (`data-row-pin`): a table wider than its frame keeps its first column in view
+     while it scrolls sideways (`position: sticky`). The pinned cell is positioned, so it, not the
+     row, holds the link's overlay: the overlay reaches the frame's visible width from it (`100cqw`,
+     the table frame is a size container), so the whole row in view opens the link. The pinned cell
+     stands above the rest of the row, so a fill drawn from it would cover their words: the row and
+     the pinned cell take the fill as their background instead, at once, as under reduced motion.
+     The chevron stays at the pinned cell's end, always in view. Set the attribute only while the
+     cell is sticky; the pinned cell's ground is `--row-pin-ground` (the card's, by default). */
+  [data-row-pin] {
+    background-color: var(--row-pin-ground, var(--theme-surface));
+  }
+  [data-row-pin] [data-slot="row-link"]::after {
+    inset-inline-end: calc(100% - 100cqw);
+  }
+  [data-row-pin] [data-slot="row-link"]::before {
+    content: none;
+  }
+  [data-row]:has(> [data-row-pin] [data-slot="row-link"]):hover,
+  [data-row]:hover > [data-row-pin]:has([data-slot="row-link"]) {
+    background-color: var(--row-fill, var(--theme-row-hover));
+  }
+  [data-row]:has(> [data-row-pin] [data-slot="row-link"]):active,
+  [data-row]:active > [data-row-pin]:has([data-slot="row-link"]) {
+    background-color: var(--row-fill-pressed, var(--theme-row-pressed));
+  }
+  [data-row] > [data-row-pin]:has([data-slot="row-link"]) {
+    transition: background-color var(--duration-fast) var(--ease-standard);
   }
 
   /* A control in the row stands above the overlay, so pressing it does not open the row. */

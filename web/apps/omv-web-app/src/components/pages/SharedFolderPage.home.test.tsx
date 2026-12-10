@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A shared folder's page and the home folders (phase 5 users design 13.1): while it holds them, Used
-// by names "Home folders of every person" with a link to the home-folders page, and deleting it is
+// by names "Home folders of every person", a row that opens the home-folders page, and deleting it is
 // refused with "Turn them off first."; another folder says nothing of them.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -23,9 +23,13 @@ describe("a shared folder that holds the home folders (13.1)", () => {
     const panel = (
       await screen.findByRole("heading", { level: 3, name: "Used by" }, LONG)
     ).closest("section") as HTMLElement;
-    expect(within(panel).getByText("Home folders")).toBeVisible();
     expect(
-      within(panel).getByRole("link", { name: "Home folders of every person" }),
+      within(panel).getByText("Home folders of every person"),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("link", {
+        name: "Open the setting for the home folders of every person",
+      }),
     ).toHaveAttribute("href", "/ui/usermgmt/settings");
   });
 

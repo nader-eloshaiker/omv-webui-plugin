@@ -151,7 +151,7 @@ describe("a row that opens something", () => {
     const [page, surface] = screen.getAllByRole("listitem");
     expect(page?.className).toMatch(/--row-fill:var\(--theme-muted-strong\)/);
     expect(page?.className).toMatch(/--row-bleed/);
-    expect(surface?.className).toMatch(/--row-fill:var\(--theme-muted\)/);
+    expect(surface?.className).toMatch(/--row-fill:var\(--theme-row-hover\)/);
   });
 });
 

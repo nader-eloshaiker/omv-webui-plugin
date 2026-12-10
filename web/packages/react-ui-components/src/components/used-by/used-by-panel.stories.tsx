@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button } from "../button/button";
 import { ExternalLink } from "../external-link/external-link";
 import { UsedByPanel } from "./used-by-panel";
 
@@ -18,13 +17,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Every row's control is named in full: three "Open" buttons side by side would be indistinguishable.
-function open(name: string) {
-  return (
-    <Button variant="ghost" size="sm" aria-label={`Open ${name}`}>
-      Open
-    </Button>
-  );
+// Where a row opens: a router link in the app, a plain anchor here. Named in full, since several rows
+// sit side by side, and with the row's own words in the name.
+function opens(href: string, label: string) {
+  return { render: <a href={href} />, label };
 }
 
 const blocked = {
@@ -39,19 +35,22 @@ export const Referrers: Story = {
         id: "smb-1",
         kind: "SMB share",
         name: "media",
-        action: open("SMB share media"),
+        open: opens("#/services/smb/shares/1", "Open SMB share media"),
       },
       {
         id: "nfs-1",
         kind: "NFS share",
         name: "/export/media",
-        action: open("NFS share /export/media"),
+        open: opens("#/services/nfs/shares/1", "Open NFS share /export/media"),
       },
       {
         id: "rsync-1",
         kind: "Rsync job",
         name: "nightly-to-backup-nas-in-the-garage-cupboard",
-        action: open("Rsync job nightly-to-backup-nas-in-the-garage-cupboard"),
+        open: opens(
+          "#/services/rsync/jobs/1",
+          "Open rsync job nightly-to-backup-nas-in-the-garage-cupboard",
+        ),
       },
     ],
     blockedAction: blocked,
@@ -86,7 +85,7 @@ export const PartlyChecked: Story = {
         id: "smb-1",
         kind: "SMB share",
         name: "media",
-        action: open("SMB share media"),
+        open: opens("#/services/smb/shares/1", "Open SMB share media"),
       },
     ],
     partial: {
@@ -164,24 +163,11 @@ export const UsedByUnknownWithoutLink: Story = {
 
 // ---- The services slice's entries (phase 5 services design 2.7) ----------------------------------
 
-// A router link in the app; a plain anchor here. Named in full, since several sit side by side.
-function routerLink(href: string, name: string) {
-  return (
-    <a
-      href={href}
-      aria-label={name}
-      className="rounded-sm text-sm text-link underline underline-offset-2 hover:no-underline"
-    >
-      Open
-    </a>
-  );
-}
-
 const rsyncServerEntry = {
   id: "rsyncd-photos",
   kind: "Offered to the rsync server as",
   name: "Photos",
-  action: routerLink("#/services/rsync/server", "Open the rsync server"),
+  open: opens("#/services/rsync/server", "Open the rsync server"),
 };
 
 /** Offered to the rsync server: the name it is offered as, and a link to the rsync server page. */
@@ -205,7 +191,7 @@ export const CopiedByCopyJobs: Story = {
         kind: "Copied by the copy job",
         name: "Photos to Backup",
         nameStyle: "text",
-        action: routerLink(
+        open: opens(
           "#/services/rsync/jobs/1",
           "Open the copy job Photos to Backup",
         ),
@@ -215,7 +201,7 @@ export const CopiedByCopyJobs: Story = {
         kind: "Copied to by the copy job",
         name: "Phone uploads from the garage NAS every night",
         nameStyle: "text",
-        action: routerLink(
+        open: opens(
           "#/services/rsync/jobs/2",
           "Open the copy job Phone uploads from the garage NAS every night",
         ),
@@ -233,7 +219,7 @@ export const CopyJobWithRightToLeftName: Story = {
         kind: "Copied by the copy job",
         name: "نسخ الصور إلى القرص الاحتياطي",
         nameStyle: "text",
-        action: routerLink(
+        open: opens(
           "#/services/rsync/jobs/3",
           "Open the copy job نسخ الصور إلى القرص الاحتياطي",
         ),
@@ -249,10 +235,7 @@ export const HomeFoldersEntry: Story = {
       {
         id: "home",
         kind: "Holds the home folders of everyone on this NAS.",
-        action: routerLink(
-          "#/usermgmt/settings",
-          "Open the home folders setting",
-        ),
+        open: opens("#/usermgmt/settings", "Open the home folders setting"),
       },
     ],
   },
@@ -291,7 +274,7 @@ export const ManyEntries: Story = {
               : "Copied by the copy job",
           name,
           nameStyle: "text" as const,
-          action: routerLink(
+          open: opens(
             `#/services/rsync/jobs/${String(i)}`,
             `Open the copy job ${name}`,
           ),
@@ -300,10 +283,7 @@ export const ManyEntries: Story = {
       {
         id: "home",
         kind: "Holds the home folders of everyone on this NAS.",
-        action: routerLink(
-          "#/usermgmt/settings",
-          "Open the home folders setting",
-        ),
+        open: opens("#/usermgmt/settings", "Open the home folders setting"),
       },
     ],
     blockedAction: {

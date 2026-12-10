@@ -10,7 +10,6 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import type { UsedBy } from "../../filesystems/fsModel.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
 import { SharingHandover } from "./SharingHandover.tsx";
 
 export function FsUsedBy({
@@ -56,18 +55,17 @@ export function FsUsedBy({
                 id: folder.uuid,
                 kind: t("filesystem.usedBy.sharedFolder"),
                 name: folder.name,
-                action: (
-                  <Link
-                    to="/storage/shared-folders/$folder"
-                    params={{ folder: folder.uuid }}
-                    aria-label={t("filesystem.usedBy.openSharedName", {
-                      name: folder.name,
-                    })}
-                    className={`${routerLinkClass} text-sm`}
-                  >
-                    {t("filesystem.usedBy.openShared")}
-                  </Link>
-                ),
+                open: {
+                  render: (
+                    <Link
+                      to="/storage/shared-folders/$folder"
+                      params={{ folder: folder.uuid }}
+                    />
+                  ),
+                  label: t("filesystem.usedBy.openSharedName", {
+                    name: folder.name,
+                  }),
+                },
               }))
             : []
         }
