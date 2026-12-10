@@ -317,6 +317,43 @@ const LOCKED_ACCOUNT: FixedAnswer = {
 };
 
 const FOLDER = FOLDERS.data[0];
+
+/*
+ * The default scenario shows sharing at work (owner, 2026-12-10): its one folder is open to family
+ * (read only) and alex (read and change), and shared with Windows and Mac, so the folder's reach
+ * picture shows files moving on the SMB route. The captured folder and share, changed only there.
+ */
+const DEFAULT_FOLDERS: FixedAnswer = {
+  status: 200,
+  value: {
+    ...FOLDERS,
+    data: [
+      {
+        ...FOLDER,
+        _used: true,
+        privileges: {
+          privilege: [
+            { type: "group", name: "family", perms: 5 },
+            { type: "user", name: "alex", perms: 7 },
+          ],
+        },
+      },
+    ],
+  },
+};
+const DEFAULT_SMB_SHARES: FixedAnswer = {
+  status: 200,
+  value: {
+    total: 1,
+    data: [
+      {
+        ...CONTRACT_EXAMPLES.smbGetShareList.one.value.data[0],
+        sharedfolderref: FOLDER.uuid,
+        sharedfoldername: FOLDER.name,
+      },
+    ],
+  },
+};
 /** Three folders that cannot be reached, one for each reason OMV reports, beside the healthy one. */
 const PROBLEM_FOLDERS: FixedAnswer = {
   status: 200,
@@ -1530,7 +1567,9 @@ export function scenarioAnswers(
           ? "empty"
           : name === "folderProblems"
             ? PROBLEM_FOLDERS
-            : folderSearch(params),
+            : name === "admin" && folderSearch(params) === "populated"
+              ? DEFAULT_FOLDERS
+              : folderSearch(params),
       )(),
     webGuiGetSettings: guarded(name === "httpsOn" ? "https" : "http"),
     emailNotificationGet: guarded(
@@ -1738,7 +1777,7 @@ export function scenarioAnswers(
     // On in the default scenario, so its page shows sharing at work (owner, 2026-12-07).
     smbGetSettings: guarded(name === "admin" ? "on" : "off"),
     smbSetSettings: sharesPending("turnedOn", ["samba", "avahi"]),
-    smbGetShareList: guarded("none"),
+    smbGetShareList: guarded(name === "admin" ? DEFAULT_SMB_SHARES : "none"),
     smbSetShare: sharesPending("created", ["samba", "avahi"]),
     smbDeleteShare: sharesPending("removed", ["samba", "avahi"]),
     ...(sharesReplies === undefined
