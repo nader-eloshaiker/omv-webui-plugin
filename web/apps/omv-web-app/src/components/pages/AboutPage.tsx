@@ -11,7 +11,8 @@ import { useTranslation } from "react-i18next";
 import { PageTitle } from "../atoms/PageTitle.tsx";
 
 const REPO = "https://github.com/nader-eloshaiker/openmediavault-atrium-ui";
-const ISSUES = `${REPO}/issues`;
+const ISSUES =
+  "https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues";
 const QNAP = "https://nader-eloshaiker.github.io/openmediavault-qnap/";
 const SPINDOWN = "https://github.com/nader-eloshaiker/openmediavault-spindown";
 const UPSTREAM = "https://www.openmediavault.org/";

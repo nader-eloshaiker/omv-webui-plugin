@@ -59,7 +59,23 @@ export const ALLOWED_URLS = new Map([
   ],
   [
     "https://www.openmediavault.org/",
-    "The About dialog's fixed link to the upstream project (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+    "The About page's fixed link to the upstream project (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
+    "https://github.com/nader-eloshaiker/openmediavault-atrium-ui",
+    "The About page's fixed link to this project's repository (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
+    "https://github.com/nader-eloshaiker/openmediavault-atrium-ui/issues",
+    "The About page's fixed link to this project's issues (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
+    "https://nader-eloshaiker.github.io/openmediavault-qnap/",
+    "The About page's fixed link to the openmediavault-qnap website (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
+  ],
+  [
+    "https://github.com/nader-eloshaiker/openmediavault-spindown",
+    "The About page's fixed link to the openmediavault-spindown repository (UI-3: an external link written in code, opened only by the reader's click in a new tab with rel=\"noopener noreferrer\"); nothing fetches or loads it",
   ],
   [
     "http://localhost",
