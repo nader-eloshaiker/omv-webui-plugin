@@ -342,9 +342,9 @@ describe("NasMap", () => {
     const smb = screen.getByRole("button", {
       name: "SMB: running, over enp2s0",
     });
-    expect(
-      within(smb).getByText((_, el) => el?.dataset.part === "band-name"),
-    ).toHaveTextContent(/^SMB$/);
+    expect(smb.querySelector('[data-part="band-name"]')).toHaveTextContent(
+      /^SMB$/,
+    );
     // No empty second term after the name.
     expect(smb.querySelector(".text-tertiary-foreground")).toBeNull();
   });
