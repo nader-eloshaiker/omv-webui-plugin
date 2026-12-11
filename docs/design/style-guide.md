@@ -1035,7 +1035,12 @@ or cuts.
 6. **STE still applies.** It was made for maintenance technicians. Plain sentence structure does not
    mean plain vocabulary.
 
-**Sample for the competent reader** (for the owner to approve before the catalogue pass):
+**Guided, not taught** (owner, 2026-12-11, approving the sample below): the reader knows NAS boxes
+but may need a little guidance through this one. Make it easy, convenient and obvious to navigate.
+Guidance means the next step is plain to see: a clear primary action, a link to where a fix lives,
+a status that says what to do. It does not mean explaining the terms.
+
+**Sample for the competent reader** (approved by the owner, 2026-12-11):
 
 | Before                                                                                       | After                                                                    |
 | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |

@@ -1425,3 +1425,4 @@ The owner reviewed the services and copy-job prototypes. The pages were "too ful
 - Explanations cover only what is specific to openmediavault or internal to Linux. Destructive actions still say exactly what is lost.
 - `tools/copy-check.mjs` no longer flags "client".
 - The catalogue changes area by area, one PR each: services and shares, then storage, network, users, and the dashboard and the rest. This replaces the plain-English copy passes.
+- **Sample approved (owner, same day):** "this is the right level. The users will be familiar with NAS's but perhaps need to be guided a little through it. The idea is to make it easy, convenient and obvious to navigate." Style guide 11.0 records this as "guided, not taught".
