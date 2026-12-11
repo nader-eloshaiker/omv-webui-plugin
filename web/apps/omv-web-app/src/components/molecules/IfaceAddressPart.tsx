@@ -104,15 +104,9 @@ export function IfaceAddressPart({
       legend: t("ifaceForm.ipv4.label"),
       how: t("ifaceForm.ipv4How"),
       methods: {
-        dhcp: {
-          label: t("ifaceForm.ipv4.dhcp"),
-          hint: t("network.term.dhcp"),
-        },
-        static: {
-          label: t("ifaceForm.ipv4.static"),
-          hint: t("network.term.static"),
-        },
-        manual: { label: t("ifaceForm.off"), hint: t("network.term.manual") },
+        dhcp: { label: t("ifaceForm.ipv4.dhcp") },
+        static: { label: t("ifaceForm.ipv4.static") },
+        manual: { label: t("ifaceForm.off") },
       },
       address: t("ifaceForm.address"),
       addressPlaceholder: "192.0.2.10",
@@ -120,26 +114,16 @@ export function IfaceAddressPart({
       sizePlaceholder: "24",
       router: t("ifaceForm.gateway"),
       routerPlaceholder: "192.0.2.1",
-      routerHint: t("network.term.gateway"),
       fixedHint: t("ifaceForm.fixedHint"),
     },
     ipv6: {
       legend: t("ifaceForm.ipv6.label"),
       how: t("ifaceForm.ipv6How"),
       methods: {
-        auto: {
-          label: t("ifaceForm.ipv6.auto"),
-          hint: t("network.term.auto"),
-        },
-        dhcp: {
-          label: t("ifaceForm.ipv6.dhcp"),
-          hint: t("network.term.dhcp6"),
-        },
-        static: {
-          label: t("ifaceForm.ipv6.static"),
-          hint: t("network.term.static"),
-        },
-        manual: { label: t("ifaceForm.off"), hint: t("network.term.manual") },
+        auto: { label: t("ifaceForm.ipv6.auto") },
+        dhcp: { label: t("ifaceForm.ipv6.dhcp") },
+        static: { label: t("ifaceForm.ipv6.static") },
+        manual: { label: t("ifaceForm.off") },
       },
       address: t("ifaceForm.address"),
       addressPlaceholder: "2001:db8::10",
@@ -147,7 +131,6 @@ export function IfaceAddressPart({
       prefixHint: t("ifaceForm.prefixHint"),
       router: t("ifaceForm.gateway"),
       routerPlaceholder: "2001:db8::1",
-      routerHint: t("network.term.gateway"),
     },
     dns: {
       legend: t("ifaceForm.dns"),
@@ -159,7 +142,6 @@ export function IfaceAddressPart({
       serversNote: t("ifaceForm.dnsNotFinding"),
       search: t("ifaceForm.search"),
       searchPlaceholder: domain.trim() === "" ? "example.org" : domain.trim(),
-      searchHint: t("network.term.dnssearch"),
     },
   };
   const fieldErrors: AddressFieldsErrors = {};

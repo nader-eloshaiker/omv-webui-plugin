@@ -134,7 +134,7 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     expect(v4("Address")).toHaveValue("192.0.2.10");
     // The stored settings have a router address and no name server, which 5.3 asks for.
     await user.type(
-      screen.getByRole("textbox", { name: "Name servers" }),
+      screen.getByRole("textbox", { name: "DNS servers" }),
       "192.0.2.1",
     );
     expect(save()).toHaveAccessibleName("Save");
@@ -146,7 +146,7 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     );
     expect(
       sentence(
-        "Shared folders, bookmarks and rsync jobs at 192.0.2.10 must use 192.0.2.20.",
+        "Clients, bookmarks and rsync jobs that use 192.0.2.10 must use 192.0.2.20.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -260,7 +260,7 @@ describe("5.8: states", () => {
     );
     await opened();
     await user.type(
-      screen.getByRole("textbox", { name: "Name servers" }),
+      screen.getByRole("textbox", { name: "DNS servers" }),
       "192.0.2.53",
     );
     const state = networkStateOf(mock);
@@ -275,7 +275,7 @@ describe("5.8: states", () => {
     ).toHaveTextContent(
       "enp2s0 changed since you opened it. Make your change again.",
     );
-    expect(screen.getByRole("textbox", { name: "Name servers" })).toHaveValue(
+    expect(screen.getByRole("textbox", { name: "DNS servers" })).toHaveValue(
       "198.51.100.53",
     );
     expect(callNames()).not.toContain("Network.setEthernetIface");
@@ -296,7 +296,7 @@ describe("5.8: states", () => {
       );
       await opened();
       await user.type(
-        screen.getByRole("textbox", { name: "Name servers" }),
+        screen.getByRole("textbox", { name: "DNS servers" }),
         "192.0.2.53",
       );
       await user.click(save());
@@ -305,7 +305,7 @@ describe("5.8: states", () => {
       ).toBeVisible();
       expect(screen.getByText(message)).toBeVisible();
       expect(document.querySelector("img[src='x'], b")).toBeNull();
-      expect(screen.getByRole("textbox", { name: "Name servers" })).toHaveValue(
+      expect(screen.getByRole("textbox", { name: "DNS servers" })).toHaveValue(
         "192.0.2.53",
       );
     },
@@ -345,7 +345,7 @@ describe("6.2: this page's Wi-Fi", () => {
     expect(field).toHaveAccessibleDescription(
       /The NAS does not show it\. Type the same one or a new one\./u,
     );
-    expect(screen.getByRole("textbox", { name: "Network name" })).toHaveValue(
+    expect(screen.getByRole("textbox", { name: "SSID" })).toHaveValue(
       "EXAMPLE-NETWORK",
     );
     await user.click(save());
@@ -361,7 +361,7 @@ describe("6.2: this page's Wi-Fi", () => {
     );
     expect(save()).toHaveAccessibleName("Review the change…");
     expect(described(save())).toMatch(
-      /A wrong network name or password cuts this page off\./u,
+      /A wrong SSID or password cuts this page off\./u,
     );
     await user.click(save());
     await screen.findByRole("heading", { name: /^Review the change to/u });
@@ -415,7 +415,7 @@ describe("UI-2: hostile values", () => {
       NETWORK_IFACES.hostileWifi,
     );
     await opened();
-    expect(screen.getByRole("textbox", { name: "Network name" })).toHaveValue(
+    expect(screen.getByRole("textbox", { name: "SSID" })).toHaveValue(
       "<i>שלום</i>‮EXAMPLE-NET-01",
     );
     expect(

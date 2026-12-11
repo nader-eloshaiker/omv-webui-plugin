@@ -46,7 +46,7 @@ describe("NetworkConnectionLine", () => {
     [
       "unknownAddress",
       { kind: "unknownAddress", host: "203.0.113.9", family: 4 },
-      "This page uses 203.0.113.9 but no interface has that address. A router or a VPN passes it on.",
+      "This page uses 203.0.113.9 but no interface has that address. A router, proxy or VPN forwards it.",
     ],
     [
       "otherName",
@@ -136,7 +136,7 @@ describe("NetworkImpactLine and the Save button it describes", () => {
           { class: "mayCut", effect: "netChange.effect.mtu", size: 9000 },
         ],
       },
-      "A wrong setting cuts this page off from the NAS.Computers lose the NAS if anything on this network refuses packets of 9000 bytes.",
+      "A wrong setting cuts this page off from the NAS.Clients lose the NAS if a switch or client on this network does not support an MTU of 9000.",
       "Review the change…",
     ],
   ];

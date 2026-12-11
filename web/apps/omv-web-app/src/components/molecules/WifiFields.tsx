@@ -93,7 +93,6 @@ export function WifiFields({
 
       <CheckboxField
         label={t("wifi.hidden")}
-        hint={t("network.term.hidden")}
         checked={draft.hidden}
         disabled={disabled}
         onCheckedChange={(hidden) => onChange({ ...draft, hidden })}
@@ -152,9 +151,6 @@ export function WifiFields({
           disabled={disabled}
           onValueChange={(band) => onChange({ ...draft, band })}
         />
-        <p className="text-sm text-muted-foreground">
-          {t("wifi.frequencyHint")}
-        </p>
       </div>
     </div>
   );

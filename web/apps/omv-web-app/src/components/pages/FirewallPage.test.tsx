@@ -22,7 +22,7 @@ describe("what the rules do to this page (11.5)", () => {
     await firewall("firewallNone");
     expect(await checkLine()).toHaveTextContent("The rules let this page in.");
     expect(
-      screen.getByText("No rules. Every computer can use every service."),
+      screen.getByText("No rules. The NAS accepts all traffic."),
     ).toBeInTheDocument();
     expect(screen.getByText("No rules in this list.")).toBeInTheDocument();
     expect(
@@ -38,29 +38,23 @@ describe("what the rules do to this page (11.5)", () => {
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "blockedSome");
     expect(line).toHaveTextContent(
-      "These rules block this page for the computer at 198.51.100.7. This page cannot tell if this computer is one.",
+      "These rules block this page for 198.51.100.7. This page cannot tell if this computer is one.",
     );
-    expect(line).toHaveTextContent(
-      "SSH: blocked for the computer at 198.51.100.7.",
-    );
+    expect(line).toHaveTextContent("SSH: blocked for 198.51.100.7.");
     expect(
       screen.getByText(
-        "4 rules coming in and 0 going out. Traffic that no rule fits goes through.",
+        "4 incoming and 0 outgoing rules. The NAS accepts traffic that matches no rule.",
         { exact: false },
       ),
     ).toBeInTheDocument();
     const rows = await ruleRows();
     expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent("Coming in, TCP to port 22 (SSH)");
-    expect(rows[0]).toHaveTextContent(
-      "Computers on 192.0.2.0/24 (256 addresses)",
-    );
-    expect(rows[1]).toHaveTextContent("Coming in, TCP to port 445 (SMB)");
-    expect(rows[2]).toHaveTextContent("Ignore");
-    expect(rows[2]).toHaveTextContent("Coming in, any kind");
-    expect(rows[3]).toHaveTextContent(
-      "Coming in, UDP to port 53 (name servers)",
-    );
+    expect(rows[0]).toHaveTextContent("Incoming, TCP to port 22 (SSH)");
+    expect(rows[0]).toHaveTextContent("192.0.2.0/24 (256 addresses)");
+    expect(rows[1]).toHaveTextContent("Incoming, TCP to port 445 (SMB)");
+    expect(rows[2]).toHaveTextContent("Drop");
+    expect(rows[2]).toHaveTextContent("Incoming, any protocol");
+    expect(rows[3]).toHaveTextContent("Incoming, UDP to port 53 (DNS)");
     // Actions are words with neutral icons, not colours (D8).
     expect(rows[1]?.querySelector("svg")).toHaveClass("text-muted-foreground");
   });
@@ -70,14 +64,16 @@ describe("what the rules do to this page (11.5)", () => {
     const line = await checkLine();
     expect(line).toHaveAttribute("data-verdict", "onlySome");
     expect(line).toHaveTextContent(
-      "Only computers on 192.0.2.0/24 (256 addresses) can open this page.",
+      "Only 192.0.2.0/24 (256 addresses) can open this page.",
     );
     expect(line).toHaveTextContent(
       "This computer is one if it is on 192.0.2.0/24.",
     );
     const rows = await ruleRows();
-    expect(rows[1]).toHaveTextContent("This NAS talking to itself");
-    expect(rows[2]).toHaveTextContent("Replies to connections this NAS starts");
+    expect(rows[1]).toHaveTextContent("Loopback");
+    expect(rows[2]).toHaveTextContent(
+      "Replies to connections that the NAS opens",
+    );
     expect(
       screen.queryByRole("button", { name: "Block everything else…" }),
     ).toBeNull();
@@ -89,17 +85,15 @@ describe("what the rules do to this page (11.5)", () => {
     expect(await checkLine()).toHaveAttribute("data-verdict", "letIn");
     const rows = await ruleRows();
     expect(rows[0]).toHaveTextContent(
-      "Every computer except computers on 192.0.2.0/24 (256 addresses)",
+      "All except 192.0.2.0/24 (256 addresses)",
     );
     expect(rows[1]).toHaveTextContent("ports 8000 to 8100");
-    expect(rows[1]).toHaveTextContent(
-      "Computers from 198.51.100.10 to 198.51.100.20",
-    );
+    expect(rows[1]).toHaveTextContent("198.51.100.10 to 198.51.100.20");
     expect(rows[2]).toHaveTextContent(
-      "Their port: 53 (set in the classic interface)",
+      "Remote port: 53 (set in the classic interface)",
     );
     expect(rows[3]).toHaveTextContent("!tcp (set in the classic interface)");
-    expect(rows[4]).toHaveTextContent("Count only");
+    expect(rows[4]).toHaveTextContent("Count");
     expect(rows[5]).toHaveTextContent(
       "Other options: --match owner --uid-owner 0 (set in the classic interface)",
     );
@@ -161,12 +155,10 @@ describe("the IPv6 list (P2)", () => {
     await user.click(screen.getByRole("button", { name: "IPv6" }));
     await waitFor(async () => expect(await ruleRows()).toHaveLength(2), LONG);
     const rows = await ruleRows();
-    expect(rows[0]).toHaveTextContent("Coming in, TCP to port 8443");
-    expect(rows[0]).toHaveTextContent(
-      "Computers on 2001:db8::/32 (very many addresses)",
-    );
-    expect(rows[1]).toHaveTextContent("Note in the log");
-    expect(rows[1]).toHaveTextContent("ping (ICMP)");
+    expect(rows[0]).toHaveTextContent("Incoming, TCP to port 8443");
+    expect(rows[0]).toHaveTextContent("2001:db8::/32 (very many addresses)");
+    expect(rows[1]).toHaveTextContent("Log");
+    expect(rows[1]).toHaveTextContent("ICMP");
     expect(await checkLine()).toHaveTextContent(
       "These rules do not check IPv4 and this page uses it.",
     );

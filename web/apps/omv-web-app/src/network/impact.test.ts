@@ -213,7 +213,7 @@ describe("0.5: a change on this page's interface, and on another", () => {
       "mayCut",
       "none",
     ],
-    ["name servers", STATIC, { dnsnameservers: "192.0.2.53" }, "brief", "none"],
+    ["DNS", STATIC, { dnsnameservers: "192.0.2.53" }, "brief", "none"],
     ["search domains", STATIC, { dnssearch: "example.org" }, "brief", "none"],
     ["route priority", STATIC, { routemetric: 5 }, "brief", "none"],
     ["Wake-on-LAN", STATIC, { wol: true }, "brief", "none"],
@@ -617,7 +617,7 @@ describe("10.1, 10.3: removing settings", () => {
   });
 });
 
-describe("the name of this NAS (0.5's first rows)", () => {
+describe("the hostname (0.5's first rows)", () => {
   const STORED: GeneralSettings = {
     hostname: "nas-host",
     domainname: "example.org",
@@ -732,7 +732,7 @@ describe("5.6, 7.2: what it does to other computers", () => {
     ],
     ["a new bond", null, { type: "bond" }, ["bond.newMac"]],
     ["a new bridge", null, { type: "bridge" }, ["bridge.newMac"]],
-    ["the name servers", STATIC, { dnsnameservers: "192.0.2.53" }, []],
+    ["the DNS", STATIC, { dnsnameservers: "192.0.2.53" }, []],
   ])("%s", (_what, before, over, codes) => {
     const base = before ?? settings("");
     expect(

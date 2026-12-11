@@ -181,7 +181,7 @@ test("changes the NAS's name to the band and applies it", async ({
 }) => {
   const calls = await signInWith(page, rpc, "networkOne");
   await page.goto("/ui/network/general");
-  const name = page.getByRole("textbox", { name: "Name", exact: true });
+  const name = page.getByRole("textbox", { name: "Hostname", exact: true });
   await expect(name).toHaveValue("nas", LONG);
   await type(name, "nas-two");
   // Opened at an address: the name does not move this page, so it goes to the band.
@@ -196,7 +196,7 @@ test("changes the NAS's name to the band and applies it", async ({
   expect(calls).toContain("Config.applyChangesBg");
   await page.reload();
   await expect(
-    page.getByRole("textbox", { name: "Name", exact: true }),
+    page.getByRole("textbox", { name: "Hostname", exact: true }),
   ).toHaveValue("nas-two", LONG);
 });
 
@@ -222,10 +222,7 @@ test.describe("this page's own port", () => {
     await expect(address).toHaveValue("192.0.2.10", LONG);
     await type(address, "192.0.2.20");
     // With a router address the NAS needs a name server (5.3); the story's port has none yet.
-    await type(
-      page.getByRole("textbox", { name: "Name servers" }),
-      "192.0.2.1",
-    );
+    await type(page.getByRole("textbox", { name: "DNS servers" }), "192.0.2.1");
     await press(page.getByRole("button", { name: copy.netChange.review }));
 
     // The summary: Cancel first, Save and apply only once the new address is typed.
@@ -278,7 +275,7 @@ test.describe("this page's own port", () => {
         .getByRole("button", { name: "Change settings" }),
     );
     const v4 = page.getByRole("group", { name: "IPv4" });
-    await tick(v4.getByRole("radio", { name: /^From the router/ }));
+    await tick(v4.getByRole("radio", { name: /^DHCP$/ }));
     await press(page.getByRole("button", { name: copy.netChange.review }));
     await expect(
       page.getByRole("heading", { name: /^Review the change to/ }),
@@ -409,12 +406,10 @@ test("makes a bond of a free port, to the band", async ({ page, rpc }) => {
     ports.getByRole("checkbox", { name: /^enp2s0/ }),
   ).toHaveAttribute("aria-disabled", "true", LONG);
   await tick(ports.getByRole("checkbox", { name: /^enp3s0/ }));
-  await tick(
-    page.getByRole("radio", { name: /^Keep working if a port fails/ }),
-  );
+  await tick(page.getByRole("radio", { name: /^Active-backup \(failover\)/ }));
   await choose(
     page,
-    page.getByRole("combobox", { name: "Main port" }),
+    page.getByRole("combobox", { name: "Primary port" }),
     /^enp3s0$/,
   );
   await press(page.getByRole("button", { name: "Save", exact: true }));
@@ -447,7 +442,7 @@ test("adds a VLAN on this page's port, a brief interruption, to the band", async
   await tick(
     page
       .getByRole("group", { name: "IPv4" })
-      .getByRole("radio", { name: /^From the router/ }),
+      .getByRole("radio", { name: /^DHCP$/ }),
   );
   await expect(
     page.getByText(
@@ -530,17 +525,15 @@ test.describe("on the story with layers", () => {
 test("blinks a port's light for 5 seconds", async ({ page, rpc }) => {
   const calls = await signInWith(page, rpc, "networkTwo");
   await page.goto("/ui/network/interfaces/enp3s0");
-  await press(page.getByRole("button", { name: "Blink its light…" }));
+  await press(page.getByRole("button", { name: "Blink its LED…" }));
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading")).toHaveText(
-    sentence("Blink the light of <iface></iface>"),
+    sentence("Blink the LED of <iface></iface>"),
   );
   await tick(dialog.getByRole("radio", { name: "5 seconds", exact: true }));
   await press(dialog.getByRole("button", { name: "Blink", exact: true }));
   await expect(dialog.getByText(/^Blinking for/)).toBeVisible(LONG);
-  await expect(dialog.getByText("Done. Did you see the light?")).toBeVisible(
-    LONG,
-  );
+  await expect(dialog.getByText("The LED stopped blinking.")).toBeVisible(LONG);
   expect(calls).toContain("Network.identify");
   await press(dialog.getByRole("button", { name: "Close" }));
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -566,7 +559,7 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   // Allow SSH, at the end.
   await press(page.getByRole("button", { name: copy.firewall.add }).first());
   let dialog = page.getByRole("dialog", ADD_RULE);
-  await tick(dialog.getByRole("radio", { name: "Allow" }));
+  await tick(dialog.getByRole("radio", { name: "Accept" }));
   await choose(page, dialog.getByRole("combobox", { name: "Port" }), /^22 /);
   await press(dialog.getByRole("button", { name: copy.fwRule.add }));
   await expect(page.getByText(copy.fwRule.saved).first()).toBeVisible(LONG);
@@ -574,15 +567,15 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   // Block everything else is refused while nothing lets this page in; Allow this page fills the rule.
   await press(page.getByRole("button", { name: copy.firewall.blockRest }));
   let block = page.getByRole("alertdialog", {
-    name: "Block everything else coming in",
+    name: "Block all other incoming traffic",
   });
   await expect(
-    block.getByText("No rule above allows this page. Allow it first."),
+    block.getByText("No rule above accepts this page. Accept it first."),
   ).toBeVisible(LONG);
-  await press(block.getByRole("button", { name: /^Allow this page for/ }));
+  await press(block.getByRole("button", { name: /^Accept this page for/ }));
   dialog = page.getByRole("dialog", ADD_RULE);
-  await expect(dialog.getByRole("radio", { name: "Allow" })).toBeChecked(LONG);
-  await expect(dialog.getByRole("combobox", { name: "Where" })).toHaveText(
+  await expect(dialog.getByRole("radio", { name: "Accept" })).toBeChecked(LONG);
+  await expect(dialog.getByRole("combobox", { name: "Position" })).toHaveText(
     "At the top",
   );
   await press(dialog.getByRole("button", { name: copy.fwRule.add }));
@@ -619,12 +612,12 @@ test("adds firewall rules, moves one, blocks everything else and deletes one", a
   // Block everything else, now that a rule lets this page in.
   await press(page.getByRole("button", { name: copy.firewall.blockRest }));
   block = page.getByRole("alertdialog", {
-    name: "Block everything else coming in",
+    name: "Block all other incoming traffic",
   });
   await expect(block).toBeVisible(LONG);
   const add = block.getByRole("button", { name: "Add the three rules" });
   const review = block.getByRole("button", { name: copy.netChange.review });
-  // The rules would let only computers on this page's network in: the review, with firewall typed.
+  // The rules would let only  this page's network in: the review, with firewall typed.
   await expect(add).toHaveCount(0);
   await press(review);
   await expect(
@@ -690,10 +683,10 @@ test("saves the proxy with a stored password typed again and one removed, and sh
   const calls = await signInWith(page, rpc, "proxySet");
   await page.goto("/ui/network/proxy");
   const http = page.locator("[data-proxy]").filter({
-    has: page.getByRole("heading", { name: copy.proxy.http }),
+    has: page.getByRole("heading", { name: copy.proxy.http, exact: true }),
   });
   const https = page.locator("[data-proxy]").filter({
-    has: page.getByRole("heading", { name: copy.proxy.https }),
+    has: page.getByRole("heading", { name: copy.proxy.https, exact: true }),
   });
   await expect(http.getByText(copy.proxy.passwordSet)).toBeVisible(LONG);
   await type(http.getByRole("textbox", { name: "Port" }), "3130");
@@ -782,7 +775,7 @@ test.describe("at 320 px", () => {
     await tick(
       page
         .getByRole("group", { name: "IPv4" })
-        .getByRole("radio", { name: /^From the router/ }),
+        .getByRole("radio", { name: /^DHCP$/ }),
     );
     await press(page.getByRole("button", { name: copy.netChange.review }));
     await expect(

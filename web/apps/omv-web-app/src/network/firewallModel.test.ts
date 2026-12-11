@@ -508,7 +508,7 @@ describe("Block everything else (11.6)", () => {
     expect(offersBlockEverythingElse(list)).toBe(expected);
   });
 
-  it("Allow this page for its network: Allow, TCP, this page's port, the network, at the top", () => {
+  it("Accept this page for its network: Allow, TCP, this page's port, the network, at the top", () => {
     const { draft, where } = allowPageDraft(
       { family: 4, start: 0xc0000200n, prefix: 24 },
       443,

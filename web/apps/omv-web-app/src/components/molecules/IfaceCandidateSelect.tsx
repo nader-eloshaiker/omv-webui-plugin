@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // A choice of interface for a new one (phase 5 network design 5.2 item 1, 6.1 item 1, 8.1 item 2):
 // the port to set up, the Wi-Fi hardware, or what a VLAN runs on, each named with its hardware address
-// and its connection ("enp3s0 · 00:00:5e:00:53:02 · Not connected"). Names come from the NAS: text,
+// and its connection ("enp3s0, 00:00:5e:00:53:02, Not connected"). Names come from the NAS: text,
 // isolated, with any bidirectional control shown (UI-2).
 import {
   IsolatedIdentifier,

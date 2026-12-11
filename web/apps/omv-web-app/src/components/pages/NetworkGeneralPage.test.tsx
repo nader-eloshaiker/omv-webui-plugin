@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Network > General, "Name of this NAS" (phase 5 network design 2) through the whole app on MSW, with
+// Network > General, "Hostname" (phase 5 network design 2) through the whole app on MSW, with
 // the network mock's stories and the contract's examples: how others find it now, "If you change it"
 // (the certificate line only with HTTPS on, the 15-character line), the checks in the browser, an
 // ordinary save to the band sending the name in lower case, OMV's refusals (400 and 500) as text under
@@ -19,8 +19,8 @@ async function page(scenario: ScenarioName, answers = {}) {
     path: "/network/general",
     answers,
   });
-  await screen.findByRole("heading", { level: 1, name: "Name of this NAS" });
-  const name = await screen.findByRole("textbox", { name: "Name" });
+  await screen.findByRole("heading", { level: 1, name: "General" });
+  const name = await screen.findByRole("textbox", { name: "Hostname" });
   return {
     ...view,
     name,
@@ -36,14 +36,14 @@ describe("2.2: the name card", () => {
     const { name, domain } = await page("networkOne");
     expect(name).toHaveValue("nas");
     expect(domain).toHaveValue("");
-    expect(screen.getByText(/^Computers find it as/u)).toHaveTextContent(
-      "Computers find it as nas or nas.local. Windows also finds it as \\\\nas.",
+    expect(screen.getByText(/^Clients find it as/u)).toHaveTextContent(
+      "Clients find it as nas or nas.local. Windows also finds it as \\\\nas.",
     );
     expect(screen.queryByText(/^This page uses/u)).toBeNull();
     expect(save()).toHaveAttribute("aria-disabled", "true");
     expect(save()).toHaveAccessibleDescription("No changes to save");
     expect(
-      screen.getByRole("link", { name: /^Name in the classic interface/u }),
+      screen.getByRole("link", { name: /^Hostname in the classic interface/u }),
     ).toHaveAttribute("href", "/#/network/general");
   });
 
@@ -58,7 +58,7 @@ describe("2.2: the name card", () => {
     );
     expect(list).toHaveTextContent("Bookmarks with the old name stop working.");
     expect(list).toHaveTextContent(
-      "Older Windows names show only 15 characters: averyverylongna.",
+      "The NetBIOS name keeps only 15 characters: averyverylongna.",
     );
     // HTTPS is off: no certificate line.
     expect(list).not.toHaveTextContent(/certificate/u);
@@ -110,7 +110,7 @@ describe("0.8: the checks in the browser", () => {
     await user.click(name);
     expect(domain).toHaveAccessibleDescription(
       expect.stringContaining(
-        "Computers use .local to find each other. Choose another name such as internal.",
+        "Clients use .local for mDNS. Choose another domain such as internal.",
       ),
     );
     await user.clear(domain);
@@ -150,7 +150,7 @@ describe("2.4: saving", () => {
     expect(
       beforeWrite.filter((c) => c === "Network.getGeneralSettings").length,
     ).toBeGreaterThan(readsBefore);
-    const card = screen.getByRole("region", { name: /^Name of this NAS/u });
+    const card = screen.getByRole("region", { name: /^Hostname/u });
     expect(await within(card).findByText("Not applied")).toBeVisible();
     await waitFor(() => expect(name).toHaveValue("nas-two"));
   });
@@ -203,20 +203,20 @@ describe("1.4: a new name that moves this page", () => {
     await user.click(review);
     expect(
       await screen.findByRole("heading", {
-        name: "Review the change to the name of this NAS",
+        name: "Review the change to the hostname",
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("textbox", {
-        name: "Type the new name to confirm: store",
+        name: "Type the new hostname to confirm: store",
       }),
     ).toBeVisible();
     expect(callNames()).not.toContain("Network.setGeneralSettings");
     // Back returns to the form with its values.
     await user.click(screen.getByRole("button", { name: "Back" }));
-    expect(await screen.findByRole("textbox", { name: "Name" })).toHaveValue(
-      "store",
-    );
+    expect(
+      await screen.findByRole("textbox", { name: "Hostname" }),
+    ).toHaveValue("store");
   });
 });
 
@@ -237,8 +237,8 @@ describe("2.4: states", () => {
       }),
     );
     await app.router.navigate({ to: "/network/general" });
-    expect(await screen.findByText("Loading the name…")).toBeVisible();
-    expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
+    expect(await screen.findByText("Loading the hostname…")).toBeVisible();
+    expect(screen.queryByRole("textbox", { name: "Hostname" })).toBeNull();
   });
 
   it("when the name cannot be read: the server's message and Try again, and no form", async () => {
@@ -247,12 +247,10 @@ describe("2.4: states", () => {
       scenario: "networkReadFailsName",
       path: "/network/general",
     });
-    expect(
-      await screen.findByText("Cannot read the name of this NAS."),
-    ).toBeVisible();
+    expect(await screen.findByText("Cannot read the hostname.")).toBeVisible();
     expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
-    expect(screen.queryByRole("textbox", { name: "Name" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Hostname" })).toBeNull();
   });
 });
 

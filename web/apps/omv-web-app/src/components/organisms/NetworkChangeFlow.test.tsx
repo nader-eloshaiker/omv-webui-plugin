@@ -169,7 +169,7 @@ function Harness({ story }: { story: Story }) {
                 text: "Other computers that use 192.0.2.10 must use 192.0.2.20.",
               },
             ],
-      note: "Interface: enp2s0\nIPv4: Automatic (DHCP)",
+      note: "Interface: enp2s0\nIPv4: DHCP",
       confirmation,
       write: writes.iface({
         before: BEFORE,
@@ -385,7 +385,7 @@ describe("1.4 step 2: the summary and its typed confirmation", () => {
       "http://192.0.2.20/ui/",
     );
     expect(
-      screen.getByRole("heading", { name: "Effect on other computers" }),
+      screen.getByRole("heading", { name: "Effect on other clients" }),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: "Copy the current settings" }),
@@ -526,10 +526,10 @@ describe("1.5: the reconnect watch", () => {
     ).toBeNull();
     await wait(62);
     const card = await screen.findByRole("region", {
-      name: "Your router probably gave the NAS a new address.",
+      name: "The DHCP server probably gave the NAS a new address.",
     });
     expect(
-      within(card).getByText(/device list of your router/u),
+      within(card).getByText(/DHCP leases of your router/u),
     ).toHaveTextContent("http://nas.local/ui/");
     expect(within(card).queryByRole("link")).toBeNull();
     expect(within(card).getByText("omv-firstaid")).toBeVisible();

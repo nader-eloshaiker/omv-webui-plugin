@@ -69,22 +69,22 @@ describe("4.2: this page's port", () => {
   it("shows what it does now and how it is set up, and refuses to remove its settings", async () => {
     await page("networkTwo", "enp2s0");
     expect(
-      await screen.findByRole("heading", { level: 1, name: /Network port/u }),
-    ).toHaveTextContent("enp2s0Network port");
+      await screen.findByRole("heading", { level: 1, name: /Ethernet/u }),
+    ).toHaveTextContent("enp2s0Ethernet");
     expect(screen.getByText(/^This page uses this interface/u)).toBeVisible();
     const now = await region("Now");
-    await within(now).findByText("Working");
+    await within(now).findByText("Up");
     expect(now).toHaveTextContent("Connected at 1 Gbit/s");
     expect(now).toHaveTextContent("IPv4 address192.0.2.10/24");
-    expect(now).toHaveTextContent("Router address192.0.2.1");
-    expect(now).toHaveTextContent("Hardware address00:00:5e:00:53:01");
-    expect(now).toHaveTextContent("Packet size1500 bytes");
+    expect(now).toHaveTextContent("Gateway192.0.2.1");
+    expect(now).toHaveTextContent("MAC address00:00:5e:00:53:01");
+    expect(now).toHaveTextContent("MTU1500");
     expect(now).toHaveTextContent("Speed1 Gbit/s");
     const settings = await region("Settings");
-    expect(settings).toHaveTextContent("IPv4Fixed address192.0.2.10/24");
-    expect(settings).toHaveTextContent("Router address192.0.2.1");
+    expect(settings).toHaveTextContent("IPv4Static192.0.2.10/24");
+    expect(settings).toHaveTextContent("Gateway192.0.2.1");
     expect(settings).toHaveTextContent("IPv6Off");
-    expect(settings).toHaveTextContent("Packet sizeStandard");
+    expect(settings).toHaveTextContent("MTUDefault");
     expect(settings).toHaveTextContent("Wake-on-LANOff");
     expect(within(settings).queryByText("Not applied")).toBeNull();
     expect(
@@ -96,7 +96,7 @@ describe("4.2: this page's port", () => {
     );
     expect(within(remove).queryByRole("button")).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Blink its light…" }),
+      screen.getByRole("button", { name: "Blink its LED…" }),
     ).toBeVisible();
     expect(
       screen.getByRole("link", {
@@ -128,7 +128,7 @@ describe("4.2 item 5: not set up here", () => {
     const { user } = await page("networkTwo", "enp3s0");
     const settings = await region("Settings");
     expect(settings).toHaveTextContent(
-      "This port has no address because it has no settings.",
+      "This port has no settings in openmediavault and no address.",
     );
     expect(
       screen.queryByRole("region", { name: "Remove its settings" }),
@@ -167,8 +167,8 @@ describe("4.2: layers", () => {
     );
     expect(within(now).getByRole("link", { name: "enp26s0" })).toBeVisible();
     const settings = await region("Settings");
-    expect(settings).toHaveTextContent("ModeKeep working if a port fails");
-    expect(settings).toHaveTextContent("Main portenp3s0");
+    expect(settings).toHaveTextContent("ModeActive-backup (failover)");
+    expect(settings).toHaveTextContent("Primary portenp3s0");
     expect(settings).toHaveTextContent("Checks links every 100 ms");
     const remove = await region("Remove its settings");
     expect(remove).toHaveTextContent(
@@ -239,7 +239,7 @@ describe("10.2: removing an interface's settings", () => {
       "br0 has no address after you apply the changes. It uses 192.0.2.140/24 now.",
     );
     expect(dialog).toHaveTextContent(
-      "Its interfaces enp4s0 become free. Virtual machines and containers on it lose their network.",
+      "Its interfaces enp4s0 become free. VMs and containers on it lose their network.",
     );
     await waitFor(() =>
       expect(
@@ -275,7 +275,7 @@ describe("10.2: removing an interface's settings", () => {
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "Its fixed address 203.0.113.10 becomes free.",
+      "Its static address 203.0.113.10 becomes free.",
     );
     expect(dialog).not.toHaveTextContent(/It uses/u);
     await user.click(
@@ -283,7 +283,7 @@ describe("10.2: removing an interface's settings", () => {
     );
     expect(
       await screen.findByText(
-        "This port has no address because it has no settings.",
+        "This port has no settings in openmediavault and no address.",
       ),
     ).toBeVisible();
     await waitFor(() =>
@@ -313,7 +313,7 @@ describe("4.2: settings that differ from what is in use", () => {
     expect(
       await within(settings).findByText(/^In use now:/u),
     ).toHaveTextContent("In use now: 203.0.113.10/24");
-    expect(settings).toHaveTextContent("IPv4Fixed address203.0.113.11/24");
+    expect(settings).toHaveTextContent("IPv4Static203.0.113.11/24");
     expect(within(settings).getAllByText("Not applied").length).toBeGreaterThan(
       0,
     );
@@ -333,9 +333,7 @@ describe("4.3: states", () => {
       screen.getByRole("button", { name: "Remove settings…" }),
     ).toHaveAttribute("aria-disabled", "true");
     // Now is still shown.
-    expect(
-      await within(await region("Now")).findByText("Working"),
-    ).toBeVisible();
+    expect(await within(await region("Now")).findByText("Up")).toBeVisible();
   });
 
   it("when what it does now cannot be read: the message in Now, and Settings still shown", async () => {
@@ -344,7 +342,7 @@ describe("4.3: states", () => {
       await screen.findByText(/Cannot read the state of/u),
     ).toHaveTextContent("Cannot read the state of enp2s0.");
     expect(screen.getByText(/Cannot open netlink socket/u)).toBeVisible();
-    expect(await region("Settings")).toHaveTextContent("Fixed address");
+    expect(await region("Settings")).toHaveTextContent("Static");
   });
 });
 
@@ -352,14 +350,12 @@ describe("Wi-Fi", () => {
   it("says the password is set, and the password is nowhere in the page or the caches", async () => {
     const { app } = await page("networkWifi", "wlp3s0");
     const settings = await region("Settings");
-    expect(settings).toHaveTextContent("Network nameEXAMPLE-NETWORK");
+    expect(settings).toHaveTextContent("SSIDEXAMPLE-NETWORK");
     expect(settings).toHaveTextContent("SecurityWPA2-Personal");
     expect(settings).toHaveTextContent("Wi-Fi passwordSet");
     expect(settings).toHaveTextContent("FrequencyAutomatic");
     // Find this port is for network ports only.
-    expect(
-      screen.queryByRole("button", { name: "Blink its light…" }),
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Blink its LED…" })).toBeNull();
     expect(markupOf()).not.toContain(EXAMPLE_PASSWORD);
     expect(
       JSON.stringify(

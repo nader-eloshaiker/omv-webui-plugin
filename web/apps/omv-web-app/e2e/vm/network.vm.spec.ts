@@ -7,7 +7,7 @@
 //   its Known form; the General page shows the name;
 // - enp3s0 set up with DHCP (its row then shows an address), its packet size changed, a VLAN added on
 //   it and removed, its light blinked for 5 seconds, its settings removed (back to "Not set up here");
-// - a bond of enp3s0 and enp26s0 (Keep working if a port fails, main port enp3s0), its page listing
+// - a bond of enp3s0 and enp26s0 (Active-backup (failover), main port enp3s0), its page listing
 //   both ports, then removed;
 // - enp3s0's settings removed and the removal undone from the band: 10.4's line in the Undo
 //   confirmation and the forced apply of the queued jobs and the network; then removed for good;
@@ -326,7 +326,7 @@ async function choosePort(page: Page, dialog: Locator, port: number) {
     .fill(String(port));
 }
 
-/** Add "Allow TCP to `port` from any computer", at the top or at the end, saved to the band. */
+/** Add "Allow TCP to `port` from any address", at the top or at the end, saved to the band. */
 async function allowPort(page: Page, port: number, atTop: boolean) {
   await page.getByRole("button", { name: copy.firewall.add }).first().click();
   const dialog = page.getByRole("dialog", { name: copy.fwRule.titleNew });
@@ -755,12 +755,12 @@ test.describe.serial("network on the VM", () => {
 
     // Blink its light for 5 seconds.
     await page.goto(`/ui/network/interfaces/${PORT}`);
-    await page.getByRole("button", { name: "Blink its light…" }).click();
+    await page.getByRole("button", { name: "Blink its LED…" }).click();
     const blink = page.getByRole("dialog");
     await blink.getByRole("radio", { name: "5 seconds", exact: true }).click();
     await blink.getByRole("button", { name: "Blink", exact: true }).click();
     await expect(blink.getByText(/^Blinking for/)).toBeVisible(SLOW);
-    await expect(blink.getByText("Done. Did you see the light?")).toBeVisible(
+    await expect(blink.getByText("The LED stopped blinking.")).toBeVisible(
       SLOW,
     );
     await blink.getByRole("button", { name: "Close" }).click();
@@ -803,7 +803,7 @@ test.describe.serial("network on the VM", () => {
         name: new RegExp(`^${copy.iface.set.mode.backup}`),
       })
       .click();
-    await page.getByRole("combobox", { name: "Main port" }).click();
+    await page.getByRole("combobox", { name: "Primary port" }).click();
     await page.getByRole("option", { name: new RegExp(`^${PORT}$`) }).click();
     await page
       .getByRole("button", { name: copy.common.save, exact: true })
@@ -913,7 +913,7 @@ test.describe.serial("network on the VM", () => {
 
     await page.getByRole("button", { name: copy.firewall.blockRest }).click();
     const block = page.getByRole("alertdialog", {
-      name: "Block everything else coming in",
+      name: "Block all other incoming traffic",
     });
     const add = block.getByRole("button", { name: "Add the three rules" });
     const review = block.getByRole("button", { name: copy.netChange.review });

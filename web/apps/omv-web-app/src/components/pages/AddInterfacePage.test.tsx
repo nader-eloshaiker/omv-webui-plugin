@@ -20,11 +20,11 @@ import { markupOf } from "../../test/secrets.ts";
 import { callNames, seenCalls, server } from "../../test/server.ts";
 
 const TITLES = {
-  port: "Set up a network port",
+  port: "Add an Ethernet port",
   wifi: "Join a Wi-Fi network",
-  bond: "Make a bond",
+  bond: "Add a bond",
   vlan: "Add a VLAN",
-  bridge: "Make a bridge",
+  bridge: "Add a bridge",
 } as const;
 
 async function open(
@@ -93,7 +93,7 @@ describe("5: set up a network port", () => {
     );
     await choose(user, "Port", /^enp3s0/u);
     expect(screen.getByRole("combobox", { name: "Port" })).toHaveTextContent(
-      "enp3s0 · 00:00:5e:00:53:02 · Not connected",
+      "enp3s0, 00:00:5e:00:53:02, Not connected",
     );
     expect(screen.getByText("This page keeps working.")).toBeVisible();
     expect(save()).toHaveAccessibleName("Save");
@@ -193,7 +193,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await choose(view.user, "Port", /^enp3s0/u);
     await view.user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^Fixed address/u,
+        name: /^Static/u,
       }),
     );
     return view;
@@ -214,27 +214,27 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       "192.0.2.20",
       "33",
       "",
-      "Write a size from 1 to 32 like 24 or a mask like 255.255.255.0.",
+      "Write a prefix length from 1 to 32 such as 24 or a netmask such as 255.255.255.0.",
     ],
     [
       "192.0.2.20",
       "24",
       "198.51.100.1",
-      "198.51.100.1 is not on 192.0.2.0/24. Check the address and network size.",
+      "198.51.100.1 is not on 192.0.2.0/24. Check the address and netmask.",
     ],
     [
       "192.0.2.20",
       "24",
       "192.0.2.20",
-      "Write the address of the router and not of the NAS.",
+      "The gateway cannot be the address of the NAS.",
     ],
     ["192.0.2.10", "24", "", "enp2s0 already uses 192.0.2.10."],
   ])("%s/%s via %s: %s", async (address, size, router, message) => {
     const { user } = await fixed();
     await user.type(v4("Address"), address);
-    await user.type(v4("Network size"), size);
+    await user.type(v4("Netmask"), size);
     if (router !== "") {
-      await user.type(v4(/^Router address/u), router);
+      await user.type(v4(/^Gateway/u), router);
     }
     await user.tab();
     expect(sentence(message)).toBeVisible();
@@ -244,31 +244,31 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
   it("shows the network the size makes as it is typed", async () => {
     const { user } = await fixed();
     await user.type(v4("Address"), "192.0.2.20");
-    await user.type(v4("Network size"), "255.255.255.0");
+    await user.type(v4("Netmask"), "255.255.255.0");
     expect(sentence(/^Network 192\.0\.2\.0\/24:/u)).toHaveTextContent(
       "Network 192.0.2.0/24: 192.0.2.1 to 192.0.2.254, 254 addresses",
     );
   });
 
-  it("asks for a name server with a router address, and checks name servers and search domains", async () => {
+  it("asks for a name server with a router address, and checks DNS and search domains", async () => {
     const { user } = await fixed();
     await user.type(v4("Address"), "192.0.2.20");
-    await user.type(v4("Network size"), "24");
-    await user.type(v4(/^Router address/u), "192.0.2.1");
+    await user.type(v4("Netmask"), "24");
+    await user.type(v4(/^Gateway/u), "192.0.2.1");
     await user.click(save());
     expect(
       await screen.findByText(
-        "Add a name server or the NAS cannot look up names.",
+        "Add a DNS server or the NAS cannot resolve names.",
       ),
     ).toBeVisible();
     // Focus moves to the first refused field.
     await waitFor(() =>
       expect(
-        screen.getByRole("textbox", { name: "Name servers" }),
+        screen.getByRole("textbox", { name: "DNS servers" }),
       ).toHaveFocus(),
     );
     await user.type(
-      screen.getByRole("textbox", { name: "Name servers" }),
+      screen.getByRole("textbox", { name: "DNS servers" }),
       "nonsense",
     );
     await user.type(
@@ -277,7 +277,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     );
     await user.tab();
     expect(
-      sentence("nonsense is not an address. Write one such as 192.0.2.1."),
+      sentence("nonsense is not an IP address. Write one such as 192.0.2.1."),
     ).toBeVisible();
     expect(
       sentence("bad_domain! is not a domain such as example.org."),
@@ -289,7 +289,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await ready();
     await user.click(
       within(group("IPv6")).getByRole("radio", {
-        name: /^Fixed address/u,
+        name: /^Static/u,
       }),
     );
     const v6 = (name: string) =>
@@ -302,31 +302,29 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       screen.getByText("Write an IPv6 address such as 2001:db8::10."),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        "Write a prefix length from 1 to 128. It is usually 64.",
-      ),
+      screen.getByText("Write a prefix length from 1 to 128."),
     ).toBeVisible();
   });
 
   it("checks Advanced's packet size, hardware address and route priority, opening it on Save", async () => {
     const { user } = await fixed();
     await user.type(v4("Address"), "192.0.2.20");
-    await user.type(v4("Network size"), "24");
-    await user.type(v4(/^Router address/u), "192.0.2.1");
+    await user.type(v4("Netmask"), "24");
+    await user.type(v4(/^Gateway/u), "192.0.2.1");
     await user.type(
-      screen.getByRole("textbox", { name: "Name servers" }),
+      screen.getByRole("textbox", { name: "DNS servers" }),
       "192.0.2.1",
     );
     await user.click(screen.getByRole("button", { name: "Advanced" }));
-    await user.click(screen.getByRole("radio", { name: "Another size" }));
-    await user.type(screen.getByRole("textbox", { name: /^Size/u }), "100");
+    await user.click(screen.getByRole("radio", { name: "Custom" }));
+    await user.type(screen.getByRole("textbox", { name: /^MTU/u }), "100");
     await user.type(
       screen.getByRole("textbox", {
-        name: /^Use a different hardware address/u,
+        name: /^Custom MAC address/u,
       }),
       "01:00:5e:00:53:01",
     );
-    const metric = screen.getByRole("textbox", { name: "IPv4 route priority" });
+    const metric = screen.getByRole("textbox", { name: "IPv4 route metric" });
     await user.clear(metric);
     await user.type(metric, "70000");
     // Closed again: Save opens it and moves focus to the first refusal inside.
@@ -334,7 +332,7 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
     await user.click(save());
     expect(
       await screen.findByText(
-        "Write a size from 576 to 9216 bytes or choose Standard. The smallest is 1280 when IPv6 is on.",
+        "Write an MTU from 576 to 9216 or choose Default. The minimum is 1280 when IPv6 is on.",
       ),
     ).toBeVisible();
     expect(
@@ -343,10 +341,10 @@ describe("5.3: checks in the browser, on blur and on Save", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.getByText("Write a route priority from 0 to 65535."),
+      screen.getByText("Write a route metric from 0 to 65535."),
     ).toBeVisible();
     await waitFor(() =>
-      expect(screen.getByRole("textbox", { name: /^Size/u })).toHaveFocus(),
+      expect(screen.getByRole("textbox", { name: /^MTU/u })).toHaveFocus(),
     );
     expect(callNames()).not.toContain("Network.setEthernetIface");
   });
@@ -359,7 +357,7 @@ describe("6: join a Wi-Fi network", () => {
     await ready();
     await choose(user, "Wi-Fi hardware", /^wlp4s0/u);
     await user.type(
-      screen.getByRole("textbox", { name: "Network name" }),
+      screen.getByRole("textbox", { name: "SSID" }),
       "EXAMPLE-NETWORK",
     );
     const password = "typed-Wifi-Pw7";
@@ -429,7 +427,7 @@ describe("7: make a bond", () => {
     );
     expect(
       screen.getByText(
-        "The bond uses the hardware address of its first port. It usually keeps the address of that port.",
+        "The bond uses the MAC address of its first port. It usually keeps the IP address of that port.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -439,16 +437,16 @@ describe("7: make a bond", () => {
       screen.getByText("One port gives no protection. Choose two or more."),
     ).toBeVisible();
     await user.click(save());
-    expect(await screen.findByText("Choose the main port.")).toBeVisible();
+    expect(await screen.findByText("Choose the primary port.")).toBeVisible();
     // 802.3ad needs no main port.
     await user.click(
-      screen.getByRole("radio", { name: /^Combine the ports' speed/u }),
+      screen.getByRole("radio", { name: /^802\.3ad \(LACP\)/u }),
     );
-    expect(screen.queryByRole("combobox", { name: "Main port" })).toBeNull();
+    expect(screen.queryByRole("combobox", { name: "Primary port" })).toBeNull();
     await user.click(
-      screen.getByRole("radio", { name: /^Keep working if a port fails/u }),
+      screen.getByRole("radio", { name: /^Active-backup \(failover\)/u }),
     );
-    await choose(user, "Main port", /^enp3s0$/u);
+    await choose(user, "Primary port", /^enp3s0$/u);
     // The bond's own Advanced comes first; the form's follows.
     const [timing] = screen.getAllByRole("button", { name: "Advanced" });
     if (timing === undefined) {
@@ -502,7 +500,7 @@ describe("8: add a VLAN", () => {
     );
     await user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^Fixed address/u,
+        name: /^Static/u,
       }),
     );
     await user.type(
@@ -510,7 +508,7 @@ describe("8: add a VLAN", () => {
       "192.0.2.50",
     );
     await user.type(
-      within(group("IPv4")).getByRole("textbox", { name: "Network size" }),
+      within(group("IPv4")).getByRole("textbox", { name: "Netmask" }),
       "24",
     );
     await user.tab();
@@ -521,7 +519,7 @@ describe("8: add a VLAN", () => {
     ).toBeVisible();
     await user.click(
       within(group("IPv4")).getByRole("radio", {
-        name: /^From the router/u,
+        name: /^DHCP$/u,
       }),
     );
     expect(
@@ -570,7 +568,7 @@ describe("9: make a bridge", () => {
     );
     expect(
       screen.getByText(
-        "The bridge gets its own hardware address. Your router can give it a new address.",
+        "The bridge gets its own MAC address. The DHCP server can give it a new IP address.",
       ),
     ).toBeVisible();
     await user.click(save());
@@ -619,8 +617,8 @@ describe("5.8 and 0.5: saving, and a page that cannot tell its interface", () =>
       await screen.findByRole("button", { name: "Saving…" }),
     ).toBeVisible();
     expect(
-      within(group("Name servers (DNS)")).getByRole("textbox", {
-        name: "Name servers",
+      within(group("DNS")).getByRole("textbox", {
+        name: "DNS servers",
       }),
     ).toHaveAttribute("readonly");
     await screen.findByRole("heading", {

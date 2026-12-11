@@ -166,7 +166,7 @@ describe("formProblems", () => {
     ).toEqual(["vlan.err.taken"]);
   });
 
-  it("refuses Another size with nothing typed, which would otherwise be sent as Standard", () => {
+  it("refuses Custom with nothing typed, which would otherwise be sent as Standard", () => {
     expect(codes({ ...base, mtuChoice: "other" })).toEqual([
       "ifaceForm.err.mtu",
     ]);
