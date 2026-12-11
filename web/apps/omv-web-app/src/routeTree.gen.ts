@@ -13,6 +13,7 @@ import { Route as SignedInRouteImport } from './routes/_signedIn'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignedInIndexRouteImport } from './routes/_signedIn/index'
 import { Route as SignedInSplatRouteImport } from './routes/_signedIn/$'
+import { Route as SignedInAboutRouteImport } from './routes/_signedIn/about'
 import { Route as SignedInAddOnsRouteImport } from './routes/_signedIn/add-ons'
 import { Route as SignedInGroupItemRouteImport } from './routes/_signedIn/$group/$item'
 import { Route as SignedInAccountPasswordRouteImport } from './routes/_signedIn/account/password'
@@ -89,6 +90,11 @@ const SignedInIndexRoute = SignedInIndexRouteImport.update({
 const SignedInSplatRoute = SignedInSplatRouteImport.update({
   id: '/$',
   path: '/$',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInAboutRoute = SignedInAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
   getParentRoute: () => SignedInRoute,
 } as any)
 const SignedInAddOnsRoute = SignedInAddOnsRouteImport.update({
@@ -431,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/': typeof SignedInIndexRoute
   '/sign-in': typeof SignInRoute
   '/$': typeof SignedInSplatRoute
+  '/about': typeof SignedInAboutRoute
   '/add-ons': typeof SignedInAddOnsRoute
   '/$group/$item': typeof SignedInGroupItemRoute
   '/account/password': typeof SignedInAccountPasswordRoute
@@ -493,6 +500,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/$': typeof SignedInSplatRoute
+  '/about': typeof SignedInAboutRoute
   '/add-ons': typeof SignedInAddOnsRoute
   '/': typeof SignedInIndexRoute
   '/$group/$item': typeof SignedInGroupItemRoute
@@ -558,6 +566,7 @@ export interface FileRoutesById {
   '/_signedIn': typeof SignedInRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/_signedIn/$': typeof SignedInSplatRoute
+  '/_signedIn/about': typeof SignedInAboutRoute
   '/_signedIn/add-ons': typeof SignedInAddOnsRoute
   '/_signedIn/': typeof SignedInIndexRoute
   '/_signedIn/$group/$item': typeof SignedInGroupItemRoute
@@ -624,6 +633,7 @@ export interface FileRouteTypes {
     | '/'
     | '/sign-in'
     | '/$'
+    | '/about'
     | '/add-ons'
     | '/$group/$item'
     | '/account/password'
@@ -686,6 +696,7 @@ export interface FileRouteTypes {
   to:
     | '/sign-in'
     | '/$'
+    | '/about'
     | '/add-ons'
     | '/'
     | '/$group/$item'
@@ -750,6 +761,7 @@ export interface FileRouteTypes {
     | '/_signedIn'
     | '/sign-in'
     | '/_signedIn/$'
+    | '/_signedIn/about'
     | '/_signedIn/add-ons'
     | '/_signedIn/'
     | '/_signedIn/$group/$item'
@@ -844,6 +856,13 @@ declare module '@tanstack/react-router' {
       path: '/$'
       fullPath: '/$'
       preLoaderRoute: typeof SignedInSplatRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/about': {
+      id: '/_signedIn/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof SignedInAboutRouteImport
       parentRoute: typeof SignedInRoute
     }
     '/_signedIn/add-ons': {
@@ -1257,6 +1276,7 @@ declare module '@tanstack/react-router' {
 
 interface SignedInRouteChildren {
   SignedInSplatRoute: typeof SignedInSplatRoute
+  SignedInAboutRoute: typeof SignedInAboutRoute
   SignedInAddOnsRoute: typeof SignedInAddOnsRoute
   SignedInIndexRoute: typeof SignedInIndexRoute
   SignedInGroupItemRoute: typeof SignedInGroupItemRoute
@@ -1320,6 +1340,7 @@ interface SignedInRouteChildren {
 
 const SignedInRouteChildren: SignedInRouteChildren = {
   SignedInSplatRoute: SignedInSplatRoute,
+  SignedInAboutRoute: SignedInAboutRoute,
   SignedInAddOnsRoute: SignedInAddOnsRoute,
   SignedInIndexRoute: SignedInIndexRoute,
   SignedInGroupItemRoute: SignedInGroupItemRoute,

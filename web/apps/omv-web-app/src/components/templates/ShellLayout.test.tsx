@@ -488,12 +488,19 @@ describe("the user menu", () => {
     await user.click(
       screen.getByRole("menuitem", { name: "About this interface" }),
     );
-    const about = await screen.findByRole("dialog", {
-      name: "About this interface",
-    });
-    expect(about).toHaveTextContent("unofficial community plugin");
     expect(
-      within(about).getByRole("link", { name: /The openmediavault project/ }),
+      await screen.findByRole("heading", { level: 1, name: "About Atrium UI" }),
+    ).toBeVisible();
+    const main = screen.getByRole("main");
+    expect(main).toHaveTextContent("unofficial community plugin");
+    expect(
+      within(main).getByRole("link", { name: /Atrium UI on GitHub/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://github.com/nader-eloshaiker/openmediavault-atrium-ui",
+    );
+    expect(
+      within(main).getByRole("link", { name: /The openmediavault project/ }),
     ).toHaveAttribute("href", "https://www.openmediavault.org/");
   });
 });
