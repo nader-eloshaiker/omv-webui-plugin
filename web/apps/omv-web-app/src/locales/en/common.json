@@ -374,7 +374,7 @@
       "noInterface": "No network port is connected.",
       "memoryValue": "{{used}} of {{total}} in use",
       "load": "Average load",
-      "loadValue": "1 min {{one}} · 5 min {{five}} · 15 min {{fifteen}}",
+      "loadValue": "1 min {{one}}, 5 min {{five}}, 15 min {{fifteen}}",
       "loadWhat": "What is average load?",
       "loadHint": "The average number of tasks waiting for the processor. Below {{cores}} is good because the NAS has {{cores}} cores.",
       "loadHintNoCores": "A lower number means the NAS is less busy.",
@@ -2404,7 +2404,7 @@
     "saveDetails": "Save details",
     "detailsSaved": "Details saved.",
     "detailsFailed": "Your details were not saved.",
-    "adminNote": "This page cannot change an administrator's details. Set up email alerts under Notifications.",
+    "adminNote": "This page cannot change an administrator's details. Set the notification address under Notifications.",
     "adminNoteLink": "Open Notifications in the classic interface",
     "lockedNote": "Your administrator locked your details and password. Ask them for changes.",
     "password": "Change password",
@@ -2422,14 +2422,14 @@
     "passwordChangedLine": "Password changed. Use it the next time you sign in.",
     "pendingNote": "Apply the pending changes to finish.",
     "passwordFailed": "The password was not changed.",
-    "keys": "SSH keys",
+    "keys": "SSH public keys",
     "keyN": "Key {{n}}",
     "showKey": "Show full key",
     "hideKey": "Hide full key",
     "copyKey": "Copy key",
-    "noKeys": "No SSH keys.",
+    "noKeys": "No SSH public keys.",
     "noKeysUser": "An administrator adds them under Users.",
-    "noKeysAdminLink": "Add keys under Users in the classic interface",
+    "noKeysAdminLink": "Add public keys under Users in the classic interface",
     "loadFailed": "Cannot read your account."
   },
   "health": {
@@ -2461,17 +2461,17 @@
       "storage": "Storage, sharing and updates"
     },
     "id": {
-      "syslog": "All system messages (syslog)",
-      "messages": "General messages",
-      "daemon": "Background services (daemon)",
-      "auth": "Signing in and permissions (auth)",
-      "boot": "Since the last start (boot)",
-      "dmesg": "Hardware and drivers (kernel)",
-      "smartd": "Disk health monitoring (S.M.A.R.T.)",
-      "smbdaudit": "File access over SMB/CIFS (audit)",
+      "syslog": "syslog (all system messages)",
+      "messages": "messages (general messages)",
+      "daemon": "daemon (background services)",
+      "auth": "auth (sign-ins and permissions)",
+      "boot": "boot (since the last start)",
+      "dmesg": "dmesg (kernel, hardware and drivers)",
+      "smartd": "smartd (S.M.A.R.T. monitoring)",
+      "smbdaudit": "SMB audit (file access)",
       "rsync": "Rsync jobs",
       "rsyncd": "Rsync server",
-      "apt_term": "Software updates"
+      "apt_term": "apt (software updates)"
     },
     "search": "Search this log",
     "searchPlaceholder": "Word or number",
@@ -2509,13 +2509,13 @@
     },
     "empty": "This log is empty.",
     "emptyFor": {
-      "smbdaudit": "Turn on auditing for a shared folder in the SMB/CIFS settings to fill this log.",
-      "rsync": "Empty until an rsync job runs."
+      "smbdaudit": "Turn on auditing for an SMB share to fill this log.",
+      "rsync": "Empty until an Rsync job runs."
     },
     "filteredEmpty": "No entries match \"{{search}}\".",
     "classicNote": "Use the classic interface to download or clear a log.",
     "classicLink": "System logs in the classic interface",
-    "remoteNote": "To send logs to another server:",
+    "remoteNote": "Remote logging sends the logs to another server.",
     "remoteLink": "Remote logging in the classic interface"
   },
   "processes": {
@@ -2550,7 +2550,7 @@
       "state": "State",
       "user": "User",
       "time": "Processor time",
-      "pid": "ID"
+      "pid": "PID"
     },
     "state": {
       "R": "Running",
@@ -2568,7 +2568,7 @@
   },
   "serviceDetails": {
     "title": "Services",
-    "intro": "The status of the sharing and SSH services.",
+    "intro": "The status of SMB, NFS and SSH.",
     "tabs": "Services",
     "name": {
       "smb": "SMB/CIFS",
@@ -2576,7 +2576,7 @@
       "ssh": "SSH"
     },
     "running": "Running",
-    "notRunning": "On, but not running.",
+    "notRunning": "Turned on but not running.",
     "pendingReason": "Saved changes are not applied.",
     "what": {
       "smb": "Who is connected over SMB/CIFS and which files they have open.",
@@ -2595,7 +2595,7 @@
     "disabled": "{{service}} is off.",
     "loadFailed": "Cannot read the status of {{service}}.",
     "statusFailed": "Cannot read if {{service}} is on.",
-    "emptyConnections": "No one is connected.",
+    "emptyConnections": "No clients are connected.",
     "emptyNfs": "Nothing is shared over NFS.",
     "link": {
       "smbPage": "SMB settings",

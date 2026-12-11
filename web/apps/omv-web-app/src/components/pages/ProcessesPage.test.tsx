@@ -44,7 +44,7 @@ describe("Processes", () => {
     );
     expect(fact("Swap")).toHaveTextContent("No swap space is set up.");
     expect(fact("Average load")).toHaveTextContent(
-      "1 min 0.43 · 5 min 0.10 · 15 min 0.03",
+      "1 min 0.43, 5 min 0.10, 15 min 0.03",
     );
 
     expect(
@@ -58,7 +58,7 @@ describe("Processes", () => {
       "State",
       "User",
       "Processor time",
-      "ID",
+      "PID",
     ]);
     expect(
       within(table()).getByRole("columnheader", { name: "Processor" }),
@@ -73,7 +73,7 @@ describe("Processes", () => {
     );
     // Stacked on a narrow screen, every value after the program says its column's word.
     expect(rows[1]).toHaveTextContent(
-      "systemdProcessor0%Memory14.9 MiBStateSleepingUserrootProcessor time1:06.40ID1",
+      "systemdProcessor0%Memory14.9 MiBStateSleepingUserrootProcessor time1:06.40PID1",
     );
     expect(
       screen.getByText("Sleeping is normal: the program waits for work."),
@@ -113,9 +113,9 @@ describe("Processes", () => {
     await waitFor(() =>
       expect(within(table()).getAllByRole("row")).toHaveLength(6),
     );
-    await user.click(within(table()).getByRole("button", { name: "ID" }));
+    await user.click(within(table()).getByRole("button", { name: "PID" }));
     expect(
-      within(table()).getByRole("columnheader", { name: "ID" }),
+      within(table()).getByRole("columnheader", { name: "PID" }),
     ).toHaveAttribute("aria-sort", "ascending");
     expect(within(table()).getAllByRole("row")[1]).toHaveTextContent(/4$/);
     await user.clear(search);
