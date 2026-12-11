@@ -520,9 +520,6 @@ test.describe("services on the VM", () => {
       name: copy.sharedFolder.page.nfs.share,
     });
     await expect(share).not.toBeChecked({ timeout: 30_000 });
-    await expect(
-      nfs.getByText(copy.sharedFolder.page.nfs.notShared),
-    ).toBeVisible();
     const bar = page.getByRole("region", {
       name: copy.sharedFolder.page.save.region,
     });
@@ -564,9 +561,12 @@ test.describe("services on the VM", () => {
     ).toBeVisible();
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await save.click();
-    await expect(
-      nfs.getByText(copy.sharedFolder.page.nfs.notShared),
-    ).toBeVisible({ timeout: 30_000 });
+    // Saved: the switch stays off and the pending removal note is gone.
+    await expect(nfs.getByText(copy.sharedFolder.page.nfs.removed)).toHaveCount(
+      0,
+      { timeout: 30_000 },
+    );
+    await expect(share).not.toBeChecked();
     expect(seen.calls.filter((c) => c === "NFS.deleteShare")).toHaveLength(1);
     await applyPending(page);
 

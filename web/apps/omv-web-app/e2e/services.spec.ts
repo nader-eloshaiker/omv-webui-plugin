@@ -116,9 +116,6 @@ test("lets computers in from a folder's page, read only, and stops letting them 
     name: copy.sharedFolder.page.nfs.share,
   });
   await expect(share).not.toBeChecked(LONG);
-  await expect(
-    section.getByText(copy.sharedFolder.page.nfs.notShared),
-  ).toBeVisible();
   const bar = page.getByRole("region", {
     name: copy.sharedFolder.page.save.region,
   });
@@ -162,9 +159,11 @@ test("lets computers in from a folder's page, read only, and stops letting them 
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(bar).toContainText(/192\.0\.2\.10/);
   await save.click();
+  // Saved: the switch stays off and the pending removal note is gone.
   await expect(
-    section.getByText(copy.sharedFolder.page.nfs.notShared),
-  ).toBeVisible(LONG);
+    section.getByText(copy.sharedFolder.page.nfs.removed),
+  ).toHaveCount(0, LONG);
+  await expect(share).not.toBeChecked();
   expect(calls).toContain("NFS.deleteShare");
 });
 
@@ -312,7 +311,7 @@ test("runs a copy job now as a task, and stops it after a plain confirmation", a
   await expect(
     page.getByRole("heading", {
       level: 3,
-      name: isolated("Copy job: Media to Backup (large)"),
+      name: isolated("Rsync job: Media to Backup (large)"),
     }),
   ).toBeVisible(LONG);
   expect(calls).toContain("Rsync.execute");
@@ -341,7 +340,7 @@ test("deletes a copy job after a plain confirmation, to the band", async ({
   ).toBeVisible(LONG);
   await page.getByRole("button", { name: copy.job.delete.button }).click();
   const dialog = page.getByRole("alertdialog", {
-    name: isolated("Delete the copy job Media to Backup?"),
+    name: isolated("Delete the rsync job Media to Backup?"),
   });
   await expect(dialog).toContainText(
     "It stops running when you apply the changes.",

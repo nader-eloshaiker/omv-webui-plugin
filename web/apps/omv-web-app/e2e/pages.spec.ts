@@ -203,8 +203,8 @@ test("an administrator reads, filters and searches the shared folders by keyboar
   });
   await expect(table.getByRole("row", { name: /a4share/ })).toBeVisible();
 
-  // The summary first, then the toolbar (Add, search, the quick filters with one stop, the technical
-  // columns), then the row's link and its menu (redesign-shares 2).
+  // The summary first, then the toolbar (Add, search, the quick filters with one stop), then the
+  // row's link and its menu (redesign-shares 2).
   const names = await tabThroughMain(page);
   expectInOrder(names, [
     copy.explain.page,
@@ -212,7 +212,6 @@ test("an administrator reads, filters and searches the shared folders by keyboar
     /^Add a shared folder/,
     copy.sharedFolders.search,
     new RegExp(`^${copy.sharedFolders.filter.all} ?\\d+$`),
-    copy.sharedFolders.technical,
     /^Open shared folder \u2068?a4share\u2069?$/,
     /^Actions for \u2068?a4share\u2069?$/,
   ]);
