@@ -49,6 +49,11 @@ walks, and each pattern section ends with what this principle changed in it (1.4
 
 ### P.1 The two walks
 
+> **Superseded in part (owner, 2026-12-11).** The newcomer below is the wrong reader: the reader
+> installed openmediavault and knows NAS terms. N4, N5 and P.4 no longer apply. The standard term
+> is the name, and identity values show on the first view. See style guide 11.0. The pro walk and
+> the rule that guidance never stands in the way still apply.
+
 **The newcomer**: a first-time owner who has never used a NAS. They bought a box, someone installed
 openmediavault, and they want the family's photos on it.
 
