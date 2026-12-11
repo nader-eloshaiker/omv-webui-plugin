@@ -273,11 +273,11 @@ describe("an administrator's account", () => {
       }),
     ).toHaveAttribute("href", "/#/system/notification/settings");
     expect(newPassword()).toBeInTheDocument();
-    const keys = section("SSH keys");
-    expect(keys).toHaveTextContent("No SSH keys.");
+    const keys = section("SSH public keys");
+    expect(keys).toHaveTextContent("No SSH public keys.");
     expect(
       within(keys).getByRole("link", {
-        name: "Add keys under Users in the classic interface (opens in a new tab)",
+        name: "Add public keys under Users in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/usermgmt/users");
   });
@@ -323,7 +323,7 @@ describe("SSH keys", () => {
         },
       },
     });
-    const keys = section("SSH keys");
+    const keys = section("SSH public keys");
     const items = within(keys).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("laptop");
     // The first and last 12 characters.
@@ -347,8 +347,8 @@ describe("SSH keys", () => {
 
   it("says when there are none, and who adds them", async () => {
     await account();
-    expect(section("SSH keys")).toHaveTextContent(
-      "No SSH keys.An administrator adds them under Users.",
+    expect(section("SSH public keys")).toHaveTextContent(
+      "No SSH public keys.An administrator adds them under Users.",
     );
   });
 });

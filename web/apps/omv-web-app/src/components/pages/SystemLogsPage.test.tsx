@@ -69,18 +69,18 @@ describe("System logs", () => {
         .getAllByRole("option")
         .map((o) => o.textContent),
     ).toEqual([
-      "Disk health monitoring (S.M.A.R.T.)",
-      "File access over SMB/CIFS (audit)",
+      "smartd (S.M.A.R.T. monitoring)",
+      "SMB audit (file access)",
       "Rsync jobs",
       "Rsync server",
-      "Software updates",
+      "apt (software updates)",
     ]);
   });
 
   it("reads the newest 5,000 entries of a chosen log once, says so, and pages, sorts and searches them in the browser", async () => {
     // The log has 12,000 entries; the server sends the 5,000 asked for, newest line first.
     const { user } = await logs({ scenario: "logsLarge" });
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     expect(await screen.findByText(/^5,000 entries, read at /)).toHaveAttribute(
       "role",
       "status",
@@ -135,7 +135,7 @@ describe("System logs", () => {
 
   it("says when nothing matches, and clears the search back to the full log", async () => {
     const { user } = await logs();
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     await screen.findByText(/^5 entries/);
     const search = screen.getByRole("searchbox", { name: "Search this log" });
     await user.type(search, "<b>nothing</b>");
@@ -153,7 +153,7 @@ describe("System logs", () => {
   it("counts the entries received, so the count line never contradicts the table, and says when the log has more", async () => {
     const { user } = await logs();
     // The captured syslog reply says total 28,028 for the five lines it carries.
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     const count = await screen.findByText(/^5 entries, read at /);
     expect(count).not.toHaveTextContent("28,028");
     expect(within(table()).getAllByRole("row")).toHaveLength(6);
@@ -163,20 +163,20 @@ describe("System logs", () => {
         "Showing the newest 5 of 28,028 entries. Download the full log in the classic interface.",
       ),
     ).toBeInTheDocument();
-    await choose(user, "Software updates");
+    await choose(user, "apt (software updates)");
     expect(await screen.findByText(/^3 entries, read at /)).toBeInTheDocument();
     expect(within(table()).getAllByRole("row")).toHaveLength(4);
     // A log read whole says nothing more.
-    await choose(user, "File access over SMB/CIFS (audit)");
+    await choose(user, "SMB audit (file access)");
     expect(await screen.findByText(/^2 entries, read at /)).toBeInTheDocument();
     expect(screen.queryByText(/^Showing the newest/)).not.toBeInTheDocument();
   });
 
   it("reads again only on Refresh, and not when the same log is chosen again", async () => {
     const { user } = await logs();
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     await screen.findByText(/^5 entries/);
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     expect(reads()).toHaveLength(1);
     const refresh = screen.getByRole("button", { name: "Refresh" });
     await user.click(refresh);
@@ -188,7 +188,7 @@ describe("System logs", () => {
 
   it("lays out the audit log with its own columns", async () => {
     const { user } = await logs();
-    await choose(user, "File access over SMB/CIFS (audit)");
+    await choose(user, "SMB audit (file access)");
     await screen.findByText(/^2 entries/);
     expect(
       within(table())
@@ -216,14 +216,14 @@ describe("System logs", () => {
     expect(table()).not.toHaveTextContent("EXAMPLE-PC");
     expect(
       screen.getByRole("region", {
-        name: "Entries of File access over SMB/CIFS (audit)",
+        name: "Entries of SMB audit (file access)",
       }),
     ).toHaveAttribute("tabindex", "0");
   });
 
   it("says the updates log has no times, and turns its order with a button", async () => {
     const { user } = await logs();
-    await choose(user, "Software updates");
+    await choose(user, "apt (software updates)");
     await screen.findByText(/^3 entries/);
     expect(
       screen.getByText(
@@ -250,19 +250,19 @@ describe("System logs", () => {
 
   it("says a log is empty, and how the audit log gets entries", async () => {
     const { user } = await logs();
-    await choose(user, "Disk health monitoring (S.M.A.R.T.)");
+    await choose(user, "smartd (S.M.A.R.T. monitoring)");
     expect(await screen.findByText("This log is empty.")).toBeInTheDocument();
-    await choose(user, "File access over SMB/CIFS (audit)");
+    await choose(user, "SMB audit (file access)");
     await screen.findByText(/^2 entries/);
     await choose(user, "Rsync jobs");
     expect(
-      await screen.findByText("Empty until an rsync job runs."),
+      await screen.findByText("Empty until an Rsync job runs."),
     ).toBeInTheDocument();
   });
 
   it("says plainly when a log could not be read, keeps the picker usable, and tries again", async () => {
     const { user } = await logs({ scenario: "logsFail" });
-    await choose(user, "Signing in and permissions (auth)");
+    await choose(user, "auth (sign-ins and permissions)");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Cannot read this log.");
     expect(alert).toHaveTextContent("journalctl");
@@ -276,7 +276,7 @@ describe("System logs", () => {
   it("says in plain words when a log is too long for the NAS to send, tries again, and reads other logs as usual", async () => {
     // PHP runs out of memory building the rows and answers 500 with an empty body.
     const { user } = await logs({ scenario: "logsTooLong" });
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("This log is too long");
     expect(alert).toHaveTextContent(
@@ -293,14 +293,14 @@ describe("System logs", () => {
     await waitFor(() => expect(reads()).toHaveLength(2));
     expect(await screen.findByText("This log is too long")).toBeInTheDocument();
 
-    await choose(user, "Software updates");
+    await choose(user, "apt (software updates)");
     expect(await screen.findByText(/^3 entries, read at /)).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("shows long, right-to-left and markup-looking lines as text", async () => {
     const { user } = await logs({ scenario: "logsHostile" });
-    await choose(user, "All system messages (syslog)");
+    await choose(user, "syslog (all system messages)");
     await screen.findByText(/^4 entries/);
     const body = table();
     expect(body.querySelectorAll("img, script, a")).toHaveLength(0);

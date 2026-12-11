@@ -144,7 +144,9 @@ describe("Service details", () => {
     const { user } = await services("/diagnostics/services/smb", {
       scenario: "serviceOutputsEmpty",
     });
-    expect(await screen.findByText("No one is connected.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No clients are connected."),
+    ).toBeInTheDocument();
     await user.click(within(tabs()).getByRole("link", { name: "NFS" }));
     expect(
       await screen.findByText("Nothing is shared over NFS."),
