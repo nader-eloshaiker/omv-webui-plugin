@@ -178,7 +178,7 @@ export const NAS_MAP_WORDS: NasMapWords = {
   noWayOn: "No way in is on yet.",
   off: (names) => `Off: ${listWords(names)}`,
   wayLabel: ({ name, tech, running, over }) =>
-    `${name}, ${tech}: ${running ? "running" : "not running"}${over.length > 0 ? `, over ${listWords(over)}` : ""}`,
+    `${tech ? `${name}, ${tech}` : name}: ${running ? "running" : "not running"}${over.length > 0 ? `, over ${listWords(over)}` : ""}`,
   notConnected: "Not connected",
   world: "Your network",
   laneError: (lane) =>

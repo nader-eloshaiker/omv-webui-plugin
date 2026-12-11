@@ -253,7 +253,7 @@ describe("the unencrypted-connection notice (UI-12)", () => {
     expect(notice).toHaveTextContent("This connection is not encrypted.");
     expect(
       within(notice).getByRole("link", {
-        name: "Use a secure connection (HTTPS) (opens in a new tab)",
+        name: "Turn on HTTPS (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/system/workbench/settings");
   });
@@ -272,9 +272,7 @@ describe("the pending-changes band", () => {
   it("says what is pending, in plain words, and nothing for a normal user", async () => {
     await shell({ scenario: "pendingChanges" });
     const band = await screen.findByRole("region", { name: "Pending changes" });
-    expect(band).toHaveTextContent(
-      "2 changes to apply: Network discovery (Zeroconf), SSH",
-    );
+    expect(band).toHaveTextContent("2 changes to apply: Zeroconf, SSH");
     expect(
       screen.getByRole("button", { name: "2 pending changes" }),
     ).toBeInTheDocument();
@@ -328,7 +326,7 @@ describe("the pending-changes band", () => {
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
-    expect(dialog).toHaveTextContent("Network discovery (Zeroconf)");
+    expect(dialog).toHaveTextContent("Zeroconf");
     expect(dialog).not.toHaveTextContent("lose its connection");
     expect(callNames()).not.toContain("Config.applyChangesBg");
     await user.click(
@@ -380,7 +378,7 @@ describe("the pending-changes band", () => {
       name: "Undo 2 changes?",
     });
     expect(dialog).toHaveTextContent(
-      "The saved changes to Network discovery (Zeroconf), SSH are lost.",
+      "The saved changes to Zeroconf, SSH are lost.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -515,7 +513,7 @@ describe("the command palette and the jump keys (foundation 13)", () => {
     });
     await waitFor(() => expect(input).toHaveFocus());
     const cron = screen.getByRole("option", { name: /Scheduled tasks/ });
-    expect(cron).toHaveTextContent("System · classic interface");
+    expect(cron).toHaveTextContent("System, classic interface");
     // The shortcut beside a page teaches it.
     expect(screen.getByRole("option", { name: /^Disks/ })).toHaveTextContent(
       "gd",
@@ -547,7 +545,7 @@ describe("the command palette and the jump keys (foundation 13)", () => {
     const apply = await screen.findByRole("option", {
       name: /Apply 2 pending changes/,
     });
-    expect(apply).toHaveTextContent("Network discovery (Zeroconf), SSH");
+    expect(apply).toHaveTextContent("Zeroconf, SSH");
     await waitFor(() =>
       expect(
         screen.getByRole("combobox", { name: "Search pages and actions" }),

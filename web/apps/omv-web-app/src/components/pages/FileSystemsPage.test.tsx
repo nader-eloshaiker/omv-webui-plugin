@@ -130,7 +130,7 @@ describe("Storage > File systems", () => {
     expect(row).toHaveTextContent("OK");
     expect(within(row).getByRole("meter")).toHaveAttribute(
       "aria-valuetext",
-      "1% full · 7.8\u00a0GiB free of 7.8\u00a0GiB",
+      "1% full, 7.8\u00a0GiB free of 7.8\u00a0GiB",
     );
     expect(row).toHaveTextContent("EXT4");
     expect(

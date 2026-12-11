@@ -26,18 +26,14 @@ const nfsService = (running: boolean): FixedAnswer => ({
 });
 
 describe("the dashboard (12.2)", () => {
-  it("leads the map's way in for NFS to Linux sharing", async () => {
+  it("leads the map's way in for NFS to the NFS page", async () => {
     const { app, user } = await renderApp({
       signedIn: true,
       answers: { servicesGetStatus: nfsService(true) },
     });
     const map = await screen.findByRole("region", { name: "System map" }, LONG);
     await user.click(
-      await within(map).findByRole(
-        "button",
-        { name: /^Linux sharing, NFS: running/ },
-        LONG,
-      ),
+      await within(map).findByRole("button", { name: /^NFS: running/ }, LONG),
     );
     await waitFor(() =>
       expect(app.router.state.location.pathname).toBe("/services/nfs"),

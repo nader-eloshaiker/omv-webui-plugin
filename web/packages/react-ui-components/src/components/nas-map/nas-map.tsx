@@ -1378,10 +1378,15 @@ function WayItem({
           data-part="band-name"
           className="truncate text-sm leading-4.5 font-semibold"
         >
-          {way.name}{" "}
-          <span className="text-xs font-normal text-tertiary-foreground">
-            {way.tech}
-          </span>
+          {way.name}
+          {way.tech ? (
+            <>
+              {" "}
+              <span className="text-xs font-normal text-tertiary-foreground">
+                {way.tech}
+              </span>
+            </>
+          ) : null}
         </span>{" "}
         {/* A running way says nothing when the band says it once for all; a problem, its icon and word. */}
         {way.running && said ? null : (

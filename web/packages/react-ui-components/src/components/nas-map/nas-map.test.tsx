@@ -329,6 +329,26 @@ describe("NasMap", () => {
     ).toBeVisible();
   });
 
+  it("shows a way in's name alone when it has no second term", () => {
+    const nas = baseNas();
+    renderMap({
+      ...nas,
+      ways: nas.ways.map((w) =>
+        w.id === "smb"
+          ? { id: w.id, name: "SMB", enabled: true, running: true }
+          : w,
+      ),
+    });
+    const smb = screen.getByRole("button", {
+      name: "SMB: running, over enp2s0",
+    });
+    expect(smb.querySelector('[data-part="band-name"]')).toHaveTextContent(
+      /^SMB$/,
+    );
+    // No empty second term after the name.
+    expect(smb.querySelector(".text-tertiary-foreground")).toBeNull();
+  });
+
   it("shows a failed read's message as text in place, and reads it again", () => {
     const onRetry = vi.fn();
     renderMap(laneFailedNas(), {

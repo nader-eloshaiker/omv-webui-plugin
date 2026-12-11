@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Pending configuration modules in plain words: "SSH, Network discovery (Zeroconf)". An id this
+// Pending configuration modules in plain words: "SSH, Zeroconf". An id this
 // interface does not know (a plugin's) is shown as itself, in the mono face (UI-2: as text).
 import { Identifier } from "@atrium-ui/react-ui-components";
 import { Fragment } from "react";

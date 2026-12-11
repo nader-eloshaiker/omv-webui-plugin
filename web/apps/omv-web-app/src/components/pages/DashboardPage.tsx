@@ -1222,9 +1222,7 @@ function UserDashboard({
     <div className="@container/page flex min-w-0 flex-col gap-11 compact:gap-6">
       <section aria-labelledby={titleId} className="flex flex-col gap-1">
         <PageTitle id={titleId} documentTitle={t("dashboard.title")}>
-          {username === null
-            ? t("dashboard.user.headlineNoName")
-            : t("dashboard.user.headline", { username })}
+          {t("dashboard.title")}
         </PageTitle>
         <p className="text-body text-muted-foreground">
           {username === null

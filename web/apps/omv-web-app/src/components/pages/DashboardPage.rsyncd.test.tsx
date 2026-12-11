@@ -37,12 +37,12 @@ describe("the dashboard's rsync server row (12.2)", () => {
     );
     expect(needs).toHaveTextContent("RSync server is not running");
     expect(
-      within(needs).getByRole("link", { name: "Open the rsync server" }),
+      within(needs).getByRole("link", { name: "Open the Rsync server" }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(
       within(screen.getByRole("region", { name: "System map" })).getByRole(
         "button",
-        { name: /Copies to other NAS, rsync: not running/ },
+        { name: /^Rsync: not running/ },
       ),
     ).toBeInTheDocument();
   });
