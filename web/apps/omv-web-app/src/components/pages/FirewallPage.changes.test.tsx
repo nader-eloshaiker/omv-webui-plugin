@@ -47,14 +47,14 @@ describe("adding a rule (11.4)", () => {
     const dialog = await addDialog(user);
     // None preselected (D10).
     expect(
-      within(dialog).getByRole("radio", { name: "Allow" }),
+      within(dialog).getByRole("radio", { name: "Accept" }),
     ).not.toBeChecked();
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
     expect(
-      await within(dialog).findByText("Choose what happens to this traffic."),
+      await within(dialog).findByText("Choose an action."),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole("radio", { name: "Allow" }));
-    await choosePort(user, dialog, "873 (rsync server)");
+    await user.click(within(dialog).getByRole("radio", { name: "Accept" }));
+    await choosePort(user, dialog, "873 (Rsync server)");
     expect(
       within(dialog).getByText("The rules let this page in."),
     ).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe("adding a rule (11.4)", () => {
   it("refuses a rule that blocks this page for every computer, with the reason", async () => {
     const { user } = await firewall("firewallNone");
     const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Refuse" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
     await choosePort(user, dialog, "80 (this web interface)");
     expect(
       within(dialog).getByText(
@@ -107,17 +107,15 @@ describe("adding a rule (11.4)", () => {
   it("a rule that may cut this page goes through the review; Back keeps the values, Cancel writes nothing", async () => {
     const { user } = await firewall("firewallNone");
     const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Refuse" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
     await choosePort(user, dialog, "80 (this web interface)");
-    await user.click(
-      within(dialog).getByRole("radio", { name: "Computers on one network" }),
-    );
+    await user.click(within(dialog).getByRole("radio", { name: "A network" }));
     await user.type(
       within(dialog).getByRole("textbox", { name: "Network" }),
       "203.0.113.0/24",
     );
     expect(dialog).toHaveTextContent(
-      "These rules block this page for computers on 203.0.113.0/24 (256 addresses).",
+      "These rules block this page for 203.0.113.0/24 (256 addresses).",
     );
     await user.click(
       within(dialog).getByRole("button", { name: "Review the change…" }),
@@ -140,7 +138,7 @@ describe("adding a rule (11.4)", () => {
       { name: "Add a firewall rule" },
       LONG,
     );
-    expect(within(back).getByRole("radio", { name: "Refuse" })).toBeChecked();
+    expect(within(back).getByRole("radio", { name: "Reject" })).toBeChecked();
     expect(within(back).getByRole("textbox", { name: "Network" })).toHaveValue(
       "203.0.113.0/24",
     );
@@ -162,11 +160,9 @@ describe("adding a rule (11.4)", () => {
     const { user, mock } = await firewall("firewallNone");
     holdNetworkWritesToContract(mock);
     const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Refuse" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Reject" }));
     await choosePort(user, dialog, "80 (this web interface)");
-    await user.click(
-      within(dialog).getByRole("radio", { name: "Computers on one network" }),
-    );
+    await user.click(within(dialog).getByRole("radio", { name: "A network" }));
     await user.type(
       within(dialog).getByRole("textbox", { name: "Network" }),
       "203.0.113.0/24",
@@ -205,15 +201,17 @@ describe("adding a rule (11.4)", () => {
     await user.click(screen.getByRole("button", { name: "IPv6" }));
     await waitFor(async () => expect(await ruleRows()).toHaveLength(2), LONG);
     const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Allow" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Accept" }));
     await user.click(
-      within(dialog).getByRole("radio", { name: "One computer" }),
+      within(dialog).getByRole("radio", { name: "One address" }),
     );
     await user.type(
-      within(dialog).getByRole("textbox", { name: "Its address" }),
+      within(dialog).getByRole("textbox", { name: "Address" }),
       "2001:db8::20",
     );
-    await user.click(within(dialog).getByRole("combobox", { name: "Where" }));
+    await user.click(
+      within(dialog).getByRole("combobox", { name: "Position" }),
+    );
     await user.click(await screen.findByRole("option", { name: "At the top" }));
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
@@ -232,12 +230,12 @@ describe("adding a rule (11.4)", () => {
   it("checks the address against the list's family", async () => {
     const { user } = await firewall("firewallNone");
     const dialog = await addDialog(user);
-    await user.click(within(dialog).getByRole("radio", { name: "Allow" }));
+    await user.click(within(dialog).getByRole("radio", { name: "Accept" }));
     await user.click(
-      within(dialog).getByRole("radio", { name: "One computer" }),
+      within(dialog).getByRole("radio", { name: "One address" }),
     );
     await user.type(
-      within(dialog).getByRole("textbox", { name: "Its address" }),
+      within(dialog).getByRole("textbox", { name: "Address" }),
       "2001:db8::1",
     );
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
@@ -262,12 +260,12 @@ describe("Block everything else (11.6)", () => {
     );
     let block = await screen.findByRole(
       "alertdialog",
-      { name: "Block everything else coming in" },
+      { name: "Block all other incoming traffic" },
       LONG,
     );
     expect(
       within(block).getByText(
-        "No rule above allows this page. Allow it first.",
+        "No rule above accepts this page. Accept it first.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -275,7 +273,7 @@ describe("Block everything else (11.6)", () => {
     ).toHaveAttribute("aria-disabled", "true");
     await user.click(
       within(block).getByRole("button", {
-        name: /^Allow this page for\s*192\.0\.2\.0\/24\s*…$/u,
+        name: /^Accept this page for\s*192\.0\.2\.0\/24\s*…$/u,
       }),
     );
     const dialog = await screen.findByRole(
@@ -283,7 +281,7 @@ describe("Block everything else (11.6)", () => {
       { name: "Add a firewall rule" },
       LONG,
     );
-    expect(within(dialog).getByRole("radio", { name: "Allow" })).toBeChecked();
+    expect(within(dialog).getByRole("radio", { name: "Accept" })).toBeChecked();
     expect(
       within(dialog).getByRole("textbox", { name: "Network" }),
     ).toHaveValue("192.0.2.0/24");
@@ -291,7 +289,7 @@ describe("Block everything else (11.6)", () => {
       within(dialog).getByRole("combobox", { name: "Port" }),
     ).toHaveTextContent("80 (this web interface)");
     expect(
-      within(dialog).getByRole("combobox", { name: "Where" }),
+      within(dialog).getByRole("combobox", { name: "Position" }),
     ).toHaveTextContent("At the top");
     await user.click(within(dialog).getByRole("button", { name: "Add rule" }));
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
@@ -314,7 +312,7 @@ describe("Block everything else (11.6)", () => {
     );
     block = await screen.findByRole(
       "alertdialog",
-      { name: "Block everything else coming in" },
+      { name: "Block all other incoming traffic" },
       LONG,
     );
     expect(block).toHaveTextContent(
@@ -425,9 +423,9 @@ describe("deleting a rule (11.8)", () => {
       { name: "Delete rule 2?" },
       LONG,
     );
-    expect(dialog).toHaveTextContent("Coming in, TCP to port 445 (SMB)");
+    expect(dialog).toHaveTextContent("Incoming, TCP to port 445 (SMB)");
     expect(dialog).toHaveTextContent(
-      "Deleting it lets computers on 203.0.113.0/24 (256 addresses) send this traffic again: Coming in, TCP to port 445 (SMB). A rule below can still refuse it.",
+      "Deleting it lets 203.0.113.0/24 (256 addresses) send this traffic again: Incoming, TCP to port 445 (SMB). A rule below can still refuse it.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),

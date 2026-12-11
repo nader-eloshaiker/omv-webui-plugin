@@ -54,7 +54,7 @@ describe("the SSH page's firewall line (13.4)", () => {
     ).toBeInTheDocument();
   });
 
-  it("says nothing when the rules block SSH for some computers only", async () => {
+  it("says nothing when the rules block SSH for some ly", async () => {
     await sshPage([rule({ source: "203.0.113.0/24" })]);
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(

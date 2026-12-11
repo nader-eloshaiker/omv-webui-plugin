@@ -102,10 +102,6 @@ export function BondFields({
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="max-w-prose text-muted-foreground">
-        {t("network.term.bond")}
-      </p>
-
       <div data-field="slaves" className="flex flex-col gap-2">
         <CheckboxListField legend={t("bond.ports")} error={errors.slaves}>
           {choices.map(({ candidate, thisPage }) => (

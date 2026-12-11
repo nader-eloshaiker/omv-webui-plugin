@@ -408,7 +408,7 @@ describe("the web ports and the SSH port (0.4)", () => {
       { page: 8080, others: [] },
     ],
     [
-      "a port neither of the web interface's",
+      "a port neither of HTTP's",
       loc("192.0.2.10", "https:", "8443"),
       ok(gui),
       {

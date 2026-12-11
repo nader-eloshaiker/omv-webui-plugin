@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Network > Interfaces (phase 5 network design 3) through the whole app on MSW, with the network
 // mock's stories: the connection line, the attention lines worst first (the unmanaged port as a plain
-// line, VM fact 18.2 #7), "Set up…" with its reasons, the table with members under their bond or
+// line, VM fact 18.2 #7), "Add…" with its reasons, the table with members under their bond or
 // bridge, "This page uses it", "Part of", "Runs on", how and the address of each family, the pending
 // mark, virtual interfaces counted; the states of 3.3; hostile values as inert text; a normal user.
 import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
@@ -47,11 +47,11 @@ describe("3.2: the populated page", () => {
       "This page uses enp2s0 at 192.0.2.10.",
     );
     const enp2s0 = row("enp2s0");
-    expect(enp2s0).toHaveTextContent("Network port");
+    expect(enp2s0).toHaveTextContent("Ethernet");
     expect(enp2s0).toHaveTextContent("This page uses it");
     expect(enp2s0).toHaveTextContent("Connected at 1 Gbit/s");
-    expect(enp2s0).toHaveTextContent("Automatic (DHCP)192.0.2.10/24");
-    expect(enp2s0).toHaveTextContent("Automatic2001:db8::10/64");
+    expect(enp2s0).toHaveTextContent("DHCP192.0.2.10/24");
+    expect(enp2s0).toHaveTextContent("Auto (SLAAC)2001:db8::10/64");
     expect(
       within(enp2s0).getByRole("link", { name: "enp2s0" }),
     ).toHaveAttribute("href", "/ui/network/interfaces/enp2s0");
@@ -74,7 +74,7 @@ describe("3.2: the populated page", () => {
     const enp3s0 = row("enp3s0");
     expect(enp3s0).toHaveTextContent("Not connected");
     expect(enp3s0).toHaveTextContent("Not set up hereNo address");
-    expect(row("enp2s0")).toHaveTextContent("Fixed address192.0.2.10/24");
+    expect(row("enp2s0")).toHaveTextContent("Static192.0.2.10/24");
   });
 
   it("lists members under their bond or bridge, with Part of and Runs on", async () => {
@@ -106,9 +106,7 @@ describe("3.2: the populated page", () => {
     await page("networkVpn");
     await table();
     expect(
-      screen.getByText(
-        "1 virtual interface for containers or VPNs is not shown.",
-      ),
+      screen.getByText("1 virtual interface (containers, VPNs) is not shown."),
     ).toBeVisible();
     expect(screen.queryByRole("link", { name: "wg0" })).toBeNull();
   });
@@ -159,10 +157,10 @@ describe("3.2 item 4: Set up…", () => {
   it("offers each kind, with the reason beside an item that has nothing to choose from", async () => {
     const { user } = await page("networkOne");
     await table();
-    await user.click(screen.getByRole("button", { name: "Set up…" }));
+    await user.click(screen.getByRole("button", { name: "Add…" }));
     const menu = await screen.findByRole("menu");
     const port = within(menu).getByRole("menuitem", {
-      name: /A network port/u,
+      name: /Ethernet/u,
     });
     expect(port).toHaveTextContent("Every port is set up.");
     expect(port).toHaveAttribute("aria-disabled", "true");
@@ -170,20 +168,20 @@ describe("3.2 item 4: Set up…", () => {
       within(menu).getByRole("menuitem", { name: /Wi-Fi/u }),
     ).toHaveTextContent("No free Wi-Fi hardware.");
     expect(
-      within(menu).getByRole("menuitem", { name: /A bond/u }),
+      within(menu).getByRole("menuitem", { name: /^Bond/u }),
     ).toHaveTextContent("A bond needs a port with no settings.");
     // A VLAN can run on the port with settings.
     expect(
-      within(menu).getByRole("menuitem", { name: "A VLAN" }),
+      within(menu).getByRole("menuitem", { name: "VLAN" }),
     ).not.toHaveAttribute("aria-disabled", "true");
   });
 
   it("offers a network port when one has no settings", async () => {
     const { user } = await page("networkTwo");
     await table();
-    await user.click(screen.getByRole("button", { name: "Set up…" }));
+    await user.click(screen.getByRole("button", { name: "Add…" }));
     const menu = await screen.findByRole("menu");
-    const port = within(menu).getByRole("menuitem", { name: "A network port" });
+    const port = within(menu).getByRole("menuitem", { name: "Ethernet" });
     expect(port).not.toHaveAttribute("aria-disabled", "true");
     await user.click(port);
     await waitFor(() =>
@@ -227,7 +225,7 @@ describe("3.3: states", () => {
         "The interface this page uses is unknown because the interfaces cannot be read.",
       ),
     ).toBeVisible();
-    const setUp = screen.getByRole("button", { name: "Set up…" });
+    const setUp = screen.getByRole("button", { name: "Add…" });
     expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(
       screen.getAllByText("Cannot read the network interfaces.").length,
@@ -242,7 +240,7 @@ describe("3.3: states", () => {
     await page("networkReadFailsList");
     await table();
     expect(row("enp2s0")).toHaveTextContent("Not read192.0.2.10/24");
-    const setUp = screen.getByRole("button", { name: "Set up…" });
+    const setUp = screen.getByRole("button", { name: "Add…" });
     expect(setUp).toHaveAttribute("aria-disabled", "true");
     expect(setUp).toHaveAccessibleDescription(
       "Cannot read the network settings.",
@@ -283,7 +281,9 @@ describe("3.3: states", () => {
     };
     await page("networkOne", { networkEnumerateDevicesList: () => empty });
     expect(
-      await screen.findByText("No network ports. There are only virtual ones."),
+      await screen.findByText(
+        "No physical network ports. There are only virtual interfaces.",
+      ),
     ).toBeVisible();
   });
 });

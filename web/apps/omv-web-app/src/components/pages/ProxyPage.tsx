@@ -86,7 +86,7 @@ function Proxy() {
       <PageHeader
         title={<PageTitle>{t("proxy.title")}</PageTitle>}
         besideTitle={pending ? <PendingMark /> : undefined}
-        about={`${t("network.term.proxy")} ${t("proxy.uses")}`}
+        about={t("proxy.uses")}
       />
       <PageSection>{content}</PageSection>
       <footer className="text-sm text-muted-foreground">

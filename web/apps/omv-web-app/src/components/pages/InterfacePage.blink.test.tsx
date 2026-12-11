@@ -33,7 +33,7 @@ async function openBlink(scenario: ScenarioName, iface: string, answers = {}) {
     advanceTimers: (ms) => vi.advanceTimersByTime(ms),
   });
   await view.user.click(
-    await screen.findByRole("button", { name: "Blink its light…" }),
+    await screen.findByRole("button", { name: "Blink its LED…" }),
   );
   const dialog = await screen.findByRole("dialog");
   return { ...view, dialog };
@@ -43,7 +43,7 @@ describe("4.4: blink its light", () => {
   it("offers 5 to 30 seconds, 10 by default, Cancel focused, and no warning for another port", async () => {
     const { dialog } = await openBlink("networkTwo", "enp3s0");
     expect(within(dialog).getByRole("heading")).toHaveTextContent(
-      "Blink the light of enp3s0",
+      "Blink the LED of enp3s0",
     );
     expect(
       within(dialog).getByRole("radio", { name: "10 seconds" }),
@@ -72,7 +72,7 @@ describe("4.4: blink its light", () => {
     expect(dialog).toHaveTextContent(/seconds? so far/u);
     await advance(6000);
     expect(
-      await within(dialog).findByText("Done. Did you see the light?"),
+      await within(dialog).findByText("The LED stopped blinking."),
     ).toBeVisible();
     // Nothing in the page shows the task's handle (UI-5).
     expect(document.body.textContent).not.toContain("/tmp/bgstatus");
@@ -93,7 +93,7 @@ describe("4.4: blink its light", () => {
     await user.click(within(dialog).getByRole("button", { name: "Blink" }));
     const failed = await within(dialog).findByRole("alert");
     expect(failed).toHaveTextContent(
-      /^The light did not blink: .*Operation not supported$/u,
+      /^The LED did not blink: .*Operation not supported$/u,
     );
   });
 
@@ -122,7 +122,7 @@ describe("4.4: blink its light", () => {
       await advance(2000);
     }
     expect(
-      await within(dialog).findByText("Done. Did you see the light?"),
+      await within(dialog).findByText("The LED stopped blinking."),
     ).toBeVisible();
   });
 
@@ -151,7 +151,7 @@ describe("4.4: blink its light", () => {
     down = false;
     await user.click(within(dialog).getByRole("button", { name: "Try again" }));
     expect(
-      await within(dialog).findByText("Done. Did you see the light?"),
+      await within(dialog).findByText("The LED stopped blinking."),
     ).toBeVisible();
   });
 });

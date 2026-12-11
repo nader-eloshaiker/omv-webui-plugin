@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // network/firewallCheck.ts: every row of both tables of phase 5 network design 11.5 (which rules fit
-// this page's traffic, and what the walk concludes), `!` values, ranges, Note in the log and Count
+// this page's traffic, and what the walk concludes), `!` values, ranges, Log and Count
 // only, 11.6's two fixed rules, other options, a port on the other side, replies going out, SSH as
 // lines, the other web port, the same-network hint, and the IPv6 page.
 import { describe, expect, it } from "vitest";
@@ -81,7 +81,7 @@ describe("11.5, which rules fit this page's traffic", () => {
       "skip",
     ],
     // TCP, any kind, not UDP, not ping; the port empty or including it: fits.
-    ["TCP, any port, any computer", { protocol: "tcp" }, {}, "every"],
+    ["TCP, any port, any address", { protocol: "tcp" }, {}, "every"],
     ["any kind", { protocol: "all" }, {}, "every"],
     ["not UDP", { protocol: "!udp" }, {}, "every"],
     ["not ping", { protocol: "!icmp" }, {}, "every"],
@@ -125,7 +125,7 @@ describe("11.5, which rules fit this page's traffic", () => {
       "some",
     ],
     ["a range", { source: "198.51.100.1-198.51.100.9" }, {}, "some"],
-    ["every computer except one", { source: "!198.51.100.7" }, {}, "some"],
+    ["all except one", { source: "!198.51.100.7" }, {}, "some"],
     // Cannot tell.
     ["a port on the other side", { sport: "1024-65535" }, {}, "cannotTell"],
     [
@@ -252,12 +252,7 @@ describe("11.5, the walk", () => {
       "blocked",
       1,
     ],
-    [
-      "Note in the log goes on",
-      [{ action: "LOG" }, { action: "DROP" }],
-      "blocked",
-      2,
-    ],
+    ["Log goes on", [{ action: "LOG" }, { action: "DROP" }], "blocked", 2],
     [
       "Count only goes on",
       [{ action: "" }, { action: "ACCEPT" }, { action: "DROP" }],
@@ -374,7 +369,7 @@ describe("11.5, what the rules do to this page", () => {
       "mayCut",
     ],
     [
-      "every computer except one refused: some",
+      "all except one refused: some",
       [{ action: "REJECT", source: "!198.51.100.7" }],
       "blockedSome",
       "mayCut",
@@ -401,7 +396,7 @@ describe("11.5, what the rules do to this page", () => {
       "none",
     ],
     [
-      "Note in the log with other options goes on",
+      "Log with other options goes on",
       [{ action: "LOG", extraoptions: "--log-prefix x" }],
       "letIn",
       "none",
@@ -527,7 +522,7 @@ describe("11.5, the lines", () => {
   it.each([
     ["a smaller network", "192.0.2.0/25"],
     ["one computer", "192.0.2.20"],
-    ["every computer except the network", "!192.0.2.0/24"],
+    ["all except the network", "!192.0.2.0/24"],
     ["another network", "198.51.100.0/24"],
   ])("not for %s", (_what, source) => {
     const result = check(
@@ -547,7 +542,7 @@ describe("11.5, the lines", () => {
     expect(result.lines).toEqual([]);
   });
 
-  it("the web interface's other port blocked is a line, not a class", () => {
+  it("HTTP's other port blocked is a line, not a class", () => {
     const ports: WebPorts = {
       scheme: "https",
       page: 443,

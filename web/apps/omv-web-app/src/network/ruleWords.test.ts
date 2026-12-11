@@ -68,7 +68,7 @@ describe("a row in words (11.3 item 7)", () => {
   const row = (over: Parameters<typeof rule>[0]) =>
     ruleRow(readRule(rule(over), 1), NAMES);
 
-  it("Coming in, TCP to port 22 (SSH), any computer", () => {
+  it("Coming in, TCP to port 22 (SSH), any address", () => {
     expect(row({ dport: "22" })).toMatchObject({
       then: { key: "firewall.action.accept" },
       traffic: {
@@ -88,7 +88,7 @@ describe("a row in words (11.3 item 7)", () => {
     });
   });
 
-  it("Going out, UDP to port 53 (name servers)", () => {
+  it("Going out, UDP to port 53 (DNS)", () => {
     expect(
       row({ chain: "OUTPUT", protocol: "udp", sport: "53" }).traffic,
     ).toMatchObject({

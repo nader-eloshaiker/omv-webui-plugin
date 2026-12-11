@@ -142,7 +142,6 @@ export function IfaceAdvancedFields({
           <div data-field="routemetric">
             <NumberField
               label={t("ifaceForm.metric4")}
-              hint={t("network.term.routemetric")}
               value={address.routemetric}
               onValueChange={(routemetric) => set({ routemetric })}
               onBlur={() => onBlur("routemetric")}
@@ -155,7 +154,6 @@ export function IfaceAdvancedFields({
           <div data-field="routemetric6">
             <NumberField
               label={t("ifaceForm.metric6")}
-              hint={t("network.term.routemetric")}
               value={address.routemetric6}
               onValueChange={(routemetric6) => set({ routemetric6 })}
               onBlur={() => onBlur("routemetric6")}

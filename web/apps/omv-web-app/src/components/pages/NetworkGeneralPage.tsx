@@ -424,7 +424,7 @@ function NameCard({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 id={headingId} className="text-section text-foreground">
-          {t("netGeneral.title")}
+          {t("netGeneral.section")}
         </h2>
         {pending ? <PendingMark /> : null}
       </div>

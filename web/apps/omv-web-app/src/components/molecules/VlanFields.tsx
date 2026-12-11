@@ -46,9 +46,6 @@ export function VlanFields({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-6">
-      <p className="max-w-prose text-muted-foreground">
-        {t("network.term.vlan")}
-      </p>
       {isNew ? (
         <>
           <IfaceCandidateSelect

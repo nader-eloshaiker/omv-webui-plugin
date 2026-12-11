@@ -469,11 +469,7 @@ export function FirewallRuleDialog({
             error={show("action") ? problemText(problem("action")) : undefined}
             disabled={saving}
           >
-            <RadioOption
-              value="accept"
-              label={t("firewall.action.accept")}
-              hint={t("network.term.accept")}
-            />
+            <RadioOption value="accept" label={t("firewall.action.accept")} />
             <RadioOption
               value="reject"
               label={t("firewall.action.reject")}
@@ -530,7 +526,6 @@ export function FirewallRuleDialog({
                 fieldPlaceholder: "1024-65535",
                 fieldHint: t("fwRule.portHint"),
               }}
-              hint={t("network.term.port")}
               value={form.port}
               onValueChange={(port) => edit({ port })}
               knownPorts={ports.map((p) => ({

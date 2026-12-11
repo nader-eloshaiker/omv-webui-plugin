@@ -37,9 +37,6 @@ export function BridgeFields({
   const { t } = useTranslation();
   return (
     <div className="flex flex-col gap-6">
-      <p className="max-w-prose text-muted-foreground">
-        {t("network.term.bridge")}
-      </p>
       <div data-field="slaves">
         <CheckboxListField
           legend={t("bridge.members")}
