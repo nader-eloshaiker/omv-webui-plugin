@@ -81,18 +81,18 @@ describe("the shared folders list", () => {
     await sharedFolders({ scenario: "sharesSome" });
     const summary = await screen.findByText("3 shared folders.");
     expect(summary.closest("[role=status]")).toHaveTextContent(
-      "3 shared folders. 2 are shared with Windows and Mac computers, 1 is not shared with any computer yet.",
+      "3 shared folders. 2 are shared over SMB, 1 is not shared with any computer yet.",
     );
     expect(screen.getByText(/^Read at /)).toBeInTheDocument();
     const photos = cellsOf(await rowOf("Photos"));
     expect(photos).toMatchObject({
       Status: "OK",
-      "Shared with": "Windows and Mac",
-      "Who can open it": "2 people",
+      "Shared with": "SMB",
+      "Who can open it": "2 users",
     });
     expect(photos.Storage).toMatch(/free$/);
     expect(cellsOf(await rowOf("Public"))).toMatchObject({
-      "Shared with": "Windows and MacGuests too",
+      "Shared with": "SMBGuests too",
       "Who can open it": "Anyone on your network",
     });
     expect(cellsOf(await rowOf("Backups"))).toMatchObject({
@@ -128,7 +128,7 @@ describe("the shared folders list", () => {
     ).toHaveAttribute("href", "/#/storage/shared-folders");
     // What a shared folder is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByText(/^A folder on the NAS that other computers can open\./),
+      screen.getByText(/^A shared folder is a named folder on a file system\./),
     ).toBeInTheDocument();
   });
 
@@ -218,19 +218,15 @@ describe("the shared folders list", () => {
     expect(window.location.search).toBe("");
   });
 
-  it("shows the technical columns when asked, with the full path to copy", async () => {
-    const { user } = await sharedFolders();
+  it("shows the full path at once, ending in the folder on the disk, with the full path to copy", async () => {
+    await sharedFolders();
     const row = await rowOf("a4share");
+    expect(screen.queryByRole("switch", { name: /technical/i })).toBeNull();
     expect(
-      within(table()).queryByRole("columnheader", { name: "Full path" }),
-    ).toBeNull();
-    await user.click(screen.getByRole("switch", { name: "Technical columns" }));
-    expect(
-      within(table()).getByRole("columnheader", {
-        name: "Folder on the disk",
-      }),
+      within(table()).getByRole("columnheader", { name: "Full path" }),
     ).toBeInTheDocument();
-    expect(cellsOf(row)["Folder on the disk"]).toBe("a4share/");
+    // Cut in its middle: its start and the folder on the disk stay.
+    expect(cellsOf(row)["Full path"]).toMatch(/^\/srv\/.*….*\/a4share\/$/u);
     expect(
       within(row).getByRole("button", { name: "Copy full path of a4share" }),
     ).toBeInTheDocument();
@@ -345,9 +341,7 @@ describe("the shared folders list", () => {
     fail = false;
     await user.click(within(alert).getByRole("button", { name: "Try again" }));
     await waitFor(async () =>
-      expect(cellsOf(await rowOf("a4share"))["Shared with"]).toBe(
-        "Windows and Mac",
-      ),
+      expect(cellsOf(await rowOf("a4share"))["Shared with"]).toBe("SMB"),
     );
   });
 
@@ -367,6 +361,7 @@ describe("the shared folders list", () => {
       "Shared with",
       "Who can open it",
       "Storage",
+      "Full path",
     ]);
   });
 
@@ -445,7 +440,7 @@ describe("this session's unfinished work and pending marks (design 1.3, 1.5)", (
   it("offers to share a folder whose flow chose SMB and that has no share", async () => {
     made(true);
     await sharedFolders({ answers: { smbGetShareList: "none" } });
-    await screen.findByText(/is not shared with Windows and Mac computers\.$/);
+    await screen.findByText(/is not shared over SMB\.$/);
     expect(screen.getByRole("link", { name: "Share it" })).toHaveAttribute(
       "href",
       `/ui/storage/shared-folders/${FOLDER.uuid}#sharing`,

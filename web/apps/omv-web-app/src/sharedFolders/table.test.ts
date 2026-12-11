@@ -378,12 +378,11 @@ describe("the table store and the full path", () => {
     store.subscribe(() => {
       heard += 1;
     });
-    store.set({ page: 3, search: "media", filter: "shared", technical: true });
+    store.set({ page: 3, search: "media", filter: "shared" });
     expect(store.getState()).toMatchObject({
       page: 3,
       search: "media",
       filter: "shared",
-      technical: true,
     });
     store.reset();
     expect(store.getState()).toBe(INITIAL_TABLE_STATE);
@@ -392,7 +391,6 @@ describe("the table store and the full path", () => {
       pageSize: 25,
       filter: "all",
       search: "",
-      technical: false,
     });
     expect(heard).toBe(2);
   });

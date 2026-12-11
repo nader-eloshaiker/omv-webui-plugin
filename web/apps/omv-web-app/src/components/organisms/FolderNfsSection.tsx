@@ -166,13 +166,11 @@ export function FolderNfsSection({
           switchRef={switchRef}
           label={t("sharedFolder.page.nfs.share")}
           hint={
-            on || entries.length > 0
-              ? nfsOn
-                ? t("sharedFolder.page.nfs.shareHint")
-                : nasOffAsk
-                  ? t("sharedFolder.page.nfs.nasOff")
-                  : t("sharedFolder.page.nfs.shareHintOff")
-              : `${t("sharedFolder.page.nfs.notShared")} ${t("sharedFolder.page.nfs.shareHint")}`
+            (on || entries.length > 0) && !nfsOn
+              ? nasOffAsk
+                ? t("sharedFolder.page.nfs.nasOff")
+                : t("sharedFolder.page.nfs.shareHintOff")
+              : undefined
           }
           unavailable={on ? undefined : unavailable}
           checked={on}

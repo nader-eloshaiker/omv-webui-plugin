@@ -78,7 +78,7 @@ describe("the rsync server tab (9)", () => {
       within(tabs).getByRole("link", { name: "Rsync server" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      within(tabs).getByRole("link", { name: "Copy jobs" }),
+      within(tabs).getByRole("link", { name: "Rsync jobs" }),
     ).toHaveAttribute("href", "/ui/services/rsync");
     expect(
       screen.getByText(
@@ -656,7 +656,7 @@ describe("changing and stopping (10.2, 10.4)", () => {
       name: /^Stop offering .*Photos.* over rsync\?$/u,
     });
     expect(dialog).toHaveTextContent(
-      "Other computers cannot open rsync://nas/photos/ and their copy jobs to it fail.",
+      "Other computers cannot open rsync://nas/photos/ and their rsync jobs to it fail.",
     );
     expect(dialog).toHaveTextContent("Its name and password are removed.");
     expect(

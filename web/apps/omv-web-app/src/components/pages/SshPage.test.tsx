@@ -194,7 +194,7 @@ describe("the SSH page", () => {
 
     await user.click(box("Allow password sign-in"));
     expect(
-      screen.getByText(/Only people with a key can sign in/),
+      screen.getByText(/Only users with a public key can sign in/),
     ).toBeInTheDocument();
     await user.click(box("Allow key sign-in"));
     expect(screen.getByText(/Nobody can sign in over SSH/)).toBeInTheDocument();

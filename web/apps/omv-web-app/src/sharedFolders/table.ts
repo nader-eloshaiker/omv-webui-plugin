@@ -446,8 +446,6 @@ export interface TableState {
   pageSize: number;
   filter: QuickFilter;
   search: string;
-  /** "Technical columns": Folder on the drive and Full path. */
-  technical: boolean;
 }
 
 export const INITIAL_TABLE_STATE: TableState = {
@@ -455,7 +453,6 @@ export const INITIAL_TABLE_STATE: TableState = {
   pageSize: PAGE_SIZE,
   filter: "all",
   search: "",
-  technical: false,
 };
 
 /** A long path cut in its middle, so its start and its folder stay: "/srv/dev-di…/Photos/". */

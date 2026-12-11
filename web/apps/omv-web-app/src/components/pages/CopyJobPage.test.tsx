@@ -42,7 +42,7 @@ describe("a job's page (4)", () => {
     expect(document.body).toHaveTextContent(
       "Copies Media into Backup on this NAS.",
     );
-    expect(screen.getByText("Copy job")).toBeVisible();
+    expect(screen.getByText("Rsync job")).toBeVisible();
     expect(screen.getByText("No.")).toBeVisible();
     expect(screen.getByText("Not emailed.")).toBeVisible();
     expect(
@@ -52,7 +52,7 @@ describe("a job's page (4)", () => {
       screen.getByRole("heading", { level: 2, name: "Change the job" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Delete copy job…" }),
+      screen.getByRole("button", { name: "Delete rsync job…" }),
     ).toBeVisible();
     expect(screen.queryByText("Signs in with")).toBeNull();
     expect(callNames()).not.toContain("Rsync.set");
@@ -103,7 +103,7 @@ describe("a job's page (4)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { level: 1, name: "This copy job does not exist." },
+        { level: 1, name: "This rsync job does not exist." },
         LONG,
       ),
     ).toBeVisible();
@@ -115,11 +115,11 @@ describe("a job's page (4)", () => {
     expect(
       await screen.findByRole(
         "heading",
-        { level: 1, name: "This copy job does not exist." },
+        { level: 1, name: "This rsync job does not exist." },
         LONG,
       ),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Open Copy jobs" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open Rsync jobs" })).toBeVisible();
   });
 
   it("says a deleting job's deletion, and one through extra options and one that removes source files", async () => {
@@ -258,7 +258,7 @@ describe("running a job now (7)", () => {
     );
     const heading = await screen.findByRole(
       "heading",
-      { level: 3, name: `Copy job: ${iso("Media to Backup (large)")}` },
+      { level: 3, name: `Rsync job: ${iso("Media to Backup (large)")}` },
       LONG,
     );
     await waitFor(() => expect(heading).toHaveFocus());
@@ -415,12 +415,12 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
       SERVICES_JOBS.local,
       "Media to Backup",
     );
-    await user.click(screen.getByRole("button", { name: "Delete copy job…" }));
+    await user.click(screen.getByRole("button", { name: "Delete rsync job…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: `Delete the copy job ${iso("Media to Backup")}?`,
+      name: `Delete the rsync job ${iso("Media to Backup")}?`,
     });
     await user.click(
-      within(dialog).getByRole("button", { name: "Delete copy job" }),
+      within(dialog).getByRole("button", { name: "Delete rsync job" }),
     );
     expect(
       await screen.findByText(
@@ -429,7 +429,7 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
         LONG,
       ),
     ).toBeVisible();
-    await screen.findByRole("region", { name: "Copy jobs" }, LONG);
+    await screen.findByRole("region", { name: "Rsync jobs" }, LONG);
     expect(params("Rsync.delete")).toEqual([{ uuid: SERVICES_JOBS.local }]);
   }, 30_000);
 });

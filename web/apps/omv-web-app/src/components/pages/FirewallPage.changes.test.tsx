@@ -425,11 +425,9 @@ describe("deleting a rule (11.8)", () => {
       { name: "Delete rule 2?" },
       LONG,
     );
+    expect(dialog).toHaveTextContent("Coming in, TCP to port 445 (SMB)");
     expect(dialog).toHaveTextContent(
-      "Coming in, TCP to port 445 (Windows and Mac sharing)",
-    );
-    expect(dialog).toHaveTextContent(
-      "Deleting it lets computers on 203.0.113.0/24 (256 addresses) send this traffic again: Coming in, TCP to port 445 (Windows and Mac sharing). A rule below can still refuse it.",
+      "Deleting it lets computers on 203.0.113.0/24 (256 addresses) send this traffic again: Coming in, TCP to port 445 (SMB). A rule below can still refuse it.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),

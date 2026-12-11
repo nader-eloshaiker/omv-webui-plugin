@@ -143,9 +143,7 @@ export function FolderSmbSection({
       t("sharedFolder.page.smb.nasOff")
     ) : smbOff ? (
       t("sharedFolder.page.smb.shareHintOff")
-    ) : (
-      t("sharedFolder.page.smb.shareHint")
-    );
+    ) : undefined;
     const stopping =
       share !== undefined && !shared && (storedShared || choice.forget);
     const recycle = choice.recycle;

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // "How will computers reach it?" (redesign-shares 4): the two ways in as toggle cards, as the approved
-// add-folder prototype drew them. Each card is a row with the way's service icon, its title and the
-// technical term after it, one line of what it means, and a switch with its word ("On", "Off"), so
-// the state is never colour or position alone. The whole row is the switch's label; what a way needs
-// when it is on (Linux's "Which computers?") follows its row. The row opens nothing, so it has no
+// add-folder prototype drew them. Each card is a row with the way's service icon, its name ("SMB",
+// "NFS": the standard term is the name, style guide 11.0), a line only when it cannot be turned on,
+// and a switch with its word ("On", "Off"), so the state is never colour or position alone. The whole row is the switch's label; what a way needs
+// when it is on (NFS's "Which computers?") follows its row. The row opens nothing, so it has no
 // hover fill (owner, 2026-12-07: a row either opens as a whole or has no hover).
 import { Icon, Switch } from "@atrium-ui/react-ui-components";
 import { useId, type ReactNode } from "react";
@@ -11,10 +11,8 @@ import { useId, type ReactNode } from "react";
 export interface ShareWay {
   id: "smb" | "nfs";
   title: string;
-  term: string;
-  line: string;
   checked: boolean;
-  /** Why it cannot be turned on now; the switch is unavailable and this replaces its line. */
+  /** Why it cannot be turned on now; the switch is unavailable and this shows under its name. */
   unavailable?: ReactNode;
   onChange: (checked: boolean) => void;
   /** Under the row: a note about the whole NAS, or the way's own questions while it is on. */
@@ -52,24 +50,23 @@ function WayRow({
                 : "font-semibold text-foreground"
             }
           >
-            {way.title}{" "}
-            <span className="text-xs font-medium text-tertiary-foreground">
-              {way.term}
+            {way.title}
+          </span>
+          {blocked ? (
+            <span
+              id={`${id}-line`}
+              className="text-sm [overflow-wrap:anywhere] text-muted-foreground"
+            >
+              {way.unavailable}
             </span>
-          </span>
-          <span
-            id={`${id}-line`}
-            className="text-sm [overflow-wrap:anywhere] text-muted-foreground"
-          >
-            {blocked ? way.unavailable : way.line}
-          </span>
+          ) : null}
         </span>
         <span className="flex items-center gap-2 self-center text-sm text-muted-foreground">
           <Switch
             checked={way.checked}
             disabled={blocked}
             aria-labelledby={`${id}-title`}
-            aria-describedby={`${id}-line`}
+            aria-describedby={blocked ? `${id}-line` : undefined}
             onCheckedChange={(next: boolean) => {
               way.onChange(next);
             }}

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// How Linux sharing fits the other pages (phase 5 services design 12.1 to 12.3, 13): the
+// How NFS fits the other pages (phase 5 services design 12.1 to 12.3, 13): the
 // dashboard's Services card row and its attention row lead to /services/nfs; the Shared folders list's
-// Reached by column says "Linux" for a folder with an entry (redesign-shares 2), and "Linux: not known"
+// Reached by column says "NFS" for a folder with an entry (redesign-shares 2), and "NFS: not known"
 // when the entries cannot be read; the NFS menu item has its route here.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { FixedAnswer } from "@atrium-ui/react-api-omv/mocks";
@@ -51,12 +51,12 @@ describe("the dashboard (12.2)", () => {
     });
     const link = await screen.findByRole(
       "link",
-      { name: "Open Linux sharing" },
+      { name: "Open NFS settings" },
       LONG,
     );
     expect(link).toHaveAttribute("href", "/ui/services/nfs");
     expect(
-      screen.queryByRole("link", { name: /Open NFS settings/u }),
+      screen.queryByRole("link", { name: /in the classic interface/u }),
     ).toBeNull();
   });
 });
@@ -76,7 +76,7 @@ describe("the Shared folders list (12.1)", () => {
       { name: "Shared folders" },
       LONG,
     );
-    const cells = await within(table).findAllByText("Linux", {}, LONG);
+    const cells = await within(table).findAllByText("NFS", {}, LONG);
     // Said once, for that folder only: a narrow table stacks the same cell under its column's word.
     expect(cells).toHaveLength(1);
     expect(cells[0]?.closest("tr")).toHaveTextContent(FOLDER.name);
@@ -95,7 +95,7 @@ describe("the Shared folders list (12.1)", () => {
       LONG,
     );
     expect(
-      (await within(table).findAllByText("Linux: not known", {}, LONG)).length,
+      (await within(table).findAllByText("NFS: not known", {}, LONG)).length,
     ).toBeGreaterThan(0);
   });
 });

@@ -68,8 +68,7 @@ const stateLine = () =>
   );
 
 /** The answer's pending line (users 0.4). */
-const PENDING_LINE =
-  "Saved. Windows and Mac computers see the change after you apply it.";
+const PENDING_LINE = "Saved. SMB clients see the change after you apply it.";
 
 const isInformation = (body: { service?: unknown; method?: unknown }) =>
   body.service === "System" && body.method === "getInformation";
@@ -199,7 +198,7 @@ describe("the home folders page: states (12.7)", () => {
     ).toHaveAttribute("href", "/#/usermgmt/settings");
     // SMB is on in this story, and does not share home folders.
     expect(
-      screen.getByText(/Windows and Mac computers cannot open home folders\./),
+      screen.getByText(/SMB clients cannot open home folders\./),
     ).toBeVisible();
   });
 

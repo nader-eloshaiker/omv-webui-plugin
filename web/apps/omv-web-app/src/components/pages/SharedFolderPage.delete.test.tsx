@@ -28,9 +28,7 @@ describe("the delete section (8.1)", () => {
     );
     expect(filesButton()).toHaveAttribute("aria-disabled", "true");
     const section = screen.getByRole("region", { name: "Remove or delete" });
-    expect(
-      within(section).getByText("It is shared with Windows and Mac computers."),
-    ).toBeVisible();
+    expect(within(section).getByText("It is shared over SMB.")).toBeVisible();
     await user.click(keepButton());
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     // Turning sharing off is a change of the page, said in the bar, with no dialog (7.5).
@@ -39,13 +37,13 @@ describe("the delete section (8.1)", () => {
     );
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     const share = screen.getByRole("switch", {
-      name: "Share with Windows and Mac computers",
+      name: "Share over SMB",
     });
     expect(share).not.toBeChecked();
     await waitFor(() => expect(share).toHaveFocus());
     expect(
       screen.getAllByText(
-        /Stops sharing .?Photos.? with Windows and Mac computers\. The files stay\./,
+        /Stops sharing .?Photos.? over SMB\. The files stay\./,
       ).length,
     ).toBeGreaterThan(0);
     // The delete section is not counted.

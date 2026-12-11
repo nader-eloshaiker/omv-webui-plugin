@@ -54,7 +54,7 @@ describe("2.2: the name card", () => {
     const list = screen.getByRole("heading", { name: "If you change it" })
       .parentElement as HTMLElement;
     expect(list).toHaveTextContent(
-      "Windows and Mac computers that use \\\\nas or smb://nas need the new name.",
+      "SMB clients that use \\\\nas or smb://nas need the new name.",
     );
     expect(list).toHaveTextContent("Bookmarks with the old name stop working.");
     expect(list).toHaveTextContent(

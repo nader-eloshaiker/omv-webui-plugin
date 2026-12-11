@@ -17,10 +17,10 @@ import {
 } from "../../test/sharedFolderPage.ts";
 
 const NEW_OBJECT = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
-const section = () => screen.getByRole("region", { name: "Windows and Mac" });
+const section = () => screen.getByRole("region", { name: "SMB" });
 const toggle = (name: string) =>
   within(section()).getByRole("switch", { name });
-const SHARE = "Share with Windows and Mac computers";
+const SHARE = "Share over SMB";
 const GUEST = "Let in anyone on your network without a password";
 const saveButton = () =>
   screen.getByRole("button", { name: /^Save (the change|\d+ changes)$/ });
@@ -53,7 +53,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     await user.click(toggle(SHARE));
     await user.click(toggle(GUEST));
     expect(toggle(GUEST)).toHaveAccessibleDescription(
-      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password\. This includes people set to No access\..*Guests can see this folder but not open it/su,
+      /Use this only for files that anyone on the network can see\..*Anyone on your network can open .+ without a password\. This includes users set to No access\..*Guests can see this folder but not open it/su,
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
@@ -77,7 +77,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     ).toBeGreaterThan(0);
     const heading = screen.getByRole("heading", {
       level: 2,
-      name: /^Windows and Mac/,
+      name: /^SMB/,
     });
     // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
@@ -95,9 +95,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
     });
     await user.click(toggle(SHARE));
     expect(
-      within(section()).getByText(
-        "Saving turns on Windows and Mac sharing for the NAS.",
-      ),
+      within(section()).getByText("Saving turns on SMB for the NAS."),
     ).toBeVisible();
     await user.click(toggle(GUEST));
     await user.click(saveButton());
@@ -109,7 +107,7 @@ describe("sharing a folder (3.4, 7.3)", () => {
   it("refuses to turn sharing on for a NAS name longer than 15 characters", async () => {
     await folderPage("sharesLongHost");
     expect(
-      await within(section()).findByText(/has 16 characters\./, {}, LONG),
+      await within(section()).findByText(/has 16\./, {}, LONG),
     ).toBeVisible();
     expect(within(section()).getByText("nas-living-room1")).toBeVisible();
     expect(
@@ -118,7 +116,9 @@ describe("sharing a folder (3.4, 7.3)", () => {
       }),
     ).toBeVisible();
     expect(toggle(SHARE)).toHaveAttribute("aria-disabled", "true");
-    expect(toggle(SHARE)).toHaveAccessibleDescription(/has 16 characters\./);
+    expect(toggle(SHARE)).toHaveAccessibleDescription(
+      /at most 15 characters and .?nas-living-room1.? has 16\./u,
+    );
     expect(calls("SMB.setShare")).toHaveLength(0);
     expect(calls("SMB.setSettings")).toHaveLength(0);
   });
@@ -129,7 +129,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     const { user } = await folderPage("sharesSome");
     await user.click(toggle("Show it in the network list"));
     expect(
-      screen.getByText(/Windows and Mac sharing not shown in the network list/),
+      screen.getByText(/SMB share not shown in the network list/),
     ).toBeVisible();
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
@@ -150,11 +150,11 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     await user.click(toggle(SHARE));
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(section()).toHaveTextContent(
-      /Windows and Mac computers cannot open it after you apply\. The files stay\./,
+      /SMB clients lose access when you apply\. The files stay\./,
     );
     expect(
       screen.getByText(
-        /^Stops sharing .?Photos.? with Windows and Mac computers\. The files stay\.$/,
+        /^Stops sharing .?Photos.? over SMB\. The files stay\.$/,
       ),
     ).toBeVisible();
     // Its options are not changes of their own while it stops.
@@ -184,7 +184,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
     expect(toggle(GUEST)).toBeChecked();
     expect(
       within(section()).getByText(
-        "Guests only is set in the classic interface. Saving also lets in people who sign in.",
+        "Guests only is set in the classic interface. Saving also lets in users who sign in.",
       ),
     ).toBeVisible();
     await user.click(toggle("Read only for everyone"));

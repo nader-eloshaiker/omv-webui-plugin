@@ -57,7 +57,7 @@ describe("Service details", () => {
     );
     // The settings link once, as the empty state's action: the Windows and Mac sharing page.
     const links = screen.getAllByRole("link", {
-      name: "Windows and Mac sharing settings",
+      name: "SMB settings",
     });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute("href", "/ui/services/smb");
@@ -176,9 +176,10 @@ describe("Service details", () => {
       await screen.findByRole("region", { name: "Status of NFS" }),
     ).toHaveTextContent("Service disabled");
     // Linux sharing has its page here now (services design 12.3); no classic link.
-    expect(
-      screen.getByRole("link", { name: "Linux sharing settings" }),
-    ).toHaveAttribute("href", "/ui/services/nfs");
+    expect(screen.getByRole("link", { name: "NFS settings" })).toHaveAttribute(
+      "href",
+      "/ui/services/nfs",
+    );
     expect(
       screen.queryByRole("link", { name: /Open NFS settings/u }),
     ).toBeNull();

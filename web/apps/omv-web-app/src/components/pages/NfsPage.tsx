@@ -240,9 +240,8 @@ function Nfs() {
     <Page>
       <PageHeader
         title={<PageTitle>{t("nfs.title")}</PageTitle>}
-        subtitle={t("nfs.subtitle")}
         aside={<ServicePicture service="nfs" live={serviceLive(state.kind)} />}
-        about={`${t("services.term.nfs")} ${t("nfs.intro")}`}
+        about={t("nfs.intro")}
       >
         {header}
       </PageHeader>

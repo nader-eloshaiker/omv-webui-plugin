@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a copy job", through the whole app on the remembering services mock (phase 5 services design
+// "Add an rsync job", through the whole app on the remembering services mock (phase 5 services design
 // 5): the pre-flight while changes are pending (R1), the form's refusals, the summary with only "Save
 // and try it" for a job that deletes, the steps, the trial's result read from its output, turning the
 // job on with the destination's name typed (UI-8), "Save and turn on" for a job that does not delete,
@@ -23,7 +23,7 @@ async function addPage(scenario: ScenarioName) {
   });
   await screen.findByRole(
     "heading",
-    { level: 1, name: "Add a copy job" },
+    { level: 1, name: "Add an rsync job" },
     LONG,
   );
   return app;
@@ -76,7 +76,7 @@ describe("adding a copy job (5)", () => {
       ),
     ).toBeVisible();
     // Field 3, the direction (a polite live region), follows 500 ms after the last change.
-    const form = screen.getByRole("form", { name: "Add a copy job" });
+    const form = screen.getByRole("form", { name: "Add an rsync job" });
     await waitFor(() => {
       const direction = within(form)
         .getAllByRole("status")
@@ -200,7 +200,7 @@ describe("adding a copy job (5)", () => {
     await addPage("jobsPending");
     expect(
       await screen.findByText(
-        "Apply or undo them before you add a copy job.",
+        "Apply or undo them before you add an rsync job.",
         {},
         LONG,
       ),
@@ -224,7 +224,7 @@ describe("from a shared folder's page (12.1)", () => {
     await user.click(link);
     await screen.findByRole(
       "heading",
-      { level: 1, name: "Add a copy job" },
+      { level: 1, name: "Add an rsync job" },
       LONG,
     );
     await waitFor(

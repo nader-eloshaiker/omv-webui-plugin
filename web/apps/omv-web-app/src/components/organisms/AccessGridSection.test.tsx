@@ -94,7 +94,7 @@ describe("AccessGridSection", () => {
     await renderGrid();
     expect(
       screen.getByText(
-        "The web interface's admin account cannot have access to shared folders.",
+        "The admin user of the web interface cannot have access to shared folders.",
       ),
     ).toBeVisible();
   });
