@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Users list's table (redesign-users 2; phase 5 users design 1): above it the toolbar (Add a
-// person in the accent, the search, the quick filters and "Technical columns"); then one table grouped
-// into Administrators (with its line) and People, each by name, 50 rows a page. Each row: the person
-// (initials, name linked to their page, "You" for the signed-in person, the description under it),
-// the OMV groups they are in with any system group that gives control of the NAS, what they can open,
-// SSH only when they may, the email address as a technical column, and a menu. Narrower than 40rem it
-// stacks (style guide 5.2).
+// user in the accent, the search and the quick filters); then one table grouped into Administrators
+// (with its line) and Users, each by name, 50 rows a page. Each row: the user (initials, name linked
+// to their page, "You" for the signed-in user, the description under it), the OMV groups they are in
+// with any system group that gives control of the NAS, what they can open, SSH only when they may,
+// the email address (shown at once: style guide 11.0), and a menu. Narrower than 40rem it stacks
+// (style guide 5.2).
 //
-// The view (search, filter, page, columns) is the page's, held in memory only, never in the address
+// The view (search, filter, page) is the page's, held in memory only, never in the address
 // (UI-4) or storage (UI-13). Everything from the server is text (UI-2).
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
@@ -27,7 +27,6 @@ import {
   ServerMessage,
   Skeleton,
   StatusIcon,
-  Switch,
   Table,
   TableBody,
   TableCell,
@@ -118,7 +117,7 @@ export function UsersTable({
   );
   const page = clampPage(view.page, visible.length, view.pageSize);
   const shown = pageOfGroups(peopleGroups(visible), page, view.pageSize);
-  const columns = 5 + (view.technical ? 1 : 0);
+  const columns = 6;
   const firstLoad = items === undefined && !failed;
   const searching = view.search.trim() !== "";
 
@@ -190,7 +189,6 @@ export function UsersTable({
             key={item.user.name}
             item={item}
             self={selfName !== null && selfName === item.user.name}
-            technical={view.technical}
           />
         ))}
       </TableBody>
@@ -262,13 +260,6 @@ export function UsersTable({
                   : []),
               ]}
             />
-            <label className="ms-auto inline-flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
-              <Switch
-                checked={view.technical}
-                onCheckedChange={(technical) => onView({ technical })}
-              />
-              {t("users.technical")}
-            </label>
           </>
         )}
       </TableToolbar>
@@ -288,9 +279,7 @@ export function UsersTable({
             <TableHead>{t("users.col.groups")}</TableHead>
             <TableHead>{t("users.col.canOpen")}</TableHead>
             <TableHead>{t("users.col.ssh")}</TableHead>
-            {view.technical ? (
-              <TableHead>{t("users.col.email")}</TableHead>
-            ) : null}
+            <TableHead>{t("users.col.email")}</TableHead>
             <TableHead>
               <span className="sr-only">{t("users.col.actions")}</span>
             </TableHead>
@@ -394,15 +383,7 @@ function Muted({ children }: { children: ReactNode }) {
   return <span className="text-muted-foreground">{children}</span>;
 }
 
-function PersonRow({
-  item,
-  self,
-  technical,
-}: {
-  item: PersonItem;
-  self: boolean;
-  technical: boolean;
-}) {
+function PersonRow({ item, self }: { item: PersonItem; self: boolean }) {
   const { t } = useTranslation();
   const { user } = item;
   const comment = user.comment ?? "";
@@ -457,17 +438,15 @@ function PersonRow({
           </span>
         ) : null}
       </TableCell>
-      {technical ? (
-        <TableCell label={t("users.col.email")}>
-          {email === "" ? (
-            <Muted>{t("common.none")}</Muted>
-          ) : (
-            <span className="font-mono text-sm [overflow-wrap:anywhere]">
-              {inertBidi(email)}
-            </span>
-          )}
-        </TableCell>
-      ) : null}
+      <TableCell label={t("users.col.email")}>
+        {email === "" ? (
+          <Muted>{t("common.none")}</Muted>
+        ) : (
+          <span className="font-mono text-sm [overflow-wrap:anywhere]">
+            {inertBidi(email)}
+          </span>
+        )}
+      </TableCell>
       <TableCell narrow="aside" className="text-end">
         {hasOwnPage(user.name) ? (
           <RowControl className="inline-flex">

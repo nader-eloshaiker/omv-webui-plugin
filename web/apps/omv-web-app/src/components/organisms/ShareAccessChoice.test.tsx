@@ -93,28 +93,24 @@ describe("ShareAccessChoice on a new folder", () => {
       start: initialChoices(model),
       newFolder: true,
     });
-    expect(card(/^Everyone here can read and change files/u)).toBeChecked();
+    expect(card(/^All users can read and write/u)).toBeChecked();
     expect(
-      card(/^Everyone here can read and change files/u).closest("label"),
+      card(/^All users can read and write/u).closest("label"),
     ).toHaveTextContent("Recommended");
     expect(screen.queryByRole("radiogroup", { name: /^Access for/u })).toBe(
       null,
     );
 
-    await user.click(
-      card(/^Everyone can read files and some can change them/u),
-    );
-    expect(screen.getByText("Can change files")).toBeVisible();
-    expect(choice("sam", "Read only")).toBeChecked();
+    await user.click(card(/^All users can read and some can write/u));
+    expect(screen.getByText("Can write")).toBeVisible();
+    expect(choice("sam", "Read-only")).toBeChecked();
     expect(choice("family", "No access")).toBeChecked();
     // Nothing is changed against what the card set.
     expect(screen.queryByText("Changed")).toBeNull();
 
-    await user.click(choice("sam", "Read and change"));
+    await user.click(choice("sam", "Read/write"));
     expect(screen.getAllByText("Changed")).toHaveLength(1);
-    expect(
-      card(/^Everyone can read files and some can change them/u),
-    ).toBeChecked();
+    expect(card(/^All users can read and some can write/u)).toBeChecked();
     expect(screen.getByText("3 of 3 users can open it")).toBeVisible();
   });
 
@@ -124,15 +120,13 @@ describe("ShareAccessChoice on a new folder", () => {
       start: initialChoices(model),
       newFolder: true,
     });
-    await user.click(
-      card(/^Everyone can read files and some can change them/u),
-    );
-    choice("robin", "Read only").focus();
+    await user.click(card(/^All users can read and some can write/u));
+    choice("robin", "Read-only").focus();
     await user.keyboard("3");
     expect(choice("robin", "No access")).toBeChecked();
     expect(card(/^Only the users I choose/u)).toBeChecked();
     await user.keyboard("1");
-    expect(choice("robin", "Read and change")).toBeChecked();
+    expect(choice("robin", "Read/write")).toBeChecked();
   });
 
   it("starts the third card with nobody chosen", async () => {
@@ -159,7 +153,7 @@ describe("ShareAccessChoice on stored entries", () => {
     await renderChoice({ model, start: {} });
     expect(card(/^Only the users I choose/u)).toBeChecked();
     expect(
-      card(/^Everyone here can read and change files/u).closest("label"),
+      card(/^All users can read and write/u).closest("label"),
     ).not.toHaveTextContent("Recommended");
     const names = screen
       .getAllByRole("radiogroup", { name: /^Access for/u })
@@ -174,16 +168,16 @@ describe("ShareAccessChoice on stored entries", () => {
     ).toBeNull();
     // alex and robin, through family.
     expect(
-      screen.getAllByText(/^Also gets Read only through .?family.?$/u),
+      screen.getAllByText(/^Also gets Read-only through .?family.?$/u),
     ).toHaveLength(2);
   });
 
   it("marks a row Changed against what is stored, and a card changes the people only", async () => {
     const user = await renderChoice({ model, start: {} });
-    await user.click(card(/^Everyone here can read and change files/u));
-    expect(choice("alex", "Read and change")).toBeChecked();
-    expect(choice("sam", "Read and change")).toBeChecked();
-    expect(choice("family", "Read only")).toBeChecked();
+    await user.click(card(/^All users can read and write/u));
+    expect(choice("alex", "Read/write")).toBeChecked();
+    expect(choice("sam", "Read/write")).toBeChecked();
+    expect(choice("family", "Read-only")).toBeChecked();
     expect(screen.getAllByText("Changed")).toHaveLength(3);
   });
 

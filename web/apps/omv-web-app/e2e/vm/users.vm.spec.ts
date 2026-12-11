@@ -4,7 +4,7 @@
 // administrator box locked), the Groups list and the home folders page, nothing saved.
 //
 // Then one journey with documentation names made and removed by this test only: "Add a group" makes
-// example-team with no member; "Add a person" makes alex with a password and the group, applying its
+// example-team with no member; "Add a user" makes alex with a password and the group, applying its
 // own changes; alex's page saves a description, a new password, SSH allowed then taken away (each
 // confirmed), and leaves the group; alex is deleted behind the typed name; the group is deleted. The
 // band applies what each save leaves, so nothing is left pending. It refuses to start while anything
@@ -203,7 +203,7 @@ test.describe("users and groups on the VM", () => {
     await expect(
       page
         .getByText(copy.homeFolders.state.off)
-        .or(page.getByText(/^Each person has a private folder in /)),
+        .or(page.getByText(/^Each user has a home folder in /)),
     ).toBeVisible({ timeout: 30_000 });
     expect(seen.calls).toContain("UserMgmt.getSettings");
     for (const call of WRITES) {
@@ -268,7 +268,7 @@ test.describe("users and groups on the VM", () => {
       page.getByText(named("", GROUP, " is ready\\.")).first(),
     ).toBeVisible({ timeout: 180_000 });
 
-    // 2. Add the person, in the group, with a password made for this run.
+    // 2. Add the user, in the group, with a password made for this run.
     const password = randomBytes(18).toString("base64url");
     await page.goto("/ui/usermgmt/users/add");
     await page.getByRole("textbox", { name: /^Name/ }).fill(PERSON);

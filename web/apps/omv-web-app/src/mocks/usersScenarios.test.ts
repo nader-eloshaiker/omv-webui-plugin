@@ -867,7 +867,7 @@ describe("the users stories of the mock", () => {
     );
   });
 
-  it("usersHomeSlow: 300 people; turning on in People is done but cut; dev:mock delays both", () => {
+  it("usersHomeSlow: 300 users; turning on in People is done but cut; dev:mock delays both", () => {
     const s = story("usersHomeSlow");
     expect(s.people()).toHaveLength(300);
     expect(s.setHome(true, USERS_FOLDERS.people).status).toBe(504);
@@ -984,7 +984,7 @@ describe("the users stories of the mock", () => {
     expect(shared.map((sh) => sh.guest)).toEqual(["no", "no"]);
   });
 
-  it("usersMany: 1,000 people paged on the server, 60 groups, 140 folders", () => {
+  it("usersMany: 1,000 users paged on the server, 60 groups, 140 folders", () => {
     const s = story("usersMany");
     expect(s.value<{ total: number }>("userMgmtGetUserList", ALL).total).toBe(
       1000,

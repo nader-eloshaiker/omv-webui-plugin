@@ -145,15 +145,17 @@ test("turns home folders on in the folder chosen, and off again", async ({
     .getByRole("alertdialog")
     .getByRole("button", { name: copy.homeFolders.on.confirm })
     .click();
-  await expect(
-    page.getByText(/^Each person has a private folder in /),
-  ).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^Each user has a home folder in /)).toBeVisible({
+    timeout: 30_000,
+  });
   await page.getByRole("button", { name: copy.homeFolders.turnOff }).click();
   await page
     .getByRole("alertdialog")
     .getByRole("button", { name: copy.homeFolders.off.confirm })
     .click();
-  await expect(page.getByText(copy.homeFolders.state.off)).toBeVisible({
+  await expect(
+    page.getByText(copy.homeFolders.state.off, { exact: true }),
+  ).toBeVisible({
     timeout: 30_000,
   });
   expect(calls.filter((c) => c === "UserMgmt.setSettings")).toHaveLength(2);

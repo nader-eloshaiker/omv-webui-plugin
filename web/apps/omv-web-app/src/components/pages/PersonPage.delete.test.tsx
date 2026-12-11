@@ -68,7 +68,7 @@ describe("deleting a person (7)", () => {
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
     const confirm = within(dialog).getByRole("button", {
-      name: "Delete person",
+      name: "Delete user",
     });
     expect(confirm).toHaveAttribute("aria-disabled", "true");
     await user.type(within(dialog).getByRole("textbox"), "alex");
@@ -108,7 +108,7 @@ describe("deleting a person (7)", () => {
     );
     await user.type(within(dialog).getByRole("textbox"), "alex");
     await user.click(
-      within(dialog).getByRole("button", { name: "Delete person" }),
+      within(dialog).getByRole("button", { name: "Delete user" }),
     );
     await screen.findByText(
       /is deleted\. Their files stay on the NAS/,
@@ -145,7 +145,7 @@ describe("deleting a person (7)", () => {
     );
     await user.type(within(dialog).getByRole("textbox"), "sam");
     await user.click(
-      within(dialog).getByRole("button", { name: "Delete person" }),
+      within(dialog).getByRole("button", { name: "Delete user" }),
     );
     expect(
       await screen.findByText(/sam.? was not deleted\./, {}, LONG),

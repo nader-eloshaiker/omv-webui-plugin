@@ -177,7 +177,7 @@ describe("the rsync server tab (9)", () => {
     expect(media).toHaveTextContent("Copy to and from it");
     expect(media).toHaveTextContent("NoneIt needs no password.");
     expect(media).toHaveTextContent("The computer at 192.0.2.10");
-    expect(photos).toHaveTextContent("Copy from it (read only)");
+    expect(photos).toHaveTextContent("Copy from it (read-only)");
     expect(photos).toHaveTextContent("Name and password: copier");
     expect(photos).toHaveTextContent("Any computer with the name and password");
     expect(
@@ -296,7 +296,7 @@ describe("offering a folder (10)", () => {
     const { app, user } = await tab("servicesSome");
     const dialog = await openOffer(user);
     expect(
-      within(dialog).getByRole("radio", { name: "Copy from it (read only)" }),
+      within(dialog).getByRole("radio", { name: "Copy from it (read-only)" }),
     ).toBeChecked();
     expect(
       within(dialog).getByRole("checkbox", {

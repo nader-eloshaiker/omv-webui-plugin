@@ -79,7 +79,7 @@ describe("AccessGridSection", () => {
   it("says what a group adds and what a block takes away", async () => {
     await renderGrid();
     expect(
-      screen.getByText(/^Also gets Read and change through .family.$/),
+      screen.getByText(/^Also gets Read\/write through .family.$/),
     ).toBeVisible();
     expect(
       screen.getByText(/^No access here overrides the access from .family.$/),
@@ -104,7 +104,7 @@ describe("AccessGridSection", () => {
     const seen: Record<string, Access>[] = [];
     await renderGrid((c) => seen.push(c));
     await user.click(
-      within(row("sam")).getByRole("radio", { name: "Read only" }),
+      within(row("sam")).getByRole("radio", { name: "Read-only" }),
     );
     expect(seen.at(-1)).toEqual({ "user:sam": "ro" });
     await user.click(

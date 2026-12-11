@@ -128,9 +128,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     const access = within(section()).getByRole("radiogroup", {
       name: "What they can do",
     });
-    await user.click(
-      within(access).getByRole("radio", { name: "Read and change" }),
-    );
+    await user.click(within(access).getByRole("radio", { name: "Read/write" }));
     await user.click(saveButton());
     await waitFor(() => expect(calls("NFS.setShare")).toHaveLength(1), LONG);
     expect(paramsOf("NFS.setShare")[0]).toMatchObject({
@@ -229,14 +227,14 @@ describe("a folder shared over NFS (3.5)", () => {
     );
     expect(
       within(first as HTMLElement).getByRole("radio", {
-        name: "Read and change",
+        name: "Read/write",
       }),
     ).toBeChecked();
     const second = items.find((i) =>
       i.textContent?.startsWith("Computers on 192.0.2.0/24"),
     );
     expect(
-      within(second as HTMLElement).getByRole("radio", { name: "Read only" }),
+      within(second as HTMLElement).getByRole("radio", { name: "Read-only" }),
     ).toBeChecked();
     expect(section()).toHaveTextContent("Address for every computer let in");
     expect(section()).toHaveTextContent("nas:/export/Photos");
@@ -307,7 +305,7 @@ describe("a folder shared over NFS (3.5)", () => {
     const what = within(section()).getByRole("radiogroup", {
       name: /^What .?192\.0\.2\.10.? can do$/u,
     });
-    await user.click(within(what).getByRole("radio", { name: "Read only" }));
+    await user.click(within(what).getByRole("radio", { name: "Read-only" }));
     expect(screen.getByText("1 change not saved")).toBeVisible();
     await user.click(saveButton());
     await waitFor(() => expect(calls("NFS.setShare")).toHaveLength(1), LONG);
@@ -340,9 +338,7 @@ describe("a folder shared over NFS (3.5)", () => {
       name: /^What .?192\.0\.2\.10.? can do$/u,
     });
     expect(within(what).queryByRole("radio", { checked: true })).toBeNull();
-    await user.click(
-      within(what).getByRole("radio", { name: "Read and change" }),
-    );
+    await user.click(within(what).getByRole("radio", { name: "Read/write" }));
     await user.click(saveButton());
     await waitFor(() => expect(calls("NFS.setShare")).toHaveLength(1), LONG);
     expect(paramsOf("NFS.setShare")[0]).toMatchObject({

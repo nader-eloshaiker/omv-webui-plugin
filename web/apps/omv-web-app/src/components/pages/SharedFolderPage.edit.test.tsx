@@ -38,7 +38,7 @@ describe("the description (3.6)", () => {
     expect(calls("ShareMgmt.set")).toHaveLength(0);
 
     await user.click(
-      within(row("robin")).getByRole("radio", { name: "Read only" }),
+      within(row("robin")).getByRole("radio", { name: "Read-only" }),
     );
     await user.click(saveButton());
     await waitFor(() => expect(calls("ShareMgmt.set")).toHaveLength(1), LONG);
@@ -96,7 +96,7 @@ describe("unsaved changes (3.7, 2.8)", () => {
   it("asks before Refresh loses the page's changes", async () => {
     const { user } = await folderPage("sharesSome");
     await user.click(
-      within(row("robin")).getByRole("radio", { name: "Read only" }),
+      within(row("robin")).getByRole("radio", { name: "Read-only" }),
     );
     const reads = calls("ShareMgmt.getList").length;
     await user.click(screen.getByRole("button", { name: "Refresh" }));
@@ -111,7 +111,7 @@ describe("unsaved changes (3.7, 2.8)", () => {
       within(dialog).getByRole("button", { name: "Keep my changes" }),
     );
     expect(
-      within(row("robin")).getByRole("radio", { name: "Read only" }),
+      within(row("robin")).getByRole("radio", { name: "Read-only" }),
     ).toBeChecked();
     expect(calls("ShareMgmt.getList")).toHaveLength(reads);
 
@@ -136,7 +136,7 @@ describe("unsaved changes (3.7, 2.8)", () => {
   it("asks before leaving the page with changes", async () => {
     const { user } = await folderPage("sharesSome");
     await user.click(
-      within(row("robin")).getByRole("radio", { name: "Read only" }),
+      within(row("robin")).getByRole("radio", { name: "Read-only" }),
     );
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
     await user.click(

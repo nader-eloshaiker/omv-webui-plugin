@@ -83,7 +83,7 @@ describe("a group's page (9)", () => {
     ).toBeVisible();
     expect(
       screen.getByText(
-        /can read and change .?Photos.? and can only read .?Documents.?\. 2 people are in it/,
+        /can read and write .?Photos.? and have read-only access to .?Documents.?\. 2 users are members/,
       ),
     ).toBeVisible();
     expect(box("alex")).toBeChecked();
@@ -92,8 +92,8 @@ describe("a group's page (9)", () => {
       "href",
       "/ui/usermgmt/users/sam",
     );
-    expect(await level("Photos", "Read and change")).toBeChecked();
-    expect(await level("Documents", "Read only")).toBeChecked();
+    expect(await level("Photos", "Read/write")).toBeChecked();
+    expect(await level("Documents", "Read-only")).toBeChecked();
     expect(screen.getByRole("textbox", { name: "Description" })).toHaveValue(
       "Everyone at home",
     );
@@ -116,7 +116,7 @@ describe("a group's page (9)", () => {
     const description = screen.getByRole("textbox", { name: "Description" });
     await user.clear(description);
     await user.type(description, "All of us");
-    await user.click(await level("Homes", "Read only"));
+    await user.click(await level("Homes", "Read-only"));
     expect(screen.getByText("3 changes not saved")).toBeVisible();
     await user.click(saveButton());
     // No confirmation: nothing is lost by adding someone (6.5).
@@ -221,8 +221,8 @@ describe("a group's page (9)", () => {
           : "saved";
       },
     });
-    await user.click(await level("Backups", "Read only"));
-    await user.click(await level("Homes", "Read only"));
+    await user.click(await level("Backups", "Read-only"));
+    await user.click(await level("Homes", "Read-only"));
     await user.click(saveButton());
     expect(
       await screen.findByText(/Saving stopped at/, {}, LONG),

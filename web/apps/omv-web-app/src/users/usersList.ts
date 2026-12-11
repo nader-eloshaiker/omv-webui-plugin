@@ -101,7 +101,6 @@ export interface UsersView {
   filter: UsersFilter;
   page: number;
   pageSize: number;
-  technical: boolean;
 }
 
 export const INITIAL_USERS_VIEW: UsersView = {
@@ -109,7 +108,6 @@ export const INITIAL_USERS_VIEW: UsersView = {
   filter: "all",
   page: 0,
   pageSize: USERS_PAGE_SIZE,
-  technical: false,
 };
 
 /** Whether they can open nothing: only once it is known. */

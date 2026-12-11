@@ -322,7 +322,7 @@ describe("the first steps", () => {
       name: /Turn on secure sign-in/,
     });
     expect(
-      within(shortcuts).getByRole("link", { name: "Add a person" }),
+      within(shortcuts).getByRole("link", { name: "Add a user" }),
     ).toHaveAttribute("href", "/ui/usermgmt/users/add");
   });
 

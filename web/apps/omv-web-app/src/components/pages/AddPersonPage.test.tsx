@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a person" (Flow B) on the remembering users mock (redesign-users 4; phase 5 users design 6): one
+// "Add a user" (Flow B) on the remembering users mock (redesign-users 4; phase 5 users design 6): one
 // form with the run in its rail. The pre-flight, the error summary in the order of the form, the live
 // summary without the password, the strength line and the suggested password, the run with every
 // request in order, the end, "Change choices" asking for the password again, and the failures of 6.6
@@ -25,7 +25,7 @@ async function addPage(scenario: ScenarioName) {
   return app;
 }
 
-/** The primary: "Add person" before a name, "Add casey" after. */
+/** The primary: "Add user" before a name, "Add casey" after. */
 const primary = (name: string) =>
   screen.getByRole("button", { name: new RegExp(`^${name}`) });
 const summary = () =>
@@ -75,7 +75,7 @@ describe("the pre-flight (6.1, R1)", () => {
     });
     expect(
       await screen.findByText(
-        "Cannot read what this NAS needs to add a person.",
+        "Cannot read what this NAS needs to add a user.",
         {},
         LONG,
       ),
@@ -88,7 +88,7 @@ describe("the form's checks (6.2, 0.6, 0.7)", () => {
   it("names every problem in the order of the form, with a link to each field", async () => {
     const { user } = await addPage("usersSome");
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveFocus();
-    await user.click(primary("Add person"));
+    await user.click(primary("Add user"));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveFocus();
     expect(alert).toHaveTextContent("There are 2 things to fix.");
@@ -107,10 +107,10 @@ describe("the form's checks (6.2, 0.6, 0.7)", () => {
   it.each([
     [
       "Alex",
-      "Use small letters a to z, digits and . _ or -. Start with a letter.",
+      "Use lowercase letters a to z, digits and . _ or -. Start with a letter.",
     ],
     ["admin", /The NAS or Windows keeps .?admin.? for itself/],
-    ["robin", /There is already a person called/],
+    ["robin", /There is already a user called/],
     ["family", /A group is called .?family/],
   ])("refuses the name %s", async (name, words) => {
     const { user } = await addPage("usersSome");
@@ -144,7 +144,7 @@ describe("the password (redesign-users 4, 9; 0.7)", () => {
   it("says how hard it is to guess, as advice only", async () => {
     const { user } = await addPage("usersSome");
     expect(
-      screen.getByText("Choose a long password they use nowhere else."),
+      screen.getByText("Use a long password that is not used anywhere else."),
     ).toBeVisible();
     await user.type(screen.getByLabelText("Password"), "sunshine");
     expect(screen.getByText(/^Weak: 8 characters$/)).toBeVisible();
@@ -195,7 +195,7 @@ describe("adding a person (6.3 to 6.5)", () => {
   it("says what it does as the answers change, then adds them with their groups, access and SSH, applies and checks", async () => {
     const { user } = await addPage("usersSome");
     expect(summary()).toHaveTextContent(
-      "Adds a person who can sign in to this NAS.",
+      "Adds a user who can sign in to this NAS.",
     );
     expect(summary()).toHaveTextContent("Cannot open any shared folder.");
     await fill(user, { name: "casey" });
@@ -210,7 +210,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     await user.click(
       within(
         screen.getByRole("radiogroup", { name: /Access to .?Backups.?/ }),
-      ).getByRole("radio", { name: "Read only" }),
+      ).getByRole("radio", { name: "Read-only" }),
     );
     await user.click(
       screen.getByRole("button", { name: /More options: SSH sign-in/ }),
@@ -226,11 +226,9 @@ describe("adding a person (6.3 to 6.5)", () => {
       /Can open .?Documents.? \(.+\) and .?Photos.? \(.+\) through .?family.?\./,
     );
     expect(summary()).toHaveTextContent(
-      /Can also open .?Backups.? \(read only\) through access given to .?casey.? alone\./,
+      /Can also open .?Backups.? \(read-only\) through access given to .?casey.? alone\./,
     );
-    expect(summary()).toHaveTextContent(
-      "Can use the NAS's command line over SSH.",
-    );
+    expect(summary()).toHaveTextContent("Can sign in over SSH.");
     expect(summary()).toHaveTextContent(
       /Takes effect when you press .?Add casey.?\./,
     );
@@ -283,9 +281,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     );
     noSecretLeft();
 
-    await user.click(
-      screen.getByRole("button", { name: "Add another person" }),
-    );
+    await user.click(screen.getByRole("button", { name: "Add another user" }));
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("");
   }, 60000);
 
@@ -294,7 +290,7 @@ describe("adding a person (6.3 to 6.5)", () => {
     await fill(user, { name: "add" });
     await user.click(primary("Add add"));
     expect(
-      await screen.findAllByText(/is the address of “Add a person” here/),
+      await screen.findAllByText(/is the address of “Add a user” here/),
     ).not.toHaveLength(0);
     expect(callNames()).not.toContain("UserMgmt.setUser");
   });

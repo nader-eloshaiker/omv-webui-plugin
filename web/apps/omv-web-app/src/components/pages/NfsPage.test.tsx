@@ -184,7 +184,7 @@ describe("NFS", () => {
     expect(rows[0]).toHaveTextContent("nas:/export/Media");
     expect(rows[0]).toHaveTextContent("NFSv4nas:/Media");
     expect(rows[1]).toHaveTextContent("Computers on 192.0.2.0/24");
-    expect(rows[1]).toHaveTextContent("Read only");
+    expect(rows[1]).toHaveTextContent("Read-only");
     expect(rows[1]).not.toHaveTextContent("nas:/export");
     expect(rows[2]).toHaveTextContent("Any computer");
     expect(rows[2]).toHaveTextContent(
