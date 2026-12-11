@@ -77,7 +77,7 @@
     "tooManyAttemptsTitle": "Too many attempts",
     "tooManyAttemptsBody": "Wait a few minutes and try again. Each failed attempt makes the wait longer.",
     "lockedTitle": "Check the password first",
-    "lockedBody": "Repeated failed sign-ins can lock the account. Only another administrator or someone at the NAS's own screen and keyboard can unlock it.",
+    "lockedBody": "Repeated failed sign-ins can lock the account. Only another administrator or root on the NAS console can unlock it.",
     "endedNotice": "Your session ended. Sign in to continue.",
     "signedOutNotice": "You have signed out.",
     "challengeExpiredNotice": "The sign-in stopped at the code step. Sign in again.",
@@ -195,7 +195,7 @@
       "fsFull": "Delete or move files to make space.",
       "fsMissing": "Check that its disk is connected. Computers cannot open its shared folders until then.",
       "fsWarning": "It is {{percent}} full and has reached its warning level of {{threshold}}.",
-      "diskUnmonitored": "The NAS does not email you about this disk because monitoring is off.",
+      "diskUnmonitored": "The NAS sends no email about this disk because S.M.A.R.T. monitoring is off.",
       "diskReadAt": "Read at {{time}}.",
       "diskLink": "Open disk <device></device>",
       "disksHot": "Make sure the air vents are clear and the fans are turning.",
@@ -205,7 +205,7 @@
       "serviceLink": {
         "samba": "Open SMB/CIFS settings in the classic interface",
         "nfs": "Open NFS settings",
-        "rsyncd": "Open the rsync server",
+        "rsyncd": "Open the Rsync server",
         "ssh": "Open SSH settings"
       },
       "serviceLogs": "Find the cause in the system logs",
@@ -240,8 +240,6 @@
     },
     "user": {
       "title": "System",
-      "headline": "Hello, {{username}}",
-      "headlineNoName": "Hello",
       "accountTitle": "Account",
       "accountBody": "Change your password or your details."
     },
@@ -256,7 +254,7 @@
       "rollUp_other": "{{count}} of {{total}} file systems: {{status}}",
       "systemDrive": "System disk",
       "systemDriveHint": "Where openmediavault is installed",
-      "value": "{{percent}} full · {{free}} free of {{size}}",
+      "value": "{{percent}} full, {{free}} free of {{size}}",
       "warnsAt": "Warns at {{threshold}}",
       "noLevel": "No warning level set",
       "showAll": "Show all {{count}} file systems",
@@ -285,8 +283,8 @@
       "monitorOffSomeLink": "Set up disk monitoring",
       "link": "Open S.M.A.R.T.",
       "openDisk": "Open disk {{device}}",
-      "notCheckedMeta_one": "{{count}} disk · health not checked",
-      "notCheckedMeta_other": "{{count}} disks · health not checked",
+      "notCheckedMeta_one": "{{count}} disk, health not checked",
+      "notCheckedMeta_other": "{{count}} disks, health not checked",
       "bayLabel": "The disks in this NAS",
       "why": "Why do I have to ask?",
       "details": "Disk details",
@@ -406,7 +404,7 @@
       "welcomeReason": "Add storage and then a shared folder.",
       "reading": "Reading the NAS…",
       "notCheckedTitle": "No problems found.",
-      "notCheckedReason": "Disk health is only checked when you ask because checking wakes any disk that is sleeping.",
+      "notCheckedReason": "Disk health is not checked yet because the check wakes any disk that is sleeping.",
       "checkingReason": "Checking the health of every disk. Any disk that is sleeping will wake.",
       "okTitle": "Everything is working.",
       "okDisks": "The disks reported no problem at {{time}}.",
@@ -439,7 +437,7 @@
       "newLead_zero": "The NAS found {{disks}}. One holds the system.",
       "newLead_one": "The NAS found {{disks}}. One holds the system and one is free for your files.",
       "newLead_other": "The NAS found {{disks}}. One holds the system and {{free}} are free for your files.",
-      "newMore": "Add storage and a shared folder so that computers on the network can open it.",
+      "newMore": "Add storage and then a shared folder that clients on the network can open.",
       "hide": "Hide this introduction",
       "hideName": "Hide the introduction to the new interface",
       "disks_one": "one disk",
@@ -459,22 +457,22 @@
         },
         "storage": {
           "title": "Storage",
-          "caption": "A disk made ready to keep files."
+          "caption": "File systems and the disks they use."
         },
         "folders": {
           "title": "Shared folders",
-          "caption": "Folders that computers open over the network."
+          "caption": "Folders that the NAS shares."
         },
         "ways": {
           "title": "Services",
-          "caption": "How computers connect to the NAS."
+          "caption": "How clients connect to the NAS."
         },
         "network": {
           "title": "Network",
           "caption": "How the NAS connects to your network."
         }
       },
-      "rowsLabel": "Your storage, a row each",
+      "rowsLabel": "Storage, one row each",
       "keyboardHint": "Use the arrow keys to move along a row and between rows.",
       "disksUnread": "Disks: not read",
       "disksNone": "Disks: none",
@@ -493,12 +491,12 @@
       "systemNoFolders": "It holds the system and has no shared folders.",
       "noWayIn": "Sharing: none",
       "wayShort": {
-        "smb": "Windows and Mac",
-        "nfs": "Linux",
-        "rsync": "rsync",
+        "smb": "SMB",
+        "nfs": "NFS",
+        "rsync": "Rsync",
         "ssh": "SSH"
       },
-      "folderReachedBy": "open from {{list}}",
+      "folderReachedBy": "shared over {{list}}",
       "folderNoWay": "not shared",
       "moreFolders": "{{count}} more",
       "moreFoldersOk": "{{count}} more, all OK",
@@ -519,7 +517,7 @@
       "unused_other": "Disks {{list}} are not in use.",
       "unusedLabel_one": "Not in use: disk {{list}}. Add storage to keep files on it.",
       "unusedLabel_other": "Not in use: disks {{list}}. Add storage to keep files on them.",
-      "unusedFolders": "Shared folders are kept on storage.",
+      "unusedFolders": "No shared folders.",
       "moreRowsLink": "{{count}} more",
       "moreRowsLinkOk": "{{count}} more, all OK",
       "moreRowsFolders_one": "{{list}} hold {{count}} shared folder.",
@@ -537,8 +535,8 @@
       "notRunning": "Not running",
       "noWayOn": "No service is turned on.",
       "off": "Turned off: {{list}}",
-      "wayRunning": "{{name}}, {{tech}}: running{{over}}",
-      "wayStopped": "{{name}}, {{tech}}: not running{{over}}",
+      "wayRunning": "{{name}}: running{{over}}",
+      "wayStopped": "{{name}}: not running{{over}}",
       "wayOver": ", over {{list}}",
       "notConnected": "Not connected",
       "world": "Local network",
@@ -551,22 +549,10 @@
       },
       "retrying": "Reading…",
       "ways": {
-        "smb": {
-          "name": "Windows and Mac sharing",
-          "tech": "SMB"
-        },
-        "nfs": {
-          "name": "Linux sharing",
-          "tech": "NFS"
-        },
-        "rsync": {
-          "name": "Copies to other NAS",
-          "tech": "rsync"
-        },
-        "ssh": {
-          "name": "Remote sign-in",
-          "tech": "SSH"
-        }
+        "smb": "SMB",
+        "nfs": "NFS",
+        "rsync": "Rsync",
+        "ssh": "SSH"
       },
       "zfsPool": "ZFS pool",
       "raidDisksNote": "Its disks are listed on the RAID page.",
@@ -600,7 +586,7 @@
         "checking": "Checking disk health…",
         "addStorage": "Add storage",
         "addFolder": "Add a shared folder",
-        "sharing": "Sharing settings",
+        "sharing": "SMB settings",
         "interfaces": "Interfaces"
       },
       "traceTip": "Point at a folder, disk or service to see what it connects to.",
@@ -708,12 +694,12 @@
       "checking": "Checking…",
       "storage": {
         "title": "Add storage",
-        "detail": "Storage is a disk made ready to keep files.",
+        "detail": "Create a file system, a RAID array or a ZFS pool.",
         "action": "Add storage"
       },
       "folder": {
         "title": "Add a shared folder",
-        "detail": "Computers open it like any other folder.",
+        "detail": "Share it over SMB or NFS.",
         "action": "Add a shared folder"
       },
       "password": {
@@ -722,15 +708,15 @@
         "action": "Change"
       },
       "https": {
-        "title": "Turn on secure sign-in",
-        "detail": "It encrypts your password on the network (HTTPS).",
+        "title": "Turn on HTTPS",
+        "detail": "Without HTTPS your password crosses the network unencrypted.",
         "action": "Turn on",
         "onButNotUsed": "HTTPS is turned on but this page does not use it. Open the page with https:// instead."
       },
       "alerts": {
-        "title": "Get alerts by email",
+        "title": "Turn on email notifications",
         "detail": "The NAS emails you when a disk starts to fail.",
-        "incomplete": "No email is sent until the missing alert details are filled in.",
+        "incomplete": "No email is sent until the missing notification settings are filled in.",
         "action": "Set up"
       }
     },
@@ -797,8 +783,8 @@
     },
     "also": {
       "sentence": "You can also {{list}}.",
-      "unused": "put {{device}} to use",
-      "unreached": "let computers open {{folder}}",
+      "unused": "add storage on {{device}}",
+      "unreached": "share {{folder}} over SMB or NFS",
       "or": ", or "
     }
   },
@@ -871,14 +857,14 @@
     "input": "Search pages and actions",
     "empty": "Nothing matches “{{query}}”. Try a page name like “disks”.",
     "close": "Close",
-    "keys": "↑ ↓ to move · Enter to go · Esc to close · g then a letter jumps from anywhere",
+    "keys": "Press ↑ and ↓ to move, Enter to go and Esc to close. Press g and a letter to jump from anywhere.",
     "external": "classic interface",
     "groupGo": "Go to",
     "groupDo": "Do",
     "apply_one": "Apply {{count}} pending change",
     "apply_other": "Apply {{count}} pending changes",
     "applyAll": "Apply the pending changes",
-    "classicHint": "{{group}} · classic interface"
+    "classicHint": "{{group}}, classic interface"
   },
   "density": {
     "label": "Compact rows",
@@ -905,7 +891,7 @@
     "label": "Connection notice",
     "title": "This connection is not encrypted.",
     "body": "Others on the network can read the passwords and settings you send.",
-    "adminLink": "Use a secure connection (HTTPS)",
+    "adminLink": "Turn on HTTPS",
     "userBody": "Ask an administrator to turn on HTTPS."
   },
   "pending": {
@@ -952,7 +938,7 @@
   "modules": {
     "apt": "Software packages",
     "apticron": "Update notifications",
-    "avahi": "Network discovery (Zeroconf)",
+    "avahi": "Zeroconf",
     "certificates": "Certificates",
     "chrony": "Time synchronisation",
     "collectd": "Performance statistics",
@@ -1084,7 +1070,7 @@
       "short": "The NAS cannot tell if it was changed."
     },
     "https": {
-      "title": "Use a secure connection (HTTPS)",
+      "title": "Turn on HTTPS",
       "done": "HTTPS is on.",
       "doneOnHttp": "HTTPS is on but this page was opened without it.",
       "secureNoLink": "Open this page with an address that starts with https://.",
@@ -1095,14 +1081,14 @@
       "notDoneWhy": "HTTPS needs a certificate. The classic interface can create one."
     },
     "email": {
-      "title": "Get email alerts",
-      "done": "Alerts go to {{address}}.",
-      "incomplete": "No email is sent until the missing alert details are filled in.",
+      "title": "Email notifications",
+      "done": "Notifications go to {{address}}.",
+      "incomplete": "No email is sent until the missing notification settings are filled in.",
       "applyHint": "Apply the changes after saving there. Then send a test email.",
       "link": "Open Notifications in the classic interface",
-      "readFailed": "Cannot read the email alert settings.",
-      "offShort": "Alerts are off.",
-      "offWhy": "Get an email about failing disks, full file systems and updates. You need an email account for the NAS."
+      "readFailed": "Cannot read the notification settings.",
+      "offShort": "Notifications are off.",
+      "offWhy": "The NAS emails you about failing disks, full file systems and updates. It needs an SMTP account to send from."
     },
     "updates": {
       "title": "Install updates",
@@ -1113,16 +1099,16 @@
       "noneWhy": "The time of that check is not known. Check again to be sure."
     },
     "name": {
-      "title": "NAS name",
-      "body": "The NAS is called <name></name>.",
-      "link": "Change the name",
-      "why": "Other computers on your network find it by this name."
+      "title": "Host name",
+      "body": "The host name is <name></name>.",
+      "link": "Change the host name",
+      "why": "Clients find the NAS on the network by this name."
     },
     "timezone": {
       "title": "Time zone",
       "body": "Time zone: <zone></zone>.",
-      "ntpOn": "The clock is set automatically from the internet.",
-      "ntpOff": "The clock is not set automatically.",
+      "ntpOn": "NTP sets the clock.",
+      "ntpOff": "NTP is off. The clock is not set automatically.",
       "link": "Change it in the classic interface",
       "readFailed": "Cannot read the date and time settings.",
       "why": "Schedules, logs and the clock use it."

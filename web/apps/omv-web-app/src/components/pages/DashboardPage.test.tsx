@@ -49,7 +49,7 @@ describe("the answer", () => {
       expect(answer()).toHaveAccessibleName("No problems found."),
     );
     expect(
-      screen.getByText(/Disk health is only checked when you ask/),
+      screen.getByText(/Disk health is not checked yet/),
     ).toBeInTheDocument();
     expect(needs()).not.toBeInTheDocument();
     // Disk health is read only when the person asks.
@@ -270,7 +270,9 @@ describe("the first steps", () => {
   it("are done for email alerts once they are set up, and never hold the mail password (UI-6)", async () => {
     const { app } = await dashboard({ scenario: "alertsConfigured" });
     await waitFor(() =>
-      expect(steps()).toHaveTextContent("Alerts go to admin@example.com."),
+      expect(steps()).toHaveTextContent(
+        "Notifications go to admin@example.com.",
+      ),
     );
     const cached = JSON.stringify(
       app.queryClient
@@ -319,7 +321,7 @@ describe("the first steps", () => {
     const shortcuts = await screen.findByRole("region", { name: "Shortcuts" });
     expect(steps()).not.toBeInTheDocument();
     await within(shortcuts).findByRole("link", {
-      name: /Turn on secure sign-in/,
+      name: /Turn on HTTPS/,
     });
     expect(
       within(shortcuts).getByRole("link", { name: "Add a user" }),
@@ -401,7 +403,7 @@ describe("the welcome", () => {
     ).toBeInTheDocument();
     // The newcomer's captions under the map's columns.
     expect(region("System map")).toHaveTextContent(
-      "A disk made ready to keep files.",
+      "File systems and the disks they use.",
     );
     // Using the page leaves it where it is; only Hide the welcome ends it.
     await user.click(region("System map"));
@@ -435,7 +437,7 @@ describe("the welcome", () => {
       screen.queryByRole("heading", { name: "nas" }),
     ).not.toBeInTheDocument();
     expect(region("System map")).not.toHaveTextContent(
-      "A disk made ready to keep files.",
+      "File systems and the disks they use.",
     );
   });
 });
@@ -446,7 +448,7 @@ describe("a normal user's dashboard", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Hello, example-user",
+        name: "Dashboard",
       }),
     ).toBeInTheDocument();
     const nas = region("System");

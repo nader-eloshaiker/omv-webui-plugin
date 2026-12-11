@@ -134,15 +134,15 @@ export interface NasMapWords {
   notRunning: string;
   /** "No way in is on yet." */
   noWayOn: string;
-  /** "Off: Copies to other NAS". */
+  /** "Turned off: Rsync". */
   off: (names: readonly string[]) => string;
   /**
    * A way in's name, what the tile shows first (its name, its technical term, `running` or
-   * `notRunning`): "Windows and Mac, SMB: running, over enp2s0".
+   * `notRunning`): "SMB: running, over enp2s0".
    */
   wayLabel: (w: {
     name: string;
-    tech: string;
+    tech?: string;
     running: boolean;
     over: readonly string[];
   }) => string;

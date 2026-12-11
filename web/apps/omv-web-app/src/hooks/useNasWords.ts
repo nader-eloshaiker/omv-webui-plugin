@@ -60,10 +60,7 @@ export function useNasWords() {
     raidDisksNote: t("dashboard.map.raidDisksNote"),
     poolDisksUnread: t("dashboard.map.poolDisksUnread"),
     folderState: () => t("dashboard.map.folderStatus"),
-    way: (id) => ({
-      name: t(`dashboard.map.ways.${id}.name`),
-      tech: t(`dashboard.map.ways.${id}.tech`),
-    }),
+    way: (id) => ({ name: t(`dashboard.map.ways.${id}`) }),
     speed: (mbit) => format.speed(mbit),
   };
 
@@ -227,12 +224,12 @@ export function useNasWords() {
     notRunning: t("dashboard.map.notRunning"),
     noWayOn: t("dashboard.map.noWayOn"),
     off: (names) => t("dashboard.map.off", { list: list(names) }),
-    wayLabel: ({ name, tech, running, over }) => {
+    wayLabel: ({ name, running, over }) => {
       const via =
         over.length > 0 ? t("dashboard.map.wayOver", { list: list(over) }) : "";
       return running
-        ? t("dashboard.map.wayRunning", { name, tech, over: via })
-        : t("dashboard.map.wayStopped", { name, tech, over: via });
+        ? t("dashboard.map.wayRunning", { name, over: via })
+        : t("dashboard.map.wayStopped", { name, over: via });
     },
     notConnected: t("dashboard.map.notConnected"),
     world: t("dashboard.map.world"),

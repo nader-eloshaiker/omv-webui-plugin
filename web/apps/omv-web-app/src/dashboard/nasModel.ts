@@ -114,8 +114,8 @@ export interface NasModelWords {
   poolDisksUnread: string;
   /** A folder that cannot be reached: its state's word. */
   folderState: (status: string) => string;
-  /** A way in's plain name and its technical term. */
-  way: (id: NasWayId) => { name: string; tech: string };
+  /** A way in's name: the standard term ("SMB"). */
+  way: (id: NasWayId) => { name: string; tech?: string };
   /** A link speed: "1 Gbit/s"; null when not reported. */
   speed: (mbit: number) => string | null;
 }

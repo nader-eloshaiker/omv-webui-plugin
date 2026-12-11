@@ -134,10 +134,10 @@ export interface NasFolder {
 
 export interface NasWay {
   id: NasWayId;
-  /** The plain name first: "Windows and Mac". */
+  /** The name: "SMB". */
   name: string;
-  /** The technical term second: "SMB". */
-  tech: string;
+  /** A second, smaller term after the name, only where the name does not say it. */
+  tech?: string;
   /** Services.getStatus `enabled`. */
   enabled: boolean;
   /** Services.getStatus `running`. */

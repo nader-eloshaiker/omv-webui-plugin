@@ -117,9 +117,7 @@ describe("the SSH page", () => {
       extraoptions: "",
     });
     const band = await screen.findByRole("region", { name: "Pending changes" });
-    expect(band).toHaveTextContent(
-      "2 changes to apply: Network discovery (Zeroconf), SSH",
-    );
+    expect(band).toHaveTextContent("2 changes to apply: Zeroconf, SSH");
     expect(await screen.findByText("Not applied")).toBeInTheDocument();
     // Focus stays on Save, now disabled but focusable.
     expect(save()).toHaveFocus();
