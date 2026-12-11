@@ -1409,3 +1409,19 @@ The owner reviewed the services and copy-job prototypes. The pages were "too ful
 - **One-time explanations go behind the (i)**, as decided on 2026-12-07, with no exceptions for lab pages. No "What is …?" disclosures, section leads, help lines under settings, jump links or "Read at" lines stay in view.
 - **In view stays** the status, a count, a warning, a value, and what a change cuts when it is about to happen.
 - **The services draw the cable picture** the live pages use (`FlowPicture`), not a door. The spec ([design/redesign-services.md](design/redesign-services.md)) and the lab follow.
+
+## 2026-12-11 — The reader is a competent NAS owner (owner)
+
+**Question.** Who is the interface copy written for?
+
+**Answer (owner).** The copy was written for someone who struggles with Windows 11. The real reader installed openmediavault: they put Linux on a machine, booted it and know about NAS boxes and RAID. They are not necessarily skilled with Linux, but they can find their way around it and around a NAS. Adjust the copy and the interface for that reader.
+
+**Decision.**
+
+- Style guide 11.0 now defines the reader. It replaces every older audience statement, including the newcomer walk in `redesign-rethink.md` P.1 and P.4.
+- AGENTS.md rule 11 and the uiux-design skill now say the same.
+- The standard term is the name: SMB, NFS, SSH, Rsync, RAID 1, EXT4. A short gloss follows only where the term alone does not say what a choice does.
+- Identity values (device, file system type, mount point, address) show on the first view.
+- Explanations cover only what is specific to openmediavault or internal to Linux. Destructive actions still say exactly what is lost.
+- `tools/copy-check.mjs` no longer flags "client".
+- The catalogue changes area by area, one PR each: services and shares, then storage, network, users, and the dashboard and the rest. This replaces the plain-English copy passes.

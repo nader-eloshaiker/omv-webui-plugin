@@ -1001,6 +1001,59 @@ time. Fewer words help only when the sentence still sounds like a person wrote i
 fragment that must be read twice is worse than a longer sentence (owner, 2026-12-07). This section
 overrides any wording in a spec, a design document or the catalogue.
 
+### 11.0 The reader
+
+The owner, 2026-12-11: the reader installed openmediavault. They put Linux on a machine, booted it
+and found this interface, so they know their way around a NAS. Earlier copy was written for someone
+who struggles with a desktop computer. That was wrong. This section overrides every older audience
+statement: the "newcomer" walk in `redesign-rethink.md` P.1 and P.4, "no Linux knowledge assumed"
+in specs, and plain-word names in the catalogue.
+
+**What the reader knows:** NAS, disk, partition, file system (EXT4, Btrfs, XFS), RAID levels and
+ZFS layouts, SMB, NFS, SSH, rsync, shares, users and groups, permissions, IP addresses, DHCP, DNS,
+gateway, MTU, VLAN, device paths such as `/dev/sda`, and mount points.
+
+**What the reader may not know:** Linux internals. That is systemd units, `fstab`, `mdadm`, `zpool`
+commands, `smb.conf` options, NFS export options such as `no_root_squash`, POSIX ACLs and cron
+syntax. It is also how openmediavault works: saving and then applying, and what an apply restarts
+or cuts.
+
+1. **Use the standard term as the name.** SMB, NFS, SSH, Rsync, RAID 1, RAID-Z2, EXT4, DHCP, MTU,
+   share, user, group. Do not put a plain-word name in front of it: "SMB", not "Windows and Mac
+   sharing (SMB)". Add a short gloss after the term only where the term alone does not say what a
+   choice does: "RAID 5 (single parity)".
+2. **Show identity values on the first view.** The device, the file system type, the mount point,
+   the address. They identify the thing, so they are not hidden behind a "technical" switch.
+3. **Explain only what the reader cannot know.** The save-and-apply loop, what a change cuts, what an
+   option does when its name hides it, and behaviour internal to Linux. Do not explain what SMB, RAID 1
+   or DHCP is. Put such explanations behind the (i), as before.
+4. **Competent is not careless.** Destructive actions still say exactly what is lost. Warnings and
+   consequences stay in view, and a wipe still names the disk and its serial number.
+5. **Do not talk down.** No reassurance where nothing is at risk ("Nothing changes until you press
+   Create"). No "Which should I choose?" for standard choices. No describing a well-known client
+   ("Kodi and other media players use it").
+6. **STE still applies.** It was made for maintenance technicians. Plain sentence structure does not
+   mean plain vocabulary.
+
+**Sample for the competent reader** (for the owner to approve before the catalogue pass):
+
+| Before                                                                                       | After                                                                    |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Windows and Mac sharing (SMB)                                                                | SMB                                                                      |
+| Linux sharing (NFS)                                                                          | NFS                                                                      |
+| Copy jobs (rsync)                                                                            | Rsync jobs                                                               |
+| Mirror (RAID1)                                                                               | RAID 1 (mirror)                                                          |
+| Standard (EXT4), recommended                                                                 | EXT4 (recommended)                                                       |
+| The way Windows and Mac computers open shared folders (SMB). Linux computers can use it too. | (cut: the reader knows SMB)                                              |
+| Share with Linux computers and media players / Kodi and other media players use it (NFS).    | Share over NFS (no hint)                                                 |
+| Share with Windows and Mac computers                                                         | Share over SMB                                                           |
+| Windows and Mac computers cannot open it because sharing has stopped.                        | SMB clients cannot open it because the SMB service has stopped.          |
+| Windows and Mac computers cannot open it after you apply. The files stay.                    | SMB clients lose access when you apply. The files stay.                  |
+| 3 people can read and change files.                                                          | 3 users can read and write.                                              |
+| Only the built-in admin account can sign in. Add people and then give them access here.      | Only admin can sign in. Add users and then give them access here.        |
+| Only people with a key can sign in. Add your key before you apply.                           | Only users with a public key can sign in. Add your key before you apply. |
+| A "Technical columns" switch hides the device, the file system type and the address          | The columns show at once. The switch goes                                |
+
 ### 11.1 Read it as the user
 
 These come first. A string that passes every other rule and fails one of these is wrong.
@@ -1056,31 +1109,32 @@ The limits are guides that catch rambling text. Never cut a sentence into fragme
    "If it is off, then ...".
 5. **One reassurance, where loss is feared.** "The files stay." once, beside the action that seems
    to delete them. Never in a status line.
-6. **The technical name comes second, once a page**, in a subtitle or a label: "Linux sharing
-   (NFS)". Not in every sentence.
+6. **The standard term is the name** (11.0, rule 1): "NFS", not "Linux sharing (NFS)". A gloss,
+   where one is needed, comes after the term and only once a page.
 7. **No idioms, no phrasal verbs where a verb exists**: "start" not "fire up", "find" not "look
    up". "Turn on" and "turn off" are the exceptions (see 11.4).
 8. **Sentence case, full stops on sentences, none on labels.**
 
 ### 11.4 One word, one meaning
 
-| Use               | For                                   | Not                                  |
-| ----------------- | ------------------------------------- | ------------------------------------ |
-| turn on, turn off | a service, a feature, a share option  | enable, disable, activate, switch on |
-| start, stop       | a job, a check, a running task        | run (as a noun), fire, kick off      |
-| save              | store a change on the NAS             | submit, commit, OK                   |
-| apply             | make saved changes take effect        | save (for this), activate, deploy    |
-| delete            | data is gone                          | erase, destroy, remove (for data)    |
-| remove            | only the setting goes; the data stays | delete (for this), unlink, detach    |
-| wipe              | erase a disk                          | format, clean, delete (for a disk)   |
-| disk              | the hardware                          | drive, device (in copy)              |
-| file system       | where files are kept on a disk        | drive, volume, partition (in copy)   |
-| shared folder     | a folder that the NAS shares          | share (as a noun in a sentence)      |
-| person, people    | a user account                        | user, account, member                |
-| computer          | a client on the network               | client, host, machine, device        |
-| NAS               | this server                           | server, system, box                  |
-| open              | a person or computer reads a folder   | access, reach, mount (for a person)  |
-| cannot            | a fact                                | could not, is unable to, may not     |
+| Use               | For                                    | Not                                   |
+| ----------------- | -------------------------------------- | ------------------------------------- |
+| turn on, turn off | a service, a feature, a share option   | enable, disable, activate, switch on  |
+| start, stop       | a job, a check, a running task         | run (as a noun), fire, kick off       |
+| save              | store a change on the NAS              | submit, commit, OK                    |
+| apply             | make saved changes take effect         | save (for this), activate, deploy     |
+| delete            | data is gone                           | erase, destroy, remove (for data)     |
+| remove            | only the setting goes; the data stays  | delete (for this), unlink, detach     |
+| wipe              | erase a disk                           | format, clean, delete (for a disk)    |
+| disk              | the hardware                           | drive, device (in copy)               |
+| file system       | where files are kept on a disk         | drive, volume, partition (in copy)    |
+| shared folder     | a folder that the NAS shares           | folder alone, when it is ambiguous    |
+| share             | an SMB or NFS share of a shared folder | export (for SMB), mount (for a share) |
+| user, group       | an account and a group on the NAS      | person, people, account, member       |
+| computer, client  | a computer that connects to the NAS    | machine, device, box                  |
+| NAS               | this server                            | server, system, box                   |
+| open              | a person or computer reads a folder    | access, reach, mount (for a person)   |
+| cannot            | a fact                                 | could not, is unable to, may not      |
 
 ### 11.5 Before and after
 

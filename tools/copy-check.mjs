@@ -35,8 +35,7 @@ const BANNED = [
   [/\bdrives?\b/i, "disk or file system"],
   [/\b(en|dis)abled?\b/i, "turn on, turn off"],
   [/\b(en|dis)abling\b/i, "turn on, turn off"],
-  [/\bclients?\b/i, "computer"],
-  [/\b(?<!virtual |time )machines?\b/i, "computer"],
+  [/\b(?<!virtual |time )machines?\b/i, "computer or client"],
   [/\berase|destroy/i, "delete, wipe"],
   [/\bactivate/i, "turn on, apply"],
   // 11.1 rule 6: few commas.

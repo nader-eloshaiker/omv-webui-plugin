@@ -43,7 +43,7 @@ broke. The first two should be quick and unobtrusive; the third must be unmistak
 
 ## 2. Design for the administrator's work
 
-The users are home and small-office NAS owners, many without Linux knowledge (`AGENTS.md` rule 11).
+The users are home and small-office NAS owners who installed openmediavault themselves. They know NAS terms (SMB, NFS, RAID, file systems, IP addresses) but not necessarily Linux internals (`AGENTS.md` rule 11, style guide 11.0).
 
 - **Lead with the answer**: worst state first ("1 of 4 disks: Critical"), healthy last.
 - **Overview, then detail**: dashboard to storage to one disk, keeping context (breadcrumbs below the
@@ -126,8 +126,8 @@ alternative; sign-in that allows paste and password managers.
 - **Simplified Technical English.** Every string follows style guide section 11: its word limits,
   its one-word-one-meaning list and `node tools/copy-check.mjs`. Fewer words wins. If a screen
   needs more words to make sense, fix the layout, not the text.
-- **Plain words, no Linux knowledge assumed.** Say what a setting does for the user ("Let other
-  computers on your network see this folder"), with the technical term second if at all.
+- **Words for a competent NAS owner** (style guide 11.0). The standard term is the name (SMB, NFS,
+  RAID 1, EXT4). Explain only what is specific to openmediavault or internal to Linux. Never talk down.
 - Short sentences, one idea each. No coined phrases; use the words already on screen.
 - Buttons are verbs with their object ("Wipe disk", "Apply 3 changes"), never "OK" or "Submit".
 - Destructive copy states exactly what will be lost, in one sentence.
