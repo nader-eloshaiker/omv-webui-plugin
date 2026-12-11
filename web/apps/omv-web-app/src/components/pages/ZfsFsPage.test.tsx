@@ -178,12 +178,12 @@ describe("settings (4.4)", () => {
   it("refuses a size limit below what it holds, in words, before calling", async () => {
     const { user } = await fsPage("zfsMirror");
     await user.click(screen.getByRole("radio", { name: "Up to a size" }));
-    const field = screen.getByRole("textbox", { name: "Largest size" });
+    const field = screen.getByRole("textbox", { name: "Quota" });
     await user.clear(field);
     await user.type(field, "1");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(
-      await screen.findByText(/It holds .*\. Choose a larger limit/, {}, LONG),
+      await screen.findByText(/It holds .*\. Choose a larger quota/, {}, LONG),
     ).toBeVisible();
     expect(callNames()).not.toContain("Zfs.setProperties");
   });

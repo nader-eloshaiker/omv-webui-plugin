@@ -204,7 +204,7 @@ describe("the RAID menu item (RAID design 0.10, D1)", () => {
       .map((l) => l.textContent);
   };
 
-  it("appears between Disk health and File systems once the plugin is known to be installed", async () => {
+  it("appears between S.M.A.R.T. and File systems once the plugin is known to be installed", async () => {
     await shell({ scenario: "raidMirror" });
     await waitFor(() => expect(storageItems()).toContain("RAID"));
     const items = storageItems();

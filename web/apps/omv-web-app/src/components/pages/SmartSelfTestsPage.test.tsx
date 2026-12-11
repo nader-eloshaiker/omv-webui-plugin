@@ -17,7 +17,7 @@ async function selfTests(options: Parameters<typeof renderApp>[0] = {}) {
     path: "/storage/smart/self-tests",
     ...options,
   });
-  await screen.findByRole("heading", { level: 1, name: "Disk health" });
+  await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
   return app;
 }
 
@@ -60,7 +60,7 @@ describe("Scheduled self-tests", () => {
         name: "Scheduled tests in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/storage/smart/tasks");
-    expect(document.title).toBe("Self-tests – Disk health – openmediavault");
+    expect(document.title).toBe("Self-tests – S.M.A.R.T. – openmediavault");
   });
 
   it("puts the table in a named, focusable scroll region for narrow screens", async () => {
@@ -94,7 +94,7 @@ describe("Scheduled self-tests", () => {
     );
     expect(text[3]).toMatch(
       new RegExp(
-        `^/dev/sde.*Transport checkIn March, on day 15, on Monday, at ${at(5)}Yes`,
+        `^/dev/sde.*Conveyance self-testIn March, on day 15, on Monday, at ${at(5)}Yes`,
       ),
     );
     expect(text[4]).toMatch(/^\/dev\/sdf.*No, turned offTurned off for now/);
@@ -121,7 +121,7 @@ describe("Scheduled self-tests", () => {
       "Start a short self-test on /dev/sda now?",
     );
     expect(dialog).toHaveTextContent(
-      "The disk checks itself for a few minutes. Your files do not change.",
+      "The disk tests itself for a few minutes.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -138,7 +138,7 @@ describe("Scheduled self-tests", () => {
     );
     expect(
       await screen.findByText(
-        "/dev/sda started a short self-test. See its health details in a few minutes.",
+        "/dev/sda started a short self-test. See its S.M.A.R.T. data in a few minutes.",
         {},
         { timeout: 5000 },
       ),
@@ -183,7 +183,7 @@ describe("Scheduled self-tests", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Run now" }));
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent(
-      "The disk reads its whole surface for hours and is slower.",
+      "The disk reads its whole surface for hours. It is slower while the test runs.",
     );
     await user.click(
       within(dialog).getByRole("button", { name: "Start the test" }),

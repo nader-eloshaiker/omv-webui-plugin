@@ -26,7 +26,7 @@ async function overview(options: Parameters<typeof renderApp>[0] = {}) {
     path: "/storage/smart/overview",
     ...options,
   });
-  await screen.findByRole("heading", { level: 1, name: "Disk health" });
+  await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
   return app;
 }
 
@@ -52,7 +52,7 @@ const settings = (over: Record<string, unknown>): FixedAnswer => ({
   },
 });
 
-describe("Disk health overview", () => {
+describe("S.M.A.R.T. overview", () => {
   it("opens from the menu's address, and says plainly that monitoring is off", async () => {
     const { app } = await renderApp({ signedIn: true, path: "/storage/smart" });
     await waitFor(() =>
@@ -60,9 +60,9 @@ describe("Disk health overview", () => {
         "/storage/smart/overview",
       ),
     );
-    await screen.findByRole("heading", { level: 1, name: "Disk health" });
+    await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
     await waitFor(() =>
-      expect(document.title).toBe("Overview – Disk health – openmediavault"),
+      expect(document.title).toBe("Overview – S.M.A.R.T. – openmediavault"),
     );
     expect(
       await within(card()).findByText(
@@ -93,12 +93,12 @@ describe("Disk health overview", () => {
         name: "Notification events in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/system/notification/events");
-    // The menu marks Disk health.
+    // The menu marks S.M.A.R.T.
     expect(
       screen
         .getByRole("navigation", { name: "Main navigation" })
         .querySelector('[aria-current="page"]'),
-    ).toHaveTextContent("Disk health");
+    ).toHaveTextContent("S.M.A.R.T.");
   });
 
   it("lists every disk without waking one: health only after the reader's check", async () => {
@@ -117,7 +117,7 @@ describe("Disk health overview", () => {
     }
     expect(
       screen.getByRole("link", {
-        name: "Disk health in the classic interface (opens in a new tab)",
+        name: "S.M.A.R.T. in the classic interface (opens in a new tab)",
       }),
     ).toHaveAttribute("href", "/#/storage/smart/devices");
 
@@ -132,9 +132,9 @@ describe("Disk health overview", () => {
 
   it("answers first how the disks are: all well under the OK label, and says so when the check ends", async () => {
     const { user } = await overview({ scenario: "dashboardAllOk" });
-    const answer = screen.getByRole("region", { name: "Disk health summary" });
+    const answer = screen.getByRole("region", { name: "S.M.A.R.T. summary" });
     expect(answer).toHaveTextContent(
-      "Not checked. The check wakes sleeping disks.",
+      "Not checked. Checking will wake any disk that is sleeping.",
     );
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),
@@ -162,13 +162,13 @@ describe("Disk health overview", () => {
 
   it("names each disk that needs the reader, with what it means, and says it once", async () => {
     const { user } = await overview({ scenario: "disksNas" });
-    const answer = screen.getByRole("region", { name: "Disk health summary" });
+    const answer = screen.getByRole("region", { name: "S.M.A.R.T. summary" });
     await user.click(
       within(answer).getByRole("button", { name: "Check disk health" }),
     );
     expect(
       await within(answer).findByText(
-        "1 of 6 disks needs your attention.",
+        "1 of 6 disks needs attention.",
         undefined,
         { timeout: 5000 },
       ),
@@ -181,7 +181,7 @@ describe("Disk health overview", () => {
       }),
     ).toBeInTheDocument();
     expect(item).toHaveTextContent("Warning");
-    expect(item).toHaveTextContent("A few damaged areas (bad sectors).");
+    expect(item).toHaveTextContent("A few bad sectors.");
     // The table gives the state, not the reason again.
     const row = await rowOf("/dev/sdb");
     expect(row).toHaveTextContent("Warning");
@@ -221,7 +221,7 @@ describe("Disk health overview", () => {
     const sde = await rowOf("/dev/sde");
     await waitFor(() =>
       expect(sde).toHaveTextContent(
-        "Transport check, in March, on day 15, on Monday, at 05:00",
+        "Conveyance self-test, in March, on day 15, on Monday, at 05:00",
       ),
     );
   });

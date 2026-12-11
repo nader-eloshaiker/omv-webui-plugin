@@ -314,7 +314,6 @@ export function ZfsCreateQuestions({
             />
           </p>
         ) : null}
-        <p className={HELP}>{t("zfsCreate.checksums")}</p>
       </FormSection>
 
       <FormSection question={t("zfsCreate.question.name")}>

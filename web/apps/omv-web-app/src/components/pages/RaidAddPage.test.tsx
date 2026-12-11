@@ -191,7 +191,7 @@ describe("adding a disk", () => {
     await add("raidStripe");
     expect(
       await screen.findByText(
-        "A Stripe (RAID0) array cannot take more disks here.",
+        "A RAID 0 (stripe) array cannot take more disks here.",
         {},
         LONG,
       ),

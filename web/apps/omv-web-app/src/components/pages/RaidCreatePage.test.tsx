@@ -86,12 +86,12 @@ describe("creating an array", () => {
       expect(radio).not.toBeChecked();
     }
     await tick(user, "/dev/sdb", "/dev/sdc");
-    expect(level("Mirror RAID1")).toBeChecked();
+    expect(level("RAID 1 mirror")).toBeChecked();
     await tick(user, "/dev/sdd");
-    expect(level("Parity RAID5")).toBeChecked();
-    expect(level("Mirror RAID1")).not.toBeChecked();
+    expect(level("RAID 5 single parity")).toBeChecked();
+    expect(level("RAID 1 mirror")).not.toBeChecked();
     // Stripe stands apart, and is never chosen by anything but the person's own press.
-    const stripe = level("Stripe, no protection RAID0");
+    const stripe = level("RAID 0 stripe");
     expect(stripe).not.toBeChecked();
     expect(stripe).toHaveAccessibleDescription(
       /One failing disk loses everything\./,
@@ -103,17 +103,17 @@ describe("creating an array", () => {
       "/ui/storage/filesystems/add-multi",
     );
     // A level the count does not allow says how many more it needs.
-    expect(level("Double parity RAID6")).toHaveAccessibleDescription(
+    expect(level("RAID 6 double parity")).toHaveAccessibleDescription(
       /Choose 1 more disk\./,
     );
     expect(summary()).toHaveTextContent(
       /^Wipes 3 disks: sdb, sdc,? and sdd \(3\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
-      /Makes a parity array with about 16\.0\sGiB you can use\./,
+      /Makes a RAID 5 array with about 16\.0\sGiB you can use\./,
     );
     expect(summary()).toHaveTextContent("Keeps working if 1 disk fails.");
-    expect(primary("Wipe 3 disks and create parity array")).toBeInTheDocument();
+    expect(primary("Wipe 3 disks and create RAID 5 array")).toBeInTheDocument();
     // Reading only: getCandidates, never a change.
     expect(callNames()).toContain("MdMgmt.getCandidates");
     expect(callNames()).not.toContain("MdMgmt.create");
@@ -125,19 +125,19 @@ describe("creating an array", () => {
     await user.click(primary("Create array"));
     const problems = await screen.findByRole("alert");
     expect(problems).toHaveTextContent("Choose at least 2 disks.");
-    expect(problems).toHaveTextContent("Choose how to protect your files.");
+    expect(problems).toHaveTextContent("Choose a RAID level.");
     expect(screen.queryByRole("alertdialog")).toBeNull();
     // Parity chosen with three, then one taken away: the press asks for the third.
     await tick(user, "/dev/sdb", "/dev/sdc", "/dev/sdd");
-    await user.click(level("Mirror RAID1"));
-    await user.click(level("Parity RAID5"));
+    await user.click(level("RAID 1 mirror"));
+    await user.click(level("RAID 5 single parity"));
     await tick(user, "/dev/sdd");
-    expect(level("Parity RAID5")).toBeChecked();
+    expect(level("RAID 5 single parity")).toBeChecked();
     await user.click(primary("Create array"));
     expect(
       (
         await screen.findAllByText(
-          "Choose at least 3 disks for Parity (RAID5).",
+          "Choose at least 3 disks for RAID 5 (single parity).",
         )
       ).length,
     ).toBeGreaterThan(0);
@@ -148,7 +148,7 @@ describe("creating an array", () => {
   it("creates a stripe only from the person's press, after every device name is typed in a dialog that starts on Cancel", async () => {
     const { user } = await create();
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await user.click(level("Stripe, no protection RAID0"));
+    await user.click(level("RAID 0 stripe"));
     expect(summary()).toHaveTextContent(
       "All files are lost if one disk fails.",
     );
@@ -158,7 +158,7 @@ describe("creating an array", () => {
     );
     await leaveEmpty(user);
     expect(summary()).toHaveTextContent(/Leaves it empty/);
-    await user.click(primary("Wipe 2 disks and create stripe"));
+    await user.click(primary("Wipe 2 disks and create RAID 0 array"));
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveAccessibleName("Wipe 2 disks?");
     expect(dialog).toHaveTextContent(
@@ -170,7 +170,7 @@ describe("creating an array", () => {
       ).toHaveFocus(),
     );
     const button = within(dialog).getByRole("button", {
-      name: "Wipe 2 disks and create stripe",
+      name: "Wipe 2 disks and create RAID 0 array",
     });
     expect(button).toHaveAttribute("aria-disabled", "true");
     const field = within(dialog).getByRole("textbox", {
@@ -229,22 +229,26 @@ describe("creating an array", () => {
       /^Wipes 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
-      /Makes a mirror with about 8\.0\sGiB you can use\./,
+      /Makes a RAID 1 array with about 8\.0\sGiB you can use\./,
     );
     expect(summary()).toHaveTextContent(
-      "Then synchronises its disks. This takes hours but you can use it meanwhile.",
+      "Then synchronises its disks. This takes hours but you can use the array meanwhile.",
     );
     expect(summary()).toHaveTextContent(
-      "Formats it as Standard (EXT4) and mounts it for shared folders.",
+      "Formats it as EXT4 and mounts it for shared folders.",
     );
-    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(
+      user,
+      "Wipe 2 disks and create RAID 1 array",
+      "/dev/sdb /dev/sdc",
+    );
     // The run happens in place: the questions stay, read only.
     expect(
       await screen.findByRole("heading", {
         name: "Creating the array from 2 disks",
       }),
     ).toBeInTheDocument();
-    expect(level("Mirror RAID1").closest("[inert]")).not.toBeNull();
+    expect(level("RAID 1 mirror").closest("[inert]")).not.toBeNull();
     expect(
       await screen.findByRole(
         "heading",
@@ -262,7 +266,7 @@ describe("creating an array", () => {
     expect(calls("Config.applyChangesBg")).toHaveLength(1);
     expect(
       screen.getByText(
-        /md0 is a mirror with about .*\. It is mounted for shared folders\./,
+        /md0 is a RAID 1 array with about .*\. It is mounted for shared folders\./,
       ),
     ).toBeVisible();
     expect(
@@ -294,7 +298,11 @@ describe("creating an array", () => {
     const { user } = await create("raidCreateFails");
     await tick(user, "/dev/sdb", "/dev/sdc");
     await leaveEmpty(user);
-    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(
+      user,
+      "Wipe 2 disks and create RAID 1 array",
+      "/dev/sdb /dev/sdc",
+    );
     const failure = await screen.findByRole("alert", {}, LONG);
     await waitFor(
       () => expect(failure).toHaveTextContent("The array was not created."),
@@ -310,7 +318,11 @@ describe("creating an array", () => {
   it("quick-wipes a new array that shows an earlier array's file system, then goes on", async () => {
     const { user } = await create("raidLeftoverFs");
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(
+      user,
+      "Wipe 2 disks and create RAID 1 array",
+      "/dev/sdb /dev/sdc",
+    );
     expect(
       await screen.findByRole(
         "heading",
@@ -341,7 +353,11 @@ describe("creating an array", () => {
       },
     });
     await tick(user, "/dev/sdb", "/dev/sdc");
-    await confirm(user, "Wipe 2 disks and create mirror", "/dev/sdb /dev/sdc");
+    await confirm(
+      user,
+      "Wipe 2 disks and create RAID 1 array",
+      "/dev/sdb /dev/sdc",
+    );
     const failure = await screen.findByRole("alert", {}, { timeout: 40000 });
     await waitFor(() =>
       expect(failure).toHaveTextContent("The new array was not cleared."),

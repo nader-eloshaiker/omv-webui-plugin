@@ -45,7 +45,7 @@ describe("an array's page", () => {
       LONG,
     );
     expect(document.title).toBe("RAID /dev/md0 – RAID – openmediavault");
-    expect(screen.getByText("Mirror, RAID1, 8.0 GiB")).toBeVisible();
+    expect(screen.getByText("RAID 1, 8.0 GiB")).toBeVisible();
     // The answer, from the report: the status word and what it means now.
     await waitFor(
       () =>
@@ -296,7 +296,7 @@ describe("an array's page", () => {
     ).toBeNull();
     expect(
       await screen.findByText(
-        "A Stripe (RAID0) array cannot take more disks here.",
+        "A RAID 0 (stripe) array cannot take more disks here.",
         {},
         LONG,
       ),

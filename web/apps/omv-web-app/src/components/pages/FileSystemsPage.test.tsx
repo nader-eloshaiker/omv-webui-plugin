@@ -113,9 +113,6 @@ describe("Storage > File systems", () => {
     expect(
       within(table()).getByText("Found on the disks, not mounted"),
     ).toBeInTheDocument();
-    expect(
-      within(table()).getByText("Mounting one changes nothing on its disk."),
-    ).toBeInTheDocument();
     expect(system).toHaveTextContent("Where openmediavault is installed");
     expect(
       within(system).queryByRole("link", { name: /^Open file system/ }),
@@ -240,7 +237,9 @@ describe("Storage > File systems", () => {
       await screen.findByText("No storage for shared folders"),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("The system disk is only for openmediavault."),
+      screen.getByText(
+        "The system disk is only for openmediavault. Add storage on another disk.",
+      ),
     ).toBeInTheDocument();
     await rowOf("System disk");
     await waitFor(() =>
@@ -408,10 +407,8 @@ describe("Storage > File systems", () => {
       await within(table()).findByRole("button", { name: "Mount cidata" }),
     );
     const dialog = await screen.findByRole("dialog", { name: "Mount cidata" });
-    expect(dialog).toHaveTextContent(
-      "Mount it to put shared folders on it. The disk does not change.",
-    );
-    expect(dialog).toHaveTextContent("CD or DVD");
+    expect(dialog).toHaveTextContent("Mount it to put shared folders on it.");
+    expect(dialog).toHaveTextContent("ISO 9660");
     expect(dialog).toHaveTextContent("Labelcidata");
     // The classic mount form's default level.
     expect(

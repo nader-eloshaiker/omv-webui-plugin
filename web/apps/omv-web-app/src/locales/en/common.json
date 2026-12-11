@@ -283,7 +283,7 @@
       "monitorOffAllLink": "Set up disk monitoring",
       "monitorOffSome": "Monitoring is off for {{count}} of {{total}} disks.",
       "monitorOffSomeLink": "Set up disk monitoring",
-      "link": "Open Disk health",
+      "link": "Open S.M.A.R.T.",
       "openDisk": "Open disk {{device}}",
       "notCheckedMeta_one": "{{count}} disk · health not checked",
       "notCheckedMeta_other": "{{count}} disks · health not checked",
@@ -835,7 +835,7 @@
       },
       "storage": {
         "disks": "Disks",
-        "smart": "Disk health (S.M.A.R.T.)",
+        "smart": "S.M.A.R.T.",
         "md": "RAID",
         "zfs": "ZFS",
         "filesystems": "File systems",
@@ -980,7 +980,7 @@
     "rsyslog": "System log",
     "samba": "SMB",
     "sharedfolders": "Shared folders",
-    "smartmontools": "Disk health (S.M.A.R.T.)",
+    "smartmontools": "S.M.A.R.T.",
     "ssh": "SSH",
     "sysctl": "Kernel settings",
     "systemd": "System services",
@@ -2602,11 +2602,11 @@
   },
   "diskHealth": {
     "reason": {
-      "BAD_SECTOR": "A few damaged areas (bad sectors). Keep your backup current.",
-      "BAD_ATTRIBUTE_IN_THE_PAST": "It was once too hot or outside another safe limit. It is OK now.",
-      "BAD_SECTOR_MANY": "Many damaged areas (bad sectors). Copy your files off it and replace it.",
-      "BAD_ATTRIBUTE_NOW": "Outside its safe limits now. Copy your files off it and replace it.",
-      "BAD_STATUS": "Cannot read its health.",
+      "BAD_SECTOR": "A few bad sectors. Keep your backup current.",
+      "BAD_ATTRIBUTE_IN_THE_PAST": "An attribute failed in the past. It is OK now.",
+      "BAD_SECTOR_MANY": "Many bad sectors. Copy your files off it and replace it.",
+      "BAD_ATTRIBUTE_NOW": "An attribute is failing now. Copy your files off it and replace it.",
+      "BAD_STATUS": "Cannot read its S.M.A.R.T. status.",
       "other": "Unknown health reading: <code></code>"
     }
   },
@@ -2625,7 +2625,7 @@
   },
   "disks": {
     "title": "Disks",
-    "intro": "Open a disk for its health, power settings and wipe.",
+    "intro": "Open a disk for its S.M.A.R.T. data, power settings and wipe.",
     "loading": "Loading the disks…",
     "loadFailed": "Cannot read the disks.",
     "empty": "No disks found. Connect one and press Look for new disks.",
@@ -2671,12 +2671,12 @@
     },
     "power": {
       "awake": "Awake",
-      "standby": "Asleep (spun down)",
+      "standby": "Standby (spun down)",
       "sleep": "Asleep",
       "unknown": "Not reported"
     },
     "health": {
-      "intro": "Not checked. The check wakes sleeping disks.",
+      "intro": "Not checked. Checking will wake any disk that is sleeping.",
       "checkedAt": "Checked at {{time}}."
     },
     "classicLink": "Disks in the classic interface",
@@ -2707,7 +2707,7 @@
       "size": "Size",
       "sizeLabel": "{{size}} ({{label}} on the label)",
       "connection": "Connection",
-      "removable": "Removable (USB or hot-swap bay)",
+      "removable": "Removable (USB or hot-swap)",
       "builtIn": "Built in",
       "kind": "Kind"
     },
@@ -2721,87 +2721,87 @@
     },
     "hardwareRaid": "Several disks behind a hardware RAID controller that show as one disk.",
     "details": {
-      "title": "Health details",
-      "intro": "The NAS reads them only when you ask. Reading wakes the disk.",
+      "title": "S.M.A.R.T. data",
+      "intro": "Reading the S.M.A.R.T. data will wake the disk if it is sleeping.",
       "asleep": "It is asleep now.",
-      "read": "Read health details",
+      "read": "Read S.M.A.R.T. data",
       "reading": "Reading…",
-      "readingLine": "Reading health details of {{device}}…",
+      "readingLine": "Reading the S.M.A.R.T. data of {{device}}…",
       "readAt": "Read at {{time}}.",
       "readAgain": "Read again",
-      "announce": "Health details of {{device}} read.",
-      "noPassThrough": "Some USB cases and virtual disks hide health readings.",
+      "announce": "S.M.A.R.T. data of {{device}} read.",
+      "noPassThrough": "Some USB enclosures and virtual disks do not pass S.M.A.R.T. data through.",
       "partFailed": "Cannot read the {{part}}.",
       "part": {
         "information": "disk information",
-        "readings": "readings",
+        "readings": "attributes",
         "tests": "self-test results"
       },
       "about": "About this disk",
       "modelFamily": "Model family",
       "model": "Model",
       "firmware": "Firmware version",
-      "kind": "Kind of disk",
-      "kindSsd": "Solid-state (SSD)",
+      "kind": "Disk type",
+      "kindSsd": "SSD",
       "kindHdd": "Hard disk, {{rpm}} rpm",
       "capacity": "Reported capacity",
-      "powerOnTime": "Time powered on",
-      "powerCycles": "Times switched on",
-      "keyReadings": "Key readings",
-      "allWithin_one": "The reading is within its limits.",
-      "allWithin_other": "All {{count}} readings are within their limits.",
-      "rollUp_one": "{{count}} of {{total}} readings: {{status}}",
-      "rollUp_other": "{{count}} of {{total}} readings: {{status}}",
+      "powerOnTime": "Power-on time",
+      "powerCycles": "Power cycles",
+      "keyReadings": "Key attributes",
+      "allWithin_one": "The attribute is within its threshold.",
+      "allWithin_other": "All {{count}} attributes are within their thresholds.",
+      "rollUp_one": "{{count}} of {{total}} attributes: {{status}}",
+      "rollUp_other": "{{count}} of {{total}} attributes: {{status}}",
       "assess": {
-        "pastBad": "Outside its limit in the past",
-        "nowBad": "Outside its limit now",
-        "someSectors": "Some damaged areas",
-        "manySectors": "Many damaged areas",
+        "pastBad": "Failed in the past",
+        "nowBad": "Failing now",
+        "someSectors": "Some bad sectors",
+        "manySectors": "Many bad sectors",
         "other": "Not recognised"
       },
       "attr": {
         "5": {
-          "name": "Damaged areas replaced",
-          "meaning": "Bad areas swapped for spares. A rising number is a warning."
+          "name": "Reallocated sectors",
+          "meaning": "Bad sectors swapped for spares. A rising count is a warning."
         },
-        "197": {
-          "name": "Areas waiting to be checked",
-          "meaning": "Areas hard to read. It should be 0."
-        },
-        "198": {
-          "name": "Unreadable areas",
+        "9": "Power-on hours",
+        "12": "Power cycles",
+        "187": {
+          "name": "Reported uncorrectable errors",
           "meaning": "It should be 0."
         },
-        "187": {
-          "name": "Uncorrected errors",
+        "197": {
+          "name": "Current pending sectors",
+          "meaning": "Sectors that are hard to read. It should be 0."
+        },
+        "198": {
+          "name": "Offline uncorrectable sectors",
           "meaning": "It should be 0."
         },
         "199": {
-          "name": "Connection errors",
+          "name": "UDMA CRC errors",
           "meaning": "Usually a bad cable and not the disk."
         },
-        "9": "Time powered on",
-        "12": "Times switched on",
         "temperature": "Temperature"
       },
-      "showAll": "Show all {{count}} readings",
-      "hideAll": "Hide the readings",
-      "tableIntro": "A reading fails when its Value falls to its Limit. Raw value means something only for some readings.",
-      "tableLabel": "All readings of {{device}}",
+      "showAll": "Show all {{count}} attributes",
+      "hideAll": "Hide the attributes",
+      "tableIntro": "An attribute fails when its value falls to its threshold. The raw value means something only for some attributes.",
+      "tableLabel": "All attributes of {{device}}",
       "col": {
         "id": "ID",
         "name": "Name",
         "value": "Value",
         "worst": "Worst",
-        "limit": "Limit",
+        "limit": "Threshold",
         "raw": "Raw value",
         "kind": "Kind",
         "status": "Status"
       },
       "limitNone": "None",
-      "kindPrefail": "Warns of failure",
-      "kindAge": "Wear and age",
-      "noTable": "No table of readings. See the full report below.",
+      "kindPrefail": "Pre-fail",
+      "kindAge": "Old age",
+      "noTable": "No attribute table. See the full report below.",
       "tests": "Self-test results",
       "testsTableLabel": "Self-test results of {{device}}",
       "testsCol": {
@@ -2826,7 +2826,7 @@
       "testsEmptyHint": "Some disks show results only in the full report.",
       "reportShow": "Show the full report",
       "reportHide": "Hide the full report",
-      "reportLabel": "Full health report of {{device}}",
+      "reportLabel": "Full S.M.A.R.T. report of {{device}}",
       "reportCopy": "Copy report",
       "reportFailed": "Cannot read the full report."
     },
@@ -2835,7 +2835,7 @@
       "watch": "Watch this disk",
       "watchHint": "The NAS checks it regularly and emails you about problems.",
       "globalOff": "Monitoring is off for the NAS.",
-      "settingsLink": "Open the disk health settings",
+      "settingsLink": "Open the S.M.A.R.T. settings",
       "hasTests_one": "Delete its self-test below before you stop watching it.",
       "hasTests_other": "Delete its {{count}} self-tests below before you stop watching it.",
       "notInCheck": "No health in the last check. Saving tests if monitoring works.",
@@ -2857,45 +2857,45 @@
     },
     "power": {
       "title": "Power settings",
-      "intro": "Solid-state disks usually ignore these settings.",
+      "intro": "SSDs ignore most of these settings.",
       "notSet": "The disk uses its own power settings.",
       "choose": "Choose power settings",
       "noRemove": "These settings cannot be removed once saved. They can only be changed.",
       "spindown": "Spin down after",
-      "spindownHint": "The disk stops spinning after this idle time. Use openmediavault-spindown if it ignores this.",
+      "spindownHint": "Use openmediavault-spindown if the disk ignores this.",
       "never": "Never",
       "groupMinutes": "Minutes",
       "groupHours": "Hours",
       "setElsewhere": "{{value}} (set elsewhere)",
       "apm": {
-        "label": "Power-saving level",
         "0": "Off",
-        "groupSpinDown": "Can spin down",
-        "groupSpinning": "Keeps spinning",
         "1": "Lowest power use (level 1)",
         "64": "Low power use (level 64)",
         "127": "Balanced (level 127)",
         "128": "Low power use (level 128)",
         "192": "Balanced (level 192)",
         "254": "Highest performance (level 254)",
+        "label": "APM level",
+        "groupSpinDown": "Can spin down",
+        "groupSpinning": "Keeps spinning",
         "other": "Level {{value}} (set elsewhere)"
       },
       "apmHint": "Many disks ignore this.",
       "aam": {
-        "label": "Noise level",
         "0": "Off",
         "128": "Quiet, slower",
-        "254": "Fast, louder"
+        "254": "Fast, louder",
+        "label": "AAM (noise level)"
       },
       "aamHint": "Many newer disks ignore this.",
       "writeCache": "Use the disk's write cache",
       "writeCacheHint": "Writes faster. A power cut can lose the last few seconds of writes.",
-      "monitorWakes": "Monitoring wakes this disk every {{interval}}. Change this in the disk health settings.",
+      "monitorWakes": "S.M.A.R.T. monitoring wakes this disk every {{interval}}. Change this in the S.M.A.R.T. settings.",
       "saveFailed": "The power settings were not saved."
     },
     "addStorage": "Add storage on this disk",
     "answer": {
-      "notChecked": "Not checked. The check wakes sleeping disks.",
+      "notChecked": "Not checked. Checking will wake any disk that is sleeping.",
       "check": "Check disk health",
       "ok": "This disk reports no problems.",
       "notReported": "This disk does not report its health."
@@ -2923,7 +2923,7 @@
       "fsSetUp": "It holds the file system {{name}} that is set up on this NAS.",
       "fsSetUpDo": "Remove it under File systems first.",
       "fsCreating": "A file system is being created on it.",
-      "swap": "It holds swap space (extra memory for the NAS).",
+      "swap": "It holds swap space.",
       "raid": "It is part of RAID <array></array>. Wiping it damages the array.",
       "raidDo": "First remove it from the array or delete the array.",
       "zfs": "It is part of ZFS pool {{pool}}. Wiping it damages the pool.",
@@ -2948,8 +2948,8 @@
     "holds": {
       "fsUnused": "File system {{name}} ({{type}}, {{size}}) is not used on this NAS. Its files are lost.",
       "none": "No file system found. Any other data on it is lost.",
-      "untraceable": "This page cannot trace encrypted, LVM or ZFS storage. That storage is lost if this disk is in it.",
-      "untraceableNoZfs": "This page cannot trace encrypted or LVM storage. That storage is lost if this disk is in it.",
+      "untraceable": "This page cannot trace LUKS, LVM or ZFS storage. That storage is lost if this disk is in it.",
+      "untraceableNoZfs": "This page cannot trace LUKS or LVM storage. That storage is lost if this disk is in it.",
       "settingsKept": "Its monitoring and power settings stay.",
       "fsUnusedNoSize": "File system {{name}} ({{type}}) is not used on this NAS. Its files are lost."
     },
@@ -2997,9 +2997,9 @@
     "zfsPoolLink": "Open pool {{pool}}"
   },
   "smart": {
-    "title": "Disk health",
-    "intro": "How the NAS watches your disks and warns you.",
-    "tabs": "Disk health",
+    "title": "S.M.A.R.T.",
+    "intro": "Monitoring, self-tests and alerts for your disks.",
+    "tabs": "S.M.A.R.T.",
     "tab": {
       "overview": "Overview",
       "selfTests": "Self-tests",
@@ -3040,15 +3040,15 @@
       "moreTests_other": "and {{count}} more",
       "none": "None",
       "settingsFailed": "Cannot read the monitoring settings.",
-      "classicLink": "Disk health in the classic interface"
+      "classicLink": "S.M.A.R.T. in the classic interface"
     },
     "settings": {
-      "watch": "Watch disk health",
+      "watch": "Monitor disks",
       "watchHint": "Choose the disks on the Overview or on each disk's page.",
       "watchOffWarn": "No disk is checked and no self-test runs.",
       "interval": "Check every",
       "minutes": "minutes",
-      "intervalHint": "30 minutes suits most homes.",
+      "intervalHint": "The default is 30 minutes.",
       "intervalOdd": "Now {{seconds}} seconds from another setting. Saving rounds it to minutes.",
       "intervalRange": "Enter a whole number of minutes from 1 to 1440.",
       "asleep": "When a disk is asleep",
@@ -3110,20 +3110,20 @@
       "type": {
         "S": "Short self-test",
         "L": "Long self-test",
-        "C": "Transport check",
-        "O": "Data collection"
+        "C": "Conveyance self-test",
+        "O": "Offline data collection"
       },
       "typeHint": {
         "S": "Checks the main parts. Takes minutes.",
         "L": "Reads the whole disk. Takes hours.",
-        "C": "Finds damage from shipping. Takes minutes.",
-        "O": "Updates the health readings. Takes minutes."
+        "C": "Finds damage from transport. Takes minutes.",
+        "O": "Updates the attributes. Takes minutes."
       },
       "typeLower": {
         "S": "short self-test",
         "L": "long self-test",
-        "C": "transport check",
-        "O": "data collection"
+        "C": "conveyance self-test",
+        "O": "offline data collection"
       },
       "summary": "{{type}}, {{when}}",
       "when": {
@@ -3185,13 +3185,13 @@
       "deleteConfirm": "Delete self-test",
       "deleteFailed": "The self-test was not deleted.",
       "runTitle": "Start a {{test}} on <device></device> now?",
-      "runBodyShort": "The disk checks itself for a few minutes. Your files do not change.",
-      "runBodyLong": "The disk reads its whole surface for hours and is slower. Your files do not change.",
+      "runBodyShort": "The disk tests itself for a few minutes.",
+      "runBodyLong": "The disk reads its whole surface for hours. It is slower while the test runs.",
       "runConfirm": "Start the test",
       "runTaskLabel": "Self-test of {{device}}",
       "runStarting": "Starting the test on {{device}}…",
       "runFailed": "The test did not start on {{device}}.",
-      "runStarted": "{{device}} started a {{test}}. See its health details {{duration}}.",
+      "runStarted": "{{device}} started a {{test}}. See its S.M.A.R.T. data {{duration}}.",
       "durationShort": "in a few minutes",
       "durationLong": "in hours",
       "runUnclear": "{{device}} did not confirm the test. The output shows why.",
@@ -3206,8 +3206,8 @@
     },
     "setup": {
       "breadcrumb": "Set up monitoring",
-      "title": "Set up disk monitoring",
-      "documentTitle": "Set up monitoring – Disk health",
+      "title": "Set up S.M.A.R.T. monitoring",
+      "documentTitle": "Set up monitoring – S.M.A.R.T.",
       "preflightTitle": "Some changes are not applied",
       "preflightBody": "Apply or undo them first.",
       "applyThem": "Apply them",
@@ -3215,12 +3215,12 @@
       "needCheck": "This reads every disk and wakes sleeping ones.",
       "usingCheck": "Using the check at {{time}}.",
       "disks": "Watch these disks",
-      "badStatus": "Watching can fail because its health cannot be read.",
+      "badStatus": "Monitoring can fail because its S.M.A.R.T. status cannot be read.",
       "selectAll": "Select all",
       "selectNone": "Select none",
       "alreadyWatched": "Already watched: {{list}}.",
-      "notListed": "Not listed because no health readings came back: {{list}}.",
-      "allWatched": "Every disk that reports health is already watched.",
+      "notListed": "Not listed because no S.M.A.R.T. data came back: {{list}}.",
+      "allWatched": "Every disk that reports S.M.A.R.T. data is already watched.",
       "tests": {
         "label": "Regular self-test",
         "short": "A short test every week (recommended)",
@@ -3238,7 +3238,7 @@
       "continue": "Continue",
       "summaryTitle": "Ready to set up monitoring",
       "sum": {
-        "globalOn": "Turn on disk monitoring.",
+        "globalOn": "Turn on S.M.A.R.T. monitoring.",
         "watch_one": "Watch {{count}} disk: {{list}}.",
         "watch_other": "Watch {{count}} disks: {{list}}.",
         "short_one": "Run a short self-test on {{count}} disk {{when}}.",
@@ -3256,7 +3256,7 @@
         "emailOn": "Problems are emailed to {{address}}.",
         "emailOff": "Problems go only to the log because email is not set up.",
         "interval": "Check each watched disk every {{interval}}.",
-        "apply": "Apply the changes. Nothing on your disks changes."
+        "apply": "Apply the changes."
       },
       "confirm": "Set up monitoring",
       "back": "Change choices",
@@ -3286,12 +3286,12 @@
       "tryApply": "Try applying again",
       "verifyDiff": "Applied but {{device}} does not show as watched.",
       "checkAgain": "Check again",
-      "doneTitle": "Disk monitoring is set up.",
+      "doneTitle": "S.M.A.R.T. monitoring is set up.",
       "doneBody_one": "The NAS watches {{count}} disk and checks it every {{interval}}.",
       "doneBody_other": "The NAS watches {{count}} disks and checks each every {{interval}}.",
       "doneEmailOff": "Set up email to hear about problems.",
       "emailLink": "Set up email",
-      "toOverview": "Go to Disk health",
+      "toOverview": "Go to S.M.A.R.T.",
       "state": {
         "waiting": "Waiting",
         "running": "Running",
@@ -3323,16 +3323,16 @@
       "doneShort": "A short self-test runs on each {{when}}.",
       "doneLong": "A long self-test runs on each {{when}}.",
       "alsoBodyList": "Applying also applies <list></list>.",
-      "notInCheckNoDisks": "No disk can be watched because none reports its health."
+      "notInCheckNoDisks": "No disk can be watched because none reports S.M.A.R.T. data."
     },
-    "documentTitle": "{{tab}} – Disk health",
+    "documentTitle": "{{tab}} – S.M.A.R.T.",
     "answer": {
-      "label": "Disk health summary",
+      "label": "S.M.A.R.T. summary",
       "allOk_one": "The disk reports no problems.",
       "allOk_other": "All {{count}} disks report no problems.",
-      "attention_one": "{{count}} of {{total}} disks needs your attention.",
-      "attention_other": "{{count}} of {{total}} disks need your attention.",
-      "none": "No disk reports its health.",
+      "attention_one": "{{count}} of {{total}} disks needs attention.",
+      "attention_other": "{{count}} of {{total}} disks need attention.",
+      "none": "No disk reports S.M.A.R.T. data.",
       "announce": "Disk health checked. {{sentence}}"
     }
   },
@@ -3375,7 +3375,7 @@
       "notShared": "Nothing on {{name}} is shared.",
       "howToShare": "Share a folder on it"
     },
-    "footerLine": "Quotas and other types are in the classic interface.",
+    "footerLine": "Quotas and other file system types are in the classic interface.",
     "classicLink": "File systems in the classic interface",
     "zfsLineClassic": "Part of ZFS pool {{pool}}. Manage it in the classic interface.",
     "zfsOn": "ZFS pool <pool></pool>",
@@ -3409,7 +3409,6 @@
     "group": {
       "mounted": "Mounted",
       "found": "Found on the disks, not mounted",
-      "foundLine": "Mounting one changes nothing on its disk.",
       "count_one": "{{count}} file system",
       "count_other": "{{count}} file systems"
     },
@@ -3447,7 +3446,7 @@
     },
     "empty": {
       "title": "No storage for shared folders",
-      "body": "The system disk is only for openmediavault."
+      "body": "The system disk is only for openmediavault. Add storage on another disk."
     }
   },
   "filesystem": {
@@ -3487,11 +3486,11 @@
       "tags": "Tags",
       "type": "Type",
       "on": "On",
-      "device": "Device name",
+      "device": "Device",
       "notConnected": "Not connected",
-      "folder": "Folder on the NAS",
-      "copyFolder": "Copy folder path",
-      "folderHint": "Shared folders are made in this folder."
+      "folder": "Mount point",
+      "copyFolder": "Copy mount point",
+      "folderHint": "Shared folders are created under this path."
     },
     "names": {
       "show": "Show other names",
@@ -3505,7 +3504,7 @@
       "title": "Used by",
       "sharedFolder": "Shared folder",
       "openSharedName": "Open shared folder {{name}}",
-      "other": "Used by another setting like a quota.",
+      "other": "Used by another setting such as a quota.",
       "none": "Nothing uses this file system.",
       "failed": "Cannot read which shared folders use it.",
       "checking": "Checking what uses it…"
@@ -3517,7 +3516,7 @@
       "levelElsewhere": "{{value}}% (set elsewhere)",
       "levelHint": "The NAS emails you and the dashboard shows Warning when the file system is fuller than this.",
       "tags": "Tags",
-      "tagsHint": "Words like Media or Backups. Separate them with commas.",
+      "tagsHint": "Words such as Media or Backups. Separate them with commas.",
       "tagsTooLong": "Use at most 200 characters.",
       "loadFailed": "Cannot read this file system's settings.",
       "noEntry": "This file system is not set up on this NAS.",
@@ -3526,7 +3525,7 @@
     },
     "details": {
       "title": "Technical details",
-      "intro": "The file system's own report. Reading it wakes a sleeping disk.",
+      "intro": "The file system's own report. Reading it wakes the disk if it is sleeping.",
       "show": "Show technical details",
       "hide": "Hide technical details",
       "reading": "Reading…",
@@ -3543,13 +3542,13 @@
   "fsType": {
     "ext4": "EXT4",
     "xfs": "XFS",
-    "btrfs": "BTRFS",
+    "btrfs": "Btrfs",
     "f2fs": "F2FS",
     "jfs": "JFS",
     "vfat": "FAT",
     "exfat": "exFAT",
     "ntfs": "NTFS",
-    "iso9660": "CD or DVD",
+    "iso9660": "ISO 9660",
     "zfs": "ZFS"
   },
   "fsName": {
@@ -3557,7 +3556,7 @@
   },
   "fsMount": {
     "title": "Mount {{name}}",
-    "intro": "Mount it to put shared folders on it. The disk does not change.",
+    "intro": "Mount it to put shared folders on it.",
     "label": "Label",
     "save": "Save",
     "cancel": "Cancel",
@@ -3566,7 +3565,7 @@
   },
   "fsGrow": {
     "title": "Grow this file system",
-    "intro": "Use this after you add a disk to its RAID array or its storage grows in another way.",
+    "intro": "Use this after you add a disk to its RAID array or its device grows in another way.",
     "open": "Grow file system…",
     "blocked": {
       "notMounted": "It must be mounted to grow.",
@@ -3602,7 +3601,7 @@
       "shared": "Shared folders use it: {{list}}.",
       "sharedDo": "First delete or move those shared folders.",
       "used": "Shared folders or other settings use it.",
-      "other": "Another setting like a quota or an add-on uses it.",
+      "other": "Another setting such as a quota or a plugin uses it.",
       "readOnly": "It is read-only.",
       "creating": "It is being created.",
       "noFstab": "This kind of file system cannot be unmounted here.",
@@ -3620,7 +3619,7 @@
     "consequence": "Its files cannot be opened until you mount it again. The files stay.",
     "stopsTitle": "What stops working",
     "stops": {
-      "direct": "Programs like containers that use its folder directly. They can write to the system disk.",
+      "direct": "Programs such as containers that use its mount point directly. They can then write to the system disk.",
       "settings": "Its warning level and tags are removed.",
       "busy": "Unmounting fails if a program or computer is using its files."
     },
@@ -3699,18 +3698,17 @@
     "rescanning": "Looking…",
     "formatLegend": "Format",
     "format": {
-      "ext4": "Standard (EXT4), recommended",
-      "ext4Hint": "Works well for almost everything.",
+      "ext4": "EXT4",
+      "ext4Hint": "The default file system in openmediavault.",
       "xfs": "XFS",
-      "xfsHint": "Best for very large files like video. It can grow but not shrink.",
+      "xfsHint": "Good for very large files. It can grow but not shrink.",
       "btrfs": "BTRFS",
-      "btrfsHint": "Keeps snapshots of earlier file versions.",
+      "btrfsHint": "Snapshots and checksums.",
       "f2fs": "F2FS",
-      "f2fsHint": "Made for flash cards and USB sticks and not for hard disks.",
-      "standard": "Standard",
+      "f2fsHint": "For flash media such as USB sticks and SD cards.",
       "change": "Change",
-      "statement": "<strong>Standard</strong> <term>EXT4</term>. Works well for almost everything.",
-      "combined": "Combined disks use <strong>BTRFS</strong> to spread files over several disks."
+      "statement": "<strong>EXT4</strong>",
+      "combined": "<strong>Btrfs</strong> spans the disks."
     },
     "tagsPlaceholder": "For example: Media",
     "sum": {
@@ -3813,7 +3811,7 @@
     "raidCannotOpen": "Open RAID {{device}}",
     "combineRaidLink": "Create a RAID array",
     "combineZfsLink": "Create a ZFS pool",
-    "line": "Turn a disk into space for shared folders.",
+    "line": "Create a file system for shared folders on one disk or several.",
     "cancel": "Cancel",
     "review": "Review",
     "whatThisDoes": "What this does",
@@ -3831,9 +3829,9 @@
     "mode": {
       "label": "How many disks",
       "one": "One disk",
-      "oneLine": "The disk becomes one new storage.",
+      "oneLine": "One disk becomes one file system.",
       "several": "Several disks, combined",
-      "severalLine": "One storage that can survive a failed disk."
+      "severalLine": "One Btrfs file system across the disks."
     },
     "drives": {
       "empty": "Empty",
@@ -3850,24 +3848,24 @@
     },
     "way": {
       "raid1": {
-        "title": "Mirror",
-        "term": "RAID1",
-        "as": "as a mirror"
+        "title": "RAID 1",
+        "term": "mirror",
+        "as": "as RAID 1"
       },
       "raid10": {
-        "title": "Mirror and stripe",
-        "term": "RAID10",
-        "as": "as a mirror and stripe"
+        "title": "RAID 10",
+        "term": "striped mirrors",
+        "as": "as RAID 10"
       },
       "raid0": {
-        "title": "Stripe",
-        "term": "RAID0",
-        "as": "as a stripe"
+        "title": "RAID 0",
+        "term": "stripe",
+        "as": "as RAID 0"
       },
       "single": {
-        "title": "Join",
-        "term": "single",
-        "as": "by joining them"
+        "title": "Single",
+        "term": "",
+        "as": "in single mode"
       },
       "keeps": "Keeps working if a disk fails.",
       "losesAll": "One failing disk loses everything.",
@@ -3881,7 +3879,7 @@
     "moreOptions": "More options: tags, warning level",
     "moreChanged_one": ", {{count}} changed",
     "moreChanged_other": ", {{count}} changed",
-    "standardFormat": "Standard (EXT4)",
+    "standardFormat": "EXT4",
     "summary": {
       "erases": "Wipes {{device}}",
       "erasesCount_one": "Wipes {{count}} disk",
@@ -3958,7 +3956,7 @@
   },
   "raid": {
     "title": "RAID",
-    "intro": "RAID keeps the NAS working when a disk fails. It is not a backup.",
+    "intro": "Software RAID arrays. RAID is not a backup.",
     "create": "Create array",
     "toolbar": "RAID actions",
     "refresh": "Refresh",
@@ -3986,13 +3984,13 @@
     "open": "Open RAID {{device}}",
     "noPage": "Manage this array in the classic interface.",
     "level": {
-      "raid1": "Mirror, RAID1",
-      "raid5": "Parity, RAID5",
-      "raid6": "Double parity, RAID6",
-      "raid10": "Mirror and stripe, RAID10",
-      "raid0": "Stripe, RAID0",
-      "raid4": "Parity disk, RAID4",
-      "linear": "Joined, linear",
+      "raid1": "RAID 1",
+      "raid5": "RAID 5",
+      "raid6": "RAID 6",
+      "raid10": "RAID 10",
+      "raid0": "RAID 0",
+      "raid4": "RAID 4",
+      "linear": "Linear",
       "unknown": "Level not known"
     },
     "disksCount_one": "{{count}} disk",
@@ -4127,13 +4125,13 @@
     }
   },
   "raidLevel": {
-    "raid1": "Mirror (RAID1)",
-    "raid0": "Stripe (RAID0)",
-    "raid10": "Mirror and stripe (RAID10)",
-    "raid5": "Parity (RAID5)",
-    "raid6": "Double parity (RAID6)",
-    "raid4": "Parity disk (RAID4)",
-    "linear": "Joined (linear)",
+    "raid1": "RAID 1 (mirror)",
+    "raid0": "RAID 0 (stripe)",
+    "raid10": "RAID 10 (striped mirrors)",
+    "raid5": "RAID 5 (single parity)",
+    "raid6": "RAID 6 (double parity)",
+    "raid4": "RAID 4 (parity disk)",
+    "linear": "Linear",
     "unknown": "Not known"
   },
   "raidProtect": {
@@ -4163,13 +4161,13 @@
   },
   "raidPicture": {
     "level": {
-      "raid1": "Mirror",
-      "raid5": "Parity",
-      "raid6": "Double parity",
-      "raid10": "Mirror and stripe",
-      "raid0": "Stripe",
-      "raid4": "Parity disk",
-      "linear": "Joined"
+      "raid1": "RAID 1",
+      "raid5": "RAID 5",
+      "raid6": "RAID 6",
+      "raid10": "RAID 10",
+      "raid0": "RAID 0",
+      "raid4": "RAID 4",
+      "linear": "Linear"
     },
     "role": {
       "working": "Working",
@@ -4294,7 +4292,7 @@
       "noFolders": "No shared folder is on it yet.",
       "found": "The file system {{name}} ({{type}}) is on it but not used.",
       "openList": "Open File systems",
-      "other": "Used by other storage like LVM.",
+      "other": "Used by other storage such as LVM.",
       "none": "Nothing is stored on it.",
       "addStorage": "Add storage on this array",
       "addRefused": "You can add storage when every disk works.",
@@ -4317,7 +4315,7 @@
   },
   "raidCreate": {
     "title": "Create a RAID array",
-    "line": "Combine disks so the NAS keeps working when one fails.",
+    "line": "Combine two or more disks into one software RAID array.",
     "documentTitle": "Create array – RAID",
     "preflightBody": "Apply or undo them before you create an array.",
     "looking": "Looking for disks…",
@@ -4341,40 +4339,40 @@
     },
     "levels": {
       "mirror": {
-        "title": "Mirror",
-        "term": "RAID1",
-        "noun": "mirror",
-        "band": "as a mirror"
+        "title": "RAID 1",
+        "term": "mirror",
+        "noun": "RAID 1 array",
+        "band": "as RAID 1"
       },
       "raid5": {
-        "title": "Parity",
-        "term": "RAID5",
-        "noun": "parity array",
-        "band": "with parity"
+        "title": "RAID 5",
+        "term": "single parity",
+        "noun": "RAID 5 array",
+        "band": "as RAID 5"
       },
       "raid6": {
-        "title": "Double parity",
-        "term": "RAID6",
-        "noun": "double parity array",
-        "band": "with double parity"
+        "title": "RAID 6",
+        "term": "double parity",
+        "noun": "RAID 6 array",
+        "band": "as RAID 6"
       },
       "raid10": {
-        "title": "Mirror and stripe",
-        "term": "RAID10",
-        "noun": "mirror and stripe array",
-        "band": "as a mirror and stripe"
+        "title": "RAID 10",
+        "term": "striped mirrors",
+        "noun": "RAID 10 array",
+        "band": "as RAID 10"
       },
       "stripe": {
-        "title": "Stripe, no protection",
-        "term": "RAID0",
-        "noun": "stripe",
-        "band": "as a stripe"
+        "title": "RAID 0",
+        "term": "stripe",
+        "noun": "RAID 0 array",
+        "band": "as RAID 0"
       }
     },
     "combineAlt": "Use <go>Add storage</go> to lose only the files of a failed disk.",
     "hold": {
       "label": "What it holds",
-      "statement": "Storage for shared folders formatted as <strong>Standard</strong> (EXT4).",
+      "statement": "An <strong>EXT4</strong> file system for shared folders.",
       "empty": "Leave it empty",
       "emptyLine": "For use in the classic interface. You can add storage later."
     },
@@ -4386,7 +4384,7 @@
     "summary": {
       "made": "Makes a {{noun}} with about {{size}} you can use.",
       "madeLater": "Makes an array from the disks you choose.",
-      "sync": "Then synchronises its disks. This takes hours but you can use it meanwhile.",
+      "sync": "Then synchronises its disks. This takes hours but you can use the array meanwhile.",
       "format": "Formats it as {{format}} and mounts it for shared folders.",
       "empty": "Leaves it empty for use in the classic interface."
     },
@@ -4442,7 +4440,7 @@
     "endedTitle": "Creating the array stopped",
     "openArray": "Open RAID {{device}}",
     "toList": "Go to RAID",
-    "chooseLevel": "Choose how to protect your files."
+    "chooseLevel": "Choose a RAID level."
   },
   "raidAdd": {
     "section": "Add a disk",
@@ -4578,7 +4576,7 @@
     "diskNoModel": "{{device}}: serial number {{serial}}, {{size}}. {{role}}.",
     "failedBody": "Nothing is lost because it has already failed. You can disconnect it afterwards.",
     "spareBody": "The array then has no spare. Nothing is lost.",
-    "notErased": "The disk keeps the array's marks. Wipe it before other use.",
+    "notErased": "The disk keeps its RAID metadata. Wipe it before other use.",
     "confirmPlain": "Take out",
     "workingTitle": "Take working disk {{device}} out of RAID {{array}}?",
     "consequence": "The array loses protection. {{protection}}",
@@ -4589,7 +4587,7 @@
     },
     "spareFirst": "Add a spare first to replace a working disk. Then take this one out.",
     "spareFirstLink": "Add a spare instead",
-    "notErasedShort": "The disk keeps the array's marks.",
+    "notErasedShort": "The disk keeps its RAID metadata.",
     "typePrompt": "Type {{device}} to confirm.",
     "typeHint": "The button works when the name matches.",
     "confirmWorking": "Take disk out",
@@ -4612,7 +4610,7 @@
   },
   "raidCheck": {
     "title": "Check this array",
-    "intro": "A check compares the copies on every disk to find damage early. It changes nothing. Run it once a month. It takes hours and slows the NAS.",
+    "intro": "The check compares the copies on every disk and changes nothing. It takes hours and slows the NAS.",
     "open": "Check now…",
     "stopOpen": "Stop checking…",
     "blocked": {
@@ -4644,7 +4642,7 @@
       "fsDo": "First unmount or remove it on its page.",
       "fsLink": "Open file system {{name}}",
       "creating": "A file system is being created on it.",
-      "other": "Other storage like LVM is built on it.",
+      "other": "Other storage such as LVM is built on it.",
       "unread": "It cannot be deleted because the NAS cannot read what it holds.",
       "changing": "It is being changed."
     },
@@ -4681,7 +4679,7 @@
   },
   "zfs": {
     "title": "ZFS",
-    "intro": "A pool keeps files on its disks and checks every file it reads. It is not a backup: only a snapshot keeps a deleted file.",
+    "intro": "ZFS pools, their file systems and snapshots. A pool is not a backup.",
     "create": "Create pool",
     "refresh": "Refresh",
     "refreshing": "Refreshing…",
@@ -4700,7 +4698,7 @@
       "state": "State",
       "layout": "Layout",
       "space": "Space",
-      "lastCheck": "Last check",
+      "lastCheck": "Last scrub",
       "fileSystems": "File systems"
     },
     "open": "Open pool {{pool}}",
@@ -4711,7 +4709,7 @@
     "fsCount_other": "{{count}} file systems",
     "volCount_one": "{{count}} volume",
     "volCount_other": "{{count}} volumes",
-    "checkAdvice": "Check pools monthly.",
+    "checkAdvice": "Scrub pools monthly.",
     "alerts": {
       "on": "The NAS emails you when a disk fails if ZFS alerts are on.",
       "onLink": "Notification events in the classic interface",
@@ -4733,16 +4731,11 @@
     "otherRun": "Another ZFS change is in progress. Wait for it to end or dismiss its result on its page.",
     "otherRunLink": "Show that change",
     "term": {
-      "pool": "A pool joins disks into one space and decides how files survive a failed disk.",
-      "group": "Each group of disks protects itself. The whole pool is lost if one group loses too many disks.",
-      "fileSystem": "A ZFS file system is a folder on a pool with its own size limit and snapshots. It shares the pool's free space.",
-      "poolFolder": "Each pool is also a file system in a folder with its name. Keep files in file systems on the pool instead.",
-      "volume": "A volume is part of a pool that acts as a disk for virtual machines or iSCSI. Manage it in the classic interface.",
-      "snapshot": "A snapshot keeps a file system's files as they were at one moment. It grows as the files change.",
-      "check": "A check reads every file on the pool and repairs damage from a good copy."
+      "poolFolder": "Each pool is also a file system mounted at /pool-name. Keep files in file systems on the pool instead.",
+      "snapshot": "A snapshot uses more space as the files change."
     },
     "pages": {
-      "intro": "A pool keeps files on its disks and checks each file it reads. Snapshots bring back older files but are not a backup.",
+      "intro": "ZFS pools, their file systems and snapshots. A pool is not a backup.",
       "toolbar": "ZFS actions",
       "col": {
         "pool": "Pool",
@@ -4751,7 +4744,7 @@
         "disks": "Disks",
         "space": "Space",
         "holds": "Holds",
-        "lastCheck": "Last check"
+        "lastCheck": "Last scrub"
       },
       "summary": {
         "reading": "Reading the pools…",
@@ -4781,16 +4774,16 @@
           "critical": "{{pool}} is {{percent}} full. Saving files can fail."
         },
         "busy": {
-          "check": "{{pool}} is being checked.",
-          "checkPaused": "The check of {{pool}} is paused.",
+          "check": "{{pool}} is being scrubbed.",
+          "checkPaused": "The scrub of {{pool}} is paused.",
           "copying": "{{pool}} is copying data onto a new disk.",
-          "removing": "{{pool}} is moving data off a disk group."
+          "removing": "{{pool}} is moving data off a vdev."
         },
         "busyDone": {
-          "check": "{{pool}} is being checked ({{percent}} done).",
-          "checkPaused": "The check of {{pool}} is paused at {{percent}}.",
+          "check": "{{pool}} is being scrubbed ({{percent}} done).",
+          "checkPaused": "The scrub of {{pool}} is paused at {{percent}}.",
           "copying": "{{pool}} is copying data onto a new disk ({{percent}} done).",
-          "removing": "{{pool}} is moving data off a disk group."
+          "removing": "{{pool}} is moving data off a vdev."
         },
         "more": {
           "problems_one": "{{count}} more needs attention.",
@@ -4840,7 +4833,7 @@
         "more": "and {{count}} more",
         "and": "and"
       },
-      "checkAdvice": "Check it monthly.",
+      "checkAdvice": "Scrub it monthly.",
       "empty": {
         "title": "There are no ZFS pools.",
         "body": "A pool needs one or more disks.",
@@ -4849,9 +4842,9 @@
       "picture": {
         "layouts": {
           "mirror": "Mirror",
-          "raidz1": "Parity",
-          "raidz2": "Double parity",
-          "raidz3": "Triple parity",
+          "raidz1": "RAID-Z1",
+          "raidz2": "RAID-Z2",
+          "raidz3": "RAID-Z3",
           "single": "Single disk",
           "stripe": "Stripe",
           "draid": "dRAID"
@@ -4873,10 +4866,10 @@
         "spareNote": "Waits",
         "was": "Was {{device}}",
         "classes": {
-          "logs": "Write log",
-          "cache": "Read cache",
-          "special": "Metadata disks",
-          "dedup": "Deduplication table"
+          "logs": "Log",
+          "cache": "Cache",
+          "special": "Special",
+          "dedup": "Dedup"
         }
       },
       "bar": {
@@ -4884,7 +4877,7 @@
         "others_one": "{{count}} other file system",
         "others_other": "{{count}} other file systems",
         "theOthers": "The others on the pool",
-        "ownFolder": "The pool's own folder",
+        "ownFolder": "The pool's own file system",
         "free": "Free"
       },
       "line": {
@@ -4900,23 +4893,23 @@
         "jump": {
           "holds": "What it holds",
           "disks": "Disks",
-          "check": "Check",
+          "check": "Scrub",
           "details": "Technical details",
           "delete": "Delete"
         },
         "answer": {
           "ok": "Every disk is working.",
-          "checking": "It is being checked. Every disk is working.",
-          "checkPaused": "Its check is paused at {{percent}}. Every disk is working.",
+          "checking": "It is being scrubbed. Every disk is working.",
+          "checkPaused": "Its scrub is paused at {{percent}}. Every disk is working.",
           "copying": "ZFS is copying data onto <disk></disk>. Full protection returns when this ends.",
           "degradedRebuilding": "A disk is missing or failed; ZFS rebuilds onto <disk></disk>. {{protection}}"
         },
         "progress": {
-          "check": "Checking {{pool}}",
+          "check": "Scrubbing {{pool}}",
           "rebuild": "Rebuilding {{pool}}"
         },
         "polling": {
-          "check": "Updated every 30 seconds while it is checked.",
+          "check": "Updated every 30 seconds while it is scrubbed.",
           "rebuild": "Updated every 30 seconds while it rebuilds."
         },
         "now": {
@@ -4927,11 +4920,11 @@
             "none": "The disk <device></device> has failed."
           },
           "stepConnect": "Connect a disk at least {{size}} large. Turn off the NAS and swap the disks first if no slot is free.",
-          "stepConnectNoSize": "Connect a disk no smaller than the others in its group. Turn off the NAS and swap the disks first if no slot is free.",
+          "stepConnectNoSize": "Connect a disk no smaller than the others in its vdev. Turn off the NAS and swap the disks first if no slot is free.",
           "stepReplaceFailed": "Put the new disk in the failed one's place. ZFS then rebuilds onto it.",
           "stepReplaceMissing": "Put the new disk in the missing one's place. ZFS then rebuilds onto it.",
           "errorsBody": "ZFS repaired errors on <device></device> ({{model}}, serial number <serial></serial>). The cause can be a loose cable or a failing disk.",
-          "stepCheck": "Check the pool so that ZFS repairs every file.",
+          "stepCheck": "Scrub the pool so that ZFS repairs every file.",
           "stepClear": "Fix the cause and then clear the error counts so that new errors show.",
           "errorsAfter": "Replace <device></device> if the errors come back."
         },
@@ -4940,22 +4933,22 @@
           "none": "This pool has no file system."
         },
         "details": {
-          "lead": "The pool's folder, settings and ZFS report: disk layout, error counts, last check and damaged files."
+          "lead": "The pool's mount point, settings and ZFS report: vdevs, error counts, last scrub and damaged files."
         },
         "delete": {
-          "item": "{{pool}}, its own folder",
-          "caption_zero": "{{pool}}'s own folder and its files are deleted.",
-          "caption_one": "{{pool}}'s own folder and its {{count}} snapshot are deleted.",
-          "caption_other": "{{pool}}'s own folder and its {{count}} snapshots are deleted."
+          "item": "{{pool}}, its own file system",
+          "caption_zero": "{{pool}}'s own file system and its files are deleted.",
+          "caption_one": "{{pool}}'s own file system and its {{count}} snapshot are deleted.",
+          "caption_other": "{{pool}}'s own file system and its {{count}} snapshots are deleted."
         }
       },
       "fs": {
         "name": "ZFS file system {{fs}}",
-        "rootTitle": "{{pool}}, the pool's own folder",
+        "rootTitle": "{{pool}}, the pool's own file system",
         "subtitle": "ZFS file system on {{pool}} with {{used}} used",
         "answer": {
           "ok": "Mounted and ready.",
-          "noFolder": "It cannot be shared because it has no folder. This was set in the classic interface.",
+          "noFolder": "It cannot be shared because it has no mount point. This was set in the classic interface.",
           "poolState": "Pool <pool></pool> is {{status}}. <reason></reason>"
         },
         "sharesSpace_one": "It shares {{pool}}'s free space with {{count}} other file system.",
@@ -4984,12 +4977,12 @@
         }
       },
       "settings": {
-        "limit": "Size limit",
-        "none": "No limit",
+        "limit": "Quota",
+        "none": "No quota",
         "noneLine": "It can use all of {{pool}}'s free space.",
         "upTo": "Up to a size",
-        "upToLine": "A limit stops it filling the pool.",
-        "amount": "Largest size",
+        "upToLine": "A quota stops it filling the pool.",
+        "amount": "Quota",
         "unit": "Unit",
         "amountHint": "It holds {{used}} now.",
         "invalid": "Enter a whole number of GiB or TiB from 1 up.",
@@ -4997,9 +4990,9 @@
         "on": "On",
         "onTerm": "LZ4",
         "recommended": "Recommended",
-        "onLine": "Files take less space at no speed cost.",
+        "onLine": "Files take less space and it is usually faster.",
         "off": "Off",
-        "offLine": "Files are stored as they are.",
+        "offLine": "Files are stored uncompressed.",
         "keep": "Keep {{value}}",
         "keepLine": "Set in the classic interface. New files keep using it."
       }
@@ -5013,10 +5006,10 @@
     "degradedRebuilding": "Rebuilding onto <disk></disk>: {{progress}}. {{protection}}",
     "degraded": "A disk is missing or failed. {{protection}}",
     "copying": "Copying data onto <disk></disk>: {{progress}}. Fully protected when this ends.",
-    "removing": "Moving data off a disk group that is being removed.",
-    "diskErrors": "ZFS repaired errors on <disk></disk>. Check the pool and replace the disk if errors come back.",
-    "checking": "Being checked: {{progress}}.",
-    "checkPaused": "The check is paused at {{percent}}.",
+    "removing": "Moving data off a vdev that is being removed.",
+    "diskErrors": "ZFS repaired errors on <disk></disk>. Scrub the pool and replace the disk if errors come back.",
+    "checking": "Being scrubbed: {{progress}}.",
+    "checkPaused": "The scrub is paused at {{percent}}.",
     "unrecognised": "Unknown state: “{{state}}”.",
     "unknownBlocks": "It cannot be changed because its state cannot be read.",
     "fullWarning": "ZFS slows down above 80% full.",
@@ -5027,52 +5020,52 @@
     "percent": "{{value}}%"
   },
   "zfsCheck": {
-    "last": "Last checked {{when}}",
+    "last": "Last scrub {{when}}",
     "ago": "about {{duration}} ago",
-    "never": "Never checked",
-    "stopped": "The last check was stopped on {{date}}",
-    "afterRebuild": "Not checked since a disk was rebuilt on {{date}}",
+    "never": "Never scrubbed",
+    "stopped": "The last scrub was stopped on {{date}}",
+    "afterRebuild": "Not scrubbed since a disk was rebuilt on {{date}}",
     "notKnown": "Not known",
-    "title": "Check this pool",
-    "cost": "It reads every disk for hours. You can use the pool meanwhile but it is a little slower.",
-    "repaired": "The last check repaired {{amount}}.",
-    "unrepaired_one": "The last check found {{count}} error it cannot repair.",
-    "unrepaired_other": "The last check found {{count}} errors it cannot repair.",
-    "start": "Check now…",
-    "stop": "Stop checking…",
-    "resume": "Continue checking…",
+    "title": "Scrub this pool",
+    "cost": "A scrub reads every disk for hours. You can use the pool meanwhile but it is a little slower.",
+    "repaired": "The last scrub repaired {{amount}}.",
+    "unrepaired_one": "The last scrub found {{count}} error it cannot repair.",
+    "unrepaired_other": "The last scrub found {{count}} errors it cannot repair.",
+    "start": "Scrub now…",
+    "stop": "Stop scrubbing…",
+    "resume": "Continue scrubbing…",
     "refused": {
-      "critical": "Replace the missing disk first. A check strains the disks that are left.",
+      "critical": "Replace the missing disk first. A scrub strains the disks that are left.",
       "rebuilding": "A check cannot start during a rebuild."
     },
-    "schedules": "Scheduled checks:",
-    "schedulesLink": "Check schedules in the classic interface",
-    "startTitle": "Check pool {{pool}} now?",
-    "startBody": "ZFS reads every file and repairs damage from a good copy. It takes hours; you can use the pool meanwhile.",
-    "startConfirm": "Check now",
-    "stopTitle": "Stop checking pool {{pool}}?",
-    "stopBody": "The next check starts from the beginning.",
-    "stopConfirm": "Stop checking",
-    "resumeTitle": "Continue checking pool {{pool}}?",
-    "resumeBody": "The check carries on from {{percent}}.",
-    "resumeConfirm": "Continue checking",
-    "failed": "The check was not changed.",
+    "schedules": "Scheduled scrubs:",
+    "schedulesLink": "Scrub schedules in the classic interface",
+    "startTitle": "Scrub pool {{pool}} now?",
+    "startBody": "It takes hours. You can use the pool meanwhile.",
+    "startConfirm": "Scrub now",
+    "stopTitle": "Stop scrubbing pool {{pool}}?",
+    "stopBody": "The next scrub starts from the beginning.",
+    "stopConfirm": "Stop scrubbing",
+    "resumeTitle": "Continue scrubbing pool {{pool}}?",
+    "resumeBody": "The scrub carries on from {{percent}}.",
+    "resumeConfirm": "Continue scrubbing",
+    "failed": "The scrub was not changed.",
     "changed": "The pool changed. Look at its state and try again.",
     "cancel": "Cancel",
     "checkingAgain": "Checking again…"
   },
   "zfsLayout": {
     "mirror": "Mirror",
-    "raidz1": "Parity (RAID-Z1)",
-    "raidz2": "Double parity (RAID-Z2)",
-    "raidz3": "Triple parity (RAID-Z3)",
+    "raidz1": "RAID-Z1",
+    "raidz2": "RAID-Z2",
+    "raidz3": "RAID-Z3",
     "single": "Single disk",
     "stripe": "Stripe",
-    "draid": "Distributed parity (dRAID)",
+    "draid": "dRAID",
     "unknown": "Not known",
     "withDisks_one": "{{layout}}, {{count}} disk",
     "withDisks_other": "{{layout}}, {{count}} disks",
-    "groups": "{{groups}} groups, {{disks}} disks"
+    "groups": "{{groups}} vdevs, {{disks}} disks"
   },
   "zfsProtect": {
     "mirror_one": "It can lose {{count}} disk and keep every file.",
@@ -5081,8 +5074,8 @@
     "parity_other": "It can lose {{count}} disks.",
     "none": "All files are lost if one disk fails.",
     "noMore": "It cannot lose another disk.",
-    "groups_one": "It can lose {{count}} disk in each group. The whole pool is lost if one group loses more.",
-    "groups_other": "It can lose {{count}} disks in each group. The whole pool is lost if one group loses more.",
+    "groups_one": "It can lose {{count}} disk in each vdev. The whole pool is lost if one vdev loses more.",
+    "groups_other": "It can lose {{count}} disks in each vdev. The whole pool is lost if one vdev loses more.",
     "unknown": "What it can lose is not known."
   },
   "zfsBlock": {
@@ -5092,14 +5085,14 @@
     "changing": "Another change to this pool is in progress. Wait until it ends.",
     "critical": "Replace the missing or failed disk first.",
     "rebuilding": "Wait until rebuilding ends.",
-    "checking": "Wait until the check ends.",
+    "checking": "Wait until the scrub ends.",
     "rolesUnknown": "This cannot be done because the disk roles cannot be read.",
-    "notById": "This page cannot change this pool because it names its disks by paths that can change. Use the classic interface.",
+    "notById": "This page cannot change this pool because it names its disks by /dev paths that can change. Use the classic interface.",
     "noCopy": "Its files are lost because this pool has no copy.",
     "noCopyOffline": "No disk can be taken offline because this pool has no copy.",
     "class": "Managed in the classic interface.",
     "notWorking": "Only a working disk can be taken offline.",
-    "lastCopy": "It cannot be taken offline because its group cannot lose another disk.",
+    "lastCopy": "It cannot be taken offline because its vdev cannot lose another disk.",
     "notOffline": "It is not offline."
   },
   "zfsPool": {
@@ -5112,10 +5105,10 @@
       "state": "State",
       "layout": "Layout",
       "space": "Space for files",
-      "lastCheck": "Last check",
+      "lastCheck": "Last scrub",
       "compression": "Compression",
       "encryption": "Encryption",
-      "folder": "Folder on the NAS"
+      "folder": "Mount point"
     },
     "spaceShared": "Shared by every file system on this pool.",
     "spaceValue": "{{used}} of about {{total}} used ({{capacity}} full)",
@@ -5144,14 +5137,14 @@
       "unusableTitle": "This pool cannot be used",
       "unusableBody": "Too many disks are missing or failed. Connect any unplugged disk again and restart the NAS.",
       "damagedTitle": "Some files are damaged",
-      "damagedBody": "No good copy is left. The technical details list the files. Copy them back from a backup or snapshot and check the pool again.",
+      "damagedBody": "No good copy is left. The technical details list the files. Copy them back from a backup or snapshot and scrub the pool again.",
       "errorsTitle": "A disk has reported errors",
-      "errorsBody": "ZFS repaired errors on <device></device> ({{model}}, serial number <serial></serial>). Check the pool and replace the disk if the errors come back.",
-      "clearHint": "Clear them after you fix the cause, like a loose cable.",
+      "errorsBody": "ZFS repaired errors on <device></device> ({{model}}, serial number <serial></serial>). Scrub the pool and replace the disk if the errors come back.",
+      "clearHint": "Clear them after you fix the cause, such as a loose cable.",
       "healthTitle": "Replace a failing disk",
       "healthBody": "<device></device> ({{model}}, serial number <serial></serial>) has a health problem: {{reason}}. Replace it. The pool stays protected meanwhile.",
       "openDisk": "Open disk {{device}}",
-      "notById": "This page cannot replace the disks of this pool because it names them by paths that can change. Use the classic interface."
+      "notById": "This page cannot replace the disks of this pool because it names them by /dev paths that can change. Use the classic interface."
     },
     "disks": {
       "title": "Disks",
@@ -5170,7 +5163,7 @@
       "offlineLabel": "Take {{device}} offline",
       "onlineLabel": "Bring {{device}} back into pool {{pool}}",
       "replace": "Replace…",
-      "classesClassic": "Add or remove spares, caches, logs and metadata disks in the classic interface.",
+      "classesClassic": "Add or remove spare, cache, log and special vdevs in the classic interface.",
       "checkHealth": "Check disk health",
       "notChecked": "Not checked",
       "noModel": "Model not reported",
@@ -5180,11 +5173,10 @@
       "heading_one": "{{layout}}, {{count}} disk",
       "heading_other": "{{layout}}, {{count}} disks",
       "spares": "Spares",
-      "sparesHint": "A spare takes over when a disk fails.",
-      "logs": "Write log",
-      "cache": "Read cache",
-      "special": "Metadata disks",
-      "dedup": "Deduplication table",
+      "logs": "Log",
+      "cache": "Cache",
+      "special": "Special",
+      "dedup": "Dedup",
       "classic": "Added in the classic interface.",
       "replacing": "<new></new> is taking the place of <old></old>",
       "standingIn": "<new></new> is standing in for <old></old>"
@@ -5199,21 +5191,21 @@
         "snapshots": "Snapshots",
         "shared": "Shared"
       },
-      "poolFolder": "<pool></pool> (the pool's own folder)",
+      "poolFolder": "<pool></pool> (the pool's own file system)",
       "volume": "Volume",
       "volumeClassic": "Managed in the classic interface",
       "mounted": "Mounted",
       "locked": "Locked. Unlock it in the classic interface.",
       "notMounted": "Not mounted. Its files cannot be opened.",
-      "noFolder": "Has no folder",
+      "noFolder": "Has no mount point",
       "usedOf": "{{used}} of {{limit}}",
       "shared_one": "{{count}} shared folder",
       "shared_other": "{{count}} shared folders",
       "notShared": "Not shared",
       "sharedUnknown": "Not known",
-      "what": "What is a file system?",
+      "what": "The pool's own file system",
       "add": "Add a file system",
-      "onlyRoot": "Only the pool's own folder holds files. Add a file system for shared folders.",
+      "onlyRoot": "Only the pool's own file system holds files. Add a file system for shared folders.",
       "open": "Open file system {{fs}}"
     },
     "details": {
@@ -5222,8 +5214,8 @@
       "hide": "Hide technical details",
       "copy": "Copy report",
       "copied": "Copied",
-      "label": "ZFS's report on pool {{pool}}",
-      "intro": "The ZFS report: disk layout, error counts, last check and damaged files.",
+      "label": "zpool status of pool {{pool}}",
+      "intro": "The zpool status report: vdevs, error counts, last scrub and damaged files.",
       "failed": "Cannot read the technical details."
     },
     "loadFailed": "Cannot read this pool.",
@@ -5245,7 +5237,7 @@
     "standingIn": "Spare, standing in",
     "other": "Not known",
     "errors": "{{read}} read, {{write}} write and {{checksum}} checksum errors since the last clear",
-    "failingBody": "ZFS stopped trusting it after too many errors.",
+    "failingBody": "ZFS faulted it after too many errors.",
     "missingBody": "Missing: not connected or it cannot be opened",
     "removedBody": "Removed: it was unplugged while in use",
     "offlineBody": "Taken offline. ZFS does not use it until it is brought back.",
@@ -5277,38 +5269,37 @@
       "protected": "Protected",
       "unprotected": "Not protected"
     },
-    "mirror": "Mirror, recommended",
-    "mirrorHint": "Every disk keeps every file and all but one can fail. You get about {{usable}}.",
-    "raidz1": "Parity (RAID-Z1)",
-    "raidz1Hint": "It can lose 1 disk; a second failure during a rebuild loses all. About {{usable}}.",
-    "raidz2": "Double parity (RAID-Z2)",
+    "mirror": "Mirror (recommended)",
+    "mirrorHint": "All disks but one can fail. You get about {{usable}}.",
+    "raidz1": "RAID-Z1",
+    "raidz1Hint": "It can lose 1 disk. You get about {{usable}}.",
+    "raidz2": "RAID-Z2",
     "raidz2Hint": "It can lose 2 disks. You get about {{usable}}.",
-    "raidz3": "Triple parity (RAID-Z3)",
-    "raidz3Hint": "It can lose 3 disks; best for many large disks. You get about {{usable}}.",
-    "mirrorHintNoSize": "Every disk keeps every file and all but one can fail.",
-    "raidz1HintNoSize": "It can lose 1 disk; a second failure during a rebuild loses all.",
+    "raidz3": "RAID-Z3",
+    "raidz3Hint": "It can lose 3 disks. You get about {{usable}}.",
+    "mirrorHintNoSize": "All disks but one can fail.",
+    "raidz1HintNoSize": "It can lose 1 disk.",
     "raidz2HintNoSize": "It can lose 2 disks.",
-    "raidz3HintNoSize": "It can lose 3 disks; best for many large disks.",
+    "raidz3HintNoSize": "It can lose 3 disks.",
     "needs": "Needs at least {{count}} disks.",
-    "stripe": "No protection (stripe)",
+    "stripe": "Stripe (no redundancy)",
     "stripeHintOne": "All files are lost if the disk fails. Protection cannot be added later. About {{usable}}.",
     "stripeHintMany": "All files are lost if one disk fails. Protection cannot be added later. About {{usable}}.",
     "stripeHintNoSize": "All files are lost if one disk fails. Protection cannot be added later.",
     "oneDiskAlt": "Add storage makes a simpler file system for one disk.",
     "oneDiskAltLink": "Add storage",
-    "checksums": "ZFS checks every file it reads and a protected layout repairs damage.",
-    "chooseLayout": "Choose how to protect your files.",
+    "chooseLayout": "Choose a layout.",
     "name": "Pool name",
-    "nameHint": "Letters, digits, hyphens and underscores. Start with a letter. Its folder is /{{name}}.",
+    "nameHint": "Letters, digits, hyphens and underscores. Start with a letter. It is mounted at /{{name}}.",
     "nameHintEmpty": "Letters, digits, hyphens and underscores. Start with a letter.",
     "firstFs": "Make a file system on it for shared folders.",
-    "firstFsHint": "A file system can have its own size limit and snapshots.",
+    "firstFsHint": "It gets its own quota and snapshots.",
     "firstFsName": "File system name",
     "chosen": {
       "title": "Default settings",
-      "compression": "Compression is on (LZ4). It saves space and is usually faster.",
-      "ids": "Disks are named by stable ID so that the pool finds them after a restart.",
-      "blocks": "ZFS writes in 4 KiB blocks to suit current disks.",
+      "compression": "Compression is LZ4.",
+      "ids": "Disks are added by their /dev/disk/by-id names.",
+      "blocks": "The sector size is 4 KiB (ashift=12).",
       "case": "File names are case-sensitive.",
       "later": "You cannot change these here later."
     },
@@ -5319,8 +5310,8 @@
       "erase_one": "Wipe {{count}} disk. Everything on it is lost:",
       "erase_other": "Wipe {{count}} disks. Everything on them is lost:",
       "create": "Create the pool <pool></pool>: {{layout}}, about {{usable}} for files. {{protection}}",
-      "folder": "Its folder on the NAS is /{{pool}}.",
-      "fs": "Make the file system <fs></fs> on it in the folder /{{pool}}/{{name}}.",
+      "folder": "It is mounted at /{{pool}}.",
+      "fs": "Make the file system <fs></fs> on it at /{{pool}}/{{name}}.",
       "save": "Then save and apply the pool's settings.",
       "sharing": "Then share a folder on it in the classic interface.",
       "noProtectTitle": "This pool has no protection",
@@ -5373,7 +5364,7 @@
     "stopped": "Stopped. Nothing else was done.",
     "backingOut": "Delete its file system and then the pool on its page to remove the pool.",
     "runnerTitle": "Disks, layout and name",
-    "line": "Join disks into one space that checks every file.",
+    "line": "Mirror, RAID-Z or stripe on one or more disks.",
     "question": {
       "disks": "Disks",
       "layout": "Layout",
@@ -5390,26 +5381,26 @@
         "band": "as a mirror"
       },
       "raidz1": {
-        "title": "Parity",
-        "term": "RAID-Z1",
-        "noun": "parity (RAID-Z1)",
-        "band": "with parity"
+        "title": "RAID-Z1",
+        "term": "",
+        "noun": "RAID-Z1",
+        "band": "as RAID-Z1"
       },
       "raidz2": {
-        "title": "Double parity",
-        "term": "RAID-Z2",
-        "noun": "double parity (RAID-Z2)",
-        "band": "with double parity"
+        "title": "RAID-Z2",
+        "term": "",
+        "noun": "RAID-Z2",
+        "band": "as RAID-Z2"
       },
       "raidz3": {
-        "title": "Triple parity",
-        "term": "RAID-Z3",
-        "noun": "triple parity (RAID-Z3)",
-        "band": "with triple parity"
+        "title": "RAID-Z3",
+        "term": "",
+        "noun": "RAID-Z3",
+        "band": "as RAID-Z3"
       },
       "basic": {
-        "title": "Stripe, no protection",
-        "term": "",
+        "title": "Stripe",
+        "term": "no redundancy",
         "noun": "stripe",
         "band": "as a stripe"
       }
@@ -5417,12 +5408,12 @@
     "sizesDiffer": "These disks differ in size. Each counts as the smallest disk of {{size}}.",
     "oneDisk": "One disk cannot be protected. Choose <strong>Stripe</strong> to use it alone or add a disk.",
     "oneDiskStorage": "<go>Add storage</go> makes a simpler file system for one disk with no plugin needed.",
-    "folderHint": "Its folder on the NAS is <folder></folder>.",
+    "folderHint": "It is mounted at <folder></folder>.",
     "hold": {
       "label": "What the pool holds",
       "statement": "A file system named <name></name> for shared folders.",
       "fs": "A file system for shared folders",
-      "fsLine": "It has its own size limit and snapshots.",
+      "fsLine": "It gets its own quota and snapshots.",
       "empty": "Leave it empty",
       "emptyLine": "For use in the classic interface. You can add a file system later."
     },
@@ -5437,7 +5428,7 @@
       "losesAllOne": "All files are lost if the disk fails.",
       "fs": "Makes the file system {{path}} for shared folders.",
       "empty": "Leaves it empty for use in the classic interface.",
-      "checks": "Compression is on. ZFS checks every file it reads."
+      "checks": "Compression is LZ4."
     },
     "picture": {
       "disks": "1 or more disks",
@@ -5484,67 +5475,67 @@
     "refused": "A file system cannot be added to this pool now.",
     "backToPool": "Show pool {{pool}}",
     "name": "File system name",
-    "nameHint": "Letters, digits, hyphens, underscores and full stops. Its folder is /{{pool}}/{{name}}.",
-    "limit": "Size limit",
-    "limitNone": "No limit: it can use all the pool's free space",
+    "nameHint": "Letters, digits, hyphens, underscores and full stops. It is mounted at /{{pool}}/{{name}}.",
+    "limit": "Quota",
+    "limitNone": "No quota: it can use all the pool's free space",
     "limitUpTo": "Up to:",
-    "limitAmount": "Size limit",
+    "limitAmount": "Quota",
     "unit": "Unit",
-    "limitHint": "A limit stops one file system filling the pool.",
+    "limitHint": "A quota stops one file system filling the pool.",
     "limitInvalid": "Enter a whole number of GiB or TiB from 1 up.",
     "compression": "Compression is {{compression}} as for the pool.",
     "summaryTitle": "Ready to add the file system",
     "sum": {
-      "make": "Make the file system <fs></fs> in the folder /{{pool}}/{{name}}.",
-      "limit": "Limit it to {{limit}}.",
+      "make": "Make the file system <fs></fs> at /{{pool}}/{{name}}.",
+      "limit": "Set its quota to {{limit}}.",
       "save": "Then save and apply its settings."
     },
     "confirm": "Add file system",
     "step": {
       "check": "Check the pool again",
       "make": "Make the file system",
-      "limit": "Set its size limit",
+      "limit": "Set its quota",
       "save": "Save the file system's settings",
       "verify": "Check the result"
     },
     "fail": {
       "check": "The pool cannot take a new file system. Nothing was changed.",
-      "limit": "The file system was made but its size limit was not set.",
-      "goOn": "Go on without a limit",
+      "limit": "The file system was made but its quota was not set.",
+      "goOn": "Go on without a quota",
       "save": "The file system's settings were not saved.",
       "notMounted": "{{name}} was made but is not mounted."
     },
     "done": "<fs></fs> is ready with {{free}} free.",
-    "runnerTitle": "Name and size limit",
+    "runnerTitle": "Name and quota",
     "titlePool": "Add a file system to {{pool}}",
-    "line": "Keep a set of files apart with its own size limit and snapshots.",
+    "line": "Create a ZFS file system with its own quota and snapshots.",
     "question": {
       "name": "Name",
-      "limit": "Size limit"
+      "limit": "Quota"
     },
     "nameEmpty": "Name the file system.",
     "namePlaceholder": "For example: photos",
     "nameRule": "Letters, digits, hyphens, underscores and full stops.",
-    "folderHint": "Its folder on the NAS is <folder></folder>.",
-    "limitLabel": "How large it can grow",
-    "noLimit": "No limit",
+    "folderHint": "It is mounted at <folder></folder>.",
+    "limitLabel": "Quota",
+    "noLimit": "No quota",
     "noLimitLine": "It can use all the free space of {{pool}} ({{free}}).",
     "upTo": "Up to",
-    "upToLine": "A limit stops it filling the pool.",
+    "upToLine": "A quota stops it filling the pool.",
     "space": {
       "caption": "<pool></pool>, {{size}} for files",
       "part": "<name></name> {{used}}",
       "partLimit": "<name></name> {{used}} of {{limit}}",
       "others_one": "<name>{{count}} other file system</name> {{used}}",
       "others_other": "<name>{{count}} other file systems</name> {{used}}",
-      "ownFolder": "<name>The pool's own folder</name> {{used}}",
+      "ownFolder": "<name>The pool's own file system</name> {{used}}",
       "free": "<name>Free</name> {{free}}",
       "planned": "<name></name> can grow into {{size}}",
       "plannedLimit": "<name></name> up to {{size}}",
       "newFs": "The new file system"
     },
     "summary": {
-      "made": "Makes {{path}} in the folder {{folder}}.",
+      "made": "Makes {{path}} at {{folder}}.",
       "madeLater": "Makes a file system on {{pool}} when you name it.",
       "limit": "It can grow to {{size}}.",
       "shares": "It shares {{pool}}'s {{free}} free.",
@@ -5567,15 +5558,15 @@
     "poolState": "Pool <pool></pool>: {{status}}. {{reason}}",
     "fact": {
       "space": "Space",
-      "limit": "Size limit",
+      "limit": "Quota",
       "compression": "Compression",
-      "folder": "Folder on the NAS",
+      "folder": "Mount point",
       "encryption": "Encryption",
-      "origin": "Made from"
+      "origin": "Clone of"
     },
     "spaceShared": "{{used}} used · {{available}} free, shared on {{pool}}",
     "spaceLimit": "{{used}} of {{limit}} used",
-    "noLimit": "No limit",
+    "noLimit": "No quota",
     "compression": {
       "off": "Off",
       "lz4": "On (LZ4)",
@@ -5586,7 +5577,7 @@
     },
     "encryptedLocked": "Encrypted, locked",
     "encryptedUnlocked": "Encrypted, unlocked",
-    "origin": "A copy of <origin></origin> made in the classic interface.",
+    "origin": "A clone of <origin></origin> made in the classic interface.",
     "usedBy": {
       "title": "Used by",
       "nothing": "Nothing uses this file system.",
@@ -5597,17 +5588,17 @@
       "inside": "Inside it",
       "volume": "Volume",
       "openFs": "Open file system {{fs}}",
-      "clone": "<fs></fs> was made from its snapshot <snapshot></snapshot>.",
-      "cloneKind": "Copy made from a snapshot",
+      "clone": "<fs></fs> is a clone of its snapshot <snapshot></snapshot>.",
+      "cloneKind": "Clone of a snapshot",
       "sharedUnnamed": "A shared folder uses it but this page cannot find which one.",
-      "other": "Used by an add-on or setting not shown here.",
+      "other": "Used by a plugin or setting not shown here.",
       "otherLink": "File systems in the classic interface"
     },
     "details": {
       "readsPool": "This reads the settings from the pool and can wake its disks.",
       "label": "ZFS's report on {{fs}}"
     },
-    "poolFolderNote": "This is the pool's own folder. It is deleted with the pool.",
+    "poolFolderNote": "This is the pool's own file system. It is deleted with the pool.",
     "openPool": "Open pool {{pool}}",
     "volumeNoPage": "Manage volumes in the classic interface.",
     "loadFailed": "Cannot read this file system.",
@@ -5617,10 +5608,10 @@
   },
   "zfsFsSettings": {
     "title": "Settings",
-    "limitTooSmall": "It holds {{used}}. Choose a larger limit or delete files first.",
+    "limitTooSmall": "It holds {{used}}. Choose a larger quota or delete files first.",
     "limitHint": "No file is moved or deleted.",
     "compression": "Compression",
-    "compressionOn": "On (LZ4), recommended",
+    "compressionOn": "On (LZ4, recommended)",
     "compressionOff": "Off",
     "compressionKeep": "Keep {{value}}",
     "compressionHint": "Only new files are affected.",
@@ -5633,7 +5624,7 @@
   },
   "zfsSnap": {
     "title": "Snapshots",
-    "singleFile": "Open the hidden folder .zfs/snapshot in this file system's folder to get back one file.",
+    "singleFile": "Open the hidden folder .zfs/snapshot under this file system's mount point to get back one file.",
     "summary_one": "{{count}} snapshot, holding {{total}}.",
     "summary_other": "{{count}} snapshots, holding {{total}}.",
     "take": "Take a snapshot now",
@@ -5673,7 +5664,7 @@
     "rb": {
       "title": "Roll {{fs}} back to {{snapshot}}?",
       "consequence": "Every change to <fs></fs> since this snapshot is lost. This includes new files and cannot be undone.",
-      "shared": "People using {{list}} see their files change. Ask them to close their files first.",
+      "shared": "Users of {{list}} see their files change. Ask them to close their files first.",
       "kept": "The snapshot stays.",
       "typePrompt": "Type {{fs}} to confirm.",
       "typeHint": "The button works when the name matches.",
@@ -5687,7 +5678,7 @@
     "delete": "Delete…",
     "deleteLabel": "Delete snapshot {{snapshot}} of {{fs}}",
     "del": {
-      "cloned": "<clone></clone> was made from this snapshot. Delete or promote it in the classic interface first.",
+      "cloned": "<clone></clone> is a clone of this snapshot. Delete or promote it in the classic interface first.",
       "title": "Delete snapshot {{snapshot}}?",
       "of": "Of <fs></fs>, holding {{used}}.",
       "consequence": "Old file versions that only this snapshot keeps are lost. The files in <fs></fs> stay.",
@@ -5786,7 +5777,7 @@
       "whatLater": "The disk you choose takes {{old}}'s place in {{pool}}.",
       "chooseOld": "Replaces the disk you choose in {{pool}}.",
       "again": "Then {{pool}} can lose {{disks}} again.",
-      "againGroup": "Then its group can lose {{disks}} again.",
+      "againGroup": "Then its vdev can lose {{disks}} again.",
       "keeps": "ZFS keeps using {{old}} until the rebuild ends. Then take it out."
     },
     "run": {
@@ -5798,9 +5789,9 @@
       "was": "Was {{device}}",
       "layouts": {
         "mirror": "Mirror",
-        "raidz1": "Parity",
-        "raidz2": "Double parity",
-        "raidz3": "Triple parity",
+        "raidz1": "RAID-Z1",
+        "raidz2": "RAID-Z2",
+        "raidz3": "RAID-Z3",
         "single": "Single disk",
         "stripe": "Stripe",
         "draid": "dRAID",
@@ -5822,10 +5813,10 @@
       },
       "spareNote": "Waits",
       "classes": {
-        "logs": "Write log",
-        "cache": "Read cache",
-        "special": "Metadata disks",
-        "dedup": "Deduplication table"
+        "logs": "Log",
+        "cache": "Cache",
+        "special": "Special",
+        "dedup": "Dedup"
       }
     }
   },
@@ -5847,7 +5838,7 @@
   "zfsClear": {
     "button": "Clear the error counts…",
     "title": "Clear the error counts of pool {{pool}}?",
-    "body": "Fix the cause first, like a loose cable. The counts are the only record of the errors here.",
+    "body": "Fix the cause first, such as a loose cable. The counts are the only record of the errors here.",
     "confirm": "Clear error counts",
     "running": "Clearing the error counts…"
   },
@@ -5866,7 +5857,7 @@
       "checking": "Reading what uses it…",
       "gone": "This file system no longer exists.",
       "dialogTitle": "Delete file system {{fs}}?",
-      "facts": "On pool <pool></pool>, in the folder <folder></folder>, holding {{used}}.",
+      "facts": "On pool <pool></pool>, mounted at <folder></folder>, holding {{used}}.",
       "snapshots_one": "{{count}} snapshot holding {{size}}",
       "snapshots_other": "{{count}} snapshots holding {{size}}",
       "consequence_one": "Every file in <fs></fs> and its {{count}} snapshot are lost. This cannot be undone.",
@@ -5893,8 +5884,8 @@
       "facts": "{{layout}}, about {{space}} for files.",
       "disk": "<device></device>, {{model}}, serial number <serial></serial>, {{size}}",
       "diskNoModel": "<device></device>, serial number <serial></serial>, {{size}}",
-      "consequence_one": "Everything on this pool is lost: the files in its own folder ({{used}}) and its {{count}} snapshot. This cannot be undone.",
-      "consequence_other": "Everything on this pool is lost: the files in its own folder ({{used}}) and its {{count}} snapshots. This cannot be undone.",
+      "consequence_one": "Everything on this pool is lost: the files in its own file system ({{used}}) and its {{count}} snapshot. This cannot be undone.",
+      "consequence_other": "Everything on this pool is lost: the files in its own file system ({{used}}) and its {{count}} snapshots. This cannot be undone.",
       "disks": "The disks are not wiped. Wipe a disk before you give it away.",
       "typePrompt": "Type {{pool}} to confirm.",
       "confirm": "Delete pool",
@@ -5914,11 +5905,11 @@
     "blocked": {
       "title": "This cannot be deleted now",
       "shares": "Shared folders use it: {{list}}.",
-      "poolShares": "Shared folders use its own folder: {{list}}.",
+      "poolShares": "Shared folders use its own file system: {{list}}.",
       "sharesDo": "Remove each of them first on its page:",
       "sharesLink": "Open Shared folders",
       "sharedUnnamed": "A shared folder uses it. Remove it first in Shared folders.",
-      "other": "Something else uses it like an add-on or a setting not shown here.",
+      "other": "Something else uses it such as a plugin or a setting not shown here.",
       "inside": "It holds {{list}}.",
       "insideFsDo": "Delete it first on its page.",
       "insideVolDo": "Delete it in the classic interface first.",
@@ -5926,13 +5917,13 @@
       "fileSystemsDo": "Delete them first on their pages.",
       "volumes": "It holds the volumes {{list}}.",
       "volumesDo": "Delete them in the classic interface first.",
-      "clone": "<clone></clone> was made from one of its snapshots.",
+      "clone": "<clone></clone> is a clone of one of its snapshots.",
       "cloneDo": "Delete or promote it in the classic interface first.",
       "locked": "It is locked.",
-      "poolLocked": "Its own folder is locked.",
+      "poolLocked": "Its own file system is locked.",
       "lockedDo": "Unlock it in the classic interface first.",
       "unread": "It cannot be deleted because the NAS cannot read what uses it.",
-      "poolFolder": "This is the pool's own folder. It is deleted with the pool."
+      "poolFolder": "This is the pool's own file system. It is deleted with the pool."
     },
     "preflightTitle": "Some changes are not applied",
     "preflightBody": "A deletion saves at once and undo cannot bring it back. Apply or undo the other changes first.",

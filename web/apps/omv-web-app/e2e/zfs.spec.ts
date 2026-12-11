@@ -308,7 +308,7 @@ test("creates a mirror with the file system data at one checkpoint, after the ty
     exact: true,
   });
   const stripe = layouts.getByRole("radio", {
-    name: copy.zfsCreate.layouts.basic.title,
+    name: `${copy.zfsCreate.layouts.basic.title} ${copy.zfsCreate.layouts.basic.term}`,
     exact: true,
   });
   // Nothing is chosen until disks are, and Stripe never is (P3).

@@ -220,7 +220,7 @@ describe("what the page says about the disk", () => {
       ),
     );
     expect(healthAnswer()).toHaveTextContent(
-      /^Not checked\. The check wakes sleeping disks\.Check disk health$/,
+      /^Not checked\. Checking will wake any disk that is sleeping\.Check disk health$/,
     );
     expect(
       within(healthAnswer()).getByRole("link", { name: "Check disk health" }),
@@ -240,9 +240,7 @@ describe("what the page says about the disk", () => {
       }),
     ).toBeInTheDocument();
     expect(fact("Size")).toHaveTextContent("8.0 GiB (8.6 GB on the label)");
-    expect(fact("Connection")).toHaveTextContent(
-      "Removable (USB or hot-swap bay)",
-    );
+    expect(fact("Connection")).toHaveTextContent("Removable (USB or hot-swap)");
 
     const names = screen.getByRole("button", {
       name: "Show other names",
@@ -277,7 +275,7 @@ describe("what the page says about the disk", () => {
   it("says a disk is asleep in words, with no reading taken", async () => {
     await diskPage("sdb", { scenario: "disksAsleep" });
     await screen.findByRole("heading", { level: 1, name: "Disk /dev/sdb" });
-    expect(fact("Power")).toHaveTextContent("Asleep (spun down)");
+    expect(fact("Power")).toHaveTextContent("Standby (spun down)");
     expect(fact("Temperature")).toHaveTextContent(/^Not read \(asleep\)$/);
   });
 
@@ -355,7 +353,7 @@ describe("what the page says about the disk", () => {
     );
     await screen.findByRole("heading", { level: 1, name: "Disk /dev/sdb" });
     expect(healthAnswer()).toHaveTextContent(
-      /^WarningA few damaged areas \(bad sectors\)\..*Checked at /,
+      /^WarningA few bad sectors\..*Checked at /,
     );
     // The dashboard read its kind, so its page draws it as one.
     expect(fact("Kind")).toHaveTextContent(/^Hard disk$/);
