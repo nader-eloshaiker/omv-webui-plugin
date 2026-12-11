@@ -77,6 +77,17 @@ const filter = (name: RegExp) =>
   });
 
 describe("the shared folders list", () => {
+  it("says Off when SMB is turned off, with the reason and the way to the SMB page", async () => {
+    await sharedFolders({ scenario: "sharesSmbOff" });
+    const line = (
+      await screen.findByText(
+        "SMB clients cannot open any folder because SMB is turned off.",
+      )
+    ).parentElement as HTMLElement;
+    expect(line).toHaveTextContent(/^Off/);
+    expect(line).not.toHaveTextContent("Disabled");
+  });
+
   it("answers first in the summary, and shows how each folder is reached and who can open it", async () => {
     await sharedFolders({ scenario: "sharesSome" });
     const summary = await screen.findByText("3 shared folders.");

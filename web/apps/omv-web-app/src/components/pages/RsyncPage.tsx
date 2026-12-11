@@ -62,7 +62,11 @@ export function RsyncPage({
             <PageTab
               key={each}
               current={each === tab}
-              render={<Link to={TAB_ROUTE[each]} />}
+              // Exact: the router would also mark Rsync jobs (/services/rsync) as the current page on
+              // the server tab below it, and both tabs would look selected.
+              render={
+                <Link to={TAB_ROUTE[each]} activeOptions={{ exact: true }} />
+              }
             >
               {t(`rsync.tab.${each}`)}
             </PageTab>

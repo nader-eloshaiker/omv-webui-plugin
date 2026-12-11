@@ -53,7 +53,7 @@ describe("Service details", () => {
     const heading = screen.getByRole("heading", { level: 2, name: "SMB/CIFS" });
     // The heading's line: the heading, then its status beside it.
     expect(heading.parentElement?.parentElement).toHaveTextContent(
-      "SMB/CIFSDisabledOff",
+      "SMB/CIFSOff",
     );
     // The settings link once, as the empty state's action: the Windows and Mac sharing page.
     const links = screen.getAllByRole("link", {

@@ -126,6 +126,36 @@ describe("a disk's health details", () => {
     expect(count("Smart.getSelfTestLogs")).toBe(0);
   });
 
+  it("offers the first read when only the disk's kind was read, with no empty headings", async () => {
+    const { app } = await renderApp({
+      signedIn: true,
+      scenario: "disksNas",
+      path: "/storage/disks",
+    });
+    await screen.findByRole("heading", { level: 1, name: "Disks" });
+    await waitFor(() =>
+      expect(countFor("Smart.getInformation", SDA)).toBeGreaterThan(0),
+    );
+    await act(() =>
+      app.router.navigate({
+        to: "/storage/disks/$disk",
+        params: { disk: "sda" },
+      }),
+    );
+    const details = await screen.findByRole("region", {
+      name: "S.M.A.R.T. data",
+    });
+    expect(
+      within(details).getByRole("button", { name: "Read S.M.A.R.T. data" }),
+    ).toBeInTheDocument();
+    expect(
+      within(details).queryByRole("button", { name: "Read again" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(details).queryByRole("heading", { name: "Key attributes" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("reads the three parts of this disk only, once, on the press, and keeps them for the session", async () => {
     const { app, user, details } = await diskPage("sda");
     const button = within(details).getByRole("button", {

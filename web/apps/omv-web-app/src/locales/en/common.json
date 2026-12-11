@@ -2437,7 +2437,7 @@
     "warning": "Warning",
     "critical": "Critical",
     "unknown": "Unknown",
-    "disabled": "Disabled"
+    "disabled": "Off"
   },
   "table": {
     "sorted": "Sorted by {{column}}, {{direction}}",
@@ -2577,7 +2577,6 @@
     },
     "running": "Running",
     "notRunning": "On, but not running.",
-    "off": "Off",
     "pendingReason": "Saved changes are not applied.",
     "what": {
       "smb": "Who is connected over SMB/CIFS and which files they have open.",

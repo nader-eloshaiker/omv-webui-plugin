@@ -80,6 +80,10 @@ describe("the rsync server tab (9)", () => {
     expect(
       within(tabs).getByRole("link", { name: "Rsync jobs" }),
     ).toHaveAttribute("href", "/ui/services/rsync");
+    // Only the server tab is the current page, not its parent route too.
+    expect(
+      within(tabs).getByRole("link", { name: "Rsync jobs" }),
+    ).not.toHaveAttribute("aria-current");
     expect(
       screen.getByText(
         "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
@@ -133,7 +137,7 @@ describe("the rsync server tab (9)", () => {
       {},
       LONG,
     );
-    expect(line.parentElement).toHaveTextContent("Disabled");
+    expect(line.parentElement).toHaveTextContent(/^Off/);
     expect(screen.getByText("It listens on port 873.")).toBeVisible();
     expect(
       await screen.findByText("No folder is offered.", {}, LONG),
