@@ -35,7 +35,6 @@ import {
   THEME_PREFERENCES,
   useThemeStore,
 } from "../../stores/useThemeStore.ts";
-import { AboutDialog } from "./AboutDialog.tsx";
 
 export function UserMenu({ username }: { username: string | null }) {
   const { t } = useTranslation();
@@ -46,7 +45,6 @@ export function UserMenu({ username }: { username: string | null }) {
   const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
   const { signOut, failure } = useSignOut();
-  const [about, setAbout] = useState(false);
   const [failureShown, setFailureShown] = useState(false);
 
   return (
@@ -112,7 +110,9 @@ export function UserMenu({ username }: { username: string | null }) {
             <ExternalIcon aria-hidden="true" />
             <span className="sr-only">{t("app.newTab")}</span>
           </MenuLinkItem>
-          <MenuItem onClick={() => setAbout(true)}>{t("user.about")}</MenuItem>
+          <MenuItem onClick={() => void navigate({ to: "/about" })}>
+            {t("user.about")}
+          </MenuItem>
           <MenuSeparator />
           <MenuItem
             onClick={() => {
@@ -124,7 +124,6 @@ export function UserMenu({ username }: { username: string | null }) {
           </MenuItem>
         </MenuContent>
       </Menu>
-      <AboutDialog open={about} onOpenChange={setAbout} />
       <Dialog
         open={failure !== null && failureShown}
         onOpenChange={(open) => !open && setFailureShown(false)}

@@ -1036,11 +1036,30 @@
     "signOut": "Sign out"
   },
   "about": {
-    "title": "About this interface",
-    "body": "This unofficial community plugin adds a new web interface to openmediavault. It does not come from the openmediavault project and changes nothing in openmediavault.",
-    "product": "openmediavault",
-    "upstream": "The openmediavault project",
-    "close": "Close"
+    "title": "About Atrium UI",
+    "lead": "Atrium UI is a new web interface for openmediavault 8. It puts the everyday jobs of running a NAS where you expect them.",
+    "unofficial": "It is an unofficial community plugin. It does not come from the openmediavault project.",
+    "classic": "It changes nothing in openmediavault, and the classic interface keeps working beside it.",
+    "why": {
+      "heading": "Why it exists",
+      "aim": "HexOS showed that a home NAS can be simple to run. Atrium UI aims to be a free and open source alternative to it, with openmediavault doing the work underneath.",
+      "base": "openmediavault is a mature and flexible NAS system. Its classic interface shows every setting, and Atrium UI puts the common jobs first.",
+      "classic": "Pages that Atrium UI does not have yet open in the classic interface."
+    },
+    "who": {
+      "heading": "Who makes it",
+      "qnap": "I am Nader Eloshaiker. I moved my QNAP NAS boxes, a TS-253D and a TS-877, from QTS to openmediavault.",
+      "plugins": "The fans, lights and front buttons did not work properly without QTS. I wrote the openmediavault-qnap plugin to fix that, and the spindown plugin after it.",
+      "atrium": "The web interface was the next thing I wanted to change once the hardware worked. Atrium UI is the interface I wanted for my own NAS, and I hope it suits yours."
+    },
+    "links": {
+      "heading": "Links",
+      "repo": "Atrium UI on GitHub",
+      "issues": "Report a problem or ask for a feature",
+      "qnap": "openmediavault-qnap",
+      "spindown": "openmediavault-spindown",
+      "upstream": "The openmediavault project"
+    }
   },
   "theme": {
     "label": "Appearance",

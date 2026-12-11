@@ -97,9 +97,12 @@ test("an administrator uses the shell: menus, a classic-only page, and applying 
   await page.getByRole("menuitemradio", { name: copy.theme.dark }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.getByRole("menuitem", { name: copy.user.about }).click();
-  const about = page.getByRole("dialog", { name: copy.about.title });
-  await expect(about).toBeVisible();
-  await about.getByRole("button", { name: copy.about.close }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: copy.about.title }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(copy.about.links.repo) }),
+  ).toHaveAttribute("rel", /noopener/);
 
   // A page only the classic interface has: a fixed link out, in the classic interface's hash form,
   // and no call.
