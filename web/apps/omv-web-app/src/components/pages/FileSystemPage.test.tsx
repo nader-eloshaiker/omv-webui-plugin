@@ -73,10 +73,10 @@ describe("a file system's page", () => {
     expect(
       within(fact("On")).getByRole("link", { name: "Open disk /dev/sda" }),
     ).toBeVisible();
-    expect(fact("Device name")).toHaveTextContent("/dev/sda1");
-    expect(fact("Folder on the NAS")).toHaveTextContent(SDA1.mountpoint);
+    expect(fact("Device")).toHaveTextContent("/dev/sda1");
+    expect(fact("Mount point")).toHaveTextContent(SDA1.mountpoint);
     expect(
-      screen.getByRole("button", { name: "Copy folder path" }),
+      screen.getByRole("button", { name: "Copy mount point" }),
     ).toBeVisible();
     // The mount entry is read by the stable path OMV stored, from the row, never the address.
     expect(calls("FsTab.getByFsName")[0]?.params).toEqual({
@@ -543,7 +543,9 @@ describe("the technical details (2.5)", () => {
     const details = await section("Technical details");
     await settled(app);
     expect(callNames()).not.toContain("FileSystemMgmt.getDetails");
-    expect(details).toHaveTextContent("Reading it wakes a sleeping disk.");
+    expect(details).toHaveTextContent(
+      "Reading it wakes the disk if it is sleeping.",
+    );
     await user.click(
       within(details).getByRole("button", { name: "Show technical details" }),
     );

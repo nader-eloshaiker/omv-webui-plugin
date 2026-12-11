@@ -109,7 +109,7 @@ describe("the wipe section", () => {
       "sde",
       "It is part of RAID /dev/md0. Wiping it damages the array.",
     ],
-    ["disksSwap", "sdb", "It holds swap space (extra memory for the NAS)."],
+    ["disksSwap", "sdb", "It holds swap space."],
     ["disksSwap", "sdc", "A file system is being created on it."],
     // The captured ZFS mirror: both its disks, though nothing of the pool is a file system on them.
     [
@@ -185,7 +185,7 @@ describe("the wipe section", () => {
     const dialog = await openConfirmation(user, section, "/dev/sdd");
     expect(dialog).toHaveTextContent("crypto_LUKS");
     expect(dialog).toHaveTextContent(
-      "This page cannot trace encrypted, LVM or ZFS storage.",
+      "This page cannot trace LUKS, LVM or ZFS storage.",
     );
     expect(wipeCalls()).toHaveLength(0);
   });

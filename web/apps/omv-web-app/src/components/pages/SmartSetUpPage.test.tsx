@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Flow D, "Set up disk monitoring" (phase 5 disks design 7), through the whole app on MSW: the page
+// Flow D, "Set up S.M.A.R.T. monitoring" (phase 5 disks design 7), through the whole app on MSW: the page
 // only reads on opening (R9) and never wakes a disk until "Check disk health" is pressed; pending
 // changes from elsewhere stop it first (R1); the form's defaults and the sleeping-disks table; the
 // summary; the run's calls in order with their exact parameters; each failure and its choices
@@ -17,7 +17,7 @@ type Options = NonNullable<Parameters<typeof renderApp>[0]>;
 
 async function setUp(options: Options = {}) {
   const app = await renderApp({ signedIn: true, path: PATH, ...options });
-  await screen.findByRole("heading", { level: 1, name: "Disk health" });
+  await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
   return app;
 }
 
@@ -120,21 +120,24 @@ function rememberingNas() {
   };
 }
 
-describe("Set up disk monitoring", () => {
+describe("Set up S.M.A.R.T. monitoring", () => {
   it("only reads on opening, and wakes no disk until Check disk health is pressed", async () => {
     const { user } = await setUp({ scenario: "disksNas" });
     await waitFor(() =>
       expect(document.title).toBe(
-        "Set up monitoring – Disk health – openmediavault",
+        "Set up monitoring – S.M.A.R.T. – openmediavault",
       ),
     );
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
     expect(
-      within(crumbs).getByRole("link", { name: "Disk health" }),
+      within(crumbs).getByRole("link", { name: "S.M.A.R.T." }),
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
-    expect(crumbs).toHaveTextContent(/^Disk health$/);
+    expect(crumbs).toHaveTextContent(/^S\.M\.A\.R\.T\.$/);
     expect(
-      screen.getByRole("heading", { level: 2, name: "Set up disk monitoring" }),
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Set up S.M.A.R.T. monitoring",
+      }),
     ).toBeInTheDocument();
 
     // The sentence that says it wakes the disks comes before the button.
@@ -219,7 +222,7 @@ describe("Set up disk monitoring", () => {
     // The USB disk reports no health readings: not offered.
     expect(
       screen.getByText(
-        "Not listed because no health readings came back: /dev/sdd.",
+        "Not listed because no S.M.A.R.T. data came back: /dev/sdd.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -271,7 +274,7 @@ describe("Set up disk monitoring", () => {
     const sda = screen.getByRole("checkbox", { name: /\/dev\/sda/ });
     expect(sda).not.toBeChecked();
     expect(sda).toHaveAccessibleDescription(
-      /Watching can fail because its health cannot be read\./,
+      /Monitoring can fail because its S\.M\.A\.R\.T\. status cannot be read\./,
     );
     // The read-only CD drive is not named as missing health readings.
     expect(screen.queryByText(/^Not listed because/)).not.toBeInTheDocument();
@@ -359,7 +362,7 @@ describe("Set up disk monitoring", () => {
       "Record a disk at 50 °C and email you at 55 °C.",
       "Problems go only to the log because email is not set up.",
       "Check each watched disk every 30 minutes.",
-      "Apply the changes. Nothing on your disks changes.",
+      "Apply the changes.",
     ]);
     // Nothing was written yet.
     expect(callNames().filter((c) => /\.set/.test(c))).toEqual([]);
@@ -379,7 +382,7 @@ describe("Set up disk monitoring", () => {
     );
     expect(
       await screen.findByText(
-        "Disk monitoring is set up.",
+        "S.M.A.R.T. monitoring is set up.",
         {},
         { timeout: 8000 },
       ),
@@ -461,7 +464,7 @@ describe("Set up disk monitoring", () => {
       ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Go to Disk health" }),
+      screen.getByRole("link", { name: "Go to S.M.A.R.T." }),
     ).toHaveAttribute("href", "/ui/storage/smart/overview");
     expect(
       screen.getByRole("link", {
@@ -617,7 +620,9 @@ describe("Set up disk monitoring", () => {
     });
     await checkDisks(user);
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("Turn on disk monitoring.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Turn on S.M.A.R.T. monitoring."),
+    ).toBeInTheDocument();
     await user.click(
       await screen.findByRole("button", { name: "Set up monitoring" }),
     );
@@ -731,7 +736,7 @@ describe("Set up disk monitoring", () => {
   it("keeps a normal user off the page without a call", async () => {
     await renderApp({ scenario: "user", signedIn: true, path: PATH });
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Disk health" }),
+      await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." }),
     ).toBeInTheDocument();
     expect(
       callNames().filter(

@@ -62,7 +62,9 @@ async function diskPage(
     path: `/storage/disks/${name}`,
     ...options,
   });
-  const details = await screen.findByRole("region", { name: "Health details" });
+  const details = await screen.findByRole("region", {
+    name: "S.M.A.R.T. data",
+  });
   return { ...app, details };
 }
 
@@ -71,7 +73,7 @@ async function readDetails(
   details: HTMLElement,
 ) {
   await user.click(
-    within(details).getByRole("button", { name: "Read health details" }),
+    within(details).getByRole("button", { name: "Read S.M.A.R.T. data" }),
   );
   await within(details).findByRole("button", { name: "Read again" });
 }
@@ -81,7 +83,7 @@ describe("a disk's health details", () => {
     const { app, details } = await diskPage("sda");
     expect(
       within(details).getByText(
-        "The NAS reads them only when you ask. Reading wakes the disk.",
+        "Reading the S.M.A.R.T. data will wake the disk if it is sleeping.",
       ),
     ).toBeInTheDocument();
     expect(waking()).toEqual([]);
@@ -112,7 +114,7 @@ describe("a disk's health details", () => {
         params: { disk: "sda" },
       }),
     );
-    await screen.findByRole("region", { name: "Health details" });
+    await screen.findByRole("region", { name: "S.M.A.R.T. data" });
     await waitFor(() => expect(app.queryClient.isFetching()).toBe(0));
     // Only the Disks list's kind reads, at most one per disk; never this disk's details.
     expect(wakingButKinds()).toEqual([]);
@@ -127,7 +129,7 @@ describe("a disk's health details", () => {
   it("reads the three parts of this disk only, once, on the press, and keeps them for the session", async () => {
     const { app, user, details } = await diskPage("sda");
     const button = within(details).getByRole("button", {
-      name: "Read health details",
+      name: "Read S.M.A.R.T. data",
     });
     await user.click(button);
     await within(details).findByRole("button", { name: "Read again" });
@@ -144,7 +146,7 @@ describe("a disk's health details", () => {
     );
     expect(button).toHaveFocus();
     expect(
-      await within(details).findByText("Health details of /dev/sda read."),
+      await within(details).findByText("S.M.A.R.T. data of /dev/sda read."),
     ).toHaveAttribute("role", "status");
     expect(within(details).getByText(/^Read at .*\.$/)).toBeInTheDocument();
 
@@ -168,7 +170,9 @@ describe("a disk's health details", () => {
         params: { disk: "sda" },
       }),
     );
-    const again = await screen.findByRole("region", { name: "Health details" });
+    const again = await screen.findByRole("region", {
+      name: "S.M.A.R.T. data",
+    });
     expect(
       within(again).getByText("Example NAS HDD family"),
     ).toBeInTheDocument();
@@ -201,14 +205,16 @@ describe("a disk's health details", () => {
     // 26,280 hours.
     expect(within(details).getAllByText("3 years").length).toBeGreaterThan(0);
     expect(
-      within(details).getByText("All 14 readings are within their limits."),
+      within(details).getByText(
+        "All 14 attributes are within their thresholds.",
+      ),
     ).toBeInTheDocument();
     expect(
-      within(details).getByText("Damaged areas replaced"),
+      within(details).getByText("Reallocated sectors"),
     ).toBeInTheDocument();
     expect(
       within(details).getByText(
-        "Bad areas swapped for spares. A rising number is a warning.",
+        "Bad sectors swapped for spares. A rising count is a warning.",
       ),
     ).toBeInTheDocument();
     expect(within(details).getByText("41 °C")).toBeInTheDocument();
@@ -227,29 +233,27 @@ describe("a disk's health details", () => {
     const { user, details } = await diskPage("sda");
     await readDetails(user, details);
     const show = within(details).getByRole("button", {
-      name: "Show all 14 readings",
+      name: "Show all 14 attributes",
     });
     await user.click(show);
-    expect(show).toHaveAccessibleName("Hide the readings");
+    expect(show).toHaveAccessibleName("Hide the attributes");
     const all = within(details).getByRole("table", {
-      name: "All readings of /dev/sda",
+      name: "All attributes of /dev/sda",
     });
     expect(within(all).getAllByRole("row")).toHaveLength(15);
     expect(within(all).getByText("Reallocated_Sector_Ct")).toBeInTheDocument();
-    expect(within(all).getAllByText("Warns of failure").length).toBeGreaterThan(
-      0,
-    );
+    expect(within(all).getAllByText("Pre-fail").length).toBeGreaterThan(0);
   });
 
   it("shows a failing disk's readings and its failed test with the block", async () => {
     const { user, details } = await diskPage("sdb");
     await readDetails(user, details);
     expect(
-      within(details).getByText(/^\d+ of 14 readings: Critical$/),
+      within(details).getByText(/^\d+ of 14 attributes: Critical$/),
     ).toBeInTheDocument();
-    expect(
-      within(details).getAllByText("Outside its limit now").length,
-    ).toBeGreaterThan(0);
+    expect(within(details).getAllByText("Failing now").length).toBeGreaterThan(
+      0,
+    );
     const tests = within(details).getByRole("table", {
       name: "Self-test results of /dev/sdb",
     });
@@ -266,7 +270,7 @@ describe("a disk's health details", () => {
     await readDetails(user, details);
     expect(
       within(details).getByText(
-        "No table of readings. See the full report below.",
+        "No attribute table. See the full report below.",
       ),
     ).toBeInTheDocument();
     expect(
@@ -279,7 +283,7 @@ describe("a disk's health details", () => {
     await readDetails(user, details);
     for (const part of [
       "Cannot read the disk information.",
-      "Cannot read the readings.",
+      "Cannot read the attributes.",
       "Cannot read the self-test results.",
     ]) {
       expect(within(details).getByText(part)).toBeInTheDocument();
@@ -291,7 +295,7 @@ describe("a disk's health details", () => {
     ).toHaveLength(3);
     expect(
       within(details).getByText(
-        "Some USB cases and virtual disks hide health readings.",
+        "Some USB enclosures and virtual disks do not pass S.M.A.R.T. data through.",
       ),
     ).toBeInTheDocument();
     expect(details).not.toHaveTextContent("mock trace");
@@ -322,7 +326,7 @@ describe("a disk's health details", () => {
     ).toBeInTheDocument();
     expect(
       within(details).queryByText(
-        "Some USB cases and virtual disks hide health readings.",
+        "Some USB enclosures and virtual disks do not pass S.M.A.R.T. data through.",
       ),
     ).not.toBeInTheDocument();
   });
@@ -335,7 +339,7 @@ describe("a disk's health details", () => {
     });
     await user.click(show);
     const report = await within(details).findByRole("region", {
-      name: "Full health report of /dev/sdb",
+      name: "Full S.M.A.R.T. report of /dev/sdb",
     });
     expect(count("Smart.getExtendedInformation")).toBe(1);
     expect(
@@ -354,7 +358,7 @@ describe("a disk's health details", () => {
       within(details).getByRole("button", { name: "Show the full report" }),
     );
     await within(details).findByRole("region", {
-      name: "Full health report of /dev/sdb",
+      name: "Full S.M.A.R.T. report of /dev/sdb",
     });
     expect(count("Smart.getExtendedInformation")).toBe(1);
   });
@@ -385,7 +389,7 @@ describe("a disk's health details", () => {
   it("says a sleeping disk is asleep before the first read", async () => {
     const { details } = await diskPage("sdb", { scenario: "disksAsleep" });
     expect(details).toHaveTextContent(
-      "Reading wakes the disk. It is asleep now.",
+      "Reading the S.M.A.R.T. data will wake the disk if it is sleeping. It is asleep now.",
     );
   });
 
@@ -402,10 +406,12 @@ describe("a disk's health details", () => {
       }),
     );
     await user.click(
-      within(details).getByRole("button", { name: "Read health details" }),
+      within(details).getByRole("button", { name: "Read S.M.A.R.T. data" }),
     );
     expect(
-      await within(details).findByText("Reading health details of /dev/sda…"),
+      await within(details).findByText(
+        "Reading the S.M.A.R.T. data of /dev/sda…",
+      ),
     ).toHaveAttribute("role", "status");
     expect(
       within(details).getByRole("button", { name: "Reading…" }),

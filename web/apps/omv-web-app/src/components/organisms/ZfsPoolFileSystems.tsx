@@ -269,8 +269,7 @@ export function ZfsPoolFileSystems({
       <Disclosure open={whatOpen} onOpenChange={setWhatOpen}>
         <DisclosureTrigger>{t("zfsPool.fs.what")}</DisclosureTrigger>
         <DisclosurePanel>
-          <p className="max-w-prose">{t("zfs.term.fileSystem")}</p>
-          <p className="mt-2 max-w-prose">{t("zfs.term.poolFolder")}</p>
+          <p className="max-w-prose">{t("zfs.term.poolFolder")}</p>
         </DisclosurePanel>
       </Disclosure>
     </PageSection>

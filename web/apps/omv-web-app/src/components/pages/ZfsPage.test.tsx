@@ -92,7 +92,7 @@ describe("the pools list (1)", () => {
   it("says a check is under way and polls while it runs (P13)", async () => {
     await open("zfsChecking");
     expect(
-      (await screen.findAllByText(/is being checked/, {}, LONG)).length,
+      (await screen.findAllByText(/is being scrubbed/, {}, LONG)).length,
     ).toBeGreaterThan(0);
     expect(
       await screen.findByText("Updated every 30 seconds while a pool is busy."),

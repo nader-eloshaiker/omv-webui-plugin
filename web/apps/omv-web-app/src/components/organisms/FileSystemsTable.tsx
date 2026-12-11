@@ -247,9 +247,6 @@ export function FileSystemsTable({
           <TableGroupRow
             colSpan={COLUMNS}
             heading={groupHeading(t("filesystems.group.found"), found?.length)}
-            description={
-              found === undefined ? undefined : t("filesystems.group.foundLine")
-            }
           />
           {found === undefined ? (
             <TableStateRow colSpan={COLUMNS}>

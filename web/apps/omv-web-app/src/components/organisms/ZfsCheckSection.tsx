@@ -157,11 +157,7 @@ export function ZfsCheckSection({
     <PageSection
       id={id}
       heading={t("zfsCheck.title")}
-      lead={
-        <>
-          {t("zfs.term.check")} {t("zfsCheck.cost")}
-        </>
-      }
+      lead={t("zfsCheck.cost")}
     >
       {/* The last check's words first (redesign-zfs 3.3). */}
       <LastCheck view={view} now={now} />

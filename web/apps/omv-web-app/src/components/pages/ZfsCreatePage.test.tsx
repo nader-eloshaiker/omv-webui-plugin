@@ -67,7 +67,7 @@ describe("creating a pool", () => {
   it("lets the layout follow the disks, never chooses Stripe, and offers the first free name", async () => {
     const { user } = await create();
     expect(layout("Mirror")).not.toBeChecked();
-    const stripe = layout("Stripe, no protection");
+    const stripe = layout("Stripe no redundancy");
     await tick(user, "/dev/sdb");
     // One disk: nothing is chosen for the person, Stripe least of all.
     expect(stripe).not.toBeChecked();
@@ -97,7 +97,7 @@ describe("creating a pool", () => {
     await tick(user, "/dev/sdb");
     await user.click(primary("Create pool"));
     expect(
-      (await screen.findAllByText("Choose how to protect your files.")).length,
+      (await screen.findAllByText("Choose a layout.")).length,
     ).toBeGreaterThan(0);
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(callNames()).not.toContain("Zfs.addPool");
@@ -106,7 +106,7 @@ describe("creating a pool", () => {
   it("names the chosen disks in device order, empty and reused alike", async () => {
     const { user } = await create("zfsLeftover");
     await tick(user, "/dev/sde", "/dev/sdb", "/dev/sdc", "/dev/sdd");
-    expect(layout("Double parity RAID-Z2")).toBeChecked();
+    expect(layout("RAID-Z2")).toBeChecked();
     await user.click(primary("Wipe 4 disks and create pool"));
     const dialog = await screen.findByRole("alertdialog");
     expect(
@@ -170,7 +170,7 @@ describe("creating a pool", () => {
   it("warns before the typed field when the pool has no protection", async () => {
     const { user } = await create();
     await tick(user, "/dev/sdb");
-    await user.click(layout("Stripe, no protection"));
+    await user.click(layout("Stripe no redundancy"));
     await user.click(primary("Wipe 1 disk and create pool"));
     const dialog = await screen.findByRole("alertdialog");
     expect(
@@ -231,7 +231,7 @@ describe("adding a file system", () => {
     // The folder under the field, and in the summary.
     expect(screen.getAllByText("/tank/photos").length).toBeGreaterThan(0);
     await user.click(screen.getByRole("radio", { name: "Up to" }));
-    await user.type(screen.getByRole("textbox", { name: "Size limit" }), "2");
+    await user.type(screen.getByRole("textbox", { name: "Quota" }), "2");
     await user.click(primary("Add file system"));
     expect(
       await screen.findByRole(

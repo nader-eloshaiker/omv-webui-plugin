@@ -221,11 +221,7 @@ export function RaidCreateQuestions({
   };
 
   const holdTitle = (h: Hold) =>
-    h === "ext4"
-      ? t("addStorage.format.standard")
-      : h === "empty"
-        ? t("raidCreate.hold.empty")
-        : fsWords.typeWord(h);
+    h === "empty" ? t("raidCreate.hold.empty") : fsWords.typeWord(h);
 
   return (
     <>
@@ -298,7 +294,6 @@ export function RaidCreateQuestions({
                 key={h}
                 value={h}
                 title={holdTitle(h)}
-                term={h === "ext4" ? fsWords.typeWord(h) : undefined}
                 line={
                   h === "empty"
                     ? t("raidCreate.hold.emptyLine")

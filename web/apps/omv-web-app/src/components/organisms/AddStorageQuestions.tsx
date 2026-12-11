@@ -339,12 +339,7 @@ export function AddStorageQuestions({
               <ChoiceCard
                 key={format}
                 value={format}
-                title={
-                  format === "ext4"
-                    ? t("addStorage.format.standard")
-                    : fsWords.typeWord(format)
-                }
-                term={format === "ext4" ? fsWords.typeWord(format) : undefined}
+                title={fsWords.typeWord(format)}
                 line={t(`addStorage.format.${format}Hint`)}
                 recommended={
                   format === "ext4" ? t("addStorage.recommended") : undefined

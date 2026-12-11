@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Storage > Disks and a disk's health details on the test VM, read-only: the list shows the VM's disks
 // as DiskMgmt.getList reports them, with the system disk named; a disk's page opens; no read that runs
-// smartctl is made on opening either page; and "Read health details" reads that disk only, by the
+// smartctl is made on opening either page; and "Read S.M.A.R.T. data" reads that disk only, by the
 // device file the list reported. Nothing here changes anything on the VM: every call made is a read.
 // Any CSP or Trusted Types report, page error or request to another origin fails a test; the console
 // errors Chromium logs for the two expected failure replies are allowed, and each failed reply is

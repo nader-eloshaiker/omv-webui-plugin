@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The three Disk health pages in the production build, under the snippet's headers (UI-1, Trusted
+// The three S.M.A.R.T. pages in the production build, under the snippet's headers (UI-1, Trusted
 // Types enforced), on the contract's examples: reached from the menu, walked tab by tab with the
 // keyboard, the self-tests table with its Actions menu, and no read that wakes a disk unless asked.
 // Each page is also shown at 320 CSS px without sideways scroll. Any CSP or Trusted Types violation,
@@ -66,7 +66,7 @@ async function withScheduledTests(page: Page) {
   });
 }
 
-test("the Disk health pages, tab by tab with the keyboard, without waking a disk", async ({
+test("the S.M.A.R.T. pages, tab by tab with the keyboard, without waking a disk", async ({
   page,
   rpc,
 }) => {

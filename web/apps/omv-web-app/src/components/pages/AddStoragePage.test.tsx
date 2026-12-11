@@ -111,9 +111,7 @@ describe("Add storage: one disk", () => {
     expect(screen.getByText(/That file system is in use\.$/)).toBeVisible();
     expect(screen.getByText("It is read-only.")).toBeVisible();
     // EXT4 unless changed; the warning level behind More options.
-    expect(
-      screen.getByText(/Works well for almost everything\./),
-    ).toBeVisible();
+    expect(screen.getByText("EXT4", { selector: "strong" })).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "More options: tags, warning level" }),
     );
@@ -217,7 +215,7 @@ describe("Add storage: one disk", () => {
     await user.click(await card("/dev/sdd"));
     expect(summary()).toHaveTextContent(/^Wipes sdd, an empty 8\.0\sGiB SSD\./);
     expect(summary()).toHaveTextContent(
-      /Makes new storage of 8\.0\sGiB formatted as Standard \(EXT4\)\./,
+      /Makes new storage of 8\.0\sGiB formatted as EXT4\./,
     );
     expect(summary()).toHaveTextContent(
       "Takes effect when you press Wipe sdd and add storage.",
@@ -686,7 +684,7 @@ describe("Add storage: one disk", () => {
     const array = await card("/dev/md0");
     expect(array).toHaveAccessibleName(/RAID array\s?, \/dev\/md0$/);
     // The level in words, and never mdadm's "host:name" (RAID design 0.1, 9.3).
-    expect(array).toHaveAccessibleDescription(/Mirror \(RAID1\), 2 disks/);
+    expect(array).toHaveAccessibleDescription(/RAID 1 \(mirror\), 2 disks/);
     expect(array).not.toHaveAccessibleDescription(/nas:0/);
     expect(screen.queryByRole("radio", { name: /, \/dev\/sdb$/ })).toBeNull();
     await user.click(screen.getByRole("button", { name: /^Unusable disks/ }));
@@ -725,14 +723,14 @@ describe("Add storage: several disks, combined", () => {
     );
     expect(await box("/dev/sdc")).toBeChecked();
     expect(
-      screen.getByText("BTRFS", { selector: "strong" }).closest("p"),
-    ).toHaveTextContent(/^Combined disks use BTRFS to spread/);
+      screen.getByText("Btrfs", { selector: "strong" }).closest("p"),
+    ).toHaveTextContent(/^Btrfs spans the disks\./);
   });
 
   it("offers the four ways with the space each leaves, and asks for enough disks for the way", async () => {
     const { user } = await flow({ path: "/storage/filesystems/add-multi" });
     await box("/dev/sdb");
-    const mirror = screen.getByRole("radio", { name: "Mirror RAID1" });
+    const mirror = screen.getByRole("radio", { name: "RAID 1 mirror" });
     expect(mirror).toBeChecked();
     // No size until enough disks are ticked for the way; a way that needs more says how many.
     expect(mirror).toHaveAccessibleDescription(/Choose 2 more disks\./);
@@ -749,7 +747,7 @@ describe("Add storage: several disks, combined", () => {
     expect(mirror).toHaveAccessibleDescription(
       /Keeps working if a disk fails\./,
     );
-    const stripe = screen.getByRole("radio", { name: "Stripe RAID0" });
+    const stripe = screen.getByRole("radio", { name: "RAID 0 stripe" });
     expect(stripe).toHaveAccessibleDescription(
       /About 16\.0\sGiB to use of 16\.0\sGiB\./,
     );
@@ -758,13 +756,13 @@ describe("Add storage: several disks, combined", () => {
     );
     // A mirror and stripe needs four, and the NAS offers three.
     expect(
-      screen.getByRole("radio", { name: "Mirror and stripe RAID10" }),
+      screen.getByRole("radio", { name: "RAID 10 striped mirrors" }),
     ).toHaveAccessibleDescription(/Needs 4 usable disks\./);
     expect(summary()).toHaveTextContent(
       /^Wipes 2 disks: sdb and sdc \(2\s×\s8\.0\sGiB\)\./,
     );
     expect(summary()).toHaveTextContent(
-      /Makes new storage as a mirror with about 8\.0\sGiB\./,
+      /Makes new storage as RAID 1 with about 8\.0\sGiB\./,
     );
     expect(summary()).toHaveTextContent("Keeps working if 1 disk fails.");
     await user.click(stripe);

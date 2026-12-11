@@ -297,14 +297,16 @@ describe("Storage > Disks", () => {
 
   it("says a sleeping disk is asleep, as a word", async () => {
     await disks({ scenario: "disksAsleep" });
-    expect(await rowOf("/dev/sdb")).toHaveTextContent("Asleep (spun down)");
+    expect(await rowOf("/dev/sdb")).toHaveTextContent("Standby (spun down)");
   });
 
   it("checks disk health only when asked, and shows each disk's state and temperature", async () => {
     const { user } = await disks({ scenario: "disksNas" });
     await rows();
     expect(
-      screen.getByText("Not checked. The check wakes sleeping disks."),
+      screen.getByText(
+        "Not checked. Checking will wake any disk that is sleeping.",
+      ),
     ).toBeInTheDocument();
     expect(waking()).toEqual([]);
     const check = screen.getByRole("button", { name: "Check disk health" });

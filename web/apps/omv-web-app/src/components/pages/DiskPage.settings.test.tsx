@@ -53,7 +53,7 @@ describe("a disk's monitoring", () => {
     ).toBeInTheDocument();
     expect(
       within(monitoring()).getByRole("link", {
-        name: "Open the disk health settings",
+        name: "Open the S.M.A.R.T. settings",
       }),
     ).toHaveAttribute("href", "/ui/storage/smart/settings");
     const save = within(monitoring()).getByRole("button", { name: "Save" });
@@ -285,10 +285,10 @@ describe("a disk's power settings", () => {
     expect(spinDown).toHaveFocus();
     expect(spinDown).toHaveTextContent("Never");
     expect(
-      screen.getByRole("combobox", { name: "Power-saving level" }),
+      screen.getByRole("combobox", { name: "APM level" }),
     ).toHaveTextContent("Off");
     expect(
-      screen.getByRole("combobox", { name: "Noise level" }),
+      screen.getByRole("combobox", { name: "AAM (noise level)" }),
     ).toHaveTextContent("Off");
     expect(
       within(power()).getByRole("checkbox", {
@@ -351,13 +351,13 @@ describe("a disk's power settings", () => {
       screen.getByRole("combobox", { name: "Spin down after" }),
     ).toHaveTextContent("30 minutes");
     expect(
-      screen.getByRole("combobox", { name: "Power-saving level" }),
+      screen.getByRole("combobox", { name: "APM level" }),
     ).toHaveTextContent("Balanced (level 127)");
     const save = within(power()).getByRole("button", { name: "Save" });
     expect(save).toHaveAttribute("aria-disabled", "true");
     expect(
       await within(power()).findByText(
-        "Monitoring wakes this disk every 30 minutes. Change this in the disk health settings.",
+        "S.M.A.R.T. monitoring wakes this disk every 30 minutes. Change this in the S.M.A.R.T. settings.",
       ),
     ).toBeInTheDocument();
 
@@ -386,7 +386,7 @@ describe("a disk's power settings", () => {
       screen.getByRole("combobox", { name: "Spin down after" }),
     ).toHaveTextContent("8 minutes (set elsewhere)");
     expect(
-      screen.getByRole("combobox", { name: "Power-saving level" }),
+      screen.getByRole("combobox", { name: "APM level" }),
     ).toHaveTextContent("Level 200 (set elsewhere)");
     expect(
       within(power()).getByRole("checkbox", {
@@ -409,7 +409,7 @@ describe("a disk's power settings", () => {
         },
       },
     });
-    await choose(user, "Noise level", "Quiet, slower");
+    await choose(user, "AAM (noise level)", "Quiet, slower");
     await user.click(within(power()).getByRole("button", { name: "Save" }));
     expect(
       await within(power()).findByText("The power settings were not saved."),
@@ -418,7 +418,7 @@ describe("a disk's power settings", () => {
       within(power()).getByText("The object already exists."),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("combobox", { name: "Noise level" }),
+      screen.getByRole("combobox", { name: "AAM (noise level)" }),
     ).toHaveTextContent("Quiet, slower");
   });
 });

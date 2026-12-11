@@ -362,7 +362,7 @@ async function applyBand(page: Page) {
 
 type Layout = keyof typeof copy.zfsCreate.layouts;
 
-/** A layout's card: its title, then its term ("Parity RAID-Z1"; "Mirror"). */
+/** A layout's card: its title, then its term ("RAID-Z1"; "Mirror"). */
 const layoutName = (layout: Layout) =>
   [copy.zfsCreate.layouts[layout].title, copy.zfsCreate.layouts[layout].term]
     .filter((w) => w !== "")

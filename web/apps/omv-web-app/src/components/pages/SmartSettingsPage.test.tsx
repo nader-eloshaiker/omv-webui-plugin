@@ -13,16 +13,16 @@ async function settingsPage(options: Parameters<typeof renderApp>[0] = {}) {
     path: "/storage/smart/settings",
     ...options,
   });
-  await screen.findByRole("heading", { level: 1, name: "Disk health" });
+  await screen.findByRole("heading", { level: 1, name: "S.M.A.R.T." });
   await screen.findByRole("form", { name: "Settings" });
   return app;
 }
 
 const save = () => screen.getByRole("button", { name: "Save" });
-const watch = () => screen.getByRole("checkbox", { name: "Watch disk health" });
+const watch = () => screen.getByRole("checkbox", { name: "Monitor disks" });
 const minutes = () => screen.getByRole("textbox", { name: /^Check every/ });
 
-describe("Disk health settings", () => {
+describe("S.M.A.R.T. settings", () => {
   it("shows what is saved: the factory settings, off", async () => {
     await settingsPage();
     expect(watch()).not.toBeChecked();
@@ -45,9 +45,9 @@ describe("Disk health settings", () => {
     ).not.toBeChecked();
     expect(screen.queryByRole("textbox", { name: /^Warn at/ })).toBeNull();
     expect(save()).toHaveAttribute("aria-disabled", "true");
-    expect(document.title).toBe("Settings – Disk health – openmediavault");
+    expect(document.title).toBe("Settings – S.M.A.R.T. – openmediavault");
     // The tabs, with Settings current.
-    const tabs = screen.getByRole("navigation", { name: "Disk health" });
+    const tabs = screen.getByRole("navigation", { name: "S.M.A.R.T." });
     expect(
       within(tabs).getByRole("link", { name: "Settings" }),
     ).toHaveAttribute("aria-current", "page");

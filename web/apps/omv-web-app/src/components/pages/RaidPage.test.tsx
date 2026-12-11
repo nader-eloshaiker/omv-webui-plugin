@@ -56,7 +56,7 @@ describe("Storage > RAID", () => {
     await settled(app);
     const row = link.closest("tr") as HTMLElement;
     expect(row).toHaveTextContent("OK");
-    expect(row).toHaveTextContent("Mirror, RAID1");
+    expect(row).toHaveTextContent("RAID 1");
     expect(row).toHaveTextContent("8.0 GiB");
     expect(row).toHaveTextContent("2 of 2 working");
     expect(row).toHaveTextContent("Nothing yet");
@@ -72,9 +72,7 @@ describe("Storage > RAID", () => {
       "1 array. It is working and protected.",
     );
     expect(
-      screen.getByText(
-        "RAID keeps the NAS working when a disk fails. It is not a backup.",
-      ),
+      screen.getByText("Software RAID arrays. RAID is not a backup."),
     ).toBeVisible();
     // Nothing polls an idle NAS.
     expect(

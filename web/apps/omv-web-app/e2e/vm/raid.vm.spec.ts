@@ -183,7 +183,7 @@ const short = (device: string) => device.replace("/dev/", "");
 
 type Level = keyof typeof copy.raidCreate.levels;
 
-/** A level's card: its title, then its term ("Mirror RAID1"). */
+/** A level's card: its title, then its term ("RAID 1 mirror"). */
 const levelName = (level: Level) =>
   `${copy.raidCreate.levels[level].title} ${copy.raidCreate.levels[level].term}`;
 
@@ -247,9 +247,7 @@ async function createArray(
   }
   await page
     .getByRole("radio", {
-      name: forFiles
-        ? copy.addStorage.format.standard
-        : copy.raidCreate.hold.empty,
+      name: forFiles ? copy.addStorage.format.ext4 : copy.raidCreate.hold.empty,
     })
     .first()
     .click();

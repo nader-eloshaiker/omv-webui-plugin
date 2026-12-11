@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The three Disk health pages on the test VM, read-only: the Overview, Self-tests and Settings tabs
+// The three S.M.A.R.T. pages on the test VM, read-only: the Overview, Self-tests and Settings tabs
 // show the VM's real settings, disks and scheduled tests; nothing is saved, and nothing that runs
 // smartctl (the disk-health check, a test start, a disk's details) is called without a press. Any CSP
 // or Trusted Types report, console error, page error or request to another origin fails a test
@@ -164,7 +164,7 @@ function recordReplies(page: Page): Map<string, unknown> {
 }
 
 test.describe("an administrator", () => {
-  test("reads the three Disk health pages without saving or waking anything", async ({
+  test("reads the three S.M.A.R.T. pages without saving or waking anything", async ({
     page,
     vm,
   }) => {

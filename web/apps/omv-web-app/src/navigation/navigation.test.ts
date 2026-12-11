@@ -28,7 +28,7 @@ describe("navFor", () => {
     expect(nav.at(-1)?.pages.map((p) => p.item)).toEqual(["settings"]);
   });
 
-  it("shows RAID only when the plugin is known to be installed, between Disk health and File systems", () => {
+  it("shows RAID only when the plugin is known to be installed, between S.M.A.R.T. and File systems", () => {
     const storage = (raidPlugin: boolean) =>
       navFor("admin", { raidPlugin, zfsPlugin: false })
         .find((g) => g.group === "storage")
@@ -241,7 +241,7 @@ describe("isCurrent", () => {
     );
   });
 
-  it("marks Disks on a disk's page and Disk health on each of its pages", () => {
+  it("marks Disks on a disk's page and S.M.A.R.T. on each of its pages", () => {
     expect(isCurrent("/storage/disks/sdb", "/storage/disks")).toBe(true);
     expect(isCurrent("/storage/disks", "/storage/disks")).toBe(true);
     expect(isCurrent("/storage/disks-x", "/storage/disks")).toBe(false);

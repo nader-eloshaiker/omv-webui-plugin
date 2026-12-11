@@ -476,10 +476,7 @@ export function ZfsPoolDisks({
     }
     return {
       heading: t(`zfsPool.group.${group.class}`),
-      description:
-        group.class === "spares"
-          ? `${t("zfsPool.group.sparesHint")} ${t("zfsPool.group.classic")}`
-          : t("zfsPool.group.classic"),
+      description: t("zfsPool.group.classic"),
     };
   };
 
