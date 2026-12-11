@@ -1426,3 +1426,12 @@ The owner reviewed the services and copy-job prototypes. The pages were "too ful
 - `tools/copy-check.mjs` no longer flags "client".
 - The catalogue changes area by area, one PR each: services and shares, then storage, network, users, and the dashboard and the rest. This replaces the plain-English copy passes.
 - **Sample approved (owner, same day):** "this is the right level. The users will be familiar with NAS's but perhaps need to be guided a little through it. The idea is to make it easy, convenient and obvious to navigate." Style guide 11.0 records this as "guided, not taught".
+
+## 2026-12-12 — Copy passes finished: open questions for the owner
+
+The dashboard and shell (#70), three defects (#71) and the System area (#72) were done overnight without the owner. These questions wait for an answer:
+
+1. **Unused dashboard strings.** About 200 `dashboard.*` strings are used by no code: `hero`, `headline`, `area`, `system`, `live`, `chart`, `bay` and parts of `storage`, `disks`, `services` and `network`. They are from dashboards that were replaced. Some browser specs still read them (pages.spec.ts:95, monitoring.spec.ts:39 and :86), and those specs fail on main because they look for the old dashboard. Proposal: remove the strings and rewrite the three specs for the current dashboard. Is that agreed?
+2. **The Rsync server tab still talks of "other computers" and "the rsync server" in lower case.** The services copy waits for the services redesign verdict, so the pass left it.
+3. **Account password line.** "The new password works at once here, in the classic interface and for shared folders" was not changed, because it is not verified on the VM that the SMB password follows at once. Should it say "over SMB", and is "at once" right?
+4. **SMB/CIFS.** The navigation, the service details tabs and two links still say SMB/CIFS, as the classic interface does. The approved sample says SMB. Should every SMB/CIFS become SMB?
