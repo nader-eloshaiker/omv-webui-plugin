@@ -156,12 +156,7 @@ function StatusBeside({
     return null;
   }
   if (!service.enabled) {
-    return (
-      <>
-        <StatusPill status="disabled">{t("health.disabled")}</StatusPill>
-        <span className="text-sm">{t("serviceDetails.off")}</span>
-      </>
-    );
+    return <StatusPill status="disabled">{t("health.disabled")}</StatusPill>;
   }
   return service.running ? (
     <>

@@ -119,7 +119,7 @@ describe("NFS", () => {
       {},
       LONG,
     );
-    expect(line.parentElement).toHaveTextContent("Disabled");
+    expect(line.parentElement).toHaveTextContent(/^Off/);
     expect(screen.getByText("NFS is off.")).toBeVisible();
     expect(
       screen.getByText("NFS versions offered: NFSv3, NFSv4, NFSv4.1, NFSv4.2."),

@@ -39,7 +39,7 @@ describe("Windows and Mac sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping every other setting", async () => {
     const { user } = await page("sharesNone");
     const line = await stateLine("SMB clients cannot open shared folders.");
-    expect(line.parentElement).toHaveTextContent("Disabled");
+    expect(line.parentElement).toHaveTextContent(/^Off/);
     expect(screen.getByText("SMB is off.")).toBeVisible();
     expect(
       screen.getByText(

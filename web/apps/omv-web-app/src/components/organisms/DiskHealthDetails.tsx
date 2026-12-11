@@ -516,10 +516,15 @@ export function DiskHealthDetails({ disk }: { disk: DiskDevice }) {
   const [reportOpen, setReportOpen] = useState(false);
 
   const parts = [information, attributes, tests];
-  const reading = parts.some((p) => p.isFetching);
-  const read = parts.some((p) => p.data !== undefined || p.isError);
+  // Whether the reader has read the details goes by the two parts only this section reads. The disk's
+  // kind (useDriveKinds) also reads Smart.getInformation under the same key, so that part can hold
+  // data the reader never asked for: it alone would show "Read again" over empty headings.
+  const own = [attributes, tests];
+  const read = own.some((p) => p.data !== undefined || p.isError);
+  const reading =
+    own.some((p) => p.isFetching) || (read && parts.some((p) => p.isFetching));
   const readAt = Math.max(
-    ...parts.map((p) => Math.max(p.dataUpdatedAt, p.errorUpdatedAt)),
+    ...own.map((p) => Math.max(p.dataUpdatedAt, p.errorUpdatedAt)),
   );
   const allFailed = parts.every((p) => p.isError);
 
