@@ -54,11 +54,7 @@ const tick = (user: User, person: string) =>
     screen.getByRole("switch", { name: new RegExp(`: .?${person}.?$`) }),
   );
 
-async function giveAccess(
-  user: User,
-  folder: string,
-  access = "Read and change",
-) {
+async function giveAccess(user: User, folder: string, access = "Read/write") {
   const group = await screen.findByRole(
     "radiogroup",
     { name: new RegExp(`can do in .?${folder}.?$`) },
@@ -126,9 +122,9 @@ describe("Add a group", () => {
     await fill(user, "friends");
     await tick(user, "robin");
     await giveAccess(user, "Backups");
-    await giveAccess(user, "Photos", "Read only");
+    await giveAccess(user, "Photos", "Read-only");
     expect(summary()).toHaveTextContent(
-      /can open .?Backups.? \(read and change\) and .?Photos.? \(read only\)\./,
+      /can open .?Backups.? \(read\/write\) and .?Photos.? \(read-only\)\./,
     );
     await press(user);
     expect(
@@ -163,7 +159,7 @@ describe("Add a group", () => {
     expect(
       (
         await screen.findAllByText(
-          "Use small letters a to z, digits and . _ or -. Start with a letter.",
+          "Use lowercase letters a to z, digits and . _ or -. Start with a letter.",
         )
       ).length,
     ).toBeGreaterThan(0);
@@ -193,7 +189,7 @@ describe("Add a group", () => {
     await user.type(name, "robin");
     await press(user);
     expect(
-      (await screen.findAllByText(/A person is called .?robin/)).length,
+      (await screen.findAllByText(/A user is called .?robin/)).length,
     ).toBeGreaterThan(0);
     expect(callNames()).not.toContain("UserMgmt.setGroup");
   });

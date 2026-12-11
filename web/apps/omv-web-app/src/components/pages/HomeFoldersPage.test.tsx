@@ -63,7 +63,7 @@ function rememberingSetting(first: {
 /** The answer, in its own paragraph (the picture beside it repeats some words, drawn). */
 const stateLine = () =>
   screen.getByText(
-    /Home folders are off|Each person has|Home folders are on|People cannot open/,
+    /Home folders are off|Each user has|Home folders are on|Users cannot open/,
     { selector: "p" },
   );
 
@@ -181,7 +181,7 @@ describe("the home folders page: states (12.7)", () => {
   it("is on in a folder, with its link, the move line and the classic link", async () => {
     await homePage("sharesSome", { userMgmtGetSettings: onIn(PHOTOS) });
     await screen.findByText(
-      /Each person has a private folder in/,
+      /Each user has a home folder in/,
       { selector: "p" },
       LONG,
     );
@@ -208,7 +208,7 @@ describe("the home folders page: states (12.7)", () => {
     });
     expect(
       await screen.findByText(
-        /People cannot open their home folders/,
+        /Users cannot open their home folders/,
         { selector: "p" },
         LONG,
       ),
@@ -299,9 +299,7 @@ describe("turning them on (12.5)", () => {
       within(dialog).getByText(/^Turn on home folders in .?Backups.?\?$/),
     ).toBeVisible();
     expect(
-      within(dialog).getByText(
-        /get a private folder in|gets a private folder in/,
-      ),
+      within(dialog).getByText(/get a home folder in|gets a home folder in/),
     ).toBeVisible();
     expect(
       within(dialog).getByText(
@@ -337,7 +335,7 @@ describe("turning them on (12.5)", () => {
       ),
     ).toBeVisible();
     await screen.findByText(
-      /Each person has a private folder in/,
+      /Each user has a home folder in/,
       { selector: "p" },
       LONG,
     );
@@ -364,7 +362,7 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     expect(
       within(dialog).getByText(
-        "Setting up did not finish for every person. Turn home folders on again to finish.",
+        "Setting up did not finish for every user. Turn home folders on again to finish.",
       ),
     ).toBeVisible();
   });
@@ -423,7 +421,7 @@ describe("turning them on (12.5)", () => {
     ).toBeVisible();
     // The page shows the setting as it is now.
     expect(
-      await screen.findByText(/Each person has a private folder in/, {}, LONG),
+      await screen.findByText(/Each user has a home folder in/, {}, LONG),
     ).toBeVisible();
     expect(calls("UserMgmt.setSettings")).toHaveLength(0);
   });
@@ -519,7 +517,7 @@ describe("the pending mark against readings from before the save (12.3)", () => 
       LONG,
     );
     await screen.findByText(
-      /Each person has a private folder in/,
+      /Each user has a home folder in/,
       { selector: "p" },
       LONG,
     );
@@ -578,7 +576,7 @@ describe("turning them off (12.6)", () => {
       ),
     ).toBeVisible();
     await screen.findByText(
-      /Home folders are off. Nobody has/,
+      /^Home folders are off\.$/,
       { selector: "p" },
       LONG,
     );

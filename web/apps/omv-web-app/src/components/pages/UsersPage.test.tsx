@@ -23,10 +23,10 @@ async function usersPage(
   return app;
 }
 
-const table = () => screen.getByRole("table", { name: "People" });
+const table = () => screen.getByRole("table", { name: "Users" });
 
 const rowOf = async (name: string) => {
-  const t = await screen.findByRole("table", { name: "People" }, LONG);
+  const t = await screen.findByRole("table", { name: "Users" }, LONG);
   const link = await within(t).findByRole(
     "link",
     { name: `Open ${name}` },
@@ -62,15 +62,13 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersSome");
     const line = await summary(/cannot open any shared folder/);
     expect(line).toHaveTextContent(
-      "3 people. 1 is an administrator and 1 can sign in over SSH. 1 person cannot open any shared folder. Show them",
+      "3 users. 1 is an administrator and 1 can sign in over SSH. 1 user cannot open any shared folder. Show them",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
     // What a person is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByText(
-        /^Someone who opens shared folders from their computer\./,
-      ),
+      screen.getByText(/^A user signs in with a name and password/),
     ).toBeInTheDocument();
     // The card and the intro paragraph are gone.
     expect(
@@ -99,32 +97,28 @@ describe("the Users list (redesign-users 2)", () => {
       .map((h) => h.textContent);
     expect(headings[0]).toMatch(/^Administrators1/);
     expect(headings[0]).toMatch(
-      /They and the built-in admin account can change every setting\./,
+      /They and the admin account can change every setting\./,
     );
-    expect(headings[1]).toMatch(/^People2/);
+    expect(headings[1]).toMatch(/^Users2/);
     expect(shownNames()).toEqual(["alex", "robin", "sam"]);
 
     expect(
       within(table()).getByRole("link", { name: "Open alex" }),
     ).toHaveAttribute("href", "/ui/usermgmt/users/alex");
-    expect(screen.getByRole("link", { name: "Add a person" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/add",
     );
-    expect(
-      screen.getByText(/The built-in admin account is not listed/),
-    ).toBeVisible();
+    expect(screen.getByText(/The admin account is not listed/)).toBeVisible();
     expect(
       screen.getByRole("link", { name: /Users in the classic interface/ }),
     ).toHaveAttribute("href", "/#/usermgmt/users");
   });
 
-  it("shows the email address only among the technical columns", async () => {
-    const { user } = await usersPage("usersSome");
-    const alex = await rowOf("alex");
-    expect(alex).not.toHaveTextContent("alex@example.org");
-    await user.click(screen.getByRole("switch", { name: "Technical columns" }));
+  it("shows the email address at once, with no Technical columns switch", async () => {
+    await usersPage("usersSome");
     expect(await rowOf("alex")).toHaveTextContent("alex@example.org");
+    expect(screen.queryByRole("switch")).toBeNull();
     expect(
       within(table()).getByRole("columnheader", { name: "Email address" }),
     ).toBeInTheDocument();
@@ -153,14 +147,14 @@ describe("the Users list (redesign-users 2)", () => {
   it("searches name, description and email, and says when nothing matches", async () => {
     const { user } = await usersPage("usersSome");
     await rowOf("alex");
-    const search = screen.getByRole("searchbox", { name: "Search people" });
+    const search = screen.getByRole("searchbox", { name: "Search users" });
     await user.type(search, "home");
     expect(shownNames()).toEqual(["alex"]);
     await user.clear(search);
     await user.type(search, "zz");
-    expect(screen.getByText('No people match "zz".')).toBeVisible();
+    expect(screen.getByText('No users match "zz".')).toBeVisible();
     await user.click(
-      within(table()).getByRole("button", { name: "Show everyone" }),
+      within(table()).getByRole("button", { name: "Show all users" }),
     );
     expect(search).toHaveFocus();
     expect(shownNames()).toEqual(["alex", "robin", "sam"]);
@@ -185,16 +179,16 @@ describe("the Users list (redesign-users 2)", () => {
     await usersPage("usersListStates");
     const line = await summary(/controls the NAS/);
     expect(line).toHaveTextContent(
-      /^.?jo.? controls the NAS through the system group .?sudo.?\. 4 people\./,
+      /^.?jo.? controls the NAS through the system group .?sudo.?\. 4 users\./,
     );
     expect(within(line).getByRole("link", { name: "Open jo" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/jo",
     );
-    expect(line).toHaveTextContent("2 people cannot open any shared folder");
+    expect(line).toHaveTextContent("2 users cannot open any shared folder");
     const jo = await rowOf("jo");
     expect(jo).toHaveTextContent(
-      /System group .?sudo.?: can run anything as the superuser/,
+      /System group .?sudo.?: can run commands as root/,
     );
     const filters = screen.getByRole("radiogroup", { name: "Show" });
     expect(
@@ -209,27 +203,25 @@ describe("the Users list (redesign-users 2)", () => {
     expect(screen.getByText("1–50 of 1000")).toBeVisible();
   });
 
-  it("says there is nobody yet, with Add a person", async () => {
+  it("says there is nobody yet, with Add a user", async () => {
     await usersPage("usersNone");
-    expect(await screen.findByText("No people added", {}, LONG)).toBeVisible();
-    expect(screen.getByRole("link", { name: "Add a person" })).toHaveAttribute(
+    expect(await screen.findByText("No users added", {}, LONG)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/add",
     );
     expect(
-      screen.queryByRole("table", { name: "People" }),
+      screen.queryByRole("table", { name: "Users" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByText(
-        /^Someone who opens shared folders from their computer\./,
-      ),
+      screen.queryByText(/^A user signs in with a name and password/),
     ).not.toBeInTheDocument();
   });
 
   it("says when the list could not be read, with the server's words and a retry", async () => {
     await usersPage("usersReadsFailUserList");
     expect(
-      await screen.findByText("Cannot read the people on this NAS.", {}, LONG),
+      await screen.findByText("Cannot read the users on this NAS.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(screen.queryByText(/^Read at /)).not.toBeInTheDocument();

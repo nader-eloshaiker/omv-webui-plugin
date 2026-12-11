@@ -187,7 +187,7 @@ describe("a folder that is shared (3.4, 7.5)", () => {
         "Guests only is set in the classic interface. Saving also lets in users who sign in.",
       ),
     ).toBeVisible();
-    await user.click(toggle("Read only for everyone"));
+    await user.click(toggle("Read-only for everyone"));
     await user.click(saveButton());
     await waitFor(() => expect(calls("SMB.setShare")).toHaveLength(1), LONG);
     // Left as it was, Guests only is kept.

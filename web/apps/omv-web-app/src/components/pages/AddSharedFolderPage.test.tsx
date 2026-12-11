@@ -62,7 +62,7 @@ describe("Add a shared folder", () => {
       "Makes Photos on EXT4 on /dev/sdd1 (7.8 GiB free).",
     );
     expect(summary()).toHaveTextContent(
-      "alex and sam can read and change files. Nobody else can open it.",
+      "alex and sam can read and write files. Nobody else can open it.",
     );
     expect(summary()).toHaveTextContent(
       "Windows computers open it at \\\\nas\\Photos and Macs at smb://nas/Photos.",
@@ -179,7 +179,7 @@ describe("Add a shared folder", () => {
   it("starts with everyone, Windows and Mac on, Linux off and guest access off, the name focused", async () => {
     const { user } = await flow();
     await waitFor(() => expect(nameField()).toHaveFocus());
-    expect(whoCard(/^Everyone here can read and change files/u)).toBeChecked();
+    expect(whoCard(/^All users can read and write/u)).toBeChecked();
     // The rows a card sets are shown only for the two cards that need them.
     expect(
       screen.queryByRole("radiogroup", { name: /^Access for/u }),
@@ -191,7 +191,7 @@ describe("Add a shared folder", () => {
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", {
-        name: /^More options: network list, read only, guests/u,
+        name: /^More options: network list, read-only, guests/u,
       }),
     );
     expect(
@@ -240,7 +240,7 @@ describe("Add a shared folder", () => {
     const sam = screen.getByRole("radiogroup", {
       name: /^Access for .?sam.?$/u,
     });
-    await user.click(within(sam).getByRole("radio", { name: "Read only" }));
+    await user.click(within(sam).getByRole("radio", { name: "Read-only" }));
     expect(summary()).toHaveTextContent(
       "sam can read files but not change them. Nobody else can open it.",
     );
@@ -272,7 +272,7 @@ describe("Add a shared folder", () => {
         name: /^My home network \(192\.0\.2\.0\/24\)/u,
       }),
     ).toBeChecked();
-    expect(screen.getByRole("radio", { name: "Read only" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Read-only" })).toBeChecked();
     expect(summary()).toHaveTextContent(
       "Computers on your home network (192.0.2.0/24) can open it over NFS without a password.",
     );

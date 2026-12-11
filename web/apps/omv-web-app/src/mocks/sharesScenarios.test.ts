@@ -276,7 +276,7 @@ describe("the shares stories of the mock", () => {
     ).toBe(0);
   });
 
-  it("sharesMany: 140 folders paged on the server, 1,000 people and 60 groups", () => {
+  it("sharesMany: 140 folders paged on the server, 1,000 users and 60 groups", () => {
     const s = story("sharesMany");
     const page = s.value<{ total: number; data: SharedFolder[] }>(
       "shareMgmtGetList",

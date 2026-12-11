@@ -68,7 +68,7 @@ test("the Users list answers first, filters, and opens a person's page", async (
   await expect(table).toBeVisible();
   await expect(
     page.getByText(
-      "3 people. 1 is an administrator and 1 can sign in over SSH.",
+      "3 users. 1 is an administrator and 1 can sign in over SSH.",
       { exact: false },
     ),
   ).toBeVisible();
@@ -120,7 +120,7 @@ test("the Groups list answers first, and filters the groups that open nothing", 
   await expect(table).toBeVisible();
   await expect(
     page.getByText(
-      "4 groups, with 3 people in them. 2 groups open no shared folder.",
+      "4 groups, with 3 users in them. 2 groups open no shared folder.",
     ),
   ).toBeVisible();
   await page

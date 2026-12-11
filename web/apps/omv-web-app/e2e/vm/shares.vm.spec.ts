@@ -8,7 +8,7 @@
 // A real journey runs ONLY when ATRIUM_UI_VM_SCRATCH_DISK names a disk (a kernel name such as "sdd")
 // AND Flow A offers that disk as an empty disk AND nothing is pending: Flow A makes EXT4 on it and
 // hands over to "Add a shared folder", which makes a shared folder there with the test person given
-// Read and change and shares it with Windows and Mac computers (turning SMB on when it is off); its
+// Read/write and shares it with Windows and Mac computers (turning SMB on when it is off); its
 // page then saves a description, changes the share's options and stops sharing, each through the
 // page's one save bar (stopping is the switch going off, with no dialog); the SMB page turns SMB off
 // again when this test turned it on; the folder is removed keeping its files; a second folder made
@@ -377,7 +377,7 @@ test.describe("shares on the VM", () => {
       .click();
 
     // B. Add a shared folder on it (redesign-shares 4): the handed-over file system is chosen; only
-    // the test person may open it, with Read and change; shared with Windows and Mac computers.
+    // the test person may open it, with Read/write; shared with Windows and Mac computers.
     const nameField = page.getByRole("textbox", {
       name: new RegExp(`^${copy.addShare.name.label}`),
     });

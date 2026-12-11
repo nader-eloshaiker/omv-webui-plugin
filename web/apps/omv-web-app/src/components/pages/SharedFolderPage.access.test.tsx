@@ -35,7 +35,7 @@ describe("saving access (3.3, 3.7)", () => {
       screen.queryByRole("button", { name: /^Save/ }),
     ).not.toBeInTheDocument();
 
-    await user.click(choose("robin", "Read only"));
+    await user.click(choose("robin", "Read-only"));
     expect(screen.getByText("Changed")).toBeVisible();
     expect(screen.getByText("1 change not saved")).toBeVisible();
     expect(screen.getByText(/Access for .?robin.?\./)).toBeVisible();
@@ -79,7 +79,7 @@ describe("saving access (3.3, 3.7)", () => {
         ),
       LONG,
     );
-    expect(choose("robin", "Read only")).toBeChecked();
+    expect(choose("robin", "Read-only")).toBeChecked();
   });
 
   it("chooses a card from the rows, and a card changes the rows", async () => {
@@ -90,11 +90,11 @@ describe("saving access (3.3, 3.7)", () => {
     ).toBeChecked();
     await user.click(
       within(cards).getByRole("radio", {
-        name: /Everyone here can read and change files/,
+        name: /All users can read and write/,
       }),
     );
-    expect(choose("robin", "Read and change")).toBeChecked();
-    expect(choose("sam", "Read and change")).toBeChecked();
+    expect(choose("robin", "Read/write")).toBeChecked();
+    expect(choose("sam", "Read/write")).toBeChecked();
     // A group is never changed by a card.
     expect(choose("family", "No access")).toBeChecked();
     expect(screen.getByText("2 changes not saved")).toBeVisible();
@@ -104,7 +104,7 @@ describe("saving access (3.3, 3.7)", () => {
     const { user } = await folderPage("sharesSome");
     await user.click(choose("alex", "No access"));
     await user.click(screen.getByRole("button", { name: "Discard" }));
-    expect(choose("alex", "Read and change")).toBeChecked();
+    expect(choose("alex", "Read/write")).toBeChecked();
     expect(screen.queryByText("Changed")).not.toBeInTheDocument();
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
   });
@@ -135,7 +135,7 @@ describe("saving access (3.3, 3.7)", () => {
 
   it("stops when the list was changed elsewhere, and carries the changes onto the current one", async () => {
     const { user, mock } = await folderPage("sharesSome");
-    await user.click(choose("robin", "Read only"));
+    await user.click(choose("robin", "Read-only"));
     // Another administrator gives sam Read and write meanwhile.
     const photos = mock.shares?.config.folders.find((f) => f.uuid === PHOTOS);
     expect(photos).toBeDefined();
@@ -146,13 +146,13 @@ describe("saving access (3.3, 3.7)", () => {
       await screen.findByText(/Someone else changed/, {}, LONG),
     ).toBeVisible();
     expect(calls("ShareMgmt.setPrivileges")).toHaveLength(0);
-    expect(choose("sam", "Read only")).toBeChecked();
+    expect(choose("sam", "Read-only")).toBeChecked();
 
     await user.click(
       screen.getByRole("button", { name: "Show the current access" }),
     );
-    await waitFor(() => expect(choose("sam", "Read and change")).toBeChecked());
-    expect(choose("robin", "Read only")).toBeChecked();
+    await waitFor(() => expect(choose("sam", "Read/write")).toBeChecked());
+    expect(choose("robin", "Read-only")).toBeChecked();
     await user.click(saveButton());
     await waitFor(
       () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
@@ -174,10 +174,10 @@ describe("saving access (3.3, 3.7)", () => {
         },
       },
     });
-    await user.click(choose("robin", "Read and change"));
+    await user.click(choose("robin", "Read/write"));
     await user.click(
       within(screen.getByRole("region", { name: "SMB" })).getByRole("switch", {
-        name: "Read only for everyone",
+        name: "Read-only for everyone",
       }),
     );
     await user.click(saveButton());
@@ -189,7 +189,7 @@ describe("saving access (3.3, 3.7)", () => {
     ).toBeVisible();
     // The steps after the failed one were not tried.
     expect(calls("SMB.setShare")).toHaveLength(0);
-    expect(choose("robin", "Read and change")).toBeChecked();
+    expect(choose("robin", "Read/write")).toBeChecked();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 });
@@ -213,7 +213,7 @@ describe("what the rows show (3.3, 0.4)", () => {
       within(row("sam")).queryByRole("radio", { name: "Blocked" }),
     ).not.toBeInTheDocument();
 
-    await user.click(choose("sam", "Read and change"));
+    await user.click(choose("sam", "Read/write"));
     await user.click(saveButton());
     await waitFor(
       () => expect(calls("ShareMgmt.setPrivileges")).toHaveLength(1),
@@ -252,7 +252,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens as the table with more than 12 people and groups, and switches back to rows", async () => {
+  it("opens as the table with more than 12 users and groups, and switches back to rows", async () => {
     const sam = CONTRACT_EXAMPLES.userMgmtGetUserList.several.value.data[4];
     const people = Array.from({ length: 14 }, (_, i) => ({
       ...sam,

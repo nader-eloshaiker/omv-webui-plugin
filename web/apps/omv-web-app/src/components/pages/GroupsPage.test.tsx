@@ -55,21 +55,21 @@ describe("the Groups list (redesign-users 5)", () => {
   it("answers first, and says who is in each group and what it opens", async () => {
     await groupsPage("usersSome");
     expect(await summary(/^2 groups/)).toHaveTextContent(
-      "2 groups with 2 people in them.",
+      "2 groups with 2 users in them.",
     );
     expect(screen.getByText(/^Read at /)).toBeVisible();
     // What a group is: behind the title's (i), in the page for assistive technology.
     expect(
-      screen.getByText(/^A group is a set of users\. /),
+      screen.getByText(/^Access given to a group applies to all its members\./),
     ).toBeInTheDocument();
     const family = await rowOf("family");
     expect(family).toHaveTextContent("Everyone at home");
     expect(family).toHaveTextContent(/.?alex.? and .?robin.?/);
     expect(family).toHaveTextContent(
-      /.?Documents.? \(read only\), .?Photos.? \(read and change\)/,
+      /.?Documents.? \(read-only\), .?Photos.? \(read\/write\)/,
     );
     const kids = await rowOf("kids");
-    expect(kids).toHaveTextContent(/.?Photos.? \(read only\)/);
+    expect(kids).toHaveTextContent(/.?Photos.? \(read-only\)/);
     expect(shownGroups()).toEqual(["family", "kids"]);
     expect(
       screen.getByRole("link", { name: "Open group family" }),
@@ -86,7 +86,7 @@ describe("the Groups list (redesign-users 5)", () => {
   it("says which groups open nothing and which have nobody in them, and filters them", async () => {
     const { user } = await groupsPage("usersListStates");
     expect(await summary(/open no shared folder/)).toHaveTextContent(
-      "4 groups with 3 people in them. 2 groups open no shared folder.",
+      "4 groups with 3 users in them. 2 groups open no shared folder.",
     );
     const visitors = await rowOf("visitors");
     expect(visitors).toHaveTextContent("Nobody");
