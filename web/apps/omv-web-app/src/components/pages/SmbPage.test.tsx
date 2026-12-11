@@ -25,11 +25,7 @@ async function page(
     path: "/services/smb",
     answers,
   });
-  await screen.findByRole(
-    "heading",
-    { level: 1, name: "Windows and Mac sharing" },
-    LONG,
-  );
+  await screen.findByRole("heading", { level: 1, name: "SMB/CIFS" }, LONG);
   return app;
 }
 
@@ -42,11 +38,9 @@ const settingsSent = () =>
 describe("Windows and Mac sharing", () => {
   it("says it is off, and turns it on as a save to the band, keeping every other setting", async () => {
     const { user } = await page("sharesNone");
-    const line = await stateLine(
-      "Windows and Mac computers cannot open shared folders.",
-    );
+    const line = await stateLine("SMB clients cannot open shared folders.");
     expect(line.parentElement).toHaveTextContent("Disabled");
-    expect(screen.getByText("Windows and Mac sharing is off.")).toBeVisible();
+    expect(screen.getByText("SMB is off.")).toBeVisible();
     expect(
       screen.getByText(
         "No folder is shared. Open a shared folder to share it.",
@@ -88,7 +82,7 @@ describe("Windows and Mac sharing", () => {
     expect(rows[2]).toHaveTextContent("On");
     await user.click(screen.getByRole("button", { name: "Turn off…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: "Turn off Windows and Mac sharing?",
+      name: "Turn off SMB?",
     });
     expect(dialog).toHaveTextContent(
       "cannot open these folders: Photos, Public.",

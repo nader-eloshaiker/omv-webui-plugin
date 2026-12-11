@@ -58,7 +58,7 @@ describe("the shares routes", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Windows and Mac sharing",
+        name: "SMB/CIFS",
       }),
     ).toBeInTheDocument();
   });

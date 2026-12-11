@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a copy job" as it runs (phase 5 services design 5.6 to 5.8): the steps, the trial read from the
+// "Add an rsync job" as it runs (phase 5 services design 5.6 to 5.8): the steps, the trial read from the
 // VM's output, turning the job on against what was tried, and each failure.
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type {

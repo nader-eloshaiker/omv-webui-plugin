@@ -115,7 +115,7 @@ describe("ShareAccessChoice on a new folder", () => {
     expect(
       card(/^Everyone can read files and some can change them/u),
     ).toBeChecked();
-    expect(screen.getByText("3 of 3 people can open it")).toBeVisible();
+    expect(screen.getByText("3 of 3 users can open it")).toBeVisible();
   });
 
   it("chooses with keys 1 to 3 on a focused row, and leaves the second card when someone cannot read", async () => {
@@ -130,7 +130,7 @@ describe("ShareAccessChoice on a new folder", () => {
     choice("robin", "Read only").focus();
     await user.keyboard("3");
     expect(choice("robin", "No access")).toBeChecked();
-    expect(card(/^Only the people I choose/u)).toBeChecked();
+    expect(card(/^Only the users I choose/u)).toBeChecked();
     await user.keyboard("1");
     expect(choice("robin", "Read and change")).toBeChecked();
   });
@@ -141,9 +141,9 @@ describe("ShareAccessChoice on a new folder", () => {
       start: initialChoices(model),
       newFolder: true,
     });
-    await user.click(card(/^Only the people I choose/u));
+    await user.click(card(/^Only the users I choose/u));
     expect(choice("alex", "No access")).toBeChecked();
-    expect(screen.getByText("0 of 3 people can open it")).toBeVisible();
+    expect(screen.getByText("0 of 3 users can open it")).toBeVisible();
   });
 });
 
@@ -157,7 +157,7 @@ describe("ShareAccessChoice on stored entries", () => {
 
   it("chooses the card the entries match, lists groups first with their members, and offers Blocked only where stored", async () => {
     await renderChoice({ model, start: {} });
-    expect(card(/^Only the people I choose/u)).toBeChecked();
+    expect(card(/^Only the users I choose/u)).toBeChecked();
     expect(
       card(/^Everyone here can read and change files/u).closest("label"),
     ).not.toHaveTextContent("Recommended");
@@ -196,7 +196,7 @@ describe("ShareAccessChoice on stored entries", () => {
       ),
     ).toBeVisible();
     await user.click(
-      screen.getByRole("button", { name: "Change it under Windows and Mac" }),
+      screen.getByRole("button", { name: "Change it under SMB" }),
     );
     expect(onGoToGuest).toHaveBeenCalledOnce();
   });

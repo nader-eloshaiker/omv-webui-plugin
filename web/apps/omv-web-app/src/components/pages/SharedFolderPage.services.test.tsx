@@ -47,7 +47,7 @@ const usedByPanel = async () =>
   (await usedBy()).closest("section") as HTMLElement;
 const deleteSection = () =>
   screen.getByRole("region", { name: "Remove or delete" });
-const smb = () => screen.getByRole("region", { name: "Windows and Mac" });
+const smb = () => screen.getByRole("region", { name: "SMB" });
 const RECYCLE = "Keep deleted files in a recycle bin";
 const recycleSwitch = () =>
   within(smb()).getByRole("switch", { name: RECYCLE });
@@ -71,9 +71,9 @@ describe("Used by and the delete's blockers (2.7)", () => {
         name: "Open the rsync server that offers it as photos",
       }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
-    expect(within(panel).getByText("Copied by the copy job")).toBeVisible();
+    expect(within(panel).getByText("Copied by the rsync job")).toBeVisible();
     expect(
-      within(panel).getByRole("link", { name: /^Open the copy job /u }),
+      within(panel).getByRole("link", { name: /^Open the rsync job /u }),
     ).toHaveAttribute("href", `/ui/services/rsync/jobs/${SERVICES_JOBS.push}`);
   });
 
@@ -93,9 +93,9 @@ describe("Used by and the delete's blockers (2.7)", () => {
     expect(
       within(section).getByRole("link", { name: "Open the rsync server" }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
-    expect(section).toHaveTextContent(/The copy job .+ copies from it\./u);
+    expect(section).toHaveTextContent(/The rsync job .+ copies from it\./u);
     expect(
-      within(section).getByRole("link", { name: /^Open the copy job /u }),
+      within(section).getByRole("link", { name: /^Open the rsync job /u }),
     ).toHaveAttribute("href", `/ui/services/rsync/jobs/${SERVICES_JOBS.push}`);
     expect(section).not.toHaveTextContent("add-on");
   });
@@ -104,24 +104,20 @@ describe("Used by and the delete's blockers (2.7)", () => {
     await page("servicesSome", F.backup);
     const section = deleteSection();
     expect(
-      await within(section).findByText(
-        "It is shared with Linux computers.",
-        {},
-        LONG,
-      ),
+      await within(section).findByText("It is shared over NFS.", {}, LONG),
     ).toBeVisible();
     expect(section).toHaveTextContent(
-      "Stop sharing it with Linux computers above and then apply.",
+      "Stop sharing it over NFS above and then apply.",
     );
     expect(section).toHaveTextContent(
-      /The copy job .?Media to Backup.? copies into it\./u,
+      /The rsync job .?Media to Backup.? copies into it\./u,
     );
     expect(
-      within(section).getAllByRole("link", { name: /^Open the copy job /u }),
+      within(section).getAllByRole("link", { name: /^Open the rsync job /u }),
     ).toHaveLength(2);
     const panel = await usedByPanel();
     expect(
-      within(panel).getAllByText("Copied to by the copy job"),
+      within(panel).getAllByText("Copied to by the rsync job"),
     ).toHaveLength(2);
     expect(panel).toHaveTextContent("Media to Backup");
   });
@@ -260,7 +256,7 @@ describe("emptying a recycle bin (11.4)", () => {
       name: /^Empty the recycle bin of .?Photos.?\?$/u,
     });
     expect(dialog).toHaveTextContent(
-      "Every file in it is deleted for every person. You cannot undo this.",
+      "Every file in it is deleted for every user. You cannot undo this.",
     );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
@@ -362,9 +358,9 @@ describe("emptying a recycle bin (11.4)", () => {
       reason: "Apply the pending changes first.",
     },
     {
-      why: "Windows and Mac sharing is off",
+      why: "SMB is off",
       answers: { smbGetSettings: "off" } as Answers,
-      reason: "It cannot be emptied because Windows and Mac sharing is off.",
+      reason: "It cannot be emptied because SMB is off.",
     },
   ])("is unavailable while $why", async ({ answers, reason }) => {
     const { user } = await page("recycleBin", F.photos, answers);

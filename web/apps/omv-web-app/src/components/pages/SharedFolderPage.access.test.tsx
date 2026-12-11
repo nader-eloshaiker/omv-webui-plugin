@@ -86,7 +86,7 @@ describe("saving access (3.3, 3.7)", () => {
     const { user } = await folderPage("sharesSome");
     const cards = screen.getByRole("radiogroup", { name: "Who can open it" });
     expect(
-      within(cards).getByRole("radio", { name: /Only the people I choose/ }),
+      within(cards).getByRole("radio", { name: /Only the users I choose/ }),
     ).toBeChecked();
     await user.click(
       within(cards).getByRole("radio", {
@@ -176,10 +176,9 @@ describe("saving access (3.3, 3.7)", () => {
     });
     await user.click(choose("robin", "Read and change"));
     await user.click(
-      within(screen.getByRole("region", { name: "Windows and Mac" })).getByRole(
-        "switch",
-        { name: "Read only for everyone" },
-      ),
+      within(screen.getByRole("region", { name: "SMB" })).getByRole("switch", {
+        name: "Read only for everyone",
+      }),
     );
     await user.click(saveButton());
     expect(
@@ -200,7 +199,7 @@ describe("what the rows show (3.3, 0.4)", () => {
     const { user } = await folderPage("sharesStale");
     expect(
       await screen.findByText(
-        /Saving removes 2 entries for deleted accounts: .old-user., .old-team.\./,
+        /Saving removes 2 entries for deleted users or groups: .old-user., .old-team.\./,
         {},
         LONG,
       ),
@@ -230,13 +229,9 @@ describe("what the rows show (3.3, 0.4)", () => {
   it("says when there are no people and no groups", async () => {
     await folderPage("sharesNoUsers", PHOTOS);
     expect(
-      await screen.findByText(
-        /Only the built-in admin account can sign in/,
-        {},
-        LONG,
-      ),
+      await screen.findByText(/Only admin can sign in\. Add users/, {}, LONG),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Add a person" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Add a user" })).toHaveAttribute(
       "href",
       "/ui/usermgmt/users/add",
     );
@@ -249,7 +244,7 @@ describe("what the rows show (3.3, 0.4)", () => {
       },
     });
     expect(
-      await screen.findByText("Cannot read the people and groups.", {}, LONG),
+      await screen.findByText("Cannot read the users and groups.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("Directory unreachable.")).toBeVisible();
     expect(
@@ -276,7 +271,7 @@ describe("what the rows show (3.3, 0.4)", () => {
       await screen.findByRole("button", { name: "Show as rows" }, LONG),
     ).toBeVisible();
     expect(
-      screen.getByRole("searchbox", { name: "Search people and groups" }),
+      screen.getByRole("searchbox", { name: "Search users and groups" }),
     ).toBeVisible();
     await user.click(screen.getByRole("button", { name: "Show as rows" }));
     expect(

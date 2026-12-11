@@ -210,9 +210,8 @@ function Smb() {
     <Page>
       <PageHeader
         title={<PageTitle>{t("smb.title")}</PageTitle>}
-        subtitle={t("smb.subtitle")}
         aside={<ServicePicture service="smb" live={serviceLive(state.kind)} />}
-        about={`${t("shares.term.smb")} ${t("smb.intro")}`}
+        about={t("smb.intro")}
       >
         {header}
       </PageHeader>

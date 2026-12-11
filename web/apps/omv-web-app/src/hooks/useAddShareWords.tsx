@@ -294,13 +294,6 @@ export function useAddShareWords() {
         words: t("addShare.sum.guest"),
       });
     }
-    out.push({
-      id: "when",
-      icon: <Info aria-hidden="true" className={ICON_16} />,
-      ...sentence((v) => t("addShare.sum.when", v), {
-        button: bold(primaryLabel(form)),
-      }),
-    });
     return out;
   };
 

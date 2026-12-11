@@ -146,7 +146,7 @@ describe("5.4 and 1.4: a change that moves this page goes through the change flo
     );
     expect(
       sentence(
-        "Shared folders, bookmarks and copy jobs at 192.0.2.10 must use 192.0.2.20.",
+        "Shared folders, bookmarks and rsync jobs at 192.0.2.10 must use 192.0.2.20.",
       ),
     ).toBeVisible();
     await user.click(save());

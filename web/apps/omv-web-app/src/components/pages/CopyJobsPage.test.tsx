@@ -25,7 +25,7 @@ async function jobsTab(scenario: ScenarioName, signedInAs?: "user") {
   await screen.findByRole("heading", { level: 1, name: "Rsync" }, LONG);
   return app;
 }
-const table = () => screen.getByRole("region", { name: "Copy jobs" });
+const table = () => screen.getByRole("region", { name: "Rsync jobs" });
 const rowOf = (name: string) => {
   const link = within(table()).getByRole("link", { name });
   const row = link.closest("tr");
@@ -43,10 +43,10 @@ describe("the copy jobs list (3)", () => {
   it("lists each job with its sides, schedule and deletion in words", async () => {
     await jobsTab("servicesSome");
     await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup" });
     expect(
-      screen.getByRole("link", { name: "Copy jobs", current: "page" }),
+      screen.getByRole("link", { name: "Rsync jobs", current: "page" }),
     ).toBeVisible();
     const local = rowOf("Media to Backup");
     expect(local).toHaveTextContent("Media");
@@ -67,9 +67,11 @@ describe("the copy jobs list (3)", () => {
     expect(table()).toHaveTextContent(`Every Sunday at ${timeText(1, 0)}`);
     expect(table()).toHaveTextContent("Only when started here");
     expect(
-      screen.getByText(/A copy job copies one folder into another/u),
+      screen.getByText(/An rsync job copies a shared folder to another place/u),
     ).toBeVisible();
-    expect(screen.getByRole("link", { name: "Add a copy job" })).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Add an rsync job" }),
+    ).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Open System logs" }),
     ).toBeVisible();
@@ -84,13 +86,13 @@ describe("the copy jobs list (3)", () => {
 
   it("says when there are no jobs yet, with the way to add one", async () => {
     await jobsTab("servicesNone");
-    expect(await screen.findByText("No copy jobs.", {}, LONG)).toBeVisible();
+    expect(await screen.findByText("No rsync jobs.", {}, LONG)).toBeVisible();
   });
 
   it("says the list could not be read, with the server's message and nothing else", async () => {
     await jobsTab("jobsBroken");
     expect(
-      await screen.findByText("Cannot read the copy jobs.", {}, LONG),
+      await screen.findByText("Cannot read the rsync jobs.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
     expect(document.body.textContent).not.toContain("mock trace");
@@ -99,7 +101,7 @@ describe("the copy jobs list (3)", () => {
   it("marks deletion and trial runs with words and the warning shape", async () => {
     await jobsTab("jobsDeleting");
     const deleting = await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup, deleting" });
     expect(deleting.closest("tr")).toHaveTextContent("Yes");
     expect(table()).toHaveTextContent("Yes (extra options)");
@@ -111,7 +113,7 @@ describe("the copy jobs list (3)", () => {
     const { user } = await jobsTab("jobsPending");
     expect(
       await screen.findByText(
-        "Apply the changes to start copy jobs.",
+        "Apply the changes to start rsync jobs.",
         {},
         LONG,
       ),
@@ -129,7 +131,7 @@ describe("Run now's three confirmations (7.2)", () => {
   it("asks plainly before copying, then runs the job as a task and shows it in This session", async () => {
     const { user } = await jobsTab("servicesSome");
     await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup" });
     await waitFor(() => expect(callNames()).toContain("System.getInformation"));
     await user.click(await actions("Media to Backup"));
@@ -165,7 +167,7 @@ describe("Run now's three confirmations (7.2)", () => {
   it("uses the destructive confirmation for a job that deletes, and the trial words for a trial-only one", async () => {
     const { user } = await jobsTab("jobsDeleting");
     await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup, deleting" });
     await waitFor(() => expect(callNames()).toContain("System.getInformation"));
     await user.click(await actions("Media to Backup, deleting"));
@@ -207,12 +209,12 @@ describe("deleting a job (8)", () => {
   it("asks plainly, names what stays, and deletes it to the band", async () => {
     const { user } = await jobsTab("servicesSome");
     await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup" });
     await user.click(await actions("Media to Backup"));
     await user.click(await screen.findByRole("menuitem", { name: "Delete…" }));
     const dialog = await screen.findByRole("alertdialog", {
-      name: `Delete the copy job ${iso("Media to Backup")}?`,
+      name: `Delete the rsync job ${iso("Media to Backup")}?`,
     });
     expect(dialog).toHaveTextContent(
       "It stops running when you apply the changes. The files in Media and Backup stay.",
@@ -221,7 +223,7 @@ describe("deleting a job (8)", () => {
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();
     await user.click(
-      within(dialog).getByRole("button", { name: "Delete copy job" }),
+      within(dialog).getByRole("button", { name: "Delete rsync job" }),
     );
     expect(
       await screen.findByText(
@@ -261,7 +263,7 @@ describe("who sees it, and what is kept (13.1, UI-6)", () => {
   it("never holds a job's stored password in the query cache or the page", async () => {
     const { app } = await jobsTab("servicesSome");
     await within(
-      await screen.findByRole("region", { name: "Copy jobs" }, LONG),
+      await screen.findByRole("region", { name: "Rsync jobs" }, LONG),
     ).findByRole("link", { name: "Media to Backup" });
     const cached = JSON.stringify(
       app.queryClient

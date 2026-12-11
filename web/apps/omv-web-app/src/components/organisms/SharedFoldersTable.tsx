@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Shared folders list's table (redesign-shares 2; phase 5 shares design 1): which folders are
 // shared, how computers reach them, who can open them, and is any broken. Above it the toolbar: Add a
-// shared folder, the search, the quick filters and "Technical columns". One table, problems first and
+// shared folder, the search and the quick filters. One table, problems first and
 // then by name, grouped by storage when two or more are shown, 25 rows a page. Each row: the folder
 // (linked to its page) with its description or its storage under it; its status, the worse of the
 // folder's and its file system's (0.3), with why; how computers reach it; who can open it; its storage
-// with a space bar; and a menu: Open, the two addresses to copy, and the two ways to delete it, which
+// with a space bar; its full path, cut in its middle so the folder on the disk stays at its end
+// (an identity value, shown at once: style guide 11.0); and a menu: Open, the two addresses to copy, and the two ways to delete it, which
 // open the delete dialog its page uses. Narrower than 40rem it stacks (style guide 5.2).
 //
-// The table's page, filter, search and columns live in memory for the session (tableStore.ts), never
+// The table's page, filter and search live in memory for the session (tableStore.ts), never
 // in the address (UI-4). Everything from the server is text (UI-2); an address is text to copy, never
 // a link (UI-3).
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
@@ -42,7 +43,6 @@ import {
   ServerMessage,
   Skeleton,
   StatusLabel,
-  Switch,
   Table,
   TableBody,
   TableCell,
@@ -107,10 +107,10 @@ const STACKED_ONLY = "@min-[40rem]:hidden";
 
 /** Stacked, the space bar's figures go under it: beside it they need more than a phone has. */
 const SPACE_CELL =
-  "[&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
+  "@min-[40rem]:min-w-24 [&_[data-slot=segment-bar]]:flex-wrap [&_[data-slot=segment-bar]]:gap-y-1";
 
-/** Full paths in the technical column are cut in their middle past this many characters. */
-const PATH_CHARS = 36;
+/** Full paths are cut in their middle past this many characters. */
+const PATH_CHARS = 24;
 
 interface Props {
   /** Every folder, as the page made them; undefined until the list is read. */
@@ -172,7 +172,7 @@ export function SharedFoldersTable({
   const { grouped, groups } = orderRows(visible);
   const page = clampPage(state.page, visible.length, state.pageSize);
   const shown = pageOfGroups(groups, page, state.pageSize);
-  const columns = 7 + (state.technical ? 2 : 0);
+  const columns = 8;
   const firstLoad = items === undefined && !failed;
   const searching = state.search.trim() !== "";
 
@@ -280,7 +280,6 @@ export function SharedFoldersTable({
           <FolderRow
             key={item.folder.uuid}
             item={item}
-            technical={state.technical}
             pending={isPending(item.folder.uuid)}
             menu={
               <RowMenu
@@ -360,13 +359,6 @@ export function SharedFoldersTable({
                 },
               ]}
             />
-            <label className="ms-auto inline-flex cursor-pointer items-center gap-2 text-sm whitespace-nowrap text-muted-foreground">
-              <Switch
-                checked={state.technical}
-                onCheckedChange={(technical) => store.set({ technical })}
-              />
-              {t("sharedFolders.technical")}
-            </label>
           </>
         )}
       </TableToolbar>
@@ -410,12 +402,7 @@ export function SharedFoldersTable({
             <TableHead>{t("sharedFolders.col.reachedBy")}</TableHead>
             <TableHead>{t("sharedFolders.col.who")}</TableHead>
             <TableHead>{t("sharedFolders.col.storage")}</TableHead>
-            {state.technical ? (
-              <>
-                <TableHead>{t("sharedFolders.col.path")}</TableHead>
-                <TableHead>{t("sharedFolders.col.fullPath")}</TableHead>
-              </>
-            ) : null}
+            <TableHead>{t("sharedFolders.col.fullPath")}</TableHead>
             <TableHead>
               <span className="sr-only">{t("sharedFolders.col.actions")}</span>
             </TableHead>
@@ -589,12 +576,10 @@ function GroupHeading({
 
 function FolderRow({
   item,
-  technical,
   pending,
   menu,
 }: {
   item: FolderItem;
-  technical: boolean;
   pending: boolean;
   menu: ReactNode;
 }) {
@@ -605,7 +590,7 @@ function FolderRow({
   const why = <ReasonText item={item} />;
   return (
     <TableRow>
-      <TableCell narrow="title" className="@min-[40rem]:min-w-48">
+      <TableCell narrow="title" className="@min-[40rem]:min-w-40">
         <span className="flex items-start gap-2.5">
           <RowIcon>
             <Icon name="shared-folder" size={24} motion="none" />
@@ -651,7 +636,7 @@ function FolderRow({
           </span>
         </span>
       </TableCell>
-      <TableCell narrow="aside" className="@min-[40rem]:min-w-36">
+      <TableCell narrow="aside" className="@min-[40rem]:min-w-32">
         <span className="flex flex-col items-start gap-1">
           <StatusWord state={state} />
           {state.status === "ok" ? null : (
@@ -666,51 +651,45 @@ function FolderRow({
       </TableCell>
       <TableCell
         label={t("sharedFolders.col.reachedBy")}
-        className="@min-[40rem]:min-w-36"
+        className="@min-[40rem]:min-w-28"
       >
         <ReachedBy reach={item.reach} />
       </TableCell>
       <TableCell
         label={t("sharedFolders.col.who")}
-        className="@min-[40rem]:min-w-32"
+        className="@min-[40rem]:min-w-28"
       >
         <WhoText who={item.who} />
       </TableCell>
       <TableCell label={t("sharedFolders.col.storage")} className={SPACE_CELL}>
         <StorageCell item={item} />
       </TableCell>
-      {technical ? (
-        <>
-          <TableCell label={t("sharedFolders.col.path")} mono>
-            <span className="[overflow-wrap:anywhere]">
-              {inertBidi(folder.reldirpath)}
+      <TableCell label={t("sharedFolders.col.fullPath")}>
+        {full === "" ? (
+          // Without the full path, the folder on its file system is the identity left to show.
+          <span className="font-mono text-sm [overflow-wrap:anywhere]">
+            {inertBidi(folder.reldirpath)}
+          </span>
+        ) : (
+          <span className="flex items-center gap-1">
+            <span
+              title={inertBidi(full)}
+              className="min-w-0 font-mono text-sm whitespace-nowrap @max-[40rem]:whitespace-normal @max-[40rem]:[overflow-wrap:anywhere]"
+            >
+              {inertBidi(middleTruncate(full, PATH_CHARS))}
             </span>
-          </TableCell>
-          <TableCell label={t("sharedFolders.col.fullPath")}>
-            {full === "" ? (
-              <Muted>{t("common.notAvailable")}</Muted>
-            ) : (
-              <span className="flex items-center gap-1">
-                <span
-                  title={inertBidi(full)}
-                  className="min-w-0 font-mono text-sm whitespace-nowrap @max-[40rem]:whitespace-normal @max-[40rem]:[overflow-wrap:anywhere]"
-                >
-                  {inertBidi(middleTruncate(full, PATH_CHARS))}
-                </span>
-                <RowControl className="-my-1 shrink-0">
-                  <CopyButton
-                    text={full}
-                    label={t("sharedFolders.copyPath", { name })}
-                    copiedLabel={t("common.copied")}
-                    selectedLabel={t("common.copySelected")}
-                    size="icon-sm"
-                  />
-                </RowControl>
-              </span>
-            )}
-          </TableCell>
-        </>
-      ) : null}
+            <RowControl className="-my-1 shrink-0">
+              <CopyButton
+                text={full}
+                label={t("sharedFolders.copyPath", { name })}
+                copiedLabel={t("common.copied")}
+                selectedLabel={t("common.copySelected")}
+                size="icon-sm"
+              />
+            </RowControl>
+          </span>
+        )}
+      </TableCell>
       <TableCell className="text-end @max-[40rem]:text-end">
         <RowControl className="inline-flex">{menu}</RowControl>
       </TableCell>

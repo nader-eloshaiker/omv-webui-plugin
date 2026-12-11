@@ -10,7 +10,7 @@
     "closeNav": "Close navigation",
     "navigation": "Main navigation",
     "breadcrumb": "Breadcrumb",
-    "documentTitleJob": "{{job}} – Copy jobs"
+    "documentTitleJob": "{{job}} – Rsync jobs"
   },
   "common": {
     "tryAgain": "Try again",
@@ -204,7 +204,7 @@
       "serviceDown_other": "Computers cannot connect to {{list}} because they have stopped.",
       "serviceLink": {
         "samba": "Open SMB/CIFS settings in the classic interface",
-        "nfs": "Open Linux sharing",
+        "nfs": "Open NFS settings",
         "rsyncd": "Open the rsync server",
         "ssh": "Open SSH settings"
       },
@@ -967,7 +967,7 @@
     "issue": "Console welcome message",
     "mdadm": "RAID",
     "monit": "Service monitoring",
-    "nfs": "Linux sharing (NFS)",
+    "nfs": "NFS",
     "nginx": "Web server",
     "pam": "Sign-in rules",
     "phpfpm": "Web interface back end",
@@ -975,10 +975,10 @@
     "profile": "Command-line environment",
     "quota": "Disk quotas",
     "rrdcached": "Statistics storage",
-    "rsync": "Copy jobs (rsync)",
+    "rsync": "Rsync jobs",
     "rsyncd": "Rsync server",
     "rsyslog": "System log",
-    "samba": "Windows and Mac sharing (SMB)",
+    "samba": "SMB",
     "sharedfolders": "Shared folders",
     "smartmontools": "Disk health (S.M.A.R.T.)",
     "ssh": "SSH",
@@ -1122,25 +1122,25 @@
   },
   "ssh": {
     "title": "SSH",
-    "intro": "Type commands on the NAS from another computer. Most people do not need it.",
+    "intro": "Users sign in over SSH only when their user page allows it.",
     "pendingOnArrival": "These settings are saved but not applied yet.",
     "enable": "Turn on SSH",
-    "enableHint": "Allow SSH for each person in <users>Users</users>.",
+    "enableHint": "Allow SSH for each user in <users>Users</users>.",
     "offNote": "SSH uses these settings when it is on.",
     "port": "Port",
-    "portHint": "SSH programs connect to this port. The usual port is 22.",
+    "portHint": "The default port is 22.",
     "portRequired": "Enter a port number such as 22.",
     "portRange": "Enter a number from 1 to 65535.",
     "portInUse": "This web interface uses port {{port}}. Choose another port such as 22.",
     "signIn": "Sign-in",
     "password": "Allow password sign-in",
     "key": "Allow key sign-in",
-    "keyHint": "A key file on your computer proves who you are. Add keys in <users>Users</users>.",
+    "keyHint": "Add public keys in <users>Users</users>.",
     "root": "Allow root sign-in",
-    "rootHint": "root has full control of the NAS. Use your own account.",
+    "rootHint": "Sign in as your own user instead.",
     "connection": "Connection",
     "forwarding": "Allow port forwarding",
-    "forwardingHint": "Lets a signed-in person send other network traffic through the NAS.",
+    "forwardingHint": "Lets a signed-in user send other network traffic through the NAS.",
     "compression": "Compress data",
     "compressionHint": "Makes slow connections faster but uses processor time.",
     "advanced": "Advanced",
@@ -1151,13 +1151,13 @@
     "warnNoMethod": "Nobody can sign in over SSH. Turn SSH off at the top to stop it.",
     "warnTurningOff": "SSH refuses new connections. Backups and other jobs that use SSH stop.",
     "warnRootPassword": "Anyone who guesses the root password controls the NAS. Allow keys only or turn off root sign-in.",
-    "warnKeysOnly": "Only people with a key can sign in. Add your key before you apply.",
+    "warnKeysOnly": "Only users with a public key can sign in. Add your key before you apply.",
     "saved": "Saved. Apply the changes to use them.",
     "saveFailed": "The SSH settings were not saved.",
     "loadFailed": "Cannot read the SSH settings.",
     "loading": "Loading SSH settings…",
-    "people": "People with SSH sign-in: {{list}}.",
-    "nobody": "Nobody has SSH sign-in. Allow it on a person's page.",
+    "people": "Users with SSH sign-in: {{list}}.",
+    "nobody": "No user has SSH sign-in. Allow it on a user's page.",
     "firewallBlocked": "The firewall blocks SSH for every computer.",
     "firewallLink": "Open the firewall"
   },
@@ -1167,7 +1167,6 @@
     "tableLabel": "Shared folders",
     "col": {
       "status": "Status",
-      "path": "Folder on the disk",
       "fullPath": "Full path",
       "folder": "Folder",
       "why": "Why",
@@ -1200,19 +1199,19 @@
     "loadFailed": "Cannot read the shared folders.",
     "open": "Open shared folder {{folder}}",
     "sharing": {
-      "smb": "Windows and Mac",
-      "smbOff": "Windows and Mac (off)",
+      "smb": "SMB",
+      "smbOff": "SMB (off)",
       "guests": "Guests too",
       "unknown": "Not known",
-      "loadFailed": "Cannot read Windows and Mac sharing."
+      "loadFailed": "Cannot read the SMB shares."
     },
-    "smbOff": "These computers cannot open any folder because Windows and Mac sharing is turned off.",
-    "smbOffLink": "Open Windows and Mac sharing",
-    "footerLine": "File permissions and advanced Windows and Mac options are in the classic interface.",
+    "smbOff": "SMB clients cannot open any folder because SMB is turned off.",
+    "smbOffLink": "Open SMB settings",
+    "footerLine": "File permissions and advanced SMB options are in the classic interface.",
     "classicLink": "Shared folders in the classic interface",
     "unfinished": {
       "notSaved": "Apply the changes to use <folder></folder>.",
-      "notShared": "<folder></folder> is not shared with Windows and Mac computers.",
+      "notShared": "<folder></folder> is not shared over SMB.",
       "shareIt": "Share it",
       "noDir": "The NAS cannot make the folder of <folder></folder> on the disk.",
       "open": "Open {{folder}}"
@@ -1220,7 +1219,6 @@
     "readAt": "Read at {{time}}",
     "refreshing": "Refreshing…",
     "toolbar": "Find shared folders",
-    "technical": "Technical columns",
     "filter": {
       "label": "Show",
       "all": "All",
@@ -1244,19 +1242,19 @@
       "unknown": "Unknown state: <code></code>"
     },
     "reach": {
-      "smb": "Windows and Mac",
-      "linux": "Linux",
+      "smb": "SMB",
+      "linux": "NFS",
       "guests": "Guests too",
       "none": "Not shared",
       "noneMore": "no computer can open it",
       "nasOff": "Off for the NAS",
       "folderOff": "Off for this folder",
       "unknown": "Not known",
-      "linuxUnknown": "Linux: not known"
+      "linuxUnknown": "NFS: not known"
     },
     "who": {
-      "people_one": "{{count}} person",
-      "people_other": "{{count}} people",
+      "people_one": "{{count}} user",
+      "people_other": "{{count}} users",
       "everyone": "Everyone",
       "nobody": "Nobody",
       "network": "Anyone on your network",
@@ -1314,25 +1312,25 @@
         "notDir": "{{folder}}: its path points to a file instead of a folder.",
         "unknown": "{{folder}}: its state is unknown."
       },
-      "smb_one": "{{count}} is shared with Windows and Mac computers",
-      "smb_other": "{{count}} are shared with Windows and Mac computers",
-      "linux_one": "{{count}} with Linux computers",
-      "linux_other": "{{count}} with Linux computers",
-      "linuxFirst_one": "{{count}} is shared with Linux computers",
-      "linuxFirst_other": "{{count}} are shared with Linux computers",
+      "smb_one": "{{count}} is shared over SMB",
+      "smb_other": "{{count}} are shared over SMB",
+      "linux_one": "{{count}} over NFS",
+      "linux_other": "{{count}} over NFS",
+      "linuxFirst_one": "{{count}} is shared over NFS",
+      "linuxFirst_other": "{{count}} are shared over NFS",
       "notShared_one": "{{count}} is not shared with any computer yet",
       "notShared_other": "{{count}} are not shared with any computer yet",
       "noneShared": "None is shared.",
       "one": {
-        "smb": "It is shared with Windows and Mac computers.",
-        "linux": "It is shared with Linux computers.",
-        "both": "It is shared with Windows, Mac and Linux computers.",
+        "smb": "It is shared over SMB.",
+        "linux": "It is shared over NFS.",
+        "both": "It is shared over SMB and NFS.",
         "none": "No computer can open it yet."
       }
     },
     "empty": {
       "title": "This NAS has no shared folders.",
-      "body": "A shared folder is a folder your computers can open over the network.",
+      "body": "Add a shared folder and then share it over SMB or NFS.",
       "noStorage": "Shared folders need a mounted file system. Add storage first.",
       "addStorage": "Add storage"
     }
@@ -1400,14 +1398,14 @@
       },
       "nobody": {
         "title": "Nobody can open it",
-        "body": "Give a person or group access below."
+        "body": "Give a user or group access below."
       },
       "smbOff": {
-        "title": "Windows and Mac sharing off",
-        "body": "Computers cannot open this folder because it is turned off for the whole NAS."
+        "title": "SMB off",
+        "body": "SMB clients cannot open this folder because SMB is turned off for the whole NAS."
       },
       "smbDown": {
-        "title": "Windows and Mac sharing stopped"
+        "title": "SMB stopped"
       },
       "repoint": "Point it somewhere else…",
       "openFs": "Open {{fs}}",
@@ -1415,8 +1413,8 @@
     },
     "usedBy": {
       "title": "Used by",
-      "home": "Home folders of every person",
-      "openHome": "Open the setting for the home folders of every person"
+      "home": "Home folders of every user",
+      "openHome": "Open the setting for the home folders of every user"
     },
     "unsaved": {
       "title": "Your changes are not saved.",
@@ -1439,29 +1437,29 @@
         "off": "Off"
       },
       "answer": {
-        "shared": "Windows and Mac computers can open it.",
-        "allChange_one": "{{count}} person can read and change files.",
-        "allChange_other": "{{count}} people can read and change files.",
-        "allRead_one": "{{count}} person can read files.",
-        "allRead_other": "{{count}} people can read files.",
-        "mixed": "{{change}} of {{count}} people can change files and {{read}} can only read them.",
+        "shared": "SMB clients can open it.",
+        "allChange_one": "{{count}} user can read and write.",
+        "allChange_other": "{{count}} users can read and write.",
+        "allRead_one": "{{count}} user can read files.",
+        "allRead_other": "{{count}} users can read files.",
+        "mixed": "{{change}} of {{count}} users can read and write and {{read}} can only read.",
         "linuxToo": {
-          "network": "Linux computers on <client></client> can too.",
-          "one": "The Linux computer at <client></client> can too.",
-          "any": "Any Linux computer can too.",
-          "several": "Some Linux computers can too."
+          "network": "NFS clients on <client></client> can too.",
+          "one": "The NFS client at <client></client> can too.",
+          "any": "Any NFS client can too.",
+          "several": "Some NFS clients can too."
         },
         "linuxOnly": {
-          "network": "Linux computers on <client></client> can open it.",
-          "one": "The Linux computer at <client></client> can open it.",
-          "any": "Any Linux computer can open it.",
-          "several": "Some Linux computers can open it."
+          "network": "NFS clients on <client></client> can open it.",
+          "one": "The NFS client at <client></client> can open it.",
+          "any": "Any NFS client can open it.",
+          "several": "Some NFS clients can open it."
         },
         "notShared": "No computer can open it.",
         "guests": "Anyone on your network can open it without a password.",
         "nobody": "It is shared but nobody has access.",
-        "smbDown": "Windows and Mac computers cannot open it because sharing has stopped.",
-        "smbOff": "Windows and Mac computers cannot open it because sharing is turned off for the NAS.",
+        "smbDown": "SMB clients cannot open it because the SMB service has stopped.",
+        "smbOff": "SMB clients cannot open it because SMB is turned off for the NAS.",
         "broken": {
           "notMounted": "No computer can open it because its file system <fs></fs> is not mounted.",
           "fsGone": "No computer can open it because its file system is not set up.",
@@ -1475,8 +1473,8 @@
       "addressHelp": "If a computer cannot find the NAS",
       "jump": {
         "who": "Who can open it",
-        "smb": "Windows and Mac",
-        "nfs": "Linux",
+        "smb": "SMB",
+        "nfs": "NFS",
         "details": "Details",
         "gone": "Remove or delete"
       },
@@ -1484,8 +1482,8 @@
         "free": "{{free}} free",
         "freeUnknown": "Free space unknown",
         "noComputer": "No computer can open it",
-        "smb": "Windows and Mac",
-        "nfs": "Linux, players",
+        "smb": "SMB",
+        "nfs": "NFS",
         "notShared": "Not shared",
         "notApplied": "Not applied",
         "offForNas1": "Off for the",
@@ -1500,8 +1498,8 @@
         "missing2": "missing",
         "file1": "A file, not",
         "file2": "a folder",
-        "people_one": "{{count}} person",
-        "people_other": "{{count}} people",
+        "people_one": "{{count}} user",
+        "people_other": "{{count}} users",
         "change": "{{count}} change",
         "read_one": "{{count}} reads",
         "read_other": "{{count}} read",
@@ -1531,7 +1529,7 @@
           "step1": "Point this shared folder at a folder."
         },
         "nobody": {
-          "why": "No person or group has access.",
+          "why": "No user or group has access.",
           "step1": "Choose who can open it and then save.",
           "go": "Choose who can open it"
         }
@@ -1542,25 +1540,22 @@
         "why": "Why can someone still not open it?"
       },
       "smb": {
-        "title": "Windows and Mac",
-        "share": "Share with Windows and Mac computers",
-        "shareHint": "It opens in File Explorer and Finder.",
-        "shareHintOff": "Saving turns on Windows and Mac sharing for the NAS.",
+        "title": "SMB",
+        "share": "Share over SMB",
+        "shareHintOff": "Saving turns on SMB for the NAS.",
         "disabled": "Turned off in the classic interface.",
-        "stopWarn": "Windows and Mac computers cannot open it after you apply. The files stay.",
-        "notRunning": "Computers cannot open it because Windows and Mac sharing is not running.",
-        "readonlyHint": "Nobody can change files from Windows or Mac computers.",
+        "stopWarn": "SMB clients lose access when you apply. The files stay.",
+        "notRunning": "SMB clients cannot open it because the SMB service is not running.",
+        "readonlyHint": "Nobody can change files over SMB.",
         "guest": "Let in anyone on your network without a password",
         "guestHint": "Use this only for files that anyone on the network can see.",
-        "nasOff": "Windows and Mac sharing is turned off for the whole NAS.",
+        "nasOff": "SMB is turned off for the whole NAS.",
         "turnOnNas": "Turn it on for the NAS"
       },
       "nfs": {
-        "title": "Linux and media players",
-        "share": "Share with Linux computers and media players",
-        "shareHint": "Kodi and other media players use it (NFS).",
-        "shareHintOff": "Saving turns on Linux sharing for the NAS.",
-        "notShared": "Not shared.",
+        "title": "NFS",
+        "share": "Share over NFS",
+        "shareHintOff": "Saving turns on NFS for the NAS.",
         "accessFor": "What {{who}} can do",
         "classicAccess": "Its access was set in the classic interface. Choose an option here to replace it.",
         "remove": "Remove",
@@ -1569,7 +1564,7 @@
         "more": "Let in more computers…",
         "notAdd": "Do not add",
         "newEntry": "New: {{who}}",
-        "nasOff": "Linux sharing is turned off for the whole NAS.",
+        "nasOff": "NFS is turned off for the whole NAS.",
         "turnOnNas": "Turn it on for the NAS"
       },
       "details": {
@@ -1605,9 +1600,9 @@
         "count_other": "{{count}} changes not saved",
         "description": "the description",
         "access": "access for {{names}}",
-        "smb": "Windows and Mac sharing {{list}}",
+        "smb": "SMB share {{list}}",
         "smbOn": "turned on",
-        "smbStop": "Stops sharing {{folder}} with Windows and Mac computers. The files stay.",
+        "smbStop": "Stops sharing {{folder}} over SMB. The files stay.",
         "browseableOn": "shown in the network list",
         "browseableOff": "not shown in the network list",
         "readonlyOn": "read only",
@@ -1615,12 +1610,12 @@
         "guestOn": "guests let in",
         "guestOff": "guests kept out",
         "recycle": "recycle bin changed",
-        "nfs": "Linux computers: {{list}}",
+        "nfs": "NFS: {{list}}",
         "nfsAdd": "let in {{who}}",
         "nfsRemove": "stop {{who}}",
         "nfsAccess": "{{who}} {{access}}",
-        "smbOnOwed": "Windows and Mac sharing turned on for the whole NAS",
-        "nfsOnOwed": "Linux sharing turned on for the whole NAS",
+        "smbOnOwed": "SMB turned on for the whole NAS",
+        "nfsOnOwed": "NFS turned on for the whole NAS",
         "discard": "Discard",
         "save_one": "Save the change",
         "save_other": "Save {{count}} changes",
@@ -1636,20 +1631,20 @@
         "step": {
           "description": "Save the description",
           "access": "Save who can open it",
-          "smbNew": "Share with Windows and Mac computers",
-          "smbChange": "Save the Windows and Mac options",
-          "smbStop": "Stop sharing with Windows and Mac computers",
-          "smbOn": "Turn on Windows and Mac sharing for the NAS",
+          "smbNew": "Share over SMB",
+          "smbChange": "Save the SMB options",
+          "smbStop": "Stop sharing over SMB",
+          "smbOn": "Turn on SMB for the NAS",
           "nfsRemove": "Stop letting in {{who}}",
           "nfsAccess": "Change what {{who}} can do",
           "nfsAdd": "Let in {{who}}",
-          "nfsOn": "Turn on Linux sharing for the NAS"
+          "nfsOn": "Turn on NFS for the NAS"
         },
         "failed": "Saving stopped at “{{step}}”. Steps marked Saved are saved.",
         "refused": "Fix this before saving:",
         "nobody": "Choose who can open {{folder}} first.",
         "nfsHome": "Cannot find the network of the NAS. Choose One computer or Any computer.",
-        "nfsFolderNotOk": "It cannot be shared with Linux computers because its folder has a problem.",
+        "nfsFolderNotOk": "It cannot be shared over NFS because its folder has a problem.",
         "saved": "{{folder}} saved. Apply the changes.",
         "savedNow": "{{folder}} saved.",
         "nfsSomeone": "a computer"
@@ -1658,11 +1653,9 @@
   },
   "shares": {
     "term": {
-      "sharedFolder": "A folder on the NAS that other computers can open. You choose who can open it and how.",
-      "smb": "The way Windows and Mac computers open shared folders (SMB). Linux computers can use it too.",
-      "smbService": "It must be turned on for Windows and Mac computers to open any folder.",
+      "sharedFolder": "A shared folder is a named folder on a file system. SMB, NFS and rsync use it.",
       "access": "Access sets who can open this folder and who can change its files.",
-      "group": "A group is a set of people. Access given to a group applies to everyone in it.",
+      "group": "A group is a set of users. Access given to a group applies to every user in it.",
       "path": "The folder this shared folder uses inside its file system."
     },
     "action": {
@@ -1695,11 +1688,11 @@
       "access": "Access"
     },
     "kind": {
-      "user": "Person",
+      "user": "User",
       "group": "Group"
     },
     "changed": "Changed",
-    "search": "Search people and groups",
+    "search": "Search users and groups",
     "show": {
       "label": "Show",
       "all": "Everyone",
@@ -1709,10 +1702,10 @@
     "setAll": "Set all shown to",
     "setAllApply_one": "Apply to {{count}} shown",
     "setAllApply_other": "Apply to {{count}} shown",
-    "count": "{{shown}} of {{total}} people and groups.",
-    "adminRow": "The web interface's admin account cannot have access to shared folders.",
-    "stale_one": "Saving removes {{count}} entry for a deleted account: {{names}}.",
-    "stale_other": "Saving removes {{count}} entries for deleted accounts: {{names}}.",
+    "count": "{{shown}} of {{total}} users and groups.",
+    "adminRow": "The admin user of the web interface cannot have access to shared folders.",
+    "stale_one": "Saving removes {{count}} entry for a deleted user or group: {{names}}.",
+    "stale_other": "Saving removes {{count}} entries for deleted users or groups: {{names}}.",
     "changes_one": "{{count}} change not saved.",
     "changes_other": "{{count}} changes not saved.",
     "save": "Save access",
@@ -1720,16 +1713,16 @@
     "saving": "Saving…",
     "nothing": "Nothing to save.",
     "saved": "Access to {{folder}} saved.",
-    "lastAccess": "A shared folder needs at least one person or group. Stop sharing it first to close it to everyone.",
+    "lastAccess": "A shared folder needs at least one user or group. Stop sharing it first to close it to everyone.",
     "changedElsewhere": "Someone else changed access to <folder></folder>.",
     "showCurrent": "Show the current access",
-    "network": "File permissions on the NAS can also keep people out. Folders made here let in everyone given access.",
+    "network": "File permissions on the NAS can also keep users out. Folders made here let in everyone given access.",
     "networkLink": "File permissions in the classic interface",
-    "loading": "Loading people and groups…",
-    "loadFailed": "Cannot read the people and groups.",
-    "empty": "Only the built-in admin account can sign in. Add people and then give them access here.",
-    "emptyLink": "Add a person",
-    "filtered": "No people or groups match \"{{search}}\".",
+    "loading": "Loading users and groups…",
+    "loadFailed": "Cannot read the users and groups.",
+    "empty": "Only admin can sign in. Add users and then give them access here.",
+    "emptyLink": "Add a user",
+    "filtered": "No users or groups match \"{{search}}\".",
     "clearSearch": "Clear the search",
     "blockedByGroup": "Blocked by {{group}}. This row does not change that.",
     "saveFailed": "Access is not saved."
@@ -1737,18 +1730,18 @@
   "shareWho": {
     "cards": "Who can open it",
     "everyone": "Everyone here can read and change files",
-    "everyoneLine_one": "This NAS has one person.",
-    "everyoneLine_other": "This NAS has {{count}} people.",
+    "everyoneLine_one": "This NAS has one user.",
+    "everyoneLine_other": "This NAS has {{count}} users.",
     "readSome": "Everyone can read files and some can change them",
     "readSomeLine": "You choose who can change files.",
-    "chosen": "Only the people I choose",
+    "chosen": "Only the users I choose",
     "chosenLine": "Nobody else can open it.",
     "recommended": "Recommended",
     "headChange": "Can change files",
-    "headChosen": "People and groups",
-    "list": "People and groups",
-    "count_one": "{{count}} of {{total}} people can open it",
-    "count_other": "{{count}} of {{total}} people can open it",
+    "headChosen": "Users and groups",
+    "list": "Users and groups",
+    "count_one": "{{count}} of {{total}} users can open it",
+    "count_other": "{{count}} of {{total}} users can open it",
     "rw": "Read and change",
     "ro": "Read only",
     "none": "No access",
@@ -1760,18 +1753,18 @@
     "blockedByGroup": "Blocked by {{group}}. The setting here does not change that",
     "asTable": "Show as a table",
     "asRows": "Show as rows",
-    "guestLine": "Anyone on your network can open it because guest access is turned on. This includes people set to No access.",
-    "guestLink": "Change it under Windows and Mac"
+    "guestLine": "Anyone on your network can open it because guest access is turned on. This includes users set to No access.",
+    "guestLink": "Change it under SMB"
   },
   "folderSmb": {
-    "title": "Windows and Mac computers",
-    "notShared": "Not shared with Windows and Mac computers.",
-    "shared": "Shared with Windows and Mac computers as <address></address>.",
-    "sharedSmbOff": "Windows and Mac sharing is off for the NAS.",
+    "title": "SMB",
+    "notShared": "Not shared over SMB.",
+    "shared": "Shared over SMB as <address></address>.",
+    "sharedSmbOff": "SMB is off for the NAS.",
     "sharedDisabled": "Turned off for this folder.",
     "notApplied": "Not applied.",
-    "share": "Share with Windows and Mac computers…",
-    "needAccess": "Give a person or group access first.",
+    "share": "Share over SMB…",
+    "needAccess": "Give a user or group access first.",
     "fact": {
       "sharedAs": "Shared as",
       "browseable": "Shown in the network list",
@@ -1785,13 +1778,13 @@
     "guest": {
       "off": "Off",
       "on": "On: anyone on your network can open it without a password.",
-      "only": "Guests only: everyone opens it as a guest and per-person access does not apply."
+      "only": "Guests only: everyone opens it as a guest and per-user access does not apply."
     },
     "otherOptions": "Options set in the classic interface are kept.",
     "change": "Change options…",
     "stop": {
       "open": "Stop sharing…",
-      "title": "Stop sharing {{folder}} with Windows and Mac computers?",
+      "title": "Stop sharing {{folder}} over SMB?",
       "body": "Computers cannot open <address></address> after you apply. The files and access settings stay.",
       "options": "Options set in the classic interface are removed.",
       "optionsKept": "Its options stay for when you turn it on again.",
@@ -1800,26 +1793,26 @@
     },
     "turnOn": "Turn it on",
     "form": {
-      "titleNew": "Share with Windows and Mac computers",
+      "titleNew": "Share over SMB",
       "titleChange": "Change how it is shared",
       "browseable": "Show it in the network list",
       "browseableHint": "Computers can still open it by its address when this is off.",
       "readonly": "Read only for everyone",
-      "readonlyHint": "Nobody can change files. This includes people with Read and write access.",
+      "readonlyHint": "Nobody can change files. This includes users with Read and write access.",
       "guest": "Let in anyone on the network without a password",
       "guestHint": "Use this only for files any visitor can see.",
-      "guestWarn": "Anyone on your network can open <folder></folder> without a password. This includes people set to No access.",
+      "guestWarn": "Anyone on your network can open <folder></folder> without a password. This includes users set to No access.",
       "guestMode": "Guests can see this folder but not open it. Change its file permissions in the classic interface to let them in.",
-      "guestOnly": "Guests only is set in the classic interface. Saving also lets in people who sign in.",
-      "smbOff": "Sharing this folder turns on Windows and Mac sharing for the NAS.",
-      "hostTooLong": "Windows and Mac sharing needs a NAS name of 15 characters or fewer. <host></host> has {{count}} characters. Change it under Network in the classic interface.",
+      "guestOnly": "Guests only is set in the classic interface. Saving also lets in users who sign in.",
+      "smbOff": "Sharing this folder turns on SMB for the NAS.",
+      "hostTooLong": "SMB allows a NAS name of at most 15 characters and <host></host> has {{count}}. Change it under Network in the classic interface.",
       "hostLink": "Network settings in the classic interface",
       "share": "Share",
       "save": "Save",
       "cancel": "Cancel",
       "saving": "Saving…",
       "recycle": "Keep deleted files in a recycle bin",
-      "recycleHint": "Files deleted from Windows and Mac go to the hidden folder .recycle in <folder></folder>.",
+      "recycleHint": "Files deleted over SMB go to the hidden folder .recycle in <folder></folder>.",
       "recycleDays": "Delete files from it after",
       "recycleDaysUnit": "days",
       "recycleDaysHint": "0 keeps them until you empty it. They still use space.",
@@ -1828,13 +1821,13 @@
     },
     "saved": "{{folder}} saved. Apply the changes to share it.",
     "savedChange": "Options of {{folder}} saved. Apply the changes.",
-    "turnOnFailed": "<folder></folder> is set up but Windows and Mac sharing did not turn on.",
+    "turnOnFailed": "<folder></folder> is set up but SMB did not turn on.",
     "tryAgain": "Try again",
     "stopped": "{{folder}} stops being shared when you apply the changes.",
     "loadFailed": "Cannot read how this folder is shared.",
     "saveFailed": "The sharing options are not saved.",
     "stopFailed": "Sharing did not stop.",
-    "turnOnShareFailed": "<folder></folder> did not turn on for Windows and Mac computers.",
+    "turnOnShareFailed": "The SMB share of <folder></folder> did not turn on.",
     "turnedOnShare": "{{folder}} is shared again when you apply the changes.",
     "recycle": {
       "off": "Off",
@@ -1845,12 +1838,12 @@
     "empty": {
       "label": "Empty the recycle bin…",
       "pending": "Apply the pending changes first.",
-      "smbOff": "It cannot be emptied because Windows and Mac sharing is off.",
+      "smbOff": "It cannot be emptied because SMB is off.",
       "notApplied": "The recycle bin is not applied.",
       "running": "It is being emptied.",
       "unread": "Cannot check if the recycle bin can be emptied.",
       "title": "Empty the recycle bin of {{folder}}?",
-      "body": "Every file in it is deleted for every person. You cannot undo this.",
+      "body": "Every file in it is deleted for every user. You cannot undo this.",
       "type": "Type {{folder}} to confirm",
       "cancel": "Cancel",
       "confirm": "Empty recycle bin",
@@ -1870,11 +1863,10 @@
     }
   },
   "smb": {
-    "title": "Windows and Mac sharing",
-    "subtitle": "SMB/CIFS",
+    "title": "SMB/CIFS",
     "intro": "Share each folder from its own page.",
     "state": {
-      "off": "Windows and Mac computers cannot open shared folders.",
+      "off": "SMB clients cannot open shared folders.",
       "on": "On.",
       "down": "On but not running. Computers cannot open shared folders.",
       "downLink": "Open the SMB service details",
@@ -1882,8 +1874,8 @@
       "unread": "Cannot read whether it is on."
     },
     "switch": {
-      "off": "Windows and Mac sharing is off.",
-      "on": "Windows and Mac sharing is on."
+      "off": "SMB is off.",
+      "on": "SMB is on."
     },
     "turnOn": "Turn on",
     "turnOff": "Turn off…",
@@ -1891,11 +1883,11 @@
     "turnedOn": "Saved. Apply the changes to turn it on.",
     "turnedOff": "Saved. Apply the changes to turn it off.",
     "off": {
-      "title": "Turn off Windows and Mac sharing?",
-      "body_one": "Windows and Mac computers cannot open {{list}}. The files and settings stay.",
-      "body_other": "Windows and Mac computers cannot open these folders: {{list}}. The files and settings stay.",
+      "title": "Turn off SMB?",
+      "body_one": "SMB clients cannot open {{list}}. The files and settings stay.",
+      "body_other": "SMB clients cannot open these folders: {{list}}. The files and settings stay.",
       "more": "and {{count}} more",
-      "bodyNone": "Windows and Mac computers cannot open shared folders. The files stay.",
+      "bodyNone": "SMB clients cannot open shared folders. The files stay.",
       "close": "Close the shared files you have open first.",
       "cancel": "Cancel",
       "confirm": "Turn off"
@@ -1924,7 +1916,7 @@
     "saveFailed": "The change was not saved.",
     "footerLine": "Home folders and other options are in the classic interface.",
     "classicLink": "SMB/CIFS settings in the classic interface",
-    "loading": "Loading Windows and Mac sharing…",
+    "loading": "Loading SMB settings…",
     "workgroup": {
       "title": "Workgroup",
       "field": "Workgroup",
@@ -1937,11 +1929,10 @@
     }
   },
   "nfs": {
-    "title": "Linux sharing",
-    "subtitle": "NFS",
+    "title": "NFS",
     "intro": "Choose on each folder's page which computers can open it.",
     "state": {
-      "off": "Linux computers cannot open shared folders.",
+      "off": "NFS clients cannot open shared folders.",
       "on": "On.",
       "down": "On but not running. Computers cannot open shared folders.",
       "downLink": "Open the NFS service details",
@@ -1949,8 +1940,8 @@
       "unread": "Cannot read whether it is on."
     },
     "switch": {
-      "off": "Linux sharing is off.",
-      "on": "Linux sharing is on."
+      "off": "NFS is off.",
+      "on": "NFS is on."
     },
     "turnOn": "Turn on",
     "turnOff": "Turn off…",
@@ -1961,7 +1952,7 @@
     "turnedOn": "Saved. Apply the changes to turn it on.",
     "turnedOff": "Saved. Apply the changes to turn it off.",
     "off": {
-      "title": "Turn off Linux sharing?",
+      "title": "Turn off NFS?",
       "body_one": "Computers cannot open {{list}} over NFS. The files and settings stay.",
       "body_other": "Computers cannot open these folders over NFS: {{list}}. The files and settings stay.",
       "none": "No folder is shared over NFS. The NFS service stops.",
@@ -1991,7 +1982,7 @@
     "whatIsShared": "What is shared",
     "footerLine": "NFS versions and other options are in the classic interface.",
     "classicLink": "NFS settings in the classic interface",
-    "loading": "Loading Linux sharing…",
+    "loading": "Loading NFS settings…",
     "dialog": {
       "title": "Share a folder",
       "folder": "Folder",
@@ -2001,8 +1992,8 @@
     }
   },
   "folderNfs": {
-    "title": "Linux computers",
-    "notShared": "Not shared with Linux computers.",
+    "title": "NFS",
+    "notShared": "Not shared over NFS.",
     "letIn": "Let a computer in…",
     "letAnother": "Let another computer in…",
     "cannot": "NFS cannot share a name or folder with a space in it. Add a shared folder without spaces for these files.",
@@ -2044,8 +2035,8 @@
       "cancel": "Cancel",
       "confirm": "Stop letting them in"
     },
-    "nfsOff": "Linux sharing is off for the NAS.",
-    "nfsOffLink": "Open Linux sharing",
+    "nfsOff": "NFS is off for the NAS.",
+    "nfsOffLink": "Open NFS settings",
     "form": {
       "titleNew": "Allow a computer",
       "titleChange": "Change who can connect",
@@ -2055,7 +2046,7 @@
       "oneField": "Its address or name",
       "nameHint": "A changed address for this name works only after NFS restarts.",
       "network": "Computers on one network",
-      "networkHint": "Write it as your router shows it: the first address, a slash and its size.",
+      "networkHint": "Write it like 192.0.2.0/24.",
       "networkField": "Network",
       "networkWide": "This network has {{count}} addresses. Every computer on it can connect.",
       "networkHuge": "This network is very large. Every computer on it can connect.",
@@ -2065,7 +2056,7 @@
       "classicValue": "Now: <client></client> from the classic interface. Choose one to replace it.",
       "access": "Access",
       "accessHint": "Read only: they can open and copy files but not change them.",
-      "nfsOff": "Saving turns on Linux sharing for the NAS.",
+      "nfsOff": "Saving turns on NFS for the NAS.",
       "letIn": "Let them in",
       "save": "Save",
       "cancel": "Cancel",
@@ -2086,12 +2077,12 @@
     "saveFailed": "Who can connect is not saved.",
     "saved": "{{folder}} saved for {{client}}. Apply the changes to share it.",
     "savedChange": "Changes for {{client}} saved. Apply the changes.",
-    "turnOnFailed": "<folder></folder> is set up for <client></client> but Linux sharing did not turn on.",
+    "turnOnFailed": "<folder></folder> is set up for <client></client> but NFS did not turn on.",
     "tryAgain": "Try again",
     "stopped": "{{client}} stops using {{folder}} when you apply the changes.",
     "stoppedAny": "Computers stop using {{folder}} when you apply the changes.",
     "stopFailed": "Letting them in did not stop.",
-    "loadFailed": "Cannot read the Linux sharing of this folder."
+    "loadFailed": "Cannot read the NFS shares of this folder."
   },
   "nfsReach": {
     "question": "Computers",
@@ -2131,7 +2122,7 @@
       "length": "Use 1 to 80 characters. Non-Latin letters count as two or more.",
       "chars": "A name cannot contain \" \\ / [ ] : | < > + = ; , * ? or start or end with a space.",
       "dots": "A name cannot start with a full stop or have two full stops in a row.",
-      "reserved": "Windows and Mac sharing keeps {{name}} for itself. Choose another name.",
+      "reserved": "SMB keeps {{name}} for itself. Choose another name.",
       "taken": "There is already a shared folder called {{other}}.",
       "empty": "Give the folder a name."
     },
@@ -2144,13 +2135,13 @@
       "taken": "{{other}} already uses this folder.",
       "placeholder": "{{name}}/",
       "placeholderEmpty": "The same as the name",
-      "hint": "The NAS makes the folder if it does not exist. An existing folder keeps its files and permissions.",
+      "hint": "The NAS makes the folder if it is missing and keeps an existing folder as it is.",
       "addHint": "Leave it empty to use the name. An existing folder keeps its files and permissions."
     },
     "sum": {
       "rw": "{{who}} can read and change files. Nobody else can open it.",
       "ro": "{{who}} can read files but not change them. Nobody else can open it.",
-      "smbOn": "Turns on Windows and Mac sharing for the whole NAS.",
+      "smbOn": "Turns on SMB for the whole NAS.",
       "guest": "Anyone on your network can open it without a password.",
       "made": "Makes {{name}} on {{fs}} ({{free}} free).",
       "madeNoFree": "Makes {{name}} on {{fs}}.",
@@ -2160,8 +2151,8 @@
       "madeNothing": "Makes the shared folder on the storage you choose.",
       "inFolder": "Its files go in the folder {{path}}.",
       "whole": "It shares all of {{fs}} with every folder on it.",
-      "people_one": "{{count}} person",
-      "people_other": "{{count}} people",
+      "people_one": "{{count}} user",
+      "people_other": "{{count}} users",
       "rwRo": "{{rw}} can read and change files and {{ro}} can only read them. Nobody else can open it.",
       "nobody": "Nobody can open it.",
       "smb": "Windows computers open it at {{windows}} and Macs at {{mac}}.",
@@ -2171,22 +2162,22 @@
       "nfsOneEmpty": "The computer you name can open it over NFS without a password.",
       "nfsAny": "Any computer can open it over NFS without a password.",
       "nfsReadOnly": "Computers can only read the files over NFS.",
-      "nfsOn": "Turns on Linux sharing for the whole NAS.",
+      "nfsOn": "Turns on NFS for the whole NAS.",
       "notShared": "No computer can open it. Share it later from its page.",
       "when": "Takes effect when you press {{button}}.",
-      "smbNoName": "Windows and Mac computers open it by its name."
+      "smbNoName": "SMB clients open it by its name."
     },
     "changeChoices": "Change choices",
     "step": {
       "check": "Check the choices",
       "make": "Make {{name}} on {{fs}}",
       "access": "Give access",
-      "smbOn": "Turn on Windows and Mac sharing",
-      "share": "Share {{name}} with Windows and Mac computers",
+      "smbOn": "Turn on SMB",
+      "share": "Share {{name}} over SMB",
       "apply": "Apply the changes",
       "verify": "Check that it is ready",
-      "nfs": "Share {{name}} with Linux computers",
-      "nfsOn": "Turn on Linux sharing"
+      "nfs": "Share {{name}} over NFS",
+      "nfsOn": "Turn on NFS"
     },
     "task": {
       "apply": "Apply the changes for {{name}}"
@@ -2200,15 +2191,15 @@
       "partial": "<name></name> is made but this step failed: {{what}}.",
       "what": {
         "access": "give access",
-        "smbOn": "turn on Windows and Mac sharing",
-        "share": "share it with Windows and Mac computers",
+        "smbOn": "turn on SMB",
+        "share": "share it over SMB",
         "folder": "the folder cannot be opened",
-        "smb": "Windows and Mac sharing is not running",
-        "nfs": "share it with Linux computers",
-        "nfsOn": "turn on Linux sharing"
+        "smb": "the SMB service is not running",
+        "nfs": "share it over NFS",
+        "nfsOn": "turn on NFS"
       },
       "stopHere": "Stop here",
-      "stopBody": "<path></path> stays on <fs></fs>. Its changes are not applied yet. You can undo them at the top of the page.",
+      "stopBody": "<path></path> stays on <fs></fs> and its changes are not applied yet. You can undo them at the top of the page.",
       "apply": "Applying the changes failed.",
       "notReady": "The changes are applied but {{what}}.",
       "unknown": "Cannot tell if “{{step}}” finished.",
@@ -2216,10 +2207,10 @@
       "checkRead": "Cannot check the choices again.",
       "pending": "Other changes became pending: <list></list>.",
       "pendingBody": "Apply or undo them first. Nothing was changed.",
-      "hostTooLong": "Windows and Mac sharing cannot be turned on with this NAS name.",
+      "hostTooLong": "SMB cannot be turned on with this NAS name.",
       "nothingDone": "Nothing was changed.",
       "removeFailed": "The shared folder is still in the list.",
-      "nfsVersions": "Linux sharing cannot turn on because no NFS version is chosen."
+      "nfsVersions": "NFS cannot turn on because no NFS version is chosen."
     },
     "preflightBody": "Apply or undo them first so that only the new folder's changes are applied.",
     "alsoBody": "These other changes are waiting and apply with it: <list></list>.",
@@ -2236,15 +2227,15 @@
       "guest": "Anyone on your network can open it without a password.",
       "another": "Add another shared folder",
       "reach": "Open it from any computer on the network:",
-      "signIn": "Sign in as a person with access.",
+      "signIn": "Sign in as a user with access.",
       "windows": "Windows",
       "mac": "Mac",
-      "linux": "Linux",
-      "linuxV4": "Linux, NFSv4",
+      "linux": "NFS",
+      "linuxV4": "NFSv4",
       "copy": "Copy the {{way}} address of {{folder}}",
       "open": "Open {{name}}"
     },
-    "line": "A shared folder is a folder on the NAS that your computers can open.",
+    "line": "Make a folder on a file system and share it over SMB or NFS.",
     "cancel": "Cancel",
     "skipToSummary": "Skip to the summary",
     "whatThisDoes": "What this does",
@@ -2277,33 +2268,31 @@
       "choose": "Choose where its files are kept."
     },
     "who": {
-      "nobody": "Choose at least one person or group."
+      "nobody": "Choose at least one user or group."
     },
     "how": {
       "label": "How computers open it",
-      "smb": "Windows and Mac",
-      "smbLine": "It opens in File Explorer and Finder.",
-      "nfs": "Linux and media players",
-      "nfsLine": "Linux computers, Kodi and other media players use it.",
+      "smb": "SMB",
+      "nfs": "NFS",
       "on": "On",
       "off": "Off",
-      "smbOff": "Creating the folder turns on Windows and Mac sharing for the NAS.",
-      "nfsOff": "Creating the folder turns on Linux sharing for the NAS.",
-      "nfsUnread": "Cannot read the Linux sharing settings.",
-      "nfsVersions": "Linux sharing is turned off and has no NFS version chosen. Choose one on its page.",
-      "nfsVersionsLink": "Open Linux sharing"
+      "smbOff": "Creating the folder turns on SMB for the NAS.",
+      "nfsOff": "Creating the folder turns on NFS for the NAS.",
+      "nfsUnread": "Cannot read the NFS settings.",
+      "nfsVersions": "NFS is off and has no NFS version chosen. Choose one on the NFS page.",
+      "nfsVersionsLink": "Open NFS settings"
     },
     "nfs": {
-      "space": "Linux sharing cannot use a space in the name or folder. Remove the space or stop sharing with Linux computers."
+      "space": "NFS cannot use a space in the name or folder. Remove the space or stop sharing over NFS."
     },
     "pic": {
       "storageNew": "New storage",
       "folderNew": "Its name",
       "free": "{{free}} free",
-      "smb": "Windows, Mac",
-      "nfs": "Linux, players",
-      "people_one": "{{count}} person",
-      "people_other": "{{count}} people",
+      "smb": "SMB",
+      "nfs": "NFS",
+      "people_one": "{{count}} user",
+      "people_other": "{{count}} users",
       "nobody": "Nobody",
       "anyone": "Anyone",
       "guests": "and guests"
@@ -2317,13 +2306,13 @@
   },
   "repoint": {
     "title": "Point {{folder}} somewhere else",
-    "body": "Choose where <folder></folder> points. No files move. The NAS makes the folder if it is missing.",
+    "body": "Choose where <folder></folder> points. No files move and the NAS makes the folder if it is missing.",
     "users": "{{list}} use the new folder after you apply the changes.",
     "cancel": "Cancel",
     "save": "Save",
     "saved": "{{folder}} points at {{path}} on {{fs}}. Apply the changes to use it.",
     "okOnly": "Only for a shared folder that cannot be opened. Move a working one in the classic interface.",
-    "useSmb": "Windows and Mac sharing",
+    "useSmb": "SMB",
     "useOther": "A setting this page does not show",
     "failed": "{{folder}} was not changed."
   },
@@ -2349,8 +2338,8 @@
       "confirm": "Delete folder and files"
     },
     "blocked": {
-      "smb": "It is shared with Windows and Mac computers.",
-      "smbDo": "Turn off Windows and Mac sharing above. Then save and apply.",
+      "smb": "It is shared over SMB.",
+      "smbDo": "Stop sharing it over SMB above. Then save and apply.",
       "smbClassic": "Remove its SMB share in the classic interface first.",
       "unread": "Cannot check what uses this shared folder.",
       "running": "Wait for {{action}} to finish.",
@@ -2363,7 +2352,7 @@
       "system": "It is on the system disk.",
       "homeFolders": "It holds the home folders. Turn them off first.",
       "homeFoldersLink": "Open the home folders setting",
-      "smbDoList": "Turn off Windows and Mac sharing on its page and then apply.",
+      "smbDoList": "Stop sharing it over SMB on its page and then apply.",
       "smbOpen": "Open {{folder}}"
     },
     "checking": "Checking what uses this shared folder…",
@@ -2605,8 +2594,8 @@
     "emptyConnections": "No one is connected.",
     "emptyNfs": "Nothing is shared over NFS.",
     "link": {
-      "smbPage": "Windows and Mac sharing settings",
-      "nfsPage": "Linux sharing settings",
+      "smbPage": "SMB settings",
+      "nfsPage": "NFS settings",
       "ssh": "Open SSH settings"
     },
     "documentTitle": "{{tab}} – Services"
@@ -6103,7 +6092,7 @@
     },
     "details": {
       "description": "Description",
-      "descriptionHint": "Shown in lists. Windows and Mac computers can show it too.",
+      "descriptionHint": "Shown in lists. SMB clients can show it too.",
       "descriptionTooLong": "Use at most 65 characters.",
       "descriptionChars": "A description cannot contain a colon or a line break.",
       "email": "Email address",
@@ -6715,7 +6704,7 @@
       "missing": "People cannot open their home folders because the file system of <folder></folder> is missing.",
       "notOk": "People cannot open their home folders in <folder></folder>."
     },
-    "pending": "Saved. Windows and Mac computers see the change after you apply it.",
+    "pending": "Saved. SMB clients see the change after you apply it.",
     "picture": {
       "placeholder": "A shared folder",
       "more": "and {{count}} more",
@@ -6749,15 +6738,15 @@
     "onLine": "The files stay in <folder></folder> if you turn them off.",
     "move": "Use the classic interface to move home folders to another shared folder.",
     "classicLink": "User settings in the classic interface",
-    "smbYes": "Windows and Mac computers can open home folders. Change this in the classic interface (advanced SMB options).",
-    "smbNo": "Windows and Mac computers cannot open home folders. Change this in the classic interface (advanced SMB options).",
+    "smbYes": "SMB clients can open home folders. Change this in the classic interface (advanced SMB options).",
+    "smbNo": "SMB clients cannot open home folders. Change this in the classic interface (advanced SMB options).",
     "on": {
       "title": "Turn on home folders in {{folder}}?",
       "body_one": "The {{count}} person on this NAS gets a private folder in <folder></folder>. So does everyone you add later.",
       "body_other": "The {{count}} people on this NAS get a private folder in <folder></folder>. So does everyone you add later.",
       "move": "Files in an existing home folder move to the new one.",
       "wait": "Keep this page open until it finishes.",
-      "smb": "Windows and Mac computers can open them after you apply the changes.",
+      "smb": "SMB clients can open them after you apply the changes.",
       "confirm": "Turn on",
       "progress": "Setting up home folders for {{count}} people…",
       "done": "{{folder}} now holds the home folders.",
@@ -6768,7 +6757,7 @@
     "off": {
       "title": "Turn off home folders?",
       "body": "People lose their home folder. The folders and files stay in <folder></folder>.",
-      "smb": "Windows and Mac computers cannot open home folders after you apply the changes.",
+      "smb": "SMB clients cannot open home folders after you apply the changes.",
       "programs": "Add-ons and programs that keep files in home folders cannot find them.",
       "confirm": "Turn off",
       "done": "Home folders are off. Their files stay in {{folder}}.",
@@ -6792,7 +6781,7 @@
     "documentTitle": "{{tab}} – Rsync",
     "tabs": "Rsync pages",
     "tab": {
-      "jobs": "Copy jobs",
+      "jobs": "Rsync jobs",
       "server": "Rsync server"
     }
   },
@@ -6892,7 +6881,7 @@
       "wo": "copy to"
     },
     "signInName": "Name",
-    "signInHint": "Only for the rsync server. It is not a person on this NAS.",
+    "signInHint": "Only for the rsync server. It is not a user on this NAS.",
     "password": "Password",
     "newPassword": "New password",
     "passwordSet": "Password: Set",
@@ -6917,7 +6906,7 @@
       "zero": "A network of /0 is every computer. Choose one computer or one network.",
       "start": "{{value}} is not the start of a network. Did you mean {{suggestion}}?"
     },
-    "filesBelong": "People with access to <folder></folder> can use the files copied in.",
+    "filesBelong": "Users with access to <folder></folder> can use the files copied in.",
     "accessNotUsed": "The folder's access settings do not apply to rsync. Only the settings here apply.",
     "many": "This folder has {{count}} sign-ins set in the classic interface. Change it there.",
     "classicValues": "This page cannot save some settings from the classic interface. Change them there.",
@@ -6952,7 +6941,7 @@
     "failedChange": "The changes were not saved.",
     "stop": {
       "title": "Stop offering {{folder}} over rsync?",
-      "body": "Other computers cannot open <address></address> and their copy jobs to it fail. The files stay.",
+      "body": "Other computers cannot open <address></address> and their rsync jobs to it fail. The files stay.",
       "signIn": "Its name and password are removed.",
       "cancel": "Cancel",
       "confirm": "Stop offering"
@@ -6967,37 +6956,36 @@
   "usedBy": {
     "kind": {
       "rsyncModule": "Offered to the rsync server as",
-      "jobFrom": "Copied by the copy job",
-      "jobTo": "Copied to by the copy job"
+      "jobFrom": "Copied by the rsync job",
+      "jobTo": "Copied to by the rsync job"
     },
     "openRsyncd": "Open the rsync server that offers it as {{name}}",
-    "openJobLabel": "Open the copy job {{job}}",
+    "openJobLabel": "Open the rsync job {{job}}",
     "addOn": "Used by an add-on. See the classic interface."
   },
   "folderDelete": {
     "blocker": {
-      "nfs": "It is shared with Linux computers.",
+      "nfs": "It is shared over NFS.",
       "rsyncModule": "It is offered to the rsync server as <name></name>.",
-      "jobFrom": "The copy job <job></job> copies from it.",
-      "jobTo": "The copy job <job></job> copies into it."
+      "jobFrom": "The rsync job <job></job> copies from it.",
+      "jobTo": "The rsync job <job></job> copies into it."
     },
     "fix": {
-      "nfs": "Stop sharing it with Linux computers above and then apply.",
+      "nfs": "Stop sharing it over NFS above and then apply.",
       "rsyncModule": "Open the rsync server",
-      "job": "Open the copy job"
+      "job": "Open the rsync job"
     }
   },
   "services": {
     "term": {
-      "nfs": "Linux computers and some media players open shared folders over NFS. NFS asks for no password; it checks the computer's address.",
-      "rsyncd": "Lets other computers like another NAS copy files to and from this NAS with rsync.",
+      "rsyncd": "The rsync server offers shared folders to rsync clients on other computers.",
       "workgroup": "The name that groups Windows computers on a network. Most networks use WORKGROUP.",
-      "job": "A copy job copies one folder into another on a schedule. The other folder can be on this NAS or another computer. It keeps no earlier versions and copies mistakes too."
+      "job": "An rsync job copies a shared folder to another place on a schedule. It keeps no earlier versions and copies mistakes too."
     }
   },
   "jobs": {
-    "pendingBlocksRun": "Apply the changes to start copy jobs.",
-    "add": "Add a copy job",
+    "pendingBlocksRun": "Apply the changes to start rsync jobs.",
+    "add": "Add an rsync job",
     "col": {
       "job": "Job",
       "from": "From",
@@ -7028,10 +7016,10 @@
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",
     "classicLink": "Rsync tasks in the classic interface",
-    "loading": "Loading copy jobs…",
-    "loadFailed": "Cannot read the copy jobs.",
-    "empty": "No copy jobs.",
-    "tableLabel": "Copy jobs",
+    "loading": "Loading rsync jobs…",
+    "loadFailed": "Cannot read the rsync jobs.",
+    "empty": "No rsync jobs.",
+    "tableLabel": "Rsync jobs",
     "when": {
       "manual": "Only when started here",
       "daily": "Every day at {{time}}",
@@ -7054,7 +7042,7 @@
     "remoteText": "{{path}} on {{host}}"
   },
   "job": {
-    "subtitle": "Copy job",
+    "subtitle": "Rsync job",
     "sentence": {
       "local": "Copies <src></src> into <dest></dest> on this NAS.",
       "push": "Copies <src></src> to <path></path> on <host></host>.",
@@ -7115,20 +7103,20 @@
       "title": "Change the job"
     },
     "delete": {
-      "button": "Delete copy job…"
+      "button": "Delete rsync job…"
     },
-    "gone": "This copy job does not exist.",
-    "goneLink": "Open Copy jobs",
-    "loadFailed": "Cannot read this copy job.",
+    "gone": "This rsync job does not exist.",
+    "goneLink": "Open Rsync jobs",
+    "loadFailed": "Cannot read this rsync job.",
     "folderGone": "Deleted shared folder",
-    "loading": "Loading the copy job…",
+    "loading": "Loading the rsync job…",
     "turnOn": {
       "needsTrial": "Run a trial first to see what the job deletes."
     }
   },
   "addJob": {
-    "title": "Add a copy job",
-    "preflightBody": "Apply or undo them before you add a copy job.",
+    "title": "Add an rsync job",
+    "preflightBody": "Apply or undo them before you add an rsync job.",
     "from": "Copy from",
     "to": "Copy to",
     "side": {
@@ -7143,7 +7131,7 @@
     "delete": "Also delete files in <dest></dest> that are not in <src></src>",
     "deleteHint": "Makes <dest></dest> an exact copy of <src></src>. Use a folder that holds only this copy.",
     "deleteWarn1": "Every run deletes each file in <dest></dest> that is not in <src></src>. This starts with the first run.",
-    "deleteWarn2": "Those files are lost if the folder or direction is wrong. A copy job keeps no earlier versions.",
+    "deleteWarn2": "Those files are lost if the folder or direction is wrong. An rsync job keeps no earlier versions.",
     "deleteWarn3": "So the job is saved for trial runs only. You see what it deletes first.",
     "placeholder": {
       "src": "the source",
@@ -7213,7 +7201,7 @@
       "classicAddress": "This page cannot save this address from the classic interface. Enter it again.",
       "reads": "Cannot read the shared folders to check the job."
     },
-    "destShared": "People and computers that open <dest></dest> see these copies.",
+    "destShared": "Users and computers that open <dest></dest> see these copies.",
     "how": "How the NAS connects",
     "howSsh": "SSH, with a NAS key",
     "howSshUnavailable": "This interface cannot read the list of SSH keys.",
@@ -7225,7 +7213,7 @@
     "path": "Folder",
     "module": "Folder its rsync server offers",
     "inside": "Folder inside it",
-    "pathHint": "A copy job cannot use a folder name with a space.",
+    "pathHint": "An rsync job cannot use a folder name with a space.",
     "key": "Key",
     "keyNone": "Choose a key",
     "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
@@ -7290,7 +7278,7 @@
       "failedSilent": "The trial stopped at once without a message. Wait for a scheduled run to end and try again.",
       "lastLines": "Its last lines",
       "hostKey": "The NAS does not know <host></host>. See the key help above.",
-      "denied": "<host></host> refused the sign-in. Check the account, key or password.",
+      "denied": "<host></host> refused the sign-in. Check the user name, key or password.",
       "notMounted": "<folder></folder>'s file system is not mounted.",
       "partial": "Some files, times or permissions were not written on <host></host>. The job's account must own the folder there.",
       "again": "Run the trial again",
@@ -7314,7 +7302,7 @@
     "turnedOn": "{{job}} is on. {{when}}",
     "runNow": "Run it now…",
     "openJob": "Open the job",
-    "toList": "Open Copy jobs",
+    "toList": "Open Rsync jobs",
     "dismiss": "Dismiss",
     "fail": {
       "pending": "Other changes became pending: <list></list>.",
@@ -7331,8 +7319,8 @@
       "tryApply": "Try applying again",
       "trialStart": "The trial run did not start.",
       "unknown": "The connection stopped. Cannot tell if the job was saved.",
-      "unknownBody": "Check the copy jobs list before you try again.",
-      "gone": "This copy job does not exist.",
+      "unknownBody": "Check the rsync jobs list before you try again.",
+      "gone": "This rsync job does not exist.",
       "change": "Change the job"
     }
   },
@@ -7369,10 +7357,10 @@
     },
     "cancel": "Cancel",
     "task": {
-      "title": "Copy job: {{job}}",
+      "title": "Rsync job: {{job}}",
       "cap": "Shows the newest 10,000 lines. The download has every line.",
       "outputLabel": "Output of {{job}}",
-      "file": "copy-job.log"
+      "file": "rsync-job.log"
     },
     "stop": "Stop the copy…",
     "stopTitle": "Stop {{job}}?",
@@ -7387,13 +7375,13 @@
     "dismiss": "Dismiss"
   },
   "deleteJob": {
-    "title": "Delete the copy job {{job}}?",
+    "title": "Delete the rsync job {{job}}?",
     "body": "It stops running when you apply the changes. The files in <src></src> and <dest></dest> stay.",
     "cancel": "Cancel",
-    "confirm": "Delete copy job",
+    "confirm": "Delete rsync job",
     "running": "Wait for it to finish or stop it.",
     "done": "Saved. Apply the changes to delete {{job}}.",
-    "failed": "The copy job was not deleted."
+    "failed": "The rsync job was not deleted."
   },
   "folderPage": {
     "keepCopy": "Keep a copy of this folder…"
@@ -7734,7 +7722,7 @@
       "thisPage": "this web interface",
       "web": "the web interface",
       "secureWeb": "secure web",
-      "smb": "Windows and Mac sharing",
+      "smb": "SMB",
       "netbios": "older Windows sharing",
       "nfs": "NFS",
       "rpcbind": "NFS helper",
@@ -7856,8 +7844,8 @@
     "foundAsDomain": "It is also <fqdn></fqdn> on your network's name servers.",
     "ifChanged": "If you change it",
     "effect": {
-      "smb": "Windows and Mac computers that use <unc></unc> or <smb></smb> need the new name.",
-      "nfs": "NFS computers and copy jobs that use the old name need the new one.",
+      "smb": "SMB clients that use <unc></unc> or <smb></smb> need the new name.",
+      "nfs": "NFS clients and rsync jobs that use the old name need the new one.",
       "bookmarks": "Bookmarks with the old name stop working.",
       "certificate": "An HTTPS certificate for the old name makes browsers show a warning.",
       "router": "Your router shows the old name until the NAS next asks for an address.",
@@ -8002,7 +7990,7 @@
     "replies": "Allow replies to connections this NAS starts",
     "repliesWhy": "Updates, email, the clock and name lookups need this.",
     "refuse": "Refuse all other traffic coming in.",
-    "after": "Then only what the rules above allow gets in. Anything else stops working. Windows and Mac sharing is one example.",
+    "after": "Then only what the rules above allow gets in. Anything else stops working. SMB is one example.",
     "notAllowed": "No rule above allows this page. Allow it first.",
     "allowPage": "Allow this page for <network></network>…",
     "cancel": "Cancel",
@@ -8105,7 +8093,7 @@
     "refusedFamily": "This page uses <family></family> on <iface></iface>. Turning it off cuts this page off.",
     "bothOff": "<iface></iface> has no connection when both are off.",
     "other": {
-      "address": "Shared folders, bookmarks and copy jobs at <old></old> must use <new></new>.",
+      "address": "Shared folders, bookmarks and rsync jobs at <old></old> must use <new></new>.",
       "dhcpPool": "Your router can give <address></address> to another computer. Choose one outside its range or reserve it for the NAS.",
       "mac": "The address reservation for the NAS in your router stops working because the router sees a new computer.",
       "wol": "Computers cannot switch the NAS on through <iface></iface>."
@@ -8418,14 +8406,14 @@
       "label": "Your computer sends commands to {{nas}} over SSH."
     },
     "smb": {
-      "from": "Windows and Mac",
+      "from": "SMB clients",
       "join": "Files",
-      "label": "Windows and Mac computers open files on {{nas}}."
+      "label": "SMB clients open files on {{nas}}."
     },
     "nfs": {
-      "from": "Linux computers",
+      "from": "NFS clients",
       "join": "Files",
-      "label": "Linux computers open files on {{nas}}."
+      "label": "NFS clients open files on {{nas}}."
     },
     "rsync": {
       "from": "Another NAS",

@@ -658,7 +658,7 @@ describe("Set up disk monitoring", () => {
       ),
     ).toBeInTheDocument();
     expect(screen.getByText(/^Applying also applies /)).toHaveTextContent(
-      "Applying also applies Linux sharing (NFS).",
+      "Applying also applies NFS.",
     );
     expect(callNames()).not.toContain("Config.applyChangesBg");
     await user.click(screen.getByRole("button", { name: "Apply them too" }));

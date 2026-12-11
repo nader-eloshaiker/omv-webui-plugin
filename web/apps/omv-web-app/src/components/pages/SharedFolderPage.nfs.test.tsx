@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Linux and media players" on a shared folder's page, on the remembering shares mock with remembering
+// "NFS" on a shared folder's page, on the remembering shares mock with remembering
 // NFS answers (redesign-shares 3.5, 3.7, 7.4; phase 5 services design 0.4, 0.5, 2; P10 to P12): the
 // switch, "Computers" starting on the NAS's own network, one computer, any computer with its
 // warning; the address, duplicate, space and no-version refusals; turning NFS on in the same save and
@@ -19,9 +19,8 @@ import {
 } from "../../test/sharedFolderPage.ts";
 
 const NEW_OBJECT = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
-const section = () =>
-  screen.getByRole("region", { name: "Linux and media players" });
-const SHARE = "Share with Linux computers and media players";
+const section = () => screen.getByRole("region", { name: "NFS" });
+const SHARE = "Share over NFS";
 const shareSwitch = () =>
   within(section()).getByRole("switch", { name: SHARE });
 const cards = () =>
@@ -50,7 +49,7 @@ const shared = () => [
 describe("a folder not shared over NFS (3.5, 7.4)", () => {
   it("starts on the NAS's own network, Read only, and lets that network in on save", async () => {
     const { user } = await nfsPage();
-    expect(section()).toHaveTextContent("Not shared.");
+    expect(section()).not.toHaveTextContent(/media players|Kodi/u);
     expect(shareSwitch()).not.toBeChecked();
     await user.click(shareSwitch());
     expect(
@@ -91,7 +90,7 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     );
     const heading = screen.getByRole("heading", {
       level: 2,
-      name: /^Linux and media players/u,
+      name: /^NFS/u,
     });
     // The heading's line: the heading with its icon, then the mark beside them.
     await waitFor(
@@ -164,22 +163,18 @@ describe("a folder not shared over NFS (3.5, 7.4)", () => {
     });
     await user.click(shareSwitch());
     expect(
-      within(section()).getByText("Saving turns on Linux sharing for the NAS."),
+      within(section()).getByText("Saving turns on NFS for the NAS."),
     ).toBeVisible();
     await user.click(saveButton());
     expect(
       await screen.findByText("Could not write the settings.", {}, LONG),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        /Saving stopped at .Turn on Linux sharing for the NAS./u,
-      ),
+      screen.getByText(/Saving stopped at .Turn on NFS for the NAS./u),
     ).toBeVisible();
     expect(calls("NFS.setShare")).toHaveLength(1);
     // What was saved is said as saved; only turning it on is left.
-    expect(
-      screen.getByText(/Linux sharing turned on for the whole NAS/u),
-    ).toBeVisible();
+    expect(screen.getByText(/NFS turned on for the whole NAS/u)).toBeVisible();
     nfs.state.setSettingsFails = undefined;
     await user.click(screen.getByRole("button", { name: "Try again" }));
     await waitFor(() => expect(calls("NFS.setSettings")).toHaveLength(2), LONG);
@@ -271,9 +266,7 @@ describe("a folder shared over NFS (3.5)", () => {
   it("says when NFS is off for the NAS, and offers to turn it on", async () => {
     const { user } = await nfsPage({ enable: false, shares: shared() });
     expect(
-      within(section()).getByText(
-        "Linux sharing is turned off for the whole NAS.",
-      ),
+      within(section()).getByText("NFS is turned off for the whole NAS."),
     ).toBeVisible();
     await user.click(
       within(section()).getByRole("button", {
@@ -366,9 +359,7 @@ describe("a folder shared over NFS (3.5)", () => {
     await user.click(removes[0]!);
     expect(within(section()).getByText("Removed when you save.")).toBeVisible();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/Linux computers: stop .?192\.0\.2\.10/u),
-    ).toBeVisible();
+    expect(screen.getByText(/NFS: stop .?192\.0\.2\.10/u)).toBeVisible();
     await user.click(within(section()).getByRole("button", { name: "Keep" }));
     expect(screen.queryByText(/not saved/u)).not.toBeInTheDocument();
 
@@ -401,7 +392,7 @@ describe("when the NFS reads fail (2.6)", () => {
     await folderPage("sharesSome", PHOTOS, { answers: nfs.answers });
     expect(
       await within(section()).findByText(
-        "Cannot read the Linux sharing of this folder.",
+        "Cannot read the NFS shares of this folder.",
         {},
         LONG,
       ),

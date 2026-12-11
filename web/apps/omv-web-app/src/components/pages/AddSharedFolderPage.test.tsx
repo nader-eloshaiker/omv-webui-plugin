@@ -67,12 +67,8 @@ describe("Add a shared folder", () => {
     expect(summary()).toHaveTextContent(
       "Windows computers open it at \\\\nas\\Photos and Macs at smb://nas/Photos.",
     );
-    expect(summary()).toHaveTextContent(
-      "Turns on Windows and Mac sharing for the whole NAS.",
-    );
-    expect(summary()).toHaveTextContent(
-      "Takes effect when you press Create Photos.",
-    );
+    expect(summary()).toHaveTextContent("Turns on SMB for the whole NAS.");
+    expect(summary()).not.toHaveTextContent("Takes effect");
     expect(summary()).not.toHaveTextContent("without a password");
     expect(callNames()).not.toContain("ShareMgmt.set");
     await create(user, "Photos");
@@ -137,7 +133,7 @@ describe("Add a shared folder", () => {
       },
     });
     expect(
-      await screen.findByText("Cannot read the people and groups.", {}, LONG),
+      await screen.findByText("Cannot read the users and groups.", {}, LONG),
     ).toBeVisible();
     expect(screen.getByText("User list unreadable.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
@@ -188,12 +184,10 @@ describe("Add a shared folder", () => {
     expect(
       screen.queryByRole("radiogroup", { name: /^Access for/u }),
     ).toBeNull();
-    expect(way(/^Windows and Mac/u)).toBeChecked();
-    expect(way(/^Linux and media players/u)).not.toBeChecked();
+    expect(way(/^SMB/u)).toBeChecked();
+    expect(way(/^NFS/u)).not.toBeChecked();
     expect(
-      screen.getByText(
-        "Creating the folder turns on Windows and Mac sharing for the NAS.",
-      ),
+      screen.getByText("Creating the folder turns on SMB for the NAS."),
     ).toBeVisible();
     await user.click(
       screen.getByRole("button", {
@@ -210,21 +204,21 @@ describe("Add a shared folder", () => {
   it("starts at nobody chosen when more than ten people use the NAS", async () => {
     await flow("sharesAddManyPeople");
     await ready();
-    expect(whoCard(/^Only the people I choose/u)).toBeChecked();
+    expect(whoCard(/^Only the users I choose/u)).toBeChecked();
     expect(summary()).toHaveTextContent("Nobody can open it.");
   });
 
   it("checks everything on the primary in the order of the form, with links to each field", async () => {
     const { user } = await flow();
     await ready();
-    await user.click(whoCard(/^Only the people I choose/u));
+    await user.click(whoCard(/^Only the users I choose/u));
     await user.click(primary(/^Create shared folder/u));
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("There are 2 things to fix.");
     const links = within(alert).getAllByRole("button");
     expect(links.map((l) => l.textContent)).toEqual([
       "Give the folder a name.",
-      "Choose at least one person or group.",
+      "Choose at least one user or group.",
     ]);
     await user.click(links[0] as HTMLElement);
     expect(nameField()).toHaveFocus();
@@ -232,7 +226,7 @@ describe("Add a shared folder", () => {
     for (const [typed, message] of [
       ["a/b", /^A name cannot contain/u],
       [".hidden", /^A name cannot start with a full stop/u],
-      ["Homes", /^Windows and Mac sharing keeps Homes for itself/u],
+      ["Homes", /^SMB keeps Homes for itself/u],
       ["א".repeat(41), /^Use 1 to 80 characters/u],
     ] as const) {
       await user.clear(nameField());
@@ -272,7 +266,7 @@ describe("Add a shared folder", () => {
   it("shares with Linux computers on the NAS's own network, read only, and turns Linux sharing on", async () => {
     const { user } = await flow();
     await fill(user, "Photos");
-    await user.click(way(/^Linux and media players/u));
+    await user.click(way(/^NFS/u));
     expect(
       await screen.findByRole("radio", {
         name: /^My home network \(192\.0\.2\.0\/24\)/u,
@@ -285,9 +279,7 @@ describe("Add a shared folder", () => {
     expect(summary()).toHaveTextContent(
       "Computers can only read the files over NFS.",
     );
-    expect(summary()).toHaveTextContent(
-      "Turns on Linux sharing for the whole NAS.",
-    );
+    expect(summary()).toHaveTextContent("Turns on NFS for the whole NAS.");
     await create(user, "Photos");
     expect(
       await screen.findByRole("heading", { name: "Photos is ready" }, LONG),
@@ -303,7 +295,7 @@ describe("Add a shared folder", () => {
   it("refuses a name with a space for Linux sharing, and an address that is not one", async () => {
     const { user } = await flow();
     await fill(user, "Family Photos");
-    await user.click(way(/^Linux and media players/u));
+    await user.click(way(/^NFS/u));
     await user.click(
       await screen.findByRole("radio", { name: /^One computer/u }),
     );
@@ -314,7 +306,7 @@ describe("Add a shared folder", () => {
     await create(user, "Family Photos");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(
-      "Linux sharing cannot use a space in the name or folder.",
+      "NFS cannot use a space in the name or folder.",
     );
     expect(alert).toHaveTextContent(
       "Write one address such as 192.0.2.10 or one computer name.",
@@ -325,7 +317,7 @@ describe("Add a shared folder", () => {
   it("cannot share with Windows and Mac while the NAS's name is too long, and still makes the folder", async () => {
     const { user } = await flow("sharesLongHost");
     await ready();
-    const smb = way(/^Windows and Mac/u);
+    const smb = way(/^SMB/u);
     expect(smb).not.toBeChecked();
     expect(smb).toHaveAttribute("aria-disabled", "true");
     expect(screen.getAllByText(/nas-living-room1/u)[0]).toBeVisible();
@@ -477,7 +469,7 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("stops where the reader says, with what is left pending", async () => {
     const { user } = await run("sharesAddFailsShare");
     await screen.findByText(
-      /is made but this step failed: share it with Windows and Mac computers/u,
+      /is made but this step failed: share it over SMB/u,
       {},
       LONG,
     );
@@ -493,7 +485,7 @@ describe("when adding a shared folder fails (6.6)", () => {
   it("turns SMB on again with this step after it failed", async () => {
     const { user } = await run("sharesAddFailsSmbOn");
     await screen.findByText(
-      /is made but this step failed: turn on Windows and Mac sharing/u,
+      /is made but this step failed: turn on SMB/u,
       {},
       LONG,
     );
@@ -522,7 +514,7 @@ describe("when adding a shared folder fails (6.6)", () => {
     await run("sharesAddFailsVerify");
     expect(
       await screen.findByText(
-        "The changes are applied but Windows and Mac sharing is not running.",
+        "The changes are applied but the SMB service is not running.",
         {},
         { timeout: 20_000 },
       ),

@@ -472,8 +472,6 @@ export function AddShareQuestions({
             {
               id: "smb",
               title: t("addShare.how.smb"),
-              term: "SMB",
-              line: t("addShare.how.smbLine"),
               checked: form.smb,
               unavailable: smbUnavailable,
               onChange: (on) => {
@@ -489,8 +487,6 @@ export function AddShareQuestions({
             {
               id: "nfs",
               title: t("addShare.how.nfs"),
-              term: "NFS",
-              line: t("addShare.how.nfsLine"),
               checked: form.nfs,
               unavailable: nfsUnavailable,
               onChange: (on) => {

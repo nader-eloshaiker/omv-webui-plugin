@@ -55,9 +55,7 @@ describe("what the rules do to this page (11.5)", () => {
     expect(rows[0]).toHaveTextContent(
       "Computers on 192.0.2.0/24 (256 addresses)",
     );
-    expect(rows[1]).toHaveTextContent(
-      "Coming in, TCP to port 445 (Windows and Mac sharing)",
-    );
+    expect(rows[1]).toHaveTextContent("Coming in, TCP to port 445 (SMB)");
     expect(rows[2]).toHaveTextContent("Ignore");
     expect(rows[2]).toHaveTextContent("Coming in, any kind");
     expect(rows[3]).toHaveTextContent(
