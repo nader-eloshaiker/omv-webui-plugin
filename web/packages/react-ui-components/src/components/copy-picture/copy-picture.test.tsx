@@ -108,6 +108,33 @@ describe("CopyPicture, the row", () => {
 });
 
 describe("CopyPicture, large", () => {
+  it("lets a host name break only after its dots, keeping its text whole", () => {
+    const { container } = render(
+      <CopyPicture size="large" from={photos} to={backup} label="x" />,
+    );
+    const names = parts(container, "side-name").filter(
+      (name) => name.textContent === "backup.example.org",
+    );
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      expect(name.querySelectorAll("wbr")).toHaveLength(2);
+    }
+  });
+
+  it("isolates a name given as text, in the row and in the large picture", () => {
+    for (const size of ["row", "large"] as const) {
+      const { container, unmount } = render(
+        <CopyPicture size={size} from={photos} to={backup} label="x" />,
+      );
+      const isolated = [...container.querySelectorAll("bdi")].map(
+        (bdi) => bdi.textContent,
+      );
+      expect(isolated).toContain("Photos");
+      expect(isolated).toContain("backup.example.org");
+      unmount();
+    }
+  });
+
   it("is one image, with the words under the line and This NAS under this NAS's side", () => {
     const { container } = render(
       <CopyPicture

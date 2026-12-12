@@ -215,7 +215,11 @@ describe("the table (7.2)", () => {
     const note = await screen.findByRole("textbox", { name: "Note" }, LONG);
     await user.clear(note);
     await user.type(note, "Weekly copy");
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    await user.click(
+      within(
+        screen.getByRole("region", { name: "Changes not saved" }),
+      ).getByRole("button", { name: "Save the change" }),
+    );
     await screen.findByText("Saved. Apply the changes to use them.", {}, LONG);
     await user.click(
       (await screen.findAllByRole("link", { name: "Rsync jobs" }))[0]!,
@@ -311,7 +315,14 @@ describe("the row menu", () => {
         `/ui/services/rsync/jobs/${SERVICES_JOBS.local}`,
       ),
     );
-    expect(screen.queryByRole("textbox", { name: "Note" })).toBeNull();
+    // Opened plainly, the page starts at its top: What it copies does not take focus.
+    expect(
+      await screen.findByRole(
+        "heading",
+        { level: 2, name: "What it copies" },
+        LONG,
+      ),
+    ).not.toHaveFocus();
 
     await user.click(
       (await screen.findAllByRole("link", { name: "Rsync jobs" }, LONG))[0]!,
@@ -319,9 +330,13 @@ describe("the row menu", () => {
     await listed("Media to Backup");
     await user.click(actions("Media to Backup"));
     await user.click(await screen.findByRole("menuitem", { name: "Change…" }));
-    expect(
-      await screen.findByRole("textbox", { name: "Note" }, LONG),
-    ).toBeVisible();
+    // Opened to change it, the page moves to What it copies, the job's questions.
+    const copies = await screen.findByRole(
+      "heading",
+      { level: 2, name: "What it copies" },
+      LONG,
+    );
+    await waitFor(() => expect(copies).toHaveFocus());
     expect(callNames()).not.toContain("Rsync.set");
   }, 30_000);
 
@@ -347,7 +362,9 @@ describe("the row menu", () => {
     const dialog = await screen.findByRole("alertdialog", {
       name: `Copy ${iso("Media")} to ${iso("Backup")} now?`,
     });
-    expect(dialog).toHaveTextContent("Copies Media into Backup on this NAS.");
+    expect(dialog).toHaveTextContent(
+      "Copies the files from Media to Backup, both on this NAS.",
+    );
     expect(
       within(dialog).getByRole("button", { name: "Cancel" }),
     ).toHaveFocus();

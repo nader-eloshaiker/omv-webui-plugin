@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A copy job's page, through the whole app on the remembering services mock (phase 5 services design
-// 4, 6, 7, 8): its states, the direction sentence and summary for each direction, how a remote job
-// signs in (the password said as Set, never shown), a change that only saves (the whole job written
-// back, 36 fields) and one that needs a trial, the password typed again for a job that signs in with
-// one, Run now with its task, output and Stop, deleting, and a deleting trial-only job that cannot be
+// An Rsync job's page, through the whole app on the remembering services mock (redesign-services 8;
+// phase 5 services design 4, 6, 7, 8): the answer for each direction, how a remote job signs in (the
+// password said as Set, never shown), what it copies as questions with one save bar: a change that
+// only saves (the whole job written back, 36 fields), one that needs a trial (in the panel over the
+// bar), deletion turned off, the password typed again for a job that signs in with one, the pre-flight;
+// Run now with its task, output and Stop, deleting, and a deleting trial-only job that cannot be
 // turned on without a trial seen here.
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -36,25 +37,39 @@ const params = (call: string) =>
     .filter((c) => c.call === call)
     .map((c) => c.params as Record<string, unknown>);
 
-describe("a job's page (4)", () => {
-  it("says the direction, then the summary, for a job on this NAS", async () => {
+describe("a job's page (redesign-services 8)", () => {
+  it("says the answer, then what it copies, for a job on this NAS", async () => {
     await jobPage("servicesSome", SERVICES_JOBS.local, "Media to Backup");
     expect(document.body).toHaveTextContent(
-      "Copies Media into Backup on this NAS.",
+      "Copies the files from Media to Backup, both on this NAS.",
     );
-    expect(screen.getByText("Rsync job")).toBeVisible();
-    expect(screen.getByText("No.")).toBeVisible();
-    expect(screen.getByText("Not emailed.")).toBeVisible();
+    expect(screen.getByText("Files only there are kept.")).toBeVisible();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Run it now" }),
+      screen.getByRole("img", { name: "Copies Media to Backup" }),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Run now…" })).toBeVisible();
+    // Nothing ran here: the log has the earlier runs, and there is no run section yet.
+    expect(
+      screen.getByText(/^Results of earlier runs are in the Rsync jobs log\./u),
     ).toBeVisible();
     expect(
-      screen.getByRole("heading", { level: 2, name: "Change the job" }),
-    ).toBeVisible();
+      screen.queryByRole("heading", { level: 2, name: "Run it now" }),
+    ).toBeNull();
     expect(
-      screen.getByRole("button", { name: "Delete rsync job…" }),
+      screen.getByRole("heading", { level: 2, name: "What it copies" }),
     ).toBeVisible();
-    expect(screen.queryByText("Signs in with")).toBeNull();
+    expect(screen.getByRole("radio", { name: "Keep them" })).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Email the output after each run" }),
+    ).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Delete…" })).toBeVisible();
+    expect(
+      screen.queryByRole("heading", { name: "How it signs in" }),
+    ).toBeNull();
+    // Opening it only reads, and nothing is counted as changed.
+    expect(
+      screen.queryByRole("region", { name: "Changes not saved" }),
+    ).toBeNull();
     expect(callNames()).not.toContain("Rsync.set");
   });
 
@@ -65,8 +80,11 @@ describe("a job's page (4)", () => {
       "Photos to /srv/copies/photos on backup.example.org",
     );
     expect(document.body).toHaveTextContent(
-      "Copies Photos to /srv/copies/photos on backup.example.org.",
+      "Copies the files from Photos on this NAS to /srv/copies/photos on backup.example.org.",
     );
+    expect(
+      screen.getByRole("heading", { level: 2, name: "How it signs in" }),
+    ).toBeVisible();
     expect(await screen.findByText("example-key", {}, LONG)).toBeVisible();
     await user.click(
       screen.getByRole("button", { name: "Show its public key" }),
@@ -83,7 +101,7 @@ describe("a job's page (4)", () => {
       "photos on backup.example.org to Backup",
     );
     expect(await screen.findByText("A password: Set", {}, LONG)).toBeVisible();
-    expect(screen.getAllByText("Only when started here")[0]).toBeVisible();
+    expect(screen.getAllByText(/Only when started here/u)[0]).toBeVisible();
     const cached = JSON.stringify(
       app.queryClient
         .getQueryCache()
@@ -122,27 +140,34 @@ describe("a job's page (4)", () => {
     expect(screen.getByRole("link", { name: "Open Rsync jobs" })).toBeVisible();
   });
 
-  it("says a deleting job's deletion, and one through extra options and one that removes source files", async () => {
+  it("says a deleting job's deletion in the warning shape, its card chosen", async () => {
     await jobPage("jobsDeleting", jobUuid(0x5021), "Media to Backup, deleting");
     expect(document.body).toHaveTextContent(
-      "Yes: each run deletes files in Backup that are not in Media.",
+      "Each run deletes the files in Backup that are not in Media.",
     );
+    expect(
+      screen.getByRole("radio", { name: /^Delete them to make Backup/u }),
+    ).toBeChecked();
   });
 });
 
-describe("changing a job (6)", () => {
+const saveBar = () => screen.getByRole("region", { name: "Changes not saved" });
+
+describe("changing a job in place, one save bar (8.4, 8.5, services 6)", () => {
   it("saves a change of the note alone to the band, writing back the whole job", async () => {
     const { user } = await jobPage(
       "servicesSome",
       SERVICES_JOBS.local,
       "Media to Backup",
     );
-    await user.click(screen.getByRole("button", { name: "Change…" }));
-    const note = await screen.findByRole("textbox", { name: "Note" });
+    const note = screen.getByRole("textbox", { name: "Note" });
     await user.clear(note);
     await user.type(note, "Weekly copy");
-    expect(screen.getByRole("button", { name: "Save" })).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(saveBar()).toHaveTextContent("1 change not saved");
+    expect(saveBar()).toHaveTextContent("The note changed.");
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save the change" }),
+    );
     expect(
       await screen.findByText(
         "Saved. Apply the changes to use them.",
@@ -160,10 +185,9 @@ describe("changing a job (6)", () => {
       optiondryrun: false,
       enable: true,
     });
+    // Read just before the write (0.11).
     expect(params("Rsync.get").length).toBeGreaterThan(1);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Change…" })).toHaveFocus(),
-    );
+    expect(callNames()).not.toContain("Rsync.execute");
   }, 30_000);
 
   it("asks for the password again for a job that signs in with one, sends it once and keeps none", async () => {
@@ -172,67 +196,133 @@ describe("changing a job (6)", () => {
       SERVICES_JOBS.pull,
       "photos on backup.example.org to Backup",
     );
-    await user.click(
-      await screen.findByRole("button", { name: "Change…" }, LONG),
-    );
-    expect(
-      await screen.findByText(
-        "Type the password again. The NAS does not show it.",
-      ),
-    ).toBeVisible();
     // Every sentence names the other computer's side in 0.2's words, never blank.
-    const form = screen.getByRole("form", { name: "Change the job" });
-    expect(form).toHaveTextContent(
-      "A file in photos on backup.example.org replaces the file of the same name in Backup even when that file is newer.",
-    );
-    expect(form).toHaveTextContent(
-      "Makes Backup an exact copy of photos on backup.example.org.",
-    );
-    expect(form).toHaveTextContent(
-      "The name is photos on backup.example.org to Backup when this is empty.",
-    );
-    const field = screen.getByLabelText("Password");
-    expect(field).toHaveValue("");
-    await user.type(field, "typed-again");
+    await waitFor(() => {
+      expect(document.body).toHaveTextContent(
+        "A file in photos on backup.example.org replaces the file of the same name in Backup even when that file is newer.",
+      );
+      expect(document.body).toHaveTextContent(
+        "The name is photos on backup.example.org to Backup when this is empty.",
+      );
+    }, LONG);
+    expect(screen.queryByLabelText("The rsync server's password")).toBeNull();
     await user.type(
       screen.getByRole("textbox", { name: "Note" }),
       "Pulled photos",
     );
-    await user.click(screen.getByRole("button", { name: "Save" }));
+    const field = within(saveBar()).getByLabelText(
+      "The rsync server's password",
+    );
+    expect(field).toHaveValue("");
+    expect(saveBar()).toHaveTextContent(
+      "Type it again to save. The NAS does not give it back.",
+    );
+    // A stored password is not sent away empty: the save stops before it writes.
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save the change" }),
+    );
+    expect(
+      await within(saveBar()).findByRole("button", {
+        name: "Type the rsync server's password to save.",
+      }),
+    ).toBeVisible();
+    expect(callNames()).not.toContain("Rsync.set");
+    await user.type(
+      within(saveBar()).getByLabelText("The rsync server's password"),
+      "typed-again",
+    );
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save the change" }),
+    );
     await waitFor(() =>
       expect(params("Rsync.set")[0]?.password).toBe("typed-again"),
     );
     expect(markupOf()).not.toContain("typed-again");
   }, 30_000);
 
-  it("sends a change of destination through the summary and a trial", async () => {
+  it("needs a trial for a changed destination: Save and try it runs the steps in a panel over the bar", async () => {
     const { user } = await jobPage(
       "servicesSome",
       SERVICES_JOBS.local,
       "Media to Backup",
     );
-    await user.click(screen.getByRole("button", { name: "Change…" }));
-    expect(screen.getByRole("button", { name: "Save" })).toBeVisible();
+    const change = screen.getAllByRole("button", { name: "Change…" })[1];
+    if (change === undefined) {
+      throw new Error("no Change… for To");
+    }
+    await user.click(change);
     await user.click(
-      screen.getByRole("checkbox", { name: /Also delete files in Backup/u }),
+      within(
+        await screen.findByRole("radiogroup", {
+          name: "Shared folder to copy into",
+        }),
+      ).getByRole("radio", { name: /^Photos/u }),
+    );
+    expect(saveBar()).toHaveTextContent("The destination changed.");
+    expect(saveBar()).toHaveTextContent(
+      "These changes need a trial run before the job runs again.",
+    );
+    expect(callNames()).not.toContain("Rsync.set");
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save and try it" }),
+    );
+    const panel = await screen.findByRole("region", { name: "Saving the job" });
+    expect(within(panel).getByRole("list", { name: "Steps" })).toBeVisible();
+    await waitFor(
+      () =>
+        expect(params("Rsync.set")[0]).toMatchObject({
+          uuid: SERVICES_JOBS.local,
+          optiondryrun: true,
+          enable: false,
+        }),
+      LONG,
+    );
+  }, 30_000);
+
+  it("saves deletion turned off, saying the files it deleted stay deleted", async () => {
+    const { user } = await jobPage(
+      "jobsDeleting",
+      jobUuid(0x5021),
+      "Media to Backup, deleting",
+    );
+    await user.click(screen.getByRole("radio", { name: "Keep them" }));
+    expect(saveBar()).toHaveTextContent("Deletion turned off.");
+    expect(saveBar()).toHaveTextContent(
+      "Files the job deleted before stay deleted.",
+    );
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save the change" }),
+    );
+    await waitFor(
+      () =>
+        expect(params("Rsync.set")[0]).toMatchObject({ optiondelete: false }),
+      LONG,
+    );
+    expect(callNames()).not.toContain("Rsync.execute");
+  }, 30_000);
+
+  it("refuses to try a change while other changes are pending (5.1)", async () => {
+    const { user } = await jobPage("jobsPending", SERVICES_JOBS.local);
+    await screen.findByRole(
+      "heading",
+      { level: 2, name: "What it copies" },
+      LONG,
+    );
+    await user.click(
+      screen.getByRole("radio", { name: /^Delete them to make Backup/u }),
+    );
+    expect(saveBar()).toHaveTextContent("Deletion turned on.");
+    await user.click(
+      within(saveBar()).getByRole("button", { name: "Save and try it" }),
     );
     expect(
-      await screen.findByText(
-        "A change to the folders or the direction needs a new trial run.",
-      ),
-    ).toBeVisible();
-    await user.click(
-      screen.getByRole("button", { name: "Review the change…" }),
-    );
-    expect(
-      await screen.findByRole("heading", {
-        level: 2,
-        name: "Ready to save",
+      await within(saveBar()).findByRole("button", {
+        name: "Apply or undo the pending changes first.",
       }),
     ).toBeVisible();
     expect(
-      screen.queryByRole("button", { name: "Save and turn on" }),
-    ).toBeNull();
+      screen.getByText("Apply or undo them before you try the changed job."),
+    ).toBeVisible();
     expect(callNames()).not.toContain("Rsync.set");
   }, 30_000);
 });
@@ -415,7 +505,7 @@ describe("a trial-only job and deleting (4.2, 8)", () => {
       SERVICES_JOBS.local,
       "Media to Backup",
     );
-    await user.click(screen.getByRole("button", { name: "Delete rsync job…" }));
+    await user.click(screen.getByRole("button", { name: "Delete…" }));
     const dialog = await screen.findByRole("alertdialog", {
       name: `Delete the rsync job ${iso("Media to Backup")}?`,
     });

@@ -6973,38 +6973,34 @@
   "job": {
     "subtitle": "Rsync job",
     "sentence": {
-      "local": "Copies <src></src> into <dest></dest> on this NAS.",
-      "push": "Copies <src></src> to <path></path> on <host></host>.",
-      "pull": "Copies <path></path> on <host></host> into <dest></dest>.",
+      "local": "Copies the files from <src></src> to <dest></dest>, both on this NAS.",
+      "push": "Copies the files from <src></src> on this NAS to <path></path> on <host></host>.",
+      "pull": "Copies the files from <path></path> on <host></host> to <dest></dest> on this NAS.",
       "folderItself": "Copies the folder <name></name> itself into <dest></dest>.",
       "unknown": "This page cannot show how this job copies. See the classic interface."
+    },
+    "answer": {
+      "when": "{{when}}.",
+      "trialOnly": "It does trial runs only. It copies nothing yet.",
+      "kept": "Files only there are kept."
     },
     "fromLabel": "From",
     "toLabel": "To",
     "now": {
-      "title": "What to do now",
+      "trialTitle": "Turn the job on",
       "trialOnly": "It does trial runs only and copies nothing.",
       "turnOn": "Turn the job on…",
-      "notApplied": "Apply the changes to run the job.",
+      "notAppliedTitle": "Apply the pending changes",
+      "notApplied": "Apply the pending changes before the job can run.",
+      "unreachableTitle": "A shared folder cannot be reached",
       "unreachable": "The job fails because <folder></folder> cannot be opened."
     },
-    "state": {
-      "trialOnly": "Trial runs only: it changes nothing."
-    },
     "fact": {
-      "from": "Copy from",
-      "to": "Copy to",
-      "deletes": "Also deletes",
-      "when": "When",
-      "signIn": "Signs in with",
-      "email": "Email",
-      "note": "Note",
       "other": "Other options"
     },
     "deletes": {
-      "no": "No.",
-      "yes": "Yes: each run deletes files in <dest></dest> that are not in <src></src>.",
-      "extra": "Yes, by extra options set in the classic interface."
+      "yes": "Each run deletes the files in <dest></dest> that are not in <src></src>.",
+      "extra": "Each run deletes files in <dest></dest>, by extra options set in the classic interface."
     },
     "removesSource": "An extra option deletes each file from <src></src> after copying it.",
     "signIn": {
@@ -7014,25 +7010,54 @@
       "passwordMaybe": "Cannot read whether a password is set.",
       "none": "No password",
       "keyUnread": "The SSH key set in the classic interface",
-      "copyKey": "Copy the public key of {{key}}"
+      "copyKey": "Copy the public key of {{key}}",
+      "title": "How it signs in"
     },
     "email": {
-      "on": "Each run emails its output.",
-      "off": "Not emailed.",
       "notSetUp": "Email notifications are not set up."
     },
-    "note": {
-      "none": "None"
-    },
     "other": "Set in the classic interface. They stay.",
+    "otherSet": "Set in the classic interface",
     "run": {
-      "title": "Run it now"
+      "title": "Run it now",
+      "panel": "Saving the job"
     },
-    "change": {
-      "title": "Change the job"
+    "copies": {
+      "title": "What it copies",
+      "change": "Change…",
+      "close": "Close",
+      "notChosen": "Not chosen yet"
+    },
+    "save": {
+      "word": {
+        "from": "the source changed",
+        "to": "the destination changed",
+        "deletesOn": "deletion turned on",
+        "deletesOff": "deletion turned off",
+        "when": "the schedule changed",
+        "emailOn": "email turned on",
+        "emailOff": "email turned off",
+        "note": "the note changed"
+      },
+      "needsTrial": "These changes need a trial run before the job runs again.",
+      "password": "The rsync server's password",
+      "passwordHint": "Type it again to save. The NAS does not give it back.",
+      "passwordMissing": "Type the rsync server's password to save.",
+      "step": "Save the job",
+      "pending": "Apply or undo the pending changes first.",
+      "preflightBody": "Apply or undo them before you try the changed job."
     },
     "delete": {
-      "button": "Delete rsync job…"
+      "title": "Delete this job",
+      "line": "The files it copied stay in <dest></dest>, and <src></src> is not touched.",
+      "button": "Delete…"
+    },
+    "pic": {
+      "broken": "Cannot be reached",
+      "thisNas": "This NAS",
+      "kept": "Files only there: kept",
+      "deleted": "Files only there: deleted",
+      "running": "Running"
     },
     "gone": "This rsync job does not exist.",
     "goneLink": "Open Rsync jobs",
@@ -7044,8 +7069,15 @@
     }
   },
   "addJob": {
-    "title": "Add an rsync job",
-    "preflightBody": "Apply or undo them before you add an rsync job.",
+    "title": "Add a job",
+    "line": "A job keeps a second copy of a shared folder on another disk of this NAS or on another computer.",
+    "q": {
+      "from": "From",
+      "to": "To",
+      "onlyThere": "Files only at the destination",
+      "when": "When"
+    },
+    "preflightBody": "Apply or undo them before you add a job.",
     "from": "Copy from",
     "to": "Copy to",
     "side": {
@@ -7057,8 +7089,6 @@
       "incomplete": "Choose both sides to see what the job does."
     },
     "replace": "A file in <src></src> replaces the file of the same name in <dest></dest> even when that file is newer.",
-    "delete": "Also delete files in <dest></dest> that are not in <src></src>",
-    "deleteHint": "Makes <dest></dest> an exact copy of <src></src>. Use a folder that holds only this copy.",
     "deleteWarn1": "Every run deletes each file in <dest></dest> that is not in <src></src>. This starts with the first run.",
     "deleteWarn2": "Those files are lost if the folder or direction is wrong. An rsync job keeps no earlier versions.",
     "deleteWarn3": "So the job is saved for trial runs only. You see what it deletes first.",
@@ -7107,10 +7137,6 @@
     "emailLink": "Notifications in the classic interface",
     "note": "Note",
     "noteHint": "Names the job in lists. The name is {{auto}} when this is empty.",
-    "folder": "Shared folder",
-    "folderOption": "{{name}} ({{fs}})",
-    "folderUnavailable": "{{name}}: {{reason}}",
-    "folderNone": "Choose a shared folder",
     "folderReason": {
       "notOk": "It cannot be opened.",
       "notMounted": "Its file system is not mounted."
@@ -7118,7 +7144,10 @@
     "err": {
       "same": "Choose two different folders.",
       "inside": "Use letters, digits and . _ - + @ / with no spaces.",
-      "missing": "Choose a shared folder.",
+      "missing": {
+        "from": "Choose the shared folder to copy.",
+        "to": "Choose the shared folder the copy goes into."
+      },
       "gone": "This shared folder does not exist.",
       "host": "Enter one address such as 192.0.2.20 or one computer name.",
       "port": "Use a port from 1 to 65535.",
@@ -7128,11 +7157,13 @@
       "key": "Choose a key.",
       "note": "Use at most 200 characters on one line.",
       "classicAddress": "This page cannot save this address from the classic interface. Enter it again.",
-      "reads": "Cannot read the shared folders to check the job."
+      "reads": "Cannot read the shared folders to check the job.",
+      "folderInside": "<inner></inner> is inside <outer></outer>. Choose two folders where neither holds the other.",
+      "pending": "Apply or undo the pending changes first."
     },
     "destShared": "Users and computers that open <dest></dest> see these copies.",
-    "how": "How the NAS connects",
-    "howSsh": "SSH, with a NAS key",
+    "how": "How the NAS reaches it",
+    "howSsh": "SSH, with one of the NAS's keys",
     "howSshUnavailable": "This interface cannot read the list of SSH keys.",
     "howRsyncd": "Through its rsync server",
     "host": "Computer",
@@ -7144,7 +7175,6 @@
     "inside": "Folder inside it",
     "pathHint": "An rsync job cannot use a folder name with a space.",
     "key": "Key",
-    "keyNone": "Choose a key",
     "keyNoKeys": "The NAS has no SSH keys. Make one in the classic interface.",
     "showKey": "Show the public key",
     "keyHelp": "Add this public key to <user></user> on <host></host> before the first run. Copy the key from the classic interface (System > Certificates > SSH) if the trial fails with \"Host key verification failed\".",
@@ -7153,21 +7183,19 @@
     "password": "Password",
     "passwordAgain": "Type the password again. The NAS does not show it.",
     "noEncryption": "An rsync server sends files and the password without encryption. Use it only on a trusted network.",
-    "review": "Review the job…",
-    "back": "Back",
     "cancel": "Cancel",
     "summary": {
-      "title": "Ready to save",
       "when": "When: {{when}}.",
       "manual": "Only when you start it.",
-      "deletes": "Also deletes files in <dest></dest> that are not in <src></src>.",
-      "ssh": "Signs in to <host></host> as <user></user> with the SSH key <key></key>.",
-      "rsyncd": "Signs in to the rsync server on <host></host>{{asUser}}{{withPassword}}.",
+      "deletes": "Each run deletes the files in {{dest}} that are not in {{src}}.",
+      "ssh": "Signs in to {{host}} as {{user}} with the SSH key {{key}}.",
+      "rsyncd": "Signs in to the rsync server on {{host}}{{asUser}}.",
       "asUser": " as {{user}}",
-      "withPassword": ", with a password",
-      "email": "Each run emails its output.",
-      "nextTry": "Save and try it: a trial run shows what the job copies and deletes. Nothing changes until you turn it on.",
-      "nextOn": "Save and turn on: the job is saved and the changes are applied."
+      "email": "The output is emailed after each run.",
+      "nextTry": "Save and try it saves the job for trial runs only and runs a trial. You see what it would copy and delete before it changes anything.",
+      "nextOn": "Save and turn on saves the job and turns it on at once. A job that deletes files always starts with a trial.",
+      "sshHost": "Signs in to {{host}} over SSH.",
+      "trialFirst": "Save and try it runs a trial first. You see what the job would copy and delete before anything changes."
     },
     "saveTry": "Save and try it",
     "saveOn": "Save and turn on",
@@ -7187,8 +7215,8 @@
     },
     "alsoBody": "Also pending: <list></list>. These are applied too.",
     "result": {
-      "on": "The job is saved and on.",
-      "left": "The job is saved for trial runs only. Its page shows the next step."
+      "left": "The job is saved for trial runs only. Its page shows the next step.",
+      "when": "{{when}}."
     },
     "trial": {
       "ok": "The trial run finished. It changed nothing.",
@@ -7228,7 +7256,6 @@
       "type": "Type {{name}} to confirm",
       "confirm": "Turn on and delete"
     },
-    "turnedOn": "{{job}} is on. {{when}}",
     "runNow": "Run it now…",
     "openJob": "Open the job",
     "toList": "Open Rsync jobs",
@@ -7251,18 +7278,62 @@
       "unknownBody": "Check the rsync jobs list before you try again.",
       "gone": "This rsync job does not exist.",
       "change": "Change the job"
+    },
+    "direction": {
+      "local": "Copies the files from {{src}} to {{dest}}, both on this NAS.",
+      "push": "Copies the files from {{src}} on this NAS to {{path}} on {{host}}.",
+      "pull": "Copies the files from {{path}} on {{host}} to {{dest}} on this NAS."
+    },
+    "onlyThere": {
+      "label": "Files only at the destination",
+      "keep": "Keep them",
+      "delete": "Delete them to make <dest></dest> an exact copy"
+    },
+    "folders": {
+      "from": "Shared folder to copy from",
+      "to": "Shared folder to copy into"
+    },
+    "folderLoading": "Loading the shared folders…",
+    "folderNoFolders": "The NAS has no shared folders yet.",
+    "folderOn": "On {{fs}}",
+    "folderFree": "{{free}} free of {{size}}",
+    "folderFreeOnly": "{{free}} free",
+    "sameDrive": "On the same disk as {{src}}. A failing disk loses both.",
+    "recommended": "Recommended",
+    "keyLoading": "Loading the NAS's SSH keys…",
+    "problems_one": "There is {{count}} thing to fix.",
+    "problems_other": "There are {{count}} things to fix.",
+    "rail": "What the job does",
+    "waysAbout": "About the two ways to save",
+    "reviewSheet": "Review",
+    "skipToSummary": "Skip to what the job does",
+    "more": "More options: email and note",
+    "moreChanged_one": ", {{count}} changed",
+    "moreChanged_other": ", {{count}} changed",
+    "emailAbout": "The NAS sends what the run printed to the administrator's address.",
+    "pic": {
+      "from": "Not chosen yet",
+      "to": "Not chosen yet",
+      "deletedCount_one": "Files only there: {{count}} deleted",
+      "deletedCount_other": "Files only there: {{count}} deleted"
+    },
+    "run": {
+      "trying": "Trying {{job}}",
+      "saving": "Saving {{job}}",
+      "turningOn": "Turning on {{job}}",
+      "trial": "The trial of {{job}}",
+      "on": "{{job}} is on",
+      "left": "{{job}} does trial runs only",
+      "about": "About this run",
+      "leave": "You can leave this page. The work carries on."
     }
   },
   "changeJob": {
-    "title": "Change the job",
-    "save": "Save",
     "saved": "Saved. Apply the changes to use them.",
-    "retrial": "A change to the folders or the direction needs a new trial run.",
-    "deletedStay": "Files the job deleted stay deleted.",
+    "deletedStay": "Files the job deleted before stay deleted.",
     "extraStillDeletes": "Its extra options still delete files. Change them in the classic interface.",
     "classicValue": "{{value}} (set in the classic interface)",
     "writeAgain": "Enter it again",
-    "review": "Review the change…",
     "failed": "The changes were not saved."
   },
   "runJob": {
@@ -7306,6 +7377,7 @@
   "deleteJob": {
     "title": "Delete the rsync job {{job}}?",
     "body": "It stops running when you apply the changes. The files in <src></src> and <dest></dest> stay.",
+    "filesStay": "The files stay",
     "cancel": "Cancel",
     "confirm": "Delete rsync job",
     "running": "Wait for it to finish or stop it.",

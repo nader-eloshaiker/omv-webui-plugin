@@ -8,8 +8,10 @@
 // what was saved as Saved, shows the server's words, and "Try again" starts at the write that failed.
 // What stops the save before it starts is an error summary whose links move to the place.
 //
-// Shared by the SMB, NFS, rsync server and SSH pages: the page gives the sentence, the cuts and the
-// flow (useServiceSaveFlow); the bar's own words are the locale's `services.save`.
+// Shared by the SMB, NFS, rsync server and SSH pages and a copy job's page: the page gives the
+// sentence, the cuts and the flow (useServiceSaveFlow); the bar's own words are the locale's
+// `services.save`. A copy job's page also gives the save's own label ("Save and try it"), a line on
+// what the save needs, and a password field before the buttons (redesign-services 8.5).
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
@@ -29,6 +31,9 @@ export function ServiceSaveBar({
   flow,
   onSave,
   onDiscard,
+  saveLabel,
+  note,
+  extra,
 }: {
   /** How many changes the page holds. */
   count: number;
@@ -39,6 +44,12 @@ export function ServiceSaveBar({
   flow: ServiceSaveFlow;
   onSave: () => void;
   onDiscard: () => void;
+  /** The save button's words, when the save does more than save: "Save and try it". */
+  saveLabel?: string;
+  /** A line under the sentence on what the save needs or keeps, in the body ink. */
+  note?: ReactNode;
+  /** Before the buttons: a field the save sends once, such as a password typed again. */
+  extra?: ReactNode;
 }) {
   const { t } = useTranslation();
   const running = flow.kind === "running";
@@ -110,6 +121,9 @@ export function ServiceSaveBar({
               <span className="text-sm text-muted-foreground">{words}</span>
             </>
           ) : null}
+          {count > 0 && note ? (
+            <span className="mt-1 text-sm text-foreground">{note}</span>
+          ) : null}
           {count > 0 && !running && cuts.length > 0 ? (
             <div className="mt-1 flex flex-col gap-line">
               {cuts.map((cut) => (
@@ -118,6 +132,9 @@ export function ServiceSaveBar({
             </div>
           ) : null}
         </div>
+        {count > 0 && extra ? (
+          <div className="min-w-0 flex-[1_1_16rem]">{extra}</div>
+        ) : null}
         {count > 0 ? (
           <div className="ms-auto flex flex-wrap justify-end gap-2">
             <Button variant="neutral" disabled={running} onClick={onDiscard}>
@@ -128,7 +145,7 @@ export function ServiceSaveBar({
                 ? t("services.save.saving")
                 : failed !== null
                   ? t("services.save.tryAgain")
-                  : t("services.save.save", { count })}
+                  : (saveLabel ?? t("services.save.save", { count }))}
             </Button>
           </div>
         ) : null}

@@ -366,12 +366,12 @@ function JobRow({
             state={state}
             from={{
               kind: sides?.from.kind === "remote" ? "computer" : "folder",
-              name: <bdi dir="auto">{inertBidi(item.fromShort)}</bdi>,
+              name: inertBidi(item.fromShort),
               broken: broken("from"),
             }}
             to={{
               kind: sides?.to.kind === "remote" ? "computer" : "folder",
-              name: <bdi dir="auto">{inertBidi(item.toShort)}</bdi>,
+              name: inertBidi(item.toShort),
               broken: broken("to"),
             }}
             label={t("jobs.picture", {

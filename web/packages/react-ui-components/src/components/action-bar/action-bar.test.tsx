@@ -110,4 +110,38 @@ describe("the action bar in a form", () => {
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Review" })).toBeVisible();
   });
+
+  it("offers a second way beside the primary, which the shortcut does not press", async () => {
+    const user = userEvent.setup();
+    const onPrimary = vi.fn();
+    const onSecondary = vi.fn();
+    render(
+      <FormLayout
+        wide
+        railLabel="What this does"
+        questions={
+          <label>
+            Tags
+            <input />
+          </label>
+        }
+        rail={
+          <ActionBar
+            primaryLabel="Save and try it"
+            onPrimary={onPrimary}
+            secondaryLabel="Save and turn on"
+            onSecondary={onSecondary}
+            cancelLabel="Cancel"
+            onCancel={vi.fn()}
+          />
+        }
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Save and turn on" }));
+    expect(onSecondary).toHaveBeenCalledOnce();
+    await user.click(screen.getByRole("textbox", { name: "Tags" }));
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(onPrimary).toHaveBeenCalledOnce();
+    expect(onSecondary).toHaveBeenCalledOnce();
+  });
 });
