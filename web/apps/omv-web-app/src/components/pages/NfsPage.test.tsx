@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "NFS", through the whole app on MSW (phase 5 services design 1;
-// P10 to P12, P17): loading, each failed read, the state line in each state, turning it on (a save to
-// the band, refused with no version chosen) and off (a plain confirmation naming the folders), the
-// entries grouped by folder with their words, addresses and notes, sharing a folder from the dialog
-// (its folder choice with the refused folders, turning NFS on in the same save), backend text as text,
-// and a normal user kept off the page without a call. The NFS answers remember (test/nfsAnswers.ts).
+// Services > NFS through the whole app on MSW (redesign-services 2 and 4; services design 0.10, 0.11):
+// the answer in each state with its count and the any-computer warning, the switch counted by the save
+// bar (turning off names what it cuts; unavailable with no NFS version), the entries grouped by folder
+// with their addresses, access changes and removals as changes saved in a fixed order, each
+// read-change-write, "Share a folder…" adding a row that the save writes (turning NFS on last when it
+// is off), the checks before any write, each failed read, backend text as text, and a normal user
+// kept off the page without a call. The NFS answers remember (test/nfsAnswers.ts).
 import { CONTRACT_EXAMPLES } from "@atrium-ui/react-api-omv/examples";
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import type { Answers } from "@atrium-ui/react-api-omv/mocks";
@@ -17,6 +18,8 @@ import { callNames, seenCalls, server } from "../../test/server.ts";
 
 const LONG = { timeout: 15_000 };
 const NEW_OBJECT = "fa4b1c66-ef79-11e5-87a0-0002b3a176b4";
+/** The isolates round each name in a sentence. */
+const FSI_PDI = new RegExp("[\\u2068\\u2069]", "gu");
 const BASE = CONTRACT_EXAMPLES.shareMgmtGetList.populated.value
   .data[0] as SharedFolder;
 const uuid = (n: number) =>
@@ -75,6 +78,33 @@ const paramsOf = (call: string) =>
   seenCalls
     .filter((c) => c.call === call)
     .map((c) => c.params as Record<string, unknown>);
+const text = (el: Element | null | undefined) =>
+  el?.textContent?.replace(FSI_PDI, "") ?? "";
+const answer = () =>
+  screen
+    .getAllByRole("status")
+    .find((s) => s.querySelector("[data-slot=status-pill]") !== null);
+const answerSays = async (words: string) =>
+  waitFor(() => expect(text(answer())).toContain(words), LONG);
+const sharing = () => screen.getByRole("switch", { name: "Sharing" });
+const bar = () => screen.getByRole("region", { name: "Changes not saved" });
+const noBar = () =>
+  expect(
+    screen.queryByRole("region", { name: "Changes not saved" }),
+  ).toBeNull();
+const list = () => screen.getByRole("list", { name: "Shared folders" });
+/** An entry's row in the list, by the words that start it. */
+const entry = (words: string) => {
+  const row = within(list())
+    .getAllByRole("listitem")
+    .find(
+      (li) =>
+        text(li).includes(words) &&
+        li.querySelector("[role=radiogroup]") !== null,
+    );
+  expect(row).toBeDefined();
+  return row as HTMLElement;
+};
 
 /** Two entries for Media, one for Photos with options set in the classic interface. */
 const SOME = () => [
@@ -88,6 +118,282 @@ const SOME = () => [
 ];
 
 describe("NFS", () => {
+  it("says it is on with the count and the any-computer warning, and lists the entries by folder", async () => {
+    await page({ shares: SOME() });
+    await answerSays("On2 folders shared");
+    expect(text(answer())).toContain(
+      "Any computer that can reach the NAS can open Photos.",
+    );
+    expect(sharing()).toBeChecked();
+    const shared = await screen.findByRole(
+      "list",
+      { name: "Shared folders" },
+      LONG,
+    );
+    const media = within(shared).getByRole("link", {
+      name: "Open shared folder Media",
+    });
+    expect(media).toHaveAttribute(
+      "href",
+      `/ui/storage/shared-folders/${MEDIA.uuid}`,
+    );
+    expect(shared).toHaveTextContent("nas:/export/Media");
+    expect(shared).toHaveTextContent("nas:/Media");
+    expect(
+      within(shared).getByRole("button", {
+        name: "Copy the NFS address of Media",
+      }),
+    ).toBeVisible();
+    expect(entry("The computer at 192.0.2.10")).toBeDefined();
+    expect(entry("Computers on 192.0.2.0/24")).toBeDefined();
+    const any = entry("Any computer");
+    expect(text(any)).toContain(
+      "Administrators of these computers can read, change and delete every file in Photos",
+    );
+    expect(within(any).getByRole("radio", { name: "Read-only" })).toBeChecked();
+    noBar();
+  });
+
+  it("shows only the export address when no NFSv4 version is offered", async () => {
+    await page({ shares: SOME().slice(0, 1), versions: ["3"] });
+    await answerSays("On");
+    const shared = await screen.findByRole(
+      "list",
+      { name: "Shared folders" },
+      LONG,
+    );
+    expect(shared).toHaveTextContent("nas:/export/Media");
+    expect(shared).not.toHaveTextContent("NFSv4");
+    expect(screen.getByText("NFS versions offered: NFSv3.")).toBeVisible();
+  });
+
+  it("shows values set in the classic interface, and markup, as text", async () => {
+    await page({
+      shares: [
+        nfsEntry(1, MEDIA.uuid, "Media", {
+          client: '<img src=x onerror="alert(1)">',
+          options: "rw,sync",
+        }),
+      ],
+    });
+    const shared = await screen.findByRole(
+      "list",
+      { name: "Shared folders" },
+      LONG,
+    );
+    expect(shared).toHaveTextContent(
+      '<img src=x onerror="alert(1)"> (set in the classic interface)',
+    );
+    expect(shared).toHaveTextContent(
+      "Its access was set in the classic interface. Choose an option here to replace it.",
+    );
+    expect(shared.querySelector("img")).toBeNull();
+  });
+
+  it("turns it off as a change that names what it cuts, and saves the versions as read", async () => {
+    const { user } = await page({ shares: SOME() });
+    await answerSays("On");
+    await user.click(sharing());
+    expect(callNames()).not.toContain("NFS.setSettings");
+    expect(bar()).toHaveTextContent("1 change not saved");
+    expect(bar()).toHaveTextContent("NFS turned off.");
+    expect(text(bar())).toContain(
+      "NFS clients cannot open Media and Photos after you apply. The files stay.",
+    );
+    expect(bar()).toHaveTextContent(
+      "Computers that use these folders can stop responding.",
+    );
+    await user.click(
+      within(bar()).getByRole("button", { name: "Save the change" }),
+    );
+    await waitFor(
+      () =>
+        expect(paramsOf("NFS.setSettings")).toEqual([
+          { enable: false, versions: ["3", "4", "4.1", "4.2"] },
+        ]),
+      LONG,
+    );
+    // Read just before the write (0.11).
+    const calls = callNames();
+    expect(
+      calls.lastIndexOf("NFS.getSettings", calls.indexOf("NFS.setSettings")),
+    ).toBeGreaterThan(-1);
+    await answerSays("Off");
+    noBar();
+  }, 30_000);
+
+  it("discards a change", async () => {
+    const { user } = await page({ shares: SOME() });
+    await answerSays("On");
+    await user.click(sharing());
+    await user.click(within(bar()).getByRole("button", { name: "Discard" }));
+    noBar();
+    expect(sharing()).toBeChecked();
+  });
+
+  it("says it is off with the folders set up, and keeps the switch unavailable with no NFS version", async () => {
+    const { user } = await page({
+      enable: false,
+      running: false,
+      versions: [],
+      shares: SOME(),
+    });
+    await answerSays("Off2 folders set up");
+    const control = sharing();
+    expect(control).toHaveAccessibleDescription(
+      /^Choose an NFS version in the classic interface to turn it on\./u,
+    );
+    await user.click(control);
+    noBar();
+    expect(callNames()).not.toContain("NFS.setSettings");
+    expect(screen.getByText("No NFS version is chosen.")).toBeVisible();
+  });
+
+  it("says when it is on but not running, with the service details", async () => {
+    await page({ running: false });
+    await answerSays("Not running");
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: "Find out why NFS stopped",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Open the NFS service details" }),
+    ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
+  });
+
+  it("changes an entry's access and removes another as changes, saved in order and read-change-write", async () => {
+    const shares = SOME();
+    const { user } = await page({ shares });
+    await answerSays("On");
+    await user.click(
+      within(entry("The computer at 192.0.2.10")).getByRole("radio", {
+        name: "Read-only",
+      }),
+    );
+    await user.click(
+      within(entry("Any computer")).getByRole("button", { name: "Remove" }),
+    );
+    expect(bar()).toHaveTextContent("2 changes not saved");
+    expect(bar()).toHaveTextContent("2 shares changed.");
+    const said = text(bar());
+    expect(said).toContain("Lets the computer at 192.0.2.10 only read Media.");
+    expect(said).toContain(
+      "Stops letting any computer open Photos. Photos is then not shared over NFS.",
+    );
+    expect(callNames()).not.toContain("NFS.setShare");
+    await user.click(
+      within(bar()).getByRole("button", { name: "Save 2 changes" }),
+    );
+    await waitFor(() => expect(paramsOf("NFS.setShare")).toHaveLength(1), LONG);
+    expect(paramsOf("NFS.deleteShare")).toEqual([{ uuid: shares[2]!.uuid }]);
+    // Only the access changed: everything else as read just before.
+    expect(paramsOf("NFS.setShare")[0]).toEqual({
+      uuid: shares[0]!.uuid,
+      sharedfolderref: MEDIA.uuid,
+      mntentref: shares[0]!.mntentref,
+      client: "192.0.2.10",
+      options: "ro",
+      extraoptions: shares[0]!.extraoptions,
+      comment: shares[0]!.comment,
+    });
+    const writes = callNames().filter((c) =>
+      ["NFS.deleteShare", "NFS.getShare", "NFS.setShare"].includes(c),
+    );
+    expect(writes).toEqual(["NFS.deleteShare", "NFS.getShare", "NFS.setShare"]);
+    await waitFor(noBar, LONG);
+  }, 30_000);
+
+  it("stops the save when an entry changed in another place, before any write", async () => {
+    const shares = SOME();
+    const { user, nfs } = await page({ shares });
+    await answerSays("On");
+    await user.click(
+      within(entry("Any computer")).getByRole("button", { name: "Remove" }),
+    );
+    // Let in a different computer in another place since the page read the list.
+    nfs.state.shares = [
+      ...shares.slice(0, 2),
+      { ...shares[2]!, client: "192.0.2.99" },
+    ];
+    await user.click(
+      within(bar()).getByRole("button", { name: "Save the change" }),
+    );
+    expect(
+      await within(bar()).findByText(
+        "The NFS shares changed in another place. Check them and save again.",
+        {},
+        LONG,
+      ),
+    ).toBeVisible();
+    expect(callNames()).not.toContain("NFS.deleteShare");
+  }, 30_000);
+
+  it("shows no switch and no list when the settings cannot be read", async () => {
+    await page(
+      {},
+      { nfsGetSettings: { status: 500, message: "Settings unreadable." } },
+    );
+    expect(
+      await screen.findByText("Cannot read the NFS settings.", {}, LONG),
+    ).toBeVisible();
+    expect(screen.getByText("Settings unreadable.")).toBeVisible();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("list", { name: "Shared folders" })).toBeNull();
+  });
+
+  it("keeps the switch when only the entries cannot be read", async () => {
+    await page({}, { nfsGetShareList: "folderGone" });
+    expect(
+      await screen.findByText("Cannot read the NFS shares.", {}, LONG),
+    ).toBeVisible();
+    expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
+    expect(sharing()).toBeVisible();
+    expect(
+      screen.queryByRole("button", { name: "Share a folder…" }),
+    ).toBeNull();
+  });
+
+  it("names no folder it could not read, and offers no sharing without the folders", async () => {
+    const { user } = await page(
+      { shares: SOME() },
+      { shareMgmtGetList: { status: 500, message: "Folders unreadable." } },
+    );
+    const shared = await screen.findByRole(
+      "list",
+      { name: "Shared folders" },
+      LONG,
+    );
+    expect(
+      await within(shared).findAllByText(
+        "Cannot read this shared folder",
+        {},
+        LONG,
+      ),
+    ).toHaveLength(2);
+    expect(within(shared).queryByRole("link")).toBeNull();
+    const add = screen.getByRole("button", { name: "Share a folder…" });
+    expect(add).toHaveAttribute("aria-disabled", "true");
+    expect(add).toHaveAccessibleDescription("Cannot read the shared folders.");
+    await user.click(add);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("says when no folder is shared, and links what is shared now and the classic settings", async () => {
+    await page();
+    await answerSays("No folder shared yet");
+    expect(screen.getByText("No folder shared yet.")).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "See what is shared now" }),
+    ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
+    expect(
+      screen.getByRole("link", {
+        name: /^More settings in the classic interface/u,
+      }),
+    ).toHaveAttribute("href", "/#/services/nfs/settings");
+  });
+
   it("says it is loading while the settings are on their way", async () => {
     server.use(
       http.post("*/rpc.php", async ({ request }) => {
@@ -107,259 +413,9 @@ describe("NFS", () => {
       answers: nfsMock().answers,
     });
     expect(
-      await screen.findByText("Loading NFS settings…", {}, LONG),
-    ).toBeVisible();
-    expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
-  });
-
-  it("says it is off, and turns it on as a save to the band, keeping the versions", async () => {
-    const { user } = await page({ enable: false, running: false });
-    const line = await screen.findByText(
-      "NFS clients cannot open shared folders.",
-      {},
-      LONG,
-    );
-    expect(line.parentElement).toHaveTextContent(/^Off/);
-    expect(screen.getByText("NFS is off.")).toBeVisible();
-    expect(
-      screen.getByText("NFS versions offered: NFSv3, NFSv4, NFSv4.1, NFSv4.2."),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "No folder is shared. Share one here or on its own page.",
-      ),
-    ).toBeVisible();
-    const button = screen.getByRole("button", { name: "Turn on" });
-    await user.click(button);
-    expect(
-      await screen.findByText(
-        "Saved. Apply the changes to turn it on.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
-    expect(paramsOf("NFS.setSettings")).toEqual([
-      { enable: true, versions: ["3", "4", "4.1", "4.2"] },
-    ]);
-    expect(
-      await screen.findByText(
-        "Turned on. Apply the changes to start it.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
-    // 1.6: focus stays on the switch, now showing the other verb.
-    const after = await screen.findByRole("button", { name: "Turn off…" });
-    await waitFor(() => expect(after).toHaveFocus());
-  }, 30_000);
-
-  it("refuses to turn it on while no NFS version is chosen", async () => {
-    const { user } = await page({
-      enable: false,
-      running: false,
-      versions: [],
-    });
-    const button = await screen.findByRole("button", { name: "Turn on" }, LONG);
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(button).toHaveAccessibleDescription(
-      "Choose an NFS version in the classic interface to turn it on.",
-    );
-    await user.click(button);
-    expect(callNames()).not.toContain("NFS.setSettings");
-  });
-
-  it("lists the entries grouped by folder, with their words, addresses and notes", async () => {
-    await page({ shares: SOME() });
-    expect(await screen.findByText("On.", {}, LONG)).toBeVisible();
-    const table = screen.getByRole("region", { name: "Shared folders" });
-    const rows = within(table).getAllByRole("row").slice(1);
-    expect(rows).toHaveLength(3);
-    // The folder named and linked on its first row only.
-    expect(
-      within(rows[0]!).getByRole("link", { name: "Open shared folder Media" }),
-    ).toHaveAttribute("href", `/ui/storage/shared-folders/${MEDIA.uuid}`);
-    expect(within(rows[1]!).queryByRole("link")).toBeNull();
-    expect(rows[0]).toHaveTextContent("The computer at 192.0.2.10");
-    expect(rows[0]).toHaveTextContent("Read and write");
-    expect(rows[0]).toHaveTextContent("nas:/export/Media");
-    expect(rows[0]).toHaveTextContent("NFSv4nas:/Media");
-    expect(rows[1]).toHaveTextContent("Computers on 192.0.2.0/24");
-    expect(rows[1]).toHaveTextContent("Read-only");
-    expect(rows[1]).not.toHaveTextContent("nas:/export");
-    expect(rows[2]).toHaveTextContent("Any computer");
-    expect(rows[2]).toHaveTextContent(
-      "Its administrator acts as the NAS administrator",
-    );
-    expect(rows[2]).toHaveTextContent(
-      "Other options set in the classic interface",
-    );
-    expect(
-      within(rows[0]!).getByRole("button", {
-        name: "Copy the NFS address of Media",
-      }),
-    ).toBeVisible();
-    expect(
-      within(rows[0]!).getByRole("button", {
-        name: "Copy the NFSv4 address of Media",
-      }),
-    ).toBeVisible();
-  });
-
-  it("shows only the export address when no NFSv4 version is offered", async () => {
-    await page({ shares: SOME().slice(0, 1), versions: ["3"] });
-    const table = await screen.findByRole(
-      "region",
-      { name: "Shared folders" },
-      LONG,
-    );
-    expect(table).toHaveTextContent("nas:/export/Media");
-    expect(table).not.toHaveTextContent("NFSv4");
-  });
-
-  it("shows values set in the classic interface, and markup, as text", async () => {
-    await page({
-      shares: [
-        nfsEntry(1, MEDIA.uuid, "Media", {
-          client: '<img src=x onerror="alert(1)">',
-          options: "rw,sync",
-        }),
-      ],
-    });
-    const table = await screen.findByRole(
-      "region",
-      { name: "Shared folders" },
-      LONG,
-    );
-    expect(table).toHaveTextContent(
-      '<img src=x onerror="alert(1)"> (set in the classic interface)',
-    );
-    expect(table).toHaveTextContent("rw,sync (set in the classic interface)");
-    expect(table.querySelector("img")).toBeNull();
-  });
-
-  it("turns off after naming the folders that stop being reachable", async () => {
-    const { user } = await page({ shares: SOME() });
-    await user.click(
-      await screen.findByRole("button", { name: "Turn off…" }, LONG),
-    );
-    const dialog = await screen.findByRole("alertdialog", {
-      name: "Turn off NFS?",
-    });
-    expect(dialog).toHaveTextContent(
-      "cannot open these folders over NFS: Media, Photos.",
-    );
-    expect(dialog).toHaveTextContent(
-      "Close files on these computers first or they can stop responding.",
-    );
-    expect(
-      within(dialog).getByRole("button", { name: "Cancel" }),
-    ).toHaveFocus();
-    expect(callNames()).not.toContain("NFS.setSettings");
-    await user.click(within(dialog).getByRole("button", { name: "Turn off" }));
-    expect(
-      await screen.findByText(
-        "Saved. Apply the changes to turn it off.",
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
-    expect(paramsOf("NFS.setSettings")).toEqual([
-      { enable: false, versions: ["3", "4", "4.1", "4.2"] },
-    ]);
-    expect(
-      await screen.findByRole("button", { name: "Turn on" }, LONG),
-    ).toBeVisible();
-  }, 30_000);
-
-  it("says when no folder is shared in the turn-off confirmation", async () => {
-    const { user } = await page();
-    await user.click(
-      await screen.findByRole("button", { name: "Turn off…" }, LONG),
-    );
-    expect(
-      await screen.findByRole("alertdialog", {
-        name: "Turn off NFS?",
-      }),
-    ).toHaveTextContent("No folder is shared over NFS. The NFS service stops.");
-  });
-
-  it("says when it is on but not running, with the service details", async () => {
-    await page({ running: false });
-    const line = await screen.findByText(
-      "On but not running. Computers cannot open shared folders.",
-      {},
-      LONG,
-    );
-    expect(line.parentElement).toHaveTextContent("Critical");
-    expect(
-      screen.getByRole("link", { name: "Open the NFS service details" }),
-    ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
-  });
-
-  it("shows no switch and no table when the settings cannot be read", async () => {
-    await page(
-      {},
-      { nfsGetSettings: { status: 500, message: "Settings unreadable." } },
-    );
-    expect(
-      await screen.findByText("Cannot read whether it is on.", {}, LONG),
-    ).toBeVisible();
-    expect(screen.getByText("Settings unreadable.")).toBeVisible();
-    expect(screen.queryByRole("button", { name: /^Turn/u })).toBeNull();
-    expect(screen.queryByRole("region", { name: "Shared folders" })).toBeNull();
-    expect(
-      screen.getByRole("button", { name: "Try again" }),
+      await screen.findByText("Loading the NFS settings…", {}, LONG),
     ).toBeInTheDocument();
-  });
-
-  it("keeps the switch when only the entries cannot be read", async () => {
-    await page({}, { nfsGetShareList: "folderGone" });
-    expect(
-      await screen.findByText("Cannot read what is shared over NFS.", {}, LONG),
-    ).toBeVisible();
-    expect(screen.getByText(/Failed to execute XPath query/u)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Turn off…" })).toBeVisible();
-    expect(
-      screen.queryByRole("button", { name: "Share a folder…" }),
-    ).toBeNull();
-  });
-
-  it("names no folder it could not read, and offers no sharing without the folders", async () => {
-    const { user } = await page(
-      { shares: SOME() },
-      { shareMgmtGetList: { status: 500, message: "Folders unreadable." } },
-    );
-    const table = await screen.findByRole(
-      "region",
-      { name: "Shared folders" },
-      LONG,
-    );
-    expect(
-      await within(table).findAllByText(
-        "Cannot read this shared folder",
-        {},
-        LONG,
-      ),
-    ).toHaveLength(2);
-    expect(within(table).queryByRole("link")).toBeNull();
-    const add = screen.getByRole("button", { name: "Share a folder…" });
-    expect(add).toHaveAttribute("aria-disabled", "true");
-    expect(add).toHaveAccessibleDescription("Cannot read the shared folders.");
-    await user.click(add);
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("links what is shared now and the classic settings", async () => {
-    await page();
-    await screen.findByText("On.", {}, LONG);
-    expect(
-      screen.getByRole("link", { name: "What is shared" }),
-    ).toHaveAttribute("href", "/ui/diagnostics/services/nfs");
-    expect(
-      screen.getByRole("link", {
-        name: /^NFS settings in the classic interface/u,
-      }),
-    ).toHaveAttribute("href", "/#/services/nfs/settings");
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("keeps a normal user off the page without a call", async () => {
@@ -372,134 +428,101 @@ describe("NFS", () => {
   });
 });
 
-describe("sharing a folder from this page (1.4)", () => {
-  it("lists the folders with the refused ones unavailable, lets a computer in, and returns focus", async () => {
+describe("Share a folder… (4)", () => {
+  it("offers the folders with the refused ones unavailable, and adds a row the save writes", async () => {
     const { user } = await page({ shares: SOME() });
-    const add = await screen.findByRole(
-      "button",
-      { name: "Share a folder…" },
-      LONG,
-    );
-    await user.click(add);
+    await answerSays("On");
+    await user.click(screen.getByRole("button", { name: "Share a folder…" }));
     const dialog = await screen.findByRole("dialog", {
-      name: "Share a folder",
+      name: "Share a folder over NFS",
     });
-    const folder = within(dialog).getByRole("combobox", { name: "Folder" });
-    expect(folder).toHaveTextContent("Photos");
-    await user.click(folder);
-    const holiday = await screen.findByRole("option", { name: /^Holiday/u });
-    expect(holiday).toHaveTextContent(
+    const folders = within(dialog).getByRole("radiogroup", {
+      name: "Shared folder",
+    });
+    const holiday = within(folders).getByRole("radio", { name: /^Holiday/u });
+    expect(holiday).toHaveAttribute("aria-disabled", "true");
+    expect(folders).toHaveTextContent(
       "Its folder name on the disk has a space.",
     );
-    expect(holiday).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByRole("option", { name: /^Gone/u })).toHaveTextContent(
-      "It cannot be opened.",
-    );
-    await user.click(screen.getByRole("option", { name: /^Media/u }));
+    expect(folders).toHaveTextContent("It cannot be opened.");
+    await user.click(within(folders).getByRole("radio", { name: /^Media/u }));
     expect(
-      within(dialog).getByRole("radio", { name: "One computer" }),
+      within(dialog).getByRole("radio", {
+        name: /^My home network \(192\.0\.2\.0\/24\)/u,
+      }),
     ).toBeChecked();
+    await user.click(
+      within(dialog).getByRole("radio", { name: /^One computer/u }),
+    );
     await user.type(
-      within(dialog).getByRole("textbox", { name: "Its address or name" }),
+      within(dialog).getByRole("textbox", { name: /address or name/iu }),
       "192.0.2.20",
     );
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const row = entry("The computer at 192.0.2.20");
+    expect(row).toHaveTextContent("New. Not saved yet.");
+    expect(bar()).toHaveTextContent("1 change not saved");
+    expect(text(bar())).toContain(
+      "Lets the computer at 192.0.2.20 open Media.",
+    );
+    expect(callNames()).not.toContain("NFS.setShare");
     await user.click(
-      within(dialog).getByRole("button", { name: "Let them in" }),
+      within(bar()).getByRole("button", { name: "Save the change" }),
     );
-    expect(
-      await screen.findByText(
-        /Media.* saved for .*192\.0\.2\.20.*\. Apply the changes to share it\./u,
-        {},
-        LONG,
-      ),
-    ).toBeVisible();
-    expect(paramsOf("NFS.setShare")).toEqual([
-      {
-        uuid: NEW_OBJECT,
-        sharedfolderref: MEDIA.uuid,
-        mntentref: NEW_OBJECT,
-        client: "192.0.2.20",
-        options: "ro",
-        extraoptions: "subtree_check,insecure",
-        comment: "",
-      },
-    ]);
+    await waitFor(
+      () =>
+        expect(paramsOf("NFS.setShare")).toEqual([
+          {
+            uuid: NEW_OBJECT,
+            sharedfolderref: MEDIA.uuid,
+            mntentref: NEW_OBJECT,
+            client: "192.0.2.20",
+            options: "ro",
+            extraoptions: "subtree_check,insecure",
+            comment: "",
+          },
+        ]),
+      LONG,
+    );
     expect(callNames()).not.toContain("NFS.setSettings");
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("dialog", {
-          name: "Share a folder",
-        }),
-      ).toBeNull(),
-    );
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Share a folder…" }),
-      ).toHaveFocus(),
-    );
-    const table = screen.getByRole("region", { name: "Shared folders" });
-    expect(
-      await within(table).findByText("192.0.2.20", {}, LONG),
-    ).toBeVisible();
+    await waitFor(noBar, LONG);
   }, 30_000);
 
   it("refuses a computer already let in to that folder, before any write", async () => {
     const { user } = await page({ shares: SOME() });
-    await user.click(
-      await screen.findByRole("button", { name: "Share a folder…" }, LONG),
-    );
+    await answerSays("On");
+    await user.click(screen.getByRole("button", { name: "Share a folder…" }));
     const dialog = await screen.findByRole("dialog");
-    await user.click(within(dialog).getByRole("combobox", { name: "Folder" }));
-    await user.click(await screen.findByRole("option", { name: /^Media/u }));
-    await user.click(
-      within(dialog).getByRole("radio", { name: "Computers on one network" }),
-    );
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Network" }),
-      "192.0.2.128/24",
-    );
-    await user.tab();
-    expect(
-      within(dialog).getByText(
-        "192.0.2.128/24 is not the start of a network. Did you mean 192.0.2.0/24?",
-      ),
-    ).toBeVisible();
-    const field = within(dialog).getByRole("textbox", { name: "Network" });
-    await user.clear(field);
-    await user.type(field, "192.0.2.0/24");
-    await user.click(
-      within(dialog).getByRole("button", { name: "Let them in" }),
-    );
+    await user.click(within(dialog).getByRole("radio", { name: /^Media/u }));
+    // The home network, 192.0.2.0/24, already opens Media.
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
     await waitFor(
       () =>
-        expect(dialog).toHaveTextContent(
-          /192\.0\.2\.0\/24 can already open .*Media.*\. Change that entry instead\./u,
+        expect(text(dialog)).toContain(
+          "192.0.2.0/24 can already open Media. Change that entry instead.",
         ),
       LONG,
     );
+    expect(screen.getByRole("dialog")).toBeVisible();
+    noBar();
     expect(callNames()).not.toContain("NFS.setShare");
   }, 30_000);
 
-  it("turns NFS on in the same save when it is off", async () => {
+  it("turns NFS on in the same save when it is off, after the new entry", async () => {
     const { user } = await page({ enable: false, running: false });
+    await answerSays("Off");
     await user.click(
       await screen.findByRole("button", { name: "Share a folder…" }, LONG),
     );
     const dialog = await screen.findByRole("dialog");
-    expect(
-      within(dialog).getByText("Saving turns on NFS for the NAS."),
-    ).toBeVisible();
-    await user.type(
-      within(dialog).getByRole("textbox", { name: "Its address or name" }),
-      "media-player.example.org",
-    );
-    expect(
-      within(dialog).getByText(
-        "A changed address for this name works only after NFS restarts.",
-      ),
-    ).toBeVisible();
+    await user.click(within(dialog).getByRole("button", { name: "Add" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(sharing()).toBeChecked();
+    expect(bar()).toHaveTextContent("2 changes not saved");
+    expect(bar()).toHaveTextContent("NFS turned on and 1 share changed.");
     await user.click(
-      within(dialog).getByRole("button", { name: "Let them in" }),
+      within(bar()).getByRole("button", { name: "Save 2 changes" }),
     );
     await waitFor(
       () => expect(paramsOf("NFS.setSettings")).toHaveLength(1),
@@ -510,10 +533,9 @@ describe("sharing a folder from this page (1.4)", () => {
       versions: ["3", "4", "4.1", "4.2"],
     });
     expect(paramsOf("NFS.setShare")[0]).toMatchObject({
-      sharedfolderref: PHOTOS.uuid,
-      client: "media-player.example.org",
+      sharedfolderref: MEDIA.uuid,
+      client: "192.0.2.0/24",
     });
-    // setShare first, then setSettings.
     const order = callNames().filter((c) => c.startsWith("NFS.set"));
     expect(order).toEqual(["NFS.setShare", "NFS.setSettings"]);
   }, 30_000);

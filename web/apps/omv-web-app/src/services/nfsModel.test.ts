@@ -32,8 +32,6 @@ import {
   offersV4,
   otherOptionsDiffer,
   settingsRequest,
-  sharedFolderNames,
-  versionsText,
 } from "./nfsModel.ts";
 
 const ROWS = structuredClone(
@@ -118,7 +116,6 @@ describe("Linux sharing's state (0.3)", () => {
 describe("versions (1.2)", () => {
   it("says the versions offered, and whether NFSv4 is among them", () => {
     const versions = [...CONTRACT_EXAMPLES.nfsGetSettings.on.value.versions];
-    expect(versionsText(versions)).toBe("NFSv3, NFSv4, NFSv4.1, NFSv4.2");
     expect(hasVersions({ versions })).toBe(true);
     expect(hasVersions({ versions: [] })).toBe(false);
     expect(offersV4(versions)).toBe(true);
@@ -376,23 +373,5 @@ describe("the Shared folders list (12.1)", () => {
     expect(nfsSharingCell("other", read(ROWS))).toBe("none");
     expect(nfsSharingCell(MEDIA, read(undefined))).toBe("none");
     expect(nfsSharingCell(MEDIA, read(undefined, true))).toBe("unknown");
-  });
-});
-
-describe("the turn-off confirmation (1.3)", () => {
-  it("names each folder once, at most five, and counts the rest", () => {
-    expect(sharedFolderNames(ROWS)).toEqual({
-      names: ["Media", "Backup"],
-      more: 0,
-      count: 2,
-    });
-    const many = Array.from({ length: 7 }, (_, i) => ({
-      ...ROWS[0],
-      uuid: `u${String(i)}`,
-      sharedfolderref: `f${String(i)}`,
-      sharedfoldername: `Folder ${String(i)}`,
-    })) as NfsShareRow[];
-    expect(sharedFolderNames(many)).toMatchObject({ more: 2, count: 7 });
-    expect(sharedFolderNames(many).names).toHaveLength(5);
   });
 });

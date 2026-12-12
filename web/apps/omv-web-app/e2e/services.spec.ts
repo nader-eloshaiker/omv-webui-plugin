@@ -61,46 +61,54 @@ const sentence = (text: string) =>
 
 const LONG = { timeout: 30_000 };
 
-test("turns Linux sharing on, to the band", async ({ page, rpc }) => {
+const saveBar = (page: Page) =>
+  page.getByRole("region", { name: copy.services.save.region });
+
+test("turns NFS on as a change, saved to the band", async ({ page, rpc }) => {
   const calls = await signInWith(page, rpc, "servicesNone");
   await page.goto("/ui/services/nfs");
   await expect(
     page.getByRole("heading", { level: 1, name: copy.nfs.title }),
   ).toBeVisible();
-  await expect(page.getByText(copy.nfs.state.off)).toBeVisible();
+  const sharing = page.getByRole("switch", { name: copy.nfs.switch });
+  await expect(sharing).not.toBeChecked();
+  await sharing.click();
+  await expect(saveBar(page)).toContainText(copy.nfs.save.on);
   expect(calls).not.toContain("NFS.setSettings");
-  await page
-    .getByRole("button", { name: copy.nfs.turnOn, exact: true })
+  await saveBar(page)
+    .getByRole("button", { name: copy.services.save.save_one })
     .click();
-  await expect(page.getByText(copy.nfs.turnedOn).first()).toBeVisible(LONG);
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
   expect(calls).toContain("NFS.setSettings");
-  await expect(
-    page.getByRole("button", { name: copy.nfs.turnOff }),
-  ).toBeVisible();
+  await expect(sharing).toBeChecked();
   await expect(
     page.getByRole("region", { name: copy.pending.label }),
   ).toBeVisible();
 });
 
-test("turns Linux sharing off through its confirmation, naming the folders", async ({
+test("turns NFS off as a change that names the folders it cuts", async ({
   page,
   rpc,
 }) => {
   const calls = await signInWith(page, rpc, "servicesSome");
   await page.goto("/ui/services/nfs");
-  await page.getByRole("button", { name: copy.nfs.turnOff }).click();
-  const dialog = page.getByRole("alertdialog", { name: copy.nfs.off.title });
-  await expect(dialog).toContainText("Media");
-  await expect(dialog).toContainText("Backup");
+  const sharing = page.getByRole("switch", { name: copy.nfs.switch });
+  await expect(sharing).toBeChecked(LONG);
+  await sharing.click();
+  const bar = saveBar(page);
+  await expect(bar).toContainText(copy.nfs.save.off);
+  await expect(bar).toContainText("Media");
+  await expect(bar).toContainText("Backup");
+  await expect(bar).toContainText(copy.nfs.save.close);
   expect(calls).not.toContain("NFS.setSettings");
-  await dialog
-    .getByRole("button", { name: copy.nfs.off.confirm, exact: true })
-    .click();
-  await expect(page.getByText(copy.nfs.turnedOff).first()).toBeVisible(LONG);
+  await bar.getByRole("button", { name: copy.services.save.save_one }).click();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible(
+    LONG,
+  );
   expect(calls).toContain("NFS.setSettings");
-  await expect(
-    page.getByRole("button", { name: copy.nfs.turnOn, exact: true }),
-  ).toBeVisible();
+  await expect(sharing).not.toBeChecked();
 });
 
 test("lets computers in from a folder's page, read only, and stops letting them in, through its save bar", async ({

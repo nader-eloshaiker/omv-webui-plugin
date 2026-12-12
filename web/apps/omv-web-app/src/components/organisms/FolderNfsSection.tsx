@@ -15,25 +15,14 @@ import type {
 import {
   Button,
   Icon,
-  Identifier,
-  InlineAlert,
   PageSection,
-  SegmentedChoice,
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import type { ReactElement, Ref } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import { useNfsWords } from "../../hooks/useNfsWords.ts";
-import { classifyStored } from "../../services/clientRules.ts";
-import {
-  entryAccess,
-  entryClient,
-  folderRefusal,
-  givesRoot,
-  otherOptionsDiffer,
-  type AccessChoice,
-} from "../../services/nfsModel.ts";
+import { entryClient, folderRefusal } from "../../services/nfsModel.ts";
 import {
   newNfsEntry,
   type DraftProblem,
@@ -44,23 +33,10 @@ import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
 import { NfsAddressList } from "../molecules/NfsAddressList.tsx";
-import { NfsClientWords } from "../molecules/NfsClientWords.tsx";
-import {
-  NfsReachGlyph,
-  type NfsGlyphReach,
-} from "../molecules/NfsReachGlyph.tsx";
+import { NfsEntryRow } from "../molecules/NfsEntryRow.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
 import { SettingSwitch } from "../molecules/SettingSwitch.tsx";
 import { NfsReachChoice } from "./NfsReachChoice.tsx";
-
-const glyphOf = (client: string): NfsGlyphReach => {
-  const kind = classifyStored(client).kind;
-  return kind === "any" || kind === "anyWithPassword"
-    ? "any"
-    : kind === "network"
-      ? "home"
-      : "one";
-};
 
 export function FolderNfsSection({
   id,
@@ -108,10 +84,6 @@ export function FolderNfsSection({
   const { t } = useTranslation();
   const words = useNfsWords();
   const folderSlot = { folder: <FolderNameText value={folder.name} /> };
-  const accessOptions = [
-    { value: "rw" as const, label: t("nfsReach.rw") },
-    { value: "ro" as const, label: t("nfsReach.ro") },
-  ];
   let nextKey = 1;
   while (draft.added.some((e) => e.key === `new-${String(nextKey)}`)) {
     nextKey += 1;
@@ -207,13 +179,12 @@ export function FolderNfsSection({
         {entries.length > 0 ? (
           <ul className="flex flex-col">
             {entries.map((entry) => (
-              <StoredEntry
+              <NfsEntryRow
                 key={entry.uuid}
                 entry={entry}
-                folder={folder}
+                folderName={folder.name}
                 removed={draft.removed.includes(entry.uuid)}
                 access={draft.access[entry.uuid]}
-                accessOptions={accessOptions}
                 saving={saving}
                 onAccess={(access) =>
                   onDraftChange({
@@ -296,100 +267,6 @@ export function FolderNfsSection({
     >
       {body}
     </PageSection>
-  );
-}
-
-function StoredEntry({
-  entry,
-  folder,
-  removed,
-  access,
-  accessOptions,
-  saving,
-  onAccess,
-  onRemove,
-  clientWords,
-}: {
-  entry: NfsShareRow;
-  folder: SharedFolder;
-  removed: boolean;
-  access: AccessChoice | undefined;
-  accessOptions: readonly { value: AccessChoice; label: string }[];
-  saving: boolean;
-  onAccess: (access: AccessChoice) => void;
-  onRemove: (remove: boolean) => void;
-  clientWords: string;
-}) {
-  const { t } = useTranslation();
-  const client = entryClient(entry);
-  const stored = entryAccess(entry);
-  const value = access ?? (stored.kind === "classic" ? null : stored.kind);
-  const glyph = glyphOf(entry.client);
-  return (
-    <li className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2 border-t border-border py-3 sm:grid-cols-[44px_minmax(0,1fr)_auto]">
-      <NfsReachGlyph reach={glyph} />
-      <span className={`flex min-w-0 flex-col ${removed ? "opacity-60" : ""}`}>
-        <span
-          className={`font-medium [overflow-wrap:anywhere] ${glyph === "any" ? "text-warning-label" : "text-foreground"} ${removed ? "line-through" : ""}`}
-        >
-          <NfsClientWords client={client} />
-        </span>
-        {removed ? (
-          <span className="text-sm text-muted-foreground">
-            {t("sharedFolder.page.nfs.removed")}
-          </span>
-        ) : null}
-        {!removed && stored.kind === "classic" && access === undefined ? (
-          <span className="text-sm text-muted-foreground">
-            {t("sharedFolder.page.nfs.classicAccess")}
-          </span>
-        ) : null}
-        {!removed && otherOptionsDiffer(entry) ? (
-          <span className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-            <Identifier dir="ltr" className="[overflow-wrap:anywhere]">
-              {inertBidi(entry.extraoptions ?? "")}
-            </Identifier>
-            {t("folderNfs.optionsClassic")}
-          </span>
-        ) : null}
-      </span>
-      <span className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-1 sm:justify-end">
-        {removed ? null : (
-          <SegmentedChoice<AccessChoice>
-            size="sm"
-            aria-label={t("sharedFolder.page.nfs.accessFor", {
-              who: clientWords,
-            })}
-            options={accessOptions}
-            value={value}
-            disabled={saving}
-            onValueChange={onAccess}
-          />
-        )}
-        <Button
-          variant="neutral"
-          size="sm"
-          disabled={saving}
-          onClick={() => onRemove(!removed)}
-        >
-          {removed
-            ? t("sharedFolder.page.nfs.keep")
-            : t("sharedFolder.page.nfs.remove")}
-        </Button>
-      </span>
-      {!removed && givesRoot(entry) ? (
-        <div className="col-span-2 sm:col-span-3">
-          <InlineAlert tone="neutral" icon="warning" role="note">
-            <span>
-              <Trans
-                i18nKey="folderNfs.rootWarn"
-                components={{ folder: <FolderNameText value={folder.name} /> }}
-              />
-            </span>
-          </InlineAlert>
-        </div>
-      ) : null}
-    </li>
   );
 }
 

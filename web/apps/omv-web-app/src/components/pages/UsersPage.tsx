@@ -24,7 +24,7 @@ import {
   StatusIcon,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
 import { useFormat } from "../../format/useFormat.ts";
@@ -46,7 +46,9 @@ import {
   type UsersView,
 } from "../../users/usersList.ts";
 import {
+  clearUsersFilterHandover,
   unfinishedPeople,
+  usersFilterHandedOver,
   usersSession,
   type UnfinishedPerson,
 } from "../../users/usersSession.ts";
@@ -76,7 +78,17 @@ function Users({ selfName }: { selfName: string | null }) {
   const groups = useGroups({ focus: true });
   const folders = useSharedFoldersAll({ focus: true });
   const memory = useMemoryStore(usersSession);
-  const [view, setView] = useState<UsersView>(INITIAL_USERS_VIEW);
+  // Another page can ask for a quick filter (the SSH page's "Users with SSH sign-in"), in memory.
+  const [view, setView] = useState<UsersView>(() => {
+    const filter = usersFilterHandedOver();
+    return filter === null
+      ? INITIAL_USERS_VIEW
+      : { ...INITIAL_USERS_VIEW, filter };
+  });
+  // The hand-over is taken once: a later visit to the list starts with every user.
+  useEffect(() => {
+    clearUsersFilterHandover();
+  }, []);
   // Said once after Refresh; nothing else is announced from here.
   const [announcement, setAnnouncement] = useState("");
 

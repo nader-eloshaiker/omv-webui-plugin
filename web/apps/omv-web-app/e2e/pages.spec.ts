@@ -43,11 +43,19 @@ async function tabThroughMain(page: Page, limit = 120): Promise<string[]> {
       if (!element || !element.closest("main")) {
         return null;
       }
+      const labelFor = (id: string | undefined) =>
+        id
+          ? document.querySelector(`label[for="${CSS.escape(id)}"]`)
+              ?.textContent
+          : null;
+      // A switch is labelled through the hidden checkbox beside it.
+      const beside = element.nextElementSibling;
       const label =
         element.getAttribute("aria-label") ??
-        (element.id
-          ? document.querySelector(`label[for="${CSS.escape(element.id)}"]`)
-              ?.textContent
+        labelFor(element.id) ??
+        (element.getAttribute("role") === "switch" &&
+        beside instanceof HTMLInputElement
+          ? labelFor(beside.id)
           : null) ??
         element.closest("label")?.textContent ??
         element.textContent ??
@@ -156,28 +164,31 @@ test("an administrator changes an SSH setting by keyboard, saves it and applies 
 
   const names = await tabThroughMain(page);
   expectInOrder(names, [
-    copy.ssh.enable,
-    copy.ssh.port,
-    copy.ssh.password,
-    copy.ssh.key,
-    copy.ssh.root,
-    copy.ssh.forwarding,
-    copy.ssh.compression,
-    copy.ssh.advanced,
-    copy.common.save,
-    copy.common.discard,
+    copy.ssh.switch,
+    copy.ssh.root.turnOff,
+    copy.ssh.how.key,
+    copy.ssh.how.password,
+    copy.ssh.settings.root,
+    copy.ssh.settings.port,
+    copy.ssh.settings.forwarding,
+    copy.ssh.settings.compression,
+    copy.ssh.settings.advanced,
   ]);
 
-  const compress = page.getByRole("checkbox", { name: copy.ssh.compression });
+  const compress = page.getByRole("switch", {
+    name: copy.ssh.settings.compression,
+  });
   await pressUntilFocused(page, compress);
   await page.keyboard.press("Space");
   await expect(compress).toBeChecked();
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await expect(bar).toContainText(copy.ssh.save.compressionOn.slice(1));
   await pressUntilFocused(
     page,
-    page.getByRole("button", { name: copy.common.save, exact: true }),
+    bar.getByRole("button", { name: copy.services.save.save_one }),
   );
   await page.keyboard.press("Enter");
-  await expect(page.getByText(copy.ssh.saved)).toBeVisible();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible();
   expect(rpc.calls).toContain("SSH.set");
   await expect(page.getByText(copy.pending.itemMark)).toBeVisible();
 

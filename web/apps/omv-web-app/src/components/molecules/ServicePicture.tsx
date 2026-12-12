@@ -11,14 +11,18 @@ export type PictureService = "ssh" | "smb" | "nfs" | "rsync";
 
 /**
  * How a service page's picture stands (redesign-services 1.1): running, the cable carries; off, not
- * running, or turned on and not applied yet, the cable lies still and says which in one word.
+ * running, turned on and not applied yet, blocked by the firewall (SSH) or with no way in (SSH with
+ * both ways of signing in off), the cable lies still and says which in one word.
  */
-export type PictureState = "running" | "off" | "notRunning" | "pending";
+export type PictureState =
+  "running" | "off" | "notRunning" | "pending" | "blocked" | "noWay";
 
 const STILL_WORD = {
   off: "picture.off",
   notRunning: "picture.notRunning",
   pending: "picture.pending",
+  blocked: "picture.blocked",
+  noWay: "picture.noWay",
 } as const;
 
 /**

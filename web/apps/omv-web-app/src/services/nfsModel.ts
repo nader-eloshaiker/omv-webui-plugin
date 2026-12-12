@@ -114,10 +114,6 @@ export const hasVersions = (settings: Pick<NfsSettings, "versions">): boolean =>
 export const offersV4 = (versions: readonly string[]): boolean =>
   versions.some((v) => v === "4" || v.startsWith("4."));
 
-/** "NFSv3, NFSv4, NFSv4.1, NFSv4.2": the versions as received (1.2 item 4). */
-export const versionsText = (versions: readonly string[]): string =>
-  versions.map((v) => `NFSv${v}`).join(", ");
-
 /**
  * NFS.setSettings: `enable` and `versions` exactly as NFS.getSettings returned them, with only
  * `enable` changed (0.11). The versions are sent as read; the contract allows only OMV's spellings.
@@ -370,29 +366,4 @@ export function nfsSharingCell(
   return shares.data.some((s) => s.sharedfolderref === folderUuid)
     ? "nfs"
     : "none";
-}
-
-/** At most this many folders are named in the turn-off confirmation (1.3). */
-export const NAMED_FOLDERS = 5;
-
-/** The folders the turn-off confirmation names (1.3): each shared folder once, in OMV's order. */
-export function sharedFolderNames(shares: readonly NfsShareRow[]): {
-  names: string[];
-  more: number;
-  count: number;
-} {
-  const names: string[] = [];
-  const seen = new Set<string>();
-  for (const share of shares) {
-    if (!seen.has(share.sharedfolderref)) {
-      seen.add(share.sharedfolderref);
-      names.push(share.sharedfoldername);
-    }
-  }
-  const shown = names.slice(0, NAMED_FOLDERS);
-  return {
-    names: shown,
-    more: names.length - shown.length,
-    count: names.length,
-  };
 }

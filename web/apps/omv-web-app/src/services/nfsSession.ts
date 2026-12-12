@@ -2,25 +2,19 @@
 // What the NFS pages keep in memory for the session (phase 5 services design 0.3, 0.9, 0.10): whether
 // the NFS page saved the on or off switch, the folders whose entries this session saved (the pending
 // mark: "Not applied yet." beside a folder's NFS section and its rows on the NFS page, while `nfs` is
-// pending), and the NFS action running on each folder (one at a time, 0.10's last row). In memory
-// only (UI-13); emptied when the session ends (app.ts). Folders are kept by their `uuid`.
+// pending). In memory only (UI-13); emptied when the session ends (app.ts). Folders are kept by their `uuid`.
 import { savedMarks } from "../pending/savedMarks.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";
 import { NFS_MODULE } from "./nfsModel.ts";
-
-/** What this session may be doing to a folder's NFS entries. */
-export type NfsAction = "letIn" | "change" | "stop";
 
 export interface NfsSessionState {
   /** The NFS page, or a save that turned NFS on, saved the switch since the last apply. */
   switchSaved: boolean;
   /** The folders whose entries were saved since the last apply, by `uuid`. */
   saved: readonly string[];
-  /** The action running on a folder's entries, by folder `uuid`. */
-  running: Readonly<Record<string, NfsAction>>;
 }
 
-const INITIAL: NfsSessionState = { switchSaved: false, saved: [], running: {} };
+const INITIAL: NfsSessionState = { switchSaved: false, saved: [] };
 
 export const nfsSession = createMemoryStore<NfsSessionState>(INITIAL);
 
@@ -59,21 +53,3 @@ export const nfsFolderPending = (
   folderUuid: string,
   pending: readonly string[],
 ): boolean => state.saved.includes(folderUuid) && pending.includes(NFS_MODULE);
-
-/** Mark a folder's entries as being changed; false when an NFS action on it already runs. */
-export function beginNfsAction(folderUuid: string, action: NfsAction): boolean {
-  if (nfsSession.getState().running[folderUuid] !== undefined) {
-    return false;
-  }
-  nfsSession.set((s) => ({ running: { ...s.running, [folderUuid]: action } }));
-  return true;
-}
-
-export const endNfsAction = (folderUuid: string): void =>
-  nfsSession.set((s) => {
-    if (s.running[folderUuid] === undefined) {
-      return {};
-    }
-    const { [folderUuid]: _done, ...running } = s.running;
-    return { running };
-  });
