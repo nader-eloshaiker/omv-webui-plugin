@@ -204,16 +204,25 @@ const sentence = (text: string) =>
       .replace(/<(\w+)><\/\1>/g, "\\u2068?.+?\\u2069?")}$`,
   );
 
-/** The NFS page's switch: whether it says on (Turn off…) or off (Turn on). */
+/** The NFS page's switch: whether NFS is stored on. */
 async function nfsIsOn(page: Page): Promise<boolean> {
   await page.goto("/ui/services/nfs");
-  const turnOn = page.getByRole("button", {
-    name: copy.nfs.turnOn,
-    exact: true,
+  const sharing = page.getByRole("switch", { name: copy.nfs.switch });
+  await expect(sharing).toBeVisible({ timeout: 30_000 });
+  return sharing.isChecked();
+}
+
+/** Flip the NFS page's switch and save it through the save bar. */
+async function saveNfsSwitch(page: Page) {
+  await page.goto("/ui/services/nfs");
+  await page.getByRole("switch", { name: copy.nfs.switch }).click();
+  await page
+    .getByRole("region", { name: copy.services.save.region })
+    .getByRole("button", { name: copy.services.save.save_one })
+    .click();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible({
+    timeout: 30_000,
   });
-  const turnOff = page.getByRole("button", { name: copy.nfs.turnOff });
-  await expect(turnOn.or(turnOff)).toBeVisible({ timeout: 30_000 });
-  return turnOff.isVisible();
 }
 
 /** The rsync server tab's switch: whether it says on (Turn off…) or off (Turn on). */
@@ -317,14 +326,12 @@ test.describe("services on the VM", () => {
       page.getByRole("heading", { level: 1, name: copy.nfs.title }),
     ).toBeVisible();
     await expect(
-      page
-        .getByRole("button", { name: copy.nfs.turnOn, exact: true })
-        .or(page.getByRole("button", { name: copy.nfs.turnOff })),
+      page.getByRole("switch", { name: copy.nfs.switch }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(
       page
-        .getByRole("region", { name: copy.nfs.shares.title })
-        .or(page.getByText(copy.nfs.shares.empty)),
+        .getByRole("list", { name: copy.nfs.shared.title })
+        .or(page.getByText(copy.nfs.shared.empty)),
     ).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => seen.calls).toContain("NFS.getSettings");
     await expect.poll(() => seen.calls).toContain("NFS.getShareList");
@@ -499,13 +506,7 @@ test.describe("services on the VM", () => {
 
     // C. NFS on, only if it was off, through the NFS page.
     if (!nfsWasOn) {
-      await page.goto("/ui/services/nfs");
-      await page
-        .getByRole("button", { name: copy.nfs.turnOn, exact: true })
-        .click();
-      await expect(page.getByText(copy.nfs.turnedOn).first()).toBeVisible({
-        timeout: 30_000,
-      });
+      await saveNfsSwitch(page);
       await applyPending(page);
     }
 
@@ -574,15 +575,7 @@ test.describe("services on the VM", () => {
 
     // E. NFS off again, only if this test turned it on.
     if (!nfsWasOn) {
-      await page.goto("/ui/services/nfs");
-      await page.getByRole("button", { name: copy.nfs.turnOff }).click();
-      await page
-        .getByRole("alertdialog", { name: copy.nfs.off.title })
-        .getByRole("button", { name: copy.nfs.off.confirm, exact: true })
-        .click();
-      await expect(page.getByText(copy.nfs.turnedOff).first()).toBeVisible({
-        timeout: 30_000,
-      });
+      await saveNfsSwitch(page);
       await applyPending(page);
     }
 
@@ -804,11 +797,11 @@ test.describe("services on the VM", () => {
     // J. As it began: nothing pending, nothing of this test listed, NFS and the rsync server as they
     // were.
     expect(await nfsIsOn(page)).toBe(nfsWasOn);
-    const nfsShares = page.getByRole("region", { name: copy.nfs.shares.title });
+    const nfsShares = page.getByRole("list", { name: copy.nfs.shared.title });
     await expect(
-      nfsShares.or(page.getByText(copy.nfs.shares.empty)).first(),
+      nfsShares.or(page.getByText(copy.nfs.shared.empty)).first(),
     ).toBeVisible({ timeout: 30_000 });
-    // The region is there only when something is shared; either way, not this test's folder.
+    // The list is there only when something is shared; either way, not this test's folder.
     await expect(nfsShares.getByText(SRC)).toHaveCount(0);
     expect(await rsyncdIsOn(page)).toBe(rsyncdWasOn);
     const modules = page.getByRole("region", {

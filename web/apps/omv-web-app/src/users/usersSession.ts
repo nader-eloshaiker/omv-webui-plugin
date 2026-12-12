@@ -22,6 +22,7 @@ import {
   type AccessKind,
 } from "../sharedFolders/accessModel.ts";
 import { createMemoryStore } from "../shell/memoryStore.ts";
+import type { UsersFilter } from "./usersList.ts";
 
 /** "user:alex" or "group:family" (accessModel's rowId). */
 export type AccountId = string;
@@ -64,6 +65,11 @@ export interface UsersSessionState {
   saved: Readonly<Record<AccountId, readonly AccountSection[]>>;
   added: readonly AddedPerson[];
   deleted: readonly DeletedAccount[];
+  /**
+   * The quick filter another page asked the Users list to open with (the SSH page's "Users with SSH
+   * sign-in"), handed over in memory, never in the address (UI-4). Taken once.
+   */
+  filterHandover: UsersFilter | null;
 }
 
 const INITIAL: UsersSessionState = {
@@ -71,9 +77,23 @@ const INITIAL: UsersSessionState = {
   saved: {},
   added: [],
   deleted: [],
+  filterHandover: null,
 };
 
 export const usersSession = createMemoryStore<UsersSessionState>(INITIAL);
+
+/** Open the Users list next with this quick filter. */
+export const handOverUsersFilter = (filter: UsersFilter): void =>
+  usersSession.set({ filterHandover: filter });
+
+/** The quick filter handed over to the Users list, if any. */
+export const usersFilterHandedOver = (): UsersFilter | null =>
+  usersSession.getState().filterHandover;
+
+export const clearUsersFilterHandover = (): void =>
+  usersSession.set((s) =>
+    s.filterHandover === null ? {} : { filterHandover: null },
+  );
 
 /** Mark an account as being changed by this session; false when an action on it already runs. */
 export function beginAccountAction(

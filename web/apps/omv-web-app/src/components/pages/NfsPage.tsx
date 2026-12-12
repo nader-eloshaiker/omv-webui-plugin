@@ -1,85 +1,120 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > NFS, "Linux sharing" (phase 5 services design 1; P10 to P12, P17), for
-// administrators: whether it is on and working, the one switch, and which folders which computers may
-// reach, built as the Windows and Mac sharing page is (SmbPage) so the two read alike. Turning it on
-// is a save to the band, refused while no NFS version is chosen; turning it off is a plain
-// confirmation naming up to five of the folders that stop being reachable. Both send `enable` and the
-// versions read just before (0.11). "Share a folder…" opens the entry form with a folder choice.
-// A normal user who types the address gets the "only administrators" page, and nothing is called.
+// Services > NFS (docs/design/redesign-services.md 2 and 4, names per style guide 11.0), for
+// administrators: is it on, and which computers can open which shared folders. The header says the
+// state once (its status and the one count, a warning line while any computer can open a folder) with
+// the cable picture beside it, and holds the switch; the shared folders follow, grouped by folder, with
+// "Share a folder…", then the NFS versions as a statement and the link to the classic interface. That
+// NFS asks for no password waits behind the title's (i) (owner, 2026-12-10). A normal user who types
+// the address gets the "only administrators" page, and nothing is called first.
+//
+// The switch, each entry's access and Remove, and each entry added from "Share a folder…" are one
+// draft, counted by one save bar (ServiceSaveBar): turning NFS off says there what it cuts, and each
+// entry change says what it lets in or stops. The writes run in a fixed order, each read-change-write
+// (services 0.11): NFS.setSettings with the versions read just before, then NFS.deleteShare,
+// NFS.setShare on the entry read with NFS.getShare, and NFS.setShare for each new entry. 0.10's checks
+// run before the save and again on fresh reads before the first write. Turning NFS on is refused while
+// no NFS version is chosen: the switch is unavailable with its reason. While the page holds changes
+// nothing reads again on focus, and leaving asks first.
 import type {
-  NfsShareRow,
+  NfsSettings,
+  ServiceStatus,
   SharedFolder,
 } from "@atrium-ui/react-api-omv/generated";
-import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  Card,
-  ConfirmDialog,
-  EmptyState,
   ExternalLink,
-  Identifier,
-  InlineAlert,
+  Icon,
   Page,
-  PageHeader,
   PageSection,
   PairStack,
-  RowControl,
-  ServerMessage,
   Skeleton,
-  StatusPill,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  StatementRow,
   TableToolbar,
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { TriangleAlert } from "lucide-react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { Network } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { inertBidi } from "../../format/isolate.ts";
+import { isolateName } from "../../format/isolate.ts";
+import { useConnection } from "../../hooks/useNetworkReads.ts";
 import { useNfsApi } from "../../hooks/useNfsApi.ts";
 import { useNfsSettings, useNfsShares } from "../../hooks/useNfsReads.ts";
+import { useNfsWords } from "../../hooks/useNfsWords.ts";
+import {
+  ServiceSaveRefused,
+  useServiceSaveFlow,
+  type ServiceSaveProblem,
+} from "../../hooks/useServiceSaveFlow.ts";
+import { useServiceWords } from "../../hooks/useServiceWords.ts";
 import {
   useSharedFoldersAll,
+  useShareFileSystems,
   useShareServices,
   useSharesSystem,
 } from "../../hooks/useSharesReads.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
+import { classifyStored } from "../../services/clientRules.ts";
 import {
-  entriesByFolder,
-  entryAccess,
+  changedShareRequest,
   entryClient,
-  givesRoot,
   hasVersions,
+  newShareRequest,
+  NFS_MODULE,
   nfsState,
-  otherOptionsDiffer,
   settingsRequest,
-  sharedFolderNames,
-  versionsText,
   type NfsState,
+  type Read,
 } from "../../services/nfsModel.ts";
+import {
+  afterNfsStep,
+  anyComputerNames,
+  EMPTY_NFS_DRAFT,
+  lastOfFolder,
+  nextAddedKey,
+  nfsDraftEmpty,
+  nfsGroups,
+  nfsPageChanges,
+  nfsPageProblems,
+  nfsPageRecheck,
+  nfsPageSteps,
+  REFUSAL_KEY,
+  sharedNames,
+  type NfsAddedEntry,
+  type NfsPageDraft,
+  type NfsPageProblem,
+  type NfsPageStep,
+} from "../../services/nfsPage.ts";
 import {
   nfsFolderPending,
   nfsSession,
   nfsSwitchPending,
+  recordNfsSaved,
   recordNfsSwitch,
 } from "../../services/nfsSession.ts";
 import { useSession } from "../../session/sessionContext.ts";
+import { homeNetwork } from "../../sharedFolders/homeNetwork.ts";
+import { reachClient } from "../../sharedFolders/nfsReach.ts";
+import { folderFs } from "../../sharedFolders/shareActions.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
-import { FolderLink } from "../atoms/FolderLink.tsx";
-import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
-import { NfsAddressList } from "../molecules/NfsAddressList.tsx";
-import { NfsClientWords } from "../molecules/NfsClientWords.tsx";
+import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
+import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { ServicePicture } from "../molecules/ServicePicture.tsx";
-import { serviceLive } from "../molecules/serviceLive.ts";
+import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
+import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
+import { ServiceGoLine } from "../molecules/ServiceGoLine.tsx";
+import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
+import type { PictureState } from "../molecules/ServicePicture.tsx";
+import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
 import { NfsShareDialog } from "../organisms/NfsShareDialog.tsx";
+import { NfsSharesList } from "../organisms/NfsSharesList.tsx";
+import { ServiceHeader } from "../organisms/ServiceHeader.tsx";
+import { ServiceLoadingPage } from "../organisms/ServiceLoadingPage.tsx";
+import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
+import { ServiceUnreadPage } from "../organisms/ServiceUnreadPage.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
 export function NfsPage() {
@@ -94,472 +129,581 @@ export function NfsPage() {
   return <Nfs />;
 }
 
+/** The cable picture's state from the service's (1.1); none while it is not known. */
+const PICTURE: Partial<Record<NfsState["kind"], PictureState>> = {
+  on: "running",
+  off: "off",
+  down: "notRunning",
+  pendingOn: "pending",
+};
+
+const quietly = (read: Promise<unknown>) => read.catch(() => undefined);
+
 function Nfs() {
   const { t } = useTranslation();
-  const settings = useNfsSettings({ focus: true });
-  const shares = useNfsShares({ focus: true });
-  const folders = useSharedFoldersAll({ focus: true });
-  const services = useShareServices({ focus: true });
-  const system = useSharesSystem();
-  const memory = useMemoryStore(nfsSession);
-  const pending = system.pending ?? [];
-  const addRef = useRef<HTMLButtonElement>(null);
-  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState<NfsPageDraft>(EMPTY_NFS_DRAFT);
+  // While the page holds changes, nothing reads again on focus: the reader's work stays.
+  const focus = nfsDraftEmpty(draft);
+  const settings = useNfsSettings({ focus });
 
-  const state = nfsState(
-    {
-      data: settings.data,
-      failed: settings.isError && settings.data === undefined,
-      error: settings.error,
-    },
-    {
-      data: services.data?.data,
-      failed: services.isError && services.data === undefined,
-      error: services.error,
-    },
-    pending,
-  );
-  const foldersFailed = folders.isError && folders.data === undefined;
-
-  const addButton = (
-    <div className="flex flex-col items-start gap-1">
-      <Button
-        ref={addRef}
-        variant="neutral"
-        disabled={foldersFailed || folders.data === undefined}
-        focusableWhenDisabled
-        aria-describedby={foldersFailed ? "nfs-folders-failed" : undefined}
-        onClick={() => {
-          if (folders.data !== undefined) {
-            setAdding(true);
-          }
-        }}
-      >
-        {t("nfs.shares.add")}
-      </Button>
-      {foldersFailed ? (
-        <p id="nfs-folders-failed" className="text-sm">
-          {t("nfs.shares.foldersFailed")}
-        </p>
-      ) : null}
-    </div>
-  );
-
-  let header = null;
-  let content;
-  if (settings.data === undefined && settings.isError) {
-    content = (
-      <PageSection>
-        <ReadFailed
+  if (settings.data === undefined) {
+    if (settings.isError) {
+      return (
+        <ServiceUnreadPage
+          title={t("nfs.title")}
+          about={t("nfs.about")}
+          service="nfs"
           error={settings.error}
           onRetry={() => void settings.refetch()}
           retrying={settings.isFetching}
         >
-          {t("nfs.state.unread")}
-        </ReadFailed>
-      </PageSection>
+          {t("nfs.unread")}
+        </ServiceUnreadPage>
+      );
+    }
+    return (
+      <ServiceLoadingPage
+        title={t("nfs.title")}
+        service="nfs"
+        loading={t("nfs.loading")}
+        table={t("nfs.shared.title")}
+        columns={3}
+      />
     );
-  } else if (settings.data === undefined) {
-    content = (
-      <PageSection>
-        <p role="status" aria-busy="true" className="text-muted-foreground">
-          {t("nfs.loading")}
+  }
+  return (
+    <NfsView
+      stored={settings.data}
+      draft={draft}
+      setDraft={setDraft}
+      focus={focus}
+    />
+  );
+}
+
+/** A step of the save with its line in the bar. */
+interface Step {
+  id: string;
+  label: string;
+  step: NfsPageStep;
+}
+
+function NfsView({
+  stored,
+  draft,
+  setDraft,
+  focus,
+}: {
+  stored: NfsSettings;
+  draft: NfsPageDraft;
+  setDraft: (draft: NfsPageDraft | ((d: NfsPageDraft) => NfsPageDraft)) => void;
+  focus: boolean;
+}) {
+  const { t } = useTranslation();
+  const nfs = useNfsApi();
+  const toast = useToast();
+  const words = useServiceWords();
+  const nfsWords = useNfsWords();
+  const save = useServiceSaveFlow();
+  const services = useShareServices({ focus });
+  const shares = useNfsShares({ focus });
+  const folders = useSharedFoldersAll({ focus });
+  const fileSystems = useShareFileSystems({ focus });
+  const network = useConnection({ focus });
+  const system = useSharesSystem();
+  const memory = useMemoryStore(nfsSession);
+  const [sharing, setSharing] = useState(false);
+  const pending = system.pending ?? [];
+
+  const servicesRead: Read<ServiceStatus[]> = {
+    data: services.data?.data,
+    failed: services.isError && services.data === undefined,
+    error: services.error,
+  };
+  const state = nfsState(
+    { data: stored, failed: false },
+    servicesRead,
+    pending,
+  );
+  const shareRows = shares.data?.data;
+  const folderRows = folders.data?.data;
+  const fsRows = fileSystems.data?.data;
+  const foldersFailed = folders.isError && folderRows === undefined;
+  const home = homeNetwork(network.connection, network.devices);
+  const stable = shareRows ?? [];
+
+  const changes = nfsPageChanges(stored, stable, draft);
+  const enable = changes.enable ?? stored.enable;
+  const blocked = !stored.enable && !hasVersions(stored);
+  const groups =
+    shareRows === undefined
+      ? undefined
+      : nfsGroups(shareRows, folderRows, draft.added);
+  const named =
+    shareRows === undefined ? [] : sharedNames(shareRows, folderRows);
+  const nameOf = (folderUuid: string) =>
+    groups?.find((g) => g.folderUuid === folderUuid)?.name ??
+    folderRows?.find((f) => f.uuid === folderUuid)?.name ??
+    "";
+  const whoShort = (client: string) => nfsWords.short(classifyStored(client));
+
+  const edit = (next: (d: NfsPageDraft) => NfsPageDraft) => {
+    save.reset();
+    setDraft(next);
+  };
+
+  // ---- The answer (2.1, 4) ----
+  const switchPending = nfsSwitchPending(memory, pending);
+  let answer: ReactNode;
+  switch (state.kind) {
+    case "off":
+      answer = (
+        <ServiceAnswer
+          status="disabled"
+          word={t("nfs.state.off")}
+          pending={switchPending}
+        >
+          {named.length === 0
+            ? null
+            : t("nfs.state.setUp", { count: named.length })}
+        </ServiceAnswer>
+      );
+      break;
+    case "pendingOn":
+      answer = (
+        <ServiceAnswer status="pending" word={t("nfs.state.pendingOn")} />
+      );
+      break;
+    case "down":
+      answer = <ServiceAnswer status="critical" word={t("nfs.state.down")} />;
+      break;
+    case "unread":
+      answer = (
+        <ServiceAnswer status="unknown" word={t("nfs.state.unknown")}>
+          {t("nfs.state.unknownWords")}
+        </ServiceAnswer>
+      );
+      break;
+    case "on": {
+      const wide =
+        shareRows === undefined ? [] : anyComputerNames(shareRows, folderRows);
+      answer = (
+        <ServiceAnswer
+          status="ok"
+          word={t("nfs.state.on")}
+          pending={switchPending}
+          after={
+            wide.length === 0 ? null : (
+              <ServiceWarnLine>
+                {t("nfs.state.any", { list: words.list(wide) })}
+              </ServiceWarnLine>
+            )
+          }
+        >
+          {shareRows === undefined
+            ? null
+            : named.length === 0
+              ? t("nfs.state.none")
+              : t("nfs.state.shared", { count: named.length })}
+        </ServiceAnswer>
+      );
+      break;
+    }
+    case "loading":
+      answer = (
+        <p role="status" className="flex items-center gap-3">
+          <span className="sr-only">{t("nfs.loading")}</span>
+          <Skeleton aria-hidden="true" className="h-6 w-56" />
         </p>
-        <Skeleton className="h-6 w-72" />
-        <Skeleton className="h-16 w-full max-w-xl" />
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-8 w-full" />
-        ))}
-      </PageSection>
+      );
+      break;
+  }
+
+  // ---- The save (2.4) ----
+  const toProblem = (problem: NfsPageProblem): ServiceSaveProblem => {
+    switch (problem.kind) {
+      case "noVersions":
+        return { id: "noVersions", message: t("nfs.save.err.noVersions") };
+      case "changed":
+        return { id: "changed", message: t("nfs.save.err.changed") };
+      case "gone":
+        return {
+          id: `gone-${problem.key}`,
+          message: t("nfs.save.err.gone", {
+            folder: isolateName(nameOf(problem.folderUuid)),
+          }),
+        };
+      case "added": {
+        const folder = isolateName(nameOf(problem.folderUuid));
+        const { refusal } = problem;
+        const message =
+          refusal.kind === "address"
+            ? t("nfs.save.err.address")
+            : refusal.kind === "home"
+              ? t("nfs.save.err.home")
+              : refusal.kind === "duplicate"
+                ? t("nfs.save.err.duplicate", {
+                    client: isolateName(refusal.client),
+                    folder,
+                  })
+                : t("nfs.save.err.folder", {
+                    folder,
+                    why: t(REFUSAL_KEY[refusal.refusal]),
+                  });
+        return { id: `added-${problem.key}`, message };
+      }
+    }
+  };
+
+  const stepLabel = (step: NfsPageStep): string => {
+    if (step.kind === "settings") {
+      return t("nfs.save.step.settings");
+    }
+    return t(`nfs.save.step.${step.kind}`, {
+      who: whoShort(step.client),
+      folder: isolateName(nameOf(step.folderUuid)),
+    });
+  };
+
+  const writeStep = async (step: NfsPageStep) => {
+    switch (step.kind) {
+      case "settings": {
+        const now = await nfs.settings();
+        if (step.enable && !hasVersions(now)) {
+          throw new ServiceSaveRefused(toProblem({ kind: "noVersions" }));
+        }
+        await nfs.setSettings(settingsRequest(now, step.enable));
+        recordNfsSwitch();
+        await quietly(Promise.all([nfs.settings(), nfs.services()]));
+        return;
+      }
+      case "remove":
+        await nfs.deleteShare(step.uuid);
+        break;
+      case "access": {
+        const entry = await nfs.share(step.uuid);
+        await nfs.setShare(
+          changedShareRequest(entry, { options: step.access }),
+        );
+        break;
+      }
+      case "add":
+        await nfs.setShare(
+          newShareRequest(step.folderUuid, step.client, step.access),
+        );
+        break;
+    }
+    recordNfsSaved(step.folderUuid);
+    // Read again after the write, so the list shows what is stored now.
+    await quietly(nfs.shares());
+  };
+
+  const onSave = () => {
+    const steps = nfsPageSteps(changes, home);
+    let checked = false;
+    void save.save<Step>({
+      problems: nfsPageProblems({
+        changes,
+        draft,
+        settings: stored,
+        shares: stable,
+        folders: folderRows,
+        homeNetwork: home,
+      }).map(toProblem),
+      steps: steps.map((step, i) => ({
+        id: `${step.kind}-${String(i)}`,
+        label: stepLabel(step),
+        step,
+      })),
+      write: async ({ step }) => {
+        if (!checked) {
+          // 0.10: checked again on what is stored now, just before the first write.
+          const [nowFolders, nowShares, nowSettings] = await Promise.all([
+            nfs.folders(),
+            nfs.shares(),
+            nfs.settings(),
+          ]);
+          const refused = nfsPageRecheck(steps.slice(steps.indexOf(step)), {
+            folders: nowFolders,
+            shares: nowShares,
+            settings: nowSettings,
+          });
+          if (refused !== null) {
+            throw new ServiceSaveRefused(toProblem(refused));
+          }
+          checked = true;
+        }
+        await writeStep(step);
+        // A written part leaves the draft: "Try again" starts at the write that failed.
+        setDraft((d) => afterNfsStep(d, step));
+      },
+      onSaved: () => {
+        toast.show({ title: t("services.save.saved") });
+      },
+    });
+  };
+
+  // ---- What the bar says ----
+  const parts = [
+    changes.enable === undefined
+      ? null
+      : t(changes.enable ? "nfs.save.on" : "nfs.save.off"),
+    changes.count - (changes.enable === undefined ? 0 : 1) > 0
+      ? t("nfs.save.shares", {
+          count: changes.count - (changes.enable === undefined ? 0 : 1),
+        })
+      : null,
+  ].filter((w): w is string => w !== null);
+  const sentence = words.list(parts, { isolate: false });
+  const sentenceOf = (client: string) =>
+    nfsWords.sentence(classifyStored(client, "any"));
+  const cuts: { id: string; text: string }[] = [];
+  if (changes.enable === false && named.length > 0) {
+    cuts.push(
+      { id: "off", text: t("nfs.save.cuts", { list: words.list(named) }) },
+      { id: "close", text: t("nfs.save.close") },
     );
-  } else {
-    header = (
-      <>
-        <StateLine state={state} pending={nfsSwitchPending(memory, pending)} />
-        <SwitchCard
-          enabled={settings.data.enable}
-          versions={settings.data.versions}
-          shares={shares.data?.data}
+  }
+  for (const entry of changes.removed) {
+    const folder = isolateName(nameOf(entry.sharedfolderref));
+    const text = t("nfs.save.remove", {
+      who: nfsWords.sentence(entryClient(entry)),
+      folder,
+    });
+    cuts.push({
+      id: `remove-${entry.uuid}`,
+      text: lastOfFolder(entry, stable, draft)
+        ? `${text} ${t("nfs.save.last", { folder })}`
+        : text,
+    });
+  }
+  for (const { entry, access } of changes.access) {
+    cuts.push({
+      id: `access-${entry.uuid}`,
+      text: t(`nfs.save.${access}`, {
+        who: nfsWords.sentence(entryClient(entry)),
+        folder: isolateName(nameOf(entry.sharedfolderref)),
+      }),
+    });
+  }
+  for (const entry of changes.added) {
+    const client = reachClient(entry, home);
+    cuts.push({
+      id: `add-${entry.key}`,
+      text: t("nfs.save.add", {
+        who:
+          client === null
+            ? t("sharedFolder.page.save.nfsSomeone")
+            : sentenceOf(client),
+        folder: isolateName(nameOf(entry.folderUuid)),
+      }),
+    });
+  }
+
+  const onAdd = (entry: Omit<NfsAddedEntry, "key">) =>
+    edit((d) => ({
+      ...d,
+      added: [...d.added, { ...entry, key: nextAddedKey(d.added) }],
+      // As on a folder's page: a computer let in while NFS is off turns it on, as a change of its own.
+      enable:
+        !stored.enable && d.enable === null && hasVersions(stored)
+          ? true
+          : d.enable,
+    }));
+
+  const shareButton = (
+    <div className="flex flex-col items-start gap-1">
+      <Button
+        variant="primary"
+        disabled={foldersFailed || folderRows === undefined}
+        focusableWhenDisabled
+        aria-describedby={foldersFailed ? "nfs-folders-failed" : undefined}
+        onClick={() => {
+          if (folderRows !== undefined) {
+            setSharing(true);
+          }
+        }}
+      >
+        <Icon name="shared-folder" mark="create" size={16} />
+        {t("nfs.share.button")}
+      </Button>
+      {foldersFailed ? (
+        <p id="nfs-folders-failed" className="text-sm text-muted-foreground">
+          {t("nfs.shared.foldersFailed")}
+        </p>
+      ) : null}
+    </div>
+  );
+  const fsOf = (folder: SharedFolder) =>
+    fsRows === undefined ? undefined : folderFs(folder, fsRows);
+  const versions = stored.versions;
+
+  return (
+    <Page className="pb-section">
+      <ServiceHeader
+        title={t("nfs.title")}
+        about={t("nfs.about")}
+        service="nfs"
+        picture={PICTURE[state.kind]}
+      >
+        {answer}
+        <ServiceSwitch
+          label={t("nfs.switch")}
+          checked={enable}
+          changed={changes.enable !== undefined}
+          onCheckedChange={(next) =>
+            edit((d) => ({
+              ...d,
+              enable: next === stored.enable ? null : next,
+            }))
+          }
+          unavailable={
+            blocked ? (
+              <>
+                {t("nfs.noVersions")}{" "}
+                <ExternalLink
+                  href={CLASSIC.nfsSettings}
+                  newTabLabel={t("app.newTab")}
+                >
+                  {t("nfs.noVersionsLink")}
+                </ExternalLink>
+              </>
+            ) : undefined
+          }
         />
-      </>
-    );
-    content = (
-      <div className="flex min-w-0 flex-col gap-group">
-        <h2 className="text-section text-foreground">
-          {t("nfs.shares.title")}
-        </h2>
-        {shares.data === undefined && shares.isError ? (
+      </ServiceHeader>
+
+      {state.kind === "down" ? (
+        <NowNotice tone="critical" heading={t("nfs.down.title")}>
+          <p>
+            <Link to="/diagnostics/services/nfs" className={routerLinkClass}>
+              {t("nfs.down.open")}
+            </Link>
+          </p>
+        </NowNotice>
+      ) : null}
+
+      <PageSection
+        heading={t("nfs.shared.title")}
+        besideHeading={
+          memory.saved.length > 0 && pending.includes(NFS_MODULE) ? (
+            <PendingMark />
+          ) : null
+        }
+      >
+        {groups === undefined && shares.isError ? (
           <ReadFailed
             error={shares.error}
             onRetry={() => void shares.refetch()}
             retrying={shares.isFetching}
           >
-            {t("nfs.shares.loadFailed")}
+            {t("nfs.shared.loadFailed")}
           </ReadFailed>
-        ) : shares.data === undefined ? (
-          <div className="flex flex-col gap-pair">
+        ) : groups === undefined ? (
+          <div
+            role="status"
+            aria-busy="true"
+            className="flex max-w-[56rem] flex-col gap-pair"
+          >
+            <span className="sr-only">{t("app.loading")}</span>
             {[0, 1, 2].map((i) => (
-              <Skeleton key={i} className="h-8 w-full" />
+              <Skeleton
+                key={i}
+                aria-hidden="true"
+                shape="block"
+                className="h-12 w-full"
+              />
             ))}
           </div>
-        ) : shares.data.data.length === 0 ? (
-          <EmptyState action={addButton}>{t("nfs.shares.empty")}</EmptyState>
+        ) : groups.length === 0 ? (
+          <ServiceNothingYet
+            title={t("nfs.shared.empty")}
+            action={shareButton}
+          />
         ) : (
           <PairStack>
-            <TableToolbar aria-label={t("nfs.shares.title")}>
-              {addButton}
+            <TableToolbar aria-label={t("nfs.shared.title")}>
+              {shareButton}
             </TableToolbar>
-            <SharesTable
-              shares={shares.data.data}
-              folders={folders.data?.data}
-              foldersFailed={foldersFailed}
+            <NfsSharesList
+              groups={groups}
               hostname={system.hostname}
-              versions={settings.data.versions}
+              versions={versions}
+              foldersFailed={foldersFailed}
+              fsOf={fsOf}
+              draft={draft}
+              onDraftChange={edit}
+              homeNetwork={home}
+              saving={save.running}
               pendingFolder={(uuid) => nfsFolderPending(memory, uuid, pending)}
             />
           </PairStack>
         )}
-        <p>
-          <Link to="/diagnostics/services/nfs" className={routerLinkClass}>
-            {t("nfs.whatIsShared")}
-          </Link>
-        </p>
-        <NfsShareDialog
-          open={adding}
-          onOpenChange={setAdding}
-          folders={folders.data?.data ?? []}
-          settings={settings.data}
-          finalFocus={addRef}
-          onSaved={() => setAdding(false)}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("nfs.title")}</PageTitle>}
-        aside={<ServicePicture service="nfs" live={serviceLive(state.kind)} />}
-        about={t("nfs.intro")}
-      >
-        {header}
-      </PageHeader>
-      {content}
-      <footer className="flex flex-col gap-line text-sm text-muted-foreground">
-        <p>{t("nfs.footerLine")}</p>
-        <p>
-          <ExternalLink
-            href={CLASSIC.nfsSettings}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("nfs.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
-    </Page>
-  );
-}
-
-/** 0.3's pill and words, and the pending mark while this session's switch is not applied. */
-function StateLine({ state, pending }: { state: NfsState; pending: boolean }) {
-  const { t } = useTranslation();
-  let pill = null;
-  let words: ReactNode = null;
-  switch (state.kind) {
-    case "loading":
-      words = t("nfs.loading");
-      break;
-    case "unread":
-      pill = <StatusPill status="unknown">{t("health.unknown")}</StatusPill>;
-      words = t("nfs.state.unread");
-      break;
-    case "off":
-      pill = <StatusPill status="disabled">{t("health.disabled")}</StatusPill>;
-      words = t("nfs.state.off");
-      break;
-    case "on":
-      pill = <StatusPill status="ok">{t("health.ok")}</StatusPill>;
-      words = t("nfs.state.on");
-      break;
-    case "down":
-      pill = <StatusPill status="critical">{t("health.critical")}</StatusPill>;
-      words = (
-        <>
-          {t("nfs.state.down")}{" "}
-          <Link to="/diagnostics/services/nfs" className={routerLinkClass}>
-            {t("nfs.state.downLink")}
-          </Link>
-        </>
-      );
-      break;
-    case "pendingOn":
-      words = t("nfs.state.pendingOn");
-      break;
-  }
-  return (
-    <p role="status" className="flex flex-wrap items-center gap-2">
-      {pill}
-      <span>{words}</span>
-      {pending || state.kind === "pendingOn" ? <PendingMark /> : null}
-    </p>
-  );
-}
-
-/** The one switch (1.2 item 4): Turn on, a save to the band; Turn off…, behind 1.3's confirmation. */
-function SwitchCard({
-  enabled,
-  versions,
-  shares,
-}: {
-  enabled: boolean;
-  versions: readonly string[];
-  shares: readonly NfsShareRow[] | undefined;
-}) {
-  const { t } = useTranslation();
-  const api = useNfsApi();
-  const toast = useToast();
-  const versionsId = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [confirming, setConfirming] = useState(false);
-  const blocked = !enabled && versions.length === 0;
-
-  const write = async (enable: boolean) => {
-    setSaving(true);
-    setError(null);
-    try {
-      const now = await api.settings();
-      if (enable && !hasVersions(now)) {
-        return;
-      }
-      await api.setSettings(settingsRequest(now, enable));
-      recordNfsSwitch();
-      // Read again after the save, so the line and the switch say what is stored now.
-      await Promise.all([api.settings(), api.services()]).catch(
-        () => undefined,
-      );
-      setConfirming(false);
-      toast.show({ title: t(enable ? "nfs.turnedOn" : "nfs.turnedOff") });
-      buttonRef.current?.focus();
-    } catch (failure) {
-      setError(failure);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const named = sharedFolderNames(shares ?? []);
-  const list =
-    named.more > 0
-      ? `${named.names.map(inertBidi).join(", ")}, ${t("nfs.off.more", { count: named.more })}`
-      : named.names.map(inertBidi).join(", ");
-  const errorAlert =
-    error === null ? null : (
-      <InlineAlert tone="critical" title={t("nfs.saveFailed")}>
-        {isRpcError(error) ? (
-          <ServerMessage label={t("app.serverMessage")}>
-            {error.message}
-          </ServerMessage>
+        {stored.enable ? (
+          <ServiceGoLine icon={<Network className="size-5" />}>
+            <Link to="/diagnostics/services/nfs" className={routerLinkClass}>
+              {t("nfs.shared.now")}
+            </Link>
+          </ServiceGoLine>
         ) : null}
-      </InlineAlert>
-    );
+      </PageSection>
 
-  return (
-    <Card className="flex max-w-xl flex-col gap-3 p-4">
-      <p>{enabled ? t("nfs.switch.on") : t("nfs.switch.off")}</p>
-      {!confirming ? errorAlert : null}
-      <div className="flex flex-col gap-2">
-        <div>
-          <Button
-            ref={buttonRef}
-            variant={enabled ? "neutral" : "primary"}
-            loading={saving && !confirming}
-            disabled={blocked}
-            focusableWhenDisabled
-            aria-describedby={blocked ? versionsId : undefined}
-            onClick={() => {
-              if (saving || blocked) {
-                return;
-              }
-              if (enabled) {
-                setError(null);
-                setConfirming(true);
-              } else {
-                void write(true);
-              }
-            }}
-          >
-            {saving && !confirming
-              ? t("nfs.saving")
-              : enabled
-                ? t("nfs.turnOff")
-                : t("nfs.turnOn")}
-          </Button>
+      <PageSection heading={t("nfs.settings.title")}>
+        <div className="flex max-w-3xl flex-col gap-group">
+          {versions.length === 0 ? (
+            <ServiceWarnLine>{t("nfs.settings.noVersions")}</ServiceWarnLine>
+          ) : (
+            <StatementRow icon={<Icon name="service-nfs" size={20} />}>
+              {t("nfs.settings.versions", {
+                versions: words.list(
+                  versions.map((v) => `NFSv${v}`),
+                  { isolate: false },
+                ),
+              })}
+            </StatementRow>
+          )}
         </div>
-        <p
-          id={versionsId}
-          className="max-w-prose text-sm text-muted-foreground"
-        >
-          {versions.length === 0
-            ? t("nfs.noVersions")
-            : t("nfs.versions", { versions: versionsText(versions) })}
-        </p>
-      </div>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={(open) => {
-          if (!open && !saving) {
-            setConfirming(false);
-          }
-        }}
-        title={t("nfs.off.title")}
-        description={
-          named.count === 0 || shares === undefined
-            ? t("nfs.off.none")
-            : t("nfs.off.body", { count: named.count, list })
-        }
-        confirmLabel={t("nfs.off.confirm")}
-        cancelLabel={t("nfs.off.cancel")}
-        pending={saving}
-        error={
-          error === null
-            ? undefined
-            : isRpcError(error)
-              ? error.message
-              : t("nfs.saveFailed")
-        }
-        onConfirm={() => void write(false)}
-      >
-        <p>{t("nfs.off.close")}</p>
-      </ConfirmDialog>
-    </Card>
-  );
-}
+        <ServiceClassicLine href={CLASSIC.nfsSettings}>
+          {t("nfs.settings.classic")}
+        </ServiceClassicLine>
+      </PageSection>
 
-/** 1.2 item 5: one row per entry, grouped by folder, the folder named and linked on its first row. */
-function SharesTable({
-  shares,
-  folders,
-  foldersFailed,
-  hostname,
-  versions,
-  pendingFolder,
-}: {
-  shares: readonly NfsShareRow[];
-  folders: readonly SharedFolder[] | undefined;
-  foldersFailed: boolean;
-  hostname: string | undefined;
-  versions: readonly string[];
-  pendingFolder: (uuid: string) => boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Table frameLabel={t("nfs.shares.title")}>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("nfs.shares.col.folder")}</TableHead>
-          <TableHead>{t("nfs.shares.col.client")}</TableHead>
-          <TableHead>{t("nfs.shares.col.access")}</TableHead>
-          <TableHead>{t("nfs.shares.col.address")}</TableHead>
-          <TableHead>{t("nfs.shares.col.note")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {entriesByFolder(shares).flatMap(({ folderUuid, entries }) => {
-          const folder = folders?.find((f) => f.uuid === folderUuid);
-          const name = folder?.name ?? entries[0]?.sharedfoldername ?? "";
-          return entries.map((entry, index) => {
-            const access = entryAccess(entry);
-            const root = givesRoot(entry);
-            const other = otherOptionsDiffer(entry);
-            return (
-              <TableRow
-                key={entry.uuid}
-                // Stacked, a later entry of the same folder continues its block without a rule.
-                className={index > 0 ? "@max-[40rem]:border-t-0" : undefined}
-              >
-                {/* A long unbroken name wraps anywhere within a capped column, so no other column
-                    is squeezed to a sliver; the table still scrolls only in its own region. Stacked,
-                    the folder heads its first entry; a later entry of the same folder has no title. */}
-                <TableCell
-                  narrow={index > 0 ? "hidden" : "title"}
-                  className="[overflow-wrap:anywhere] @min-[40rem]:max-w-56 @min-[40rem]:min-w-32 [&_a]:[overflow-wrap:anywhere] [&_bdi]:[overflow-wrap:anywhere]"
-                >
-                  {index > 0 ? null : foldersFailed ? (
-                    <span>{t("nfs.shares.unreadFolder")}</span>
-                  ) : (
-                    <span className="flex flex-wrap items-center gap-2">
-                      <FolderLink uuid={folder?.uuid} name={name} row />
-                      {pendingFolder(folderUuid) ? <PendingMark /> : null}
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell
-                  label={t("nfs.shares.col.client")}
-                  className="[overflow-wrap:anywhere] @min-[40rem]:max-w-64 @min-[40rem]:min-w-40"
-                >
-                  <NfsClientWords client={entryClient(entry)} />
-                </TableCell>
-                <TableCell
-                  label={t("nfs.shares.col.access")}
-                  className="[overflow-wrap:anywhere] @min-[40rem]:max-w-48 @min-[40rem]:min-w-28"
-                >
-                  {access.kind === "classic"
-                    ? t("nfs.shares.classicValue", {
-                        value: inertBidi(access.value),
-                      })
-                    : t(`access.${access.kind}`)}
-                </TableCell>
-                <TableCell
-                  label={t("nfs.shares.col.address")}
-                  className="@min-[40rem]:max-w-72 @min-[40rem]:min-w-48"
-                >
-                  {index > 0 || hostname === undefined ? null : (
-                    <RowControl className="w-fit max-w-full">
-                      <NfsAddressList
-                        hostname={hostname}
-                        folder={name}
-                        versions={versions}
-                      />
-                    </RowControl>
-                  )}
-                </TableCell>
-                <TableCell
-                  label={t("nfs.shares.col.note")}
-                  className="[overflow-wrap:anywhere] @min-[40rem]:max-w-64 @min-[40rem]:min-w-40"
-                >
-                  {root || other ? (
-                    <span className="flex flex-col gap-1">
-                      {root ? (
-                        <span className="flex items-start gap-1.5">
-                          <TriangleAlert
-                            aria-hidden="true"
-                            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-                          />
-                          <span>{t("nfs.shares.rootNote")}</span>
-                        </span>
-                      ) : null}
-                      {other ? (
-                        <span className="text-sm">
-                          {t("nfs.shares.otherOptions")}{" "}
-                          <Identifier
-                            dir="ltr"
-                            className="[overflow-wrap:anywhere]"
-                          >
-                            {inertBidi(entry.extraoptions ?? "")}
-                          </Identifier>
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            );
-          });
-        })}
-      </TableBody>
-    </Table>
+      <ServiceSaveBar
+        count={changes.count}
+        words={
+          sentence === ""
+            ? null
+            : `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`
+        }
+        cuts={cuts}
+        flow={save.flow}
+        onSave={onSave}
+        onDiscard={() => {
+          save.reset();
+          setDraft(EMPTY_NFS_DRAFT);
+        }}
+      />
+
+      <NfsShareDialog
+        open={sharing}
+        onOpenChange={setSharing}
+        folders={folderRows}
+        fsOf={fsOf}
+        shares={stable}
+        draft={draft}
+        homeNetwork={home}
+        onAdd={onAdd}
+      />
+
+      <LeaveGuard
+        when={changes.count > 0}
+        words={{
+          title: t("services.unsaved.title"),
+          body: t("services.unsaved.leaveBody"),
+          confirm: t("services.unsaved.leave"),
+          cancel: t("services.unsaved.keep"),
+        }}
+      />
+    </Page>
   );
 }

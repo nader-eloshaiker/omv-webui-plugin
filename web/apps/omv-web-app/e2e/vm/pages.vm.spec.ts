@@ -68,19 +68,21 @@ async function nothingPending(rpcLog: RpcLog): Promise<boolean> {
 }
 
 /**
- * Turn "Compress data" to `on`, Save, Apply in the band, and watch the task to its end: the band shows
+ * Turn Compression to `on`, Save, Apply in the band, and watch the task to its end: the band shows
  * the apply running, then goes, and the tasks menu keeps the result.
  */
 async function setCompression(page: Page, on: boolean) {
-  const compress = page.getByRole("checkbox", { name: copy.ssh.compression });
+  const compress = page.getByRole("switch", {
+    name: copy.ssh.settings.compression,
+  });
   await expect(compress).toBeChecked({ checked: !on });
   await compress.click();
   await expect(compress).toBeChecked({ checked: on });
   await page
-    .getByRole("form", { name: copy.ssh.title })
-    .getByRole("button", { name: copy.common.save, exact: true })
+    .getByRole("region", { name: copy.services.save.region })
+    .getByRole("button", { name: copy.services.save.save_one })
     .click();
-  await expect(page.getByText(copy.ssh.saved)).toBeVisible();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible();
   await expect(page.getByText(copy.pending.itemMark)).toBeVisible();
 
   await expect(band(page)).toContainText(copy.modules.ssh);
@@ -96,7 +98,7 @@ async function setCompression(page: Page, on: boolean) {
   // The task: the band reports it running (it may be quick), then goes when it has finished.
   await expect(band(page)).toHaveCount(0, { timeout: 180_000 });
   await expect(page.getByText(copy.pending.itemMark)).toHaveCount(0);
-  await expect(page.getByText(copy.ssh.saved)).toHaveCount(0);
+  await expect(page.getByText(copy.services.save.saved)).toHaveCount(0);
   const tasks = page.getByRole("button", {
     name: new RegExp(`^${copy.tasks.menu}`),
   });
@@ -111,7 +113,9 @@ async function setCompression(page: Page, on: boolean) {
 /** Reload the SSH page and see the value the server now holds, on screen and in its reply. */
 async function expectCompression(page: Page, rpcLog: RpcLog, on: boolean) {
   await page.reload();
-  const compress = page.getByRole("checkbox", { name: copy.ssh.compression });
+  const compress = page.getByRole("switch", {
+    name: copy.ssh.settings.compression,
+  });
   await expect(compress).toBeChecked({ checked: on });
   await expect
     .poll(async () => field(await rpcLog.reply("SSH.get"), "compression"), {
@@ -140,7 +144,9 @@ test.describe("an administrator", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: copy.ssh.title }),
     ).toBeFocused();
-    const compress = page.getByRole("checkbox", { name: copy.ssh.compression });
+    const compress = page.getByRole("switch", {
+      name: copy.ssh.settings.compression,
+    });
     await expect(compress).toBeVisible();
     const original = await compress.isChecked();
 
@@ -150,7 +156,9 @@ test.describe("an administrator", () => {
     } finally {
       // Put the VM back as it was, whatever happened above.
       await page.goto("/ui/services/ssh");
-      const now = page.getByRole("checkbox", { name: copy.ssh.compression });
+      const now = page.getByRole("switch", {
+        name: copy.ssh.settings.compression,
+      });
       await expect(now).toBeVisible();
       if ((await now.isChecked()) !== original) {
         await setCompression(page, original);
