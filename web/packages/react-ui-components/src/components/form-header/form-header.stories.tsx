@@ -36,6 +36,17 @@ export const AddSharedFolder: Story = {
   },
 };
 
+/** A one-time explanation behind the (i) beside the title, rather than a line in view. */
+export const AboutBehindInfo: Story = {
+  args: {
+    parent: parent("Rsync jobs"),
+    title: "Add a job",
+    about:
+      "A job keeps a second copy of a shared folder on another disk of this NAS or on another computer.",
+    icon: <Icon name="copy-job" mark="create" size={24} motion="none" />,
+  },
+};
+
 export const WithoutIcon: Story = {
   args: {
     parent: parent("People"),

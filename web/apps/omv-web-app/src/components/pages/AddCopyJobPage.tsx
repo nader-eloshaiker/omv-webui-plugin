@@ -68,7 +68,7 @@ function AddCopyJob() {
               {t("addJob.title")}
             </span>
           }
-          line={t("addJob.line")}
+          about={t("addJob.line")}
           icon={<Icon name="copy-job" mark="create" size={24} motion="none" />}
         />
         {run === null && pending !== undefined && pending.length > 0 ? (

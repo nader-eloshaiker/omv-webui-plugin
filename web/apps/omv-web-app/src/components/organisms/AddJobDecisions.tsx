@@ -345,7 +345,8 @@ export function AddJobDecisions({
         {t("addJob.skipToSummary")}
       </a>
       {wide ? null : errorSummary}
-      <div className="flex flex-col gap-section">
+      {/* FormSection keeps the rhythm itself (its padding and divider): no gap of its own here. */}
+      <div className="flex flex-col">
         <FormSection id={PLACE_ID.from} question={t("addJob.q.from")}>
           <JobSideQuestion
             which="from"

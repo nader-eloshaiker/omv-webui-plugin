@@ -17,12 +17,23 @@ import {
 } from "../services/jobSchedule.ts";
 import { monthText, weekdayText } from "./useSmartWords.ts";
 
-/** 03:00 in the browser's locale. */
-export const timeText = (hour: number, minute: number): string =>
-  new Date(2024, 0, 1, hour, minute).toLocaleTimeString(undefined, {
-    hour: "2-digit",
+/**
+ * A time of day in the browser's locale, in that locale's one convention: "3:00 AM" where the clock
+ * has 12 hours, "03:00" where it has 24. A 2-digit hour would mix them ("03:00 AM").
+ */
+export const timeText = (
+  hour: number,
+  minute: number,
+  locale?: string,
+): string => {
+  const twelve =
+    new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions()
+      .hour12 === true;
+  return new Date(2024, 0, 1, hour, minute).toLocaleTimeString(locale, {
+    hour: twelve ? "numeric" : "2-digit",
     minute: "2-digit",
   });
+};
 
 /** The browser's own time zone, as the browser names it. */
 const browserZone = (): string | undefined => {

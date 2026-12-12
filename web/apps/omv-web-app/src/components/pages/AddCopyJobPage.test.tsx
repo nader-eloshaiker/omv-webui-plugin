@@ -55,6 +55,18 @@ async function chooseFolder(user: User, which: "from" | "to", name: string) {
 const saveTry = () => screen.getByRole("button", { name: /^Save and try it/u });
 
 describe("adding a job (redesign-services 9)", () => {
+  it("keeps what a job is behind the title's (i), not in view (journal 2026-12-10)", async () => {
+    await addPage("jobsTrial");
+    expect(
+      screen.getByRole("button", { name: "About this page" }),
+    ).toBeVisible();
+    // Heard in reading order, not shown as a line under the title.
+    const line =
+      "A job keeps a second copy of a shared folder on another disk of this NAS or on another computer.";
+    expect(document.body).toHaveTextContent(line);
+    expect(screen.queryByText(line, { selector: "p" })).toBeNull();
+  });
+
   it("refuses a folder on both sides and a missing destination before anything is saved", async () => {
     const { user } = await addPage("jobsTrial");
     await chooseFolder(user, "from", "Photos");
