@@ -3,8 +3,12 @@
 // changing one: the shared folders and file systems (which folders can be chosen), the NAS's SSH keys
 // (5.3; when the read fails, "Over SSH" is unavailable), whether email is set up, the NAS's time zone,
 // and which folders are shared over SMB or NFS or offered to the rsync server (5.3's line).
+import type {
+  ConfiguredFilesystem,
+  SharedFolder,
+  SshCertificateListDataItem,
+} from "@atrium-ui/react-api-omv/generated";
 import { useMemo } from "react";
-import type { JobFormReads } from "../components/organisms/CopyJobForm.tsx";
 import { useEmailSetUp, useNasTime, useSshKeys } from "./useJobsReads.ts";
 import { useNfsShares } from "./useNfsReads.ts";
 import { useRsyncdModules } from "./useRsyncdReads.ts";
@@ -13,6 +17,20 @@ import {
   useSharedFoldersAll,
   useSmbShares,
 } from "./useSharesReads.ts";
+
+/** What the job's questions read, from their page. */
+export interface JobFormReads {
+  folders: readonly SharedFolder[] | undefined;
+  foldersFailed: boolean;
+  fileSystems: readonly ConfiguredFilesystem[] | undefined;
+  keys: readonly SshCertificateListDataItem[] | undefined;
+  keysFailed: boolean;
+  /** Email notifications are set up; undefined while not known. */
+  emailSetUp: boolean | undefined;
+  /** The folder is shared over SMB or NFS or offered to the rsync server (5.3's line). */
+  isShared: (uuid: string) => boolean;
+  nasZone: string | undefined;
+}
 
 /** The reads the job form needs, shared by adding and changing a job. */
 export function useJobFormReads(): JobFormReads {

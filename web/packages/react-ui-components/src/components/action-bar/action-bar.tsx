@@ -39,6 +39,12 @@ interface ActionBarProps extends Omit<React.ComponentProps<"div">, "children"> {
    */
   primaryLabel: React.ReactNode;
   onPrimary: () => void;
+  /**
+   * A second way to do the act, in the neutral look between the primary and Cancel: "Save and turn
+   * on" beside "Save and try it". The shortcut stays the primary's.
+   */
+  secondaryLabel?: React.ReactNode;
+  onSecondary?: () => void;
   /** "Cancel". */
   cancelLabel: React.ReactNode;
   onCancel: () => void;
@@ -73,6 +79,8 @@ interface ActionBarProps extends Omit<React.ComponentProps<"div">, "children"> {
 function ActionBar({
   primaryLabel,
   onPrimary,
+  secondaryLabel,
+  onSecondary,
   cancelLabel,
   onCancel,
   shortcut,
@@ -111,6 +119,10 @@ function ActionBar({
   }, [layout]);
 
   const bar = placement === "bar";
+  const second = Boolean(secondaryLabel && onSecondary);
+  // In the bar the buttons take the width. With a second way, each starts at its own width, so on a
+  // phone Cancel goes to the next line rather than every label breaking over two.
+  const grow = bar ? (second ? "flex-[1_1_auto]" : "flex-1") : undefined;
   const buttons = (
     <div
       className={cn(
@@ -125,7 +137,7 @@ function ActionBar({
         loading={pending}
         // Never wider than its column: a long label ("Erase sdb and replace the missing disk") wraps
         // in the rail as it does in the bar, rather than running past the column's edge.
-        className={cn("max-w-full", bar && "flex-1")}
+        className={cn("max-w-full", grow)}
         onClick={onPrimary}
         aria-keyshortcuts="Control+Enter Meta+Enter"
       >
@@ -144,6 +156,18 @@ function ActionBar({
           </kbd>
         ) : null}
       </Button>
+      {second ? (
+        <Button
+          data-slot="action-bar-secondary"
+          variant="neutral"
+          size="lg"
+          disabled={pending}
+          className={cn("max-w-full", grow)}
+          onClick={onSecondary}
+        >
+          <span className="min-w-0">{secondaryLabel}</span>
+        </Button>
+      ) : null}
       <Button variant="ghost" size="lg" disabled={pending} onClick={onCancel}>
         {cancelLabel}
       </Button>

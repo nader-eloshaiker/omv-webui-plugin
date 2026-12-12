@@ -2,6 +2,8 @@
 // Deleting a copy job (phase 5 services design 8): a plain confirmation, since a job is configuration
 // and no file is lost (Undo in the band brings it back before Apply). Rsync.delete is marked
 // x-omv-dirty, so the band appears through the central wiring; the toast says when it takes effect.
+// The copy picture stands in it (redesign-services 8.7): the line still, both ends drawn with their
+// files kept, since the files at both ends stay.
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import {
   getRsyncGetListQueryKey,
@@ -19,6 +21,7 @@ import { isolateName } from "../../format/isolate.ts";
 import type { JobSides } from "../../services/jobModel.ts";
 import { recordJobSaved } from "../../services/jobsSession.ts";
 import { JobSideView } from "../molecules/JobDirection.tsx";
+import { JobPicture } from "../molecules/JobPicture.tsx";
 
 export interface DeleteTarget {
   uuid: string;
@@ -100,6 +103,17 @@ export function DeleteJobDialog({
           },
         );
       }}
-    />
+    >
+      {target?.sides == null ? null : (
+        <JobPicture
+          from={{ side: target.sides.from }}
+          to={{ side: target.sides.to }}
+          folders={folders}
+          state="off"
+          deletes={false}
+          onlyThereLabel={t("deleteJob.filesStay")}
+        />
+      )}
+    </ConfirmDialog>
   );
 }

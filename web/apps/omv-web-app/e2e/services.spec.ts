@@ -250,29 +250,26 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
   await expect(
     page.getByRole("heading", { level: 1, name: copy.addJob.title }),
   ).toBeVisible();
-  const folders = page.getByRole("combobox", { name: copy.addJob.folder });
-  for (const [index, name] of [
-    [0, /^Photos/],
-    [1, /^Backup/],
+  for (const [group, name] of [
+    [copy.addJob.folders.from, /^Photos/],
+    [copy.addJob.folders.to, /^Backup/],
   ] as const) {
-    const select = folders.nth(index);
-    await expect(select).not.toHaveAttribute("aria-disabled", "true", LONG);
-    await select.click();
-    await page.getByRole("option", { name }).click();
-    // The list closes before the next one opens: two would hold the same options.
-    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await page
+      .getByRole("radiogroup", { name: group })
+      .getByRole("radio", { name })
+      .click(LONG);
   }
-  await page.getByRole("checkbox", { name: /^Also delete files in / }).click();
-  await expect(page.getByText(copy.addJob.deleteWarn3)).toBeVisible();
-  await page.getByRole("button", { name: copy.addJob.review }).click();
-  const summary = page.getByRole("region", {
-    name: copy.addJob.summary.title,
-  });
   await expect(
-    summary.getByRole("button", { name: copy.addJob.saveOn }),
+    page.getByRole("button", { name: copy.addJob.saveOn }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: /^Delete them to make / }).click();
+  await expect(page.getByText(copy.addJob.deleteWarn3)).toBeVisible();
+  // A job that deletes starts with a trial: "Save and turn on" goes (P7).
+  await expect(
+    page.getByRole("button", { name: copy.addJob.saveOn }),
   ).toHaveCount(0);
   expect(calls).not.toContain("Rsync.set");
-  await summary.getByRole("button", { name: copy.addJob.saveTry }).click();
+  await page.getByRole("button", { name: copy.addJob.saveTry }).click();
 
   await expect(page.getByText(copy.addJob.trial.ok)).toBeVisible({
     timeout: 60_000,
@@ -297,7 +294,7 @@ test("adds a copy job that deletes through its trial, and turns it on with the d
   await dialog.getByRole("textbox").fill("Backup");
   await confirm.click();
   await expect(
-    page.getByText(isolated("Photos to Backup is on.")).first(),
+    page.getByRole("heading", { name: isolated("Photos to Backup is on") }),
   ).toBeVisible({
     timeout: 60_000,
   });

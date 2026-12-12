@@ -1,28 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a copy job" as it runs (phase 5 services design 5.6 to 5.8): the step list with each state in
-// words, the decision a failure needs (focus moved to it), the pause when other changes became
-// pending (R10), the trial's result read from its output (5.7) with "Turn the job on…" and its
-// confirmation (typed when the job deletes, UI-8), and the end. The run lives in memory for the
-// session (addJobFlow.ts), so this view shows it again when the reader comes back. Nothing retries by
-// itself (UI-14).
+// Saving a copy job as it runs (redesign-services 8.5, 9; phase 5 services design 5.6 to 5.8), in Add
+// a job's rail and in the panel over a job's save bar: a heading that says what runs ("Trying Media to
+// Backup") with leaving the page behind the (i), the steps as RunSteps with each state in words, the
+// running step's time and output, the decision a failure needs (focus moved to it), the pause when
+// other changes became pending (R10), the trial's result read from its output (5.7) with "Turn the job
+// on…" and its confirmation (typed when the job deletes, UI-8), and the end: "Media to Backup is on"
+// with Run it now… and Open the job. The run lives in memory for the session (addJobFlow.ts), so this
+// view shows it again when the reader comes back. Nothing retries by itself (UI-14).
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   AlsoPendingNotice,
   AlsoPendingPrompt,
   Button,
+  buttonClass,
   ConfirmDialog,
   Disclosure,
   DisclosurePanel,
   DisclosureTrigger,
+  Explain,
   JobFailure,
-  JobResult,
-  JobStepList,
+  RunSteps,
   SecretField,
   StatusPill,
   TaskLog,
   TypeToConfirmDialog,
-  type JobStep,
+  type RunStep,
+  type RunStepState,
   type TaskStatus,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -52,7 +56,6 @@ import {
   lastLines,
   LISTED_DELETES,
 } from "../../services/trialOutput.ts";
-import { routerLinkClass } from "../../shell/linkClass.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { JobSentence, JobSideView } from "../molecules/JobDirection.tsx";
@@ -60,26 +63,36 @@ import { ModuleNames } from "../molecules/ModuleNames.tsx";
 import { StepTask } from "../molecules/StepTask.tsx";
 import { RunJobConfirm, type RunTarget } from "./RunJob.tsx";
 
-const STATES: readonly TaskStatus[] = [
-  "waiting",
-  "running",
-  "succeeded",
-  "failed",
-  "cancelled",
-];
+const STEP_STATE: Record<TaskStatus, RunStepState> = {
+  waiting: "waiting",
+  running: "running",
+  succeeded: "done",
+  failed: "failed",
+  cancelled: "waiting",
+};
 
 export function AddJobRun({
   run,
   folders,
   nasZone,
+  headingId,
+  onChange,
+  onJobPage = false,
 }: {
   run: JobFlowRun;
   folders: readonly SharedFolder[] | undefined;
   nasZone: string | undefined;
+  /** The run's heading: the target of the add form's skip link. */
+  headingId?: string;
+  /** "Change the job" on the job's page: the run is closed and the question opens there. */
+  onChange?: () => void;
+  /** Shown on the job's own page: no "Open the job". */
+  onJobPage?: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const words = useJobWords(nasZone);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const decisionRef = useRef<HTMLDivElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [runTarget, setRunTarget] = useState<RunTarget | null>(null);
@@ -88,6 +101,8 @@ export function AddJobRun({
   const sides = sidesOfChoices(flow.choices);
   const deletes = flow.choices.deletes;
 
+  // Focus follows the run: the decision a failure or the trial needs, or the heading as the run
+  // starts and when it ends.
   useEffect(() => {
     if (
       phase.kind === "failed" ||
@@ -95,29 +110,49 @@ export function AddJobRun({
       phase.kind === "trialDone"
     ) {
       decisionRef.current?.focus();
+    } else {
+      headingRef.current?.focus();
     }
   }, [phase.kind]);
 
   const stepLabel = (step: JobFlowStep) => t(`addJob.step.${step}`);
-  const statusLabels = Object.fromEntries(
-    STATES.map((s) => [s, t(`addStorage.state.${s}`)]),
-  ) as Record<TaskStatus, string>;
-  const steps: JobStep[] = run.steps.map((step) => {
-    const state = run.state[step] ?? { status: "waiting" as const };
-    return {
-      id: step,
-      label: stepLabel(step),
-      status: state.status,
-      detail:
-        state.taskId === undefined ? undefined : (
-          <StepTask
-            taskId={state.taskId}
-            label={stepLabel(step)}
-            failed={state.status === "failed"}
-          />
-        ),
-    };
+  const stateWords: Record<RunStepState, string> = {
+    waiting: t("addStorage.state.waiting"),
+    running: t("addStorage.state.running"),
+    done: t("addStorage.state.succeeded"),
+    failed: t("addStorage.state.failed"),
+  };
+  const steps: RunStep[] = run.steps.map((step) => ({
+    id: step,
+    label: stepLabel(step),
+    state: STEP_STATE[run.state[step]?.status ?? "waiting"],
+  }));
+  // The task of the step that runs, or that failed: its running time and its output.
+  const failedAt = phase.kind === "failed" ? phase.at : null;
+  const shownStep = run.steps.find((step) => {
+    const state = run.state[step];
+    return (
+      state?.taskId !== undefined &&
+      (state.status === "running" || failedAt === step)
+    );
   });
+  const shownTaskId =
+    shownStep === undefined ? undefined : run.state[shownStep]?.taskId;
+  const job = isolateName(name);
+  const turningOn = run.steps.includes("saveOn");
+  const heading =
+    phase.kind === "on"
+      ? t("addJob.run.on", { job })
+      : phase.kind === "left"
+        ? t("addJob.run.left", { job })
+        : phase.kind === "trialDone"
+          ? t("addJob.run.trial", { job })
+          : turningOn && run.state.saveOn !== undefined
+            ? t("addJob.run.turningOn", { job })
+            : run.kind === "on"
+              ? t("addJob.run.saving", { job })
+              : t("addJob.run.trying", { job });
+  const ended = phase.kind === "on" || phase.kind === "left";
 
   const serverMessage = (error: unknown) =>
     isRpcError(error)
@@ -128,6 +163,10 @@ export function AddJobRun({
   const srcNode =
     sides === null ? null : <JobSideView side={sides.from} folders={folders} />;
   const toForm = () => {
+    if (onChange !== undefined) {
+      onChange();
+      return;
+    }
     if (run.uuid !== null) {
       requestChange(run.uuid);
       const uuid = run.uuid;
@@ -320,30 +359,18 @@ export function AddJobRun({
           )?.name ?? "")
         : (remoteOf(flow.choices)?.host ?? "");
 
-  let result;
-  let links: ReactNode = null;
-  if (phase.kind === "on" || phase.kind === "left") {
-    result = {
-      status:
-        phase.kind === "on" ? ("succeeded" as const) : ("cancelled" as const),
-      statusLabel: t(
-        phase.kind === "on"
-          ? "addStorage.state.succeeded"
-          : "addStorage.state.cancelled",
-      ),
-      message:
-        phase.kind === "left"
-          ? t("addJob.result.left")
-          : run.kind === "on"
-            ? t("addJob.result.on")
-            : t("addJob.turnedOn", { job: isolateName(name), when: whenText }),
-    };
-    links =
-      run.uuid === null ? null : (
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {phase.kind === "on" && sides !== null ? (
+  let end: ReactNode = null;
+  if (ended) {
+    end = (
+      <div className="flex flex-col gap-3">
+        <p>
+          {phase.kind === "left"
+            ? t("addJob.result.left")
+            : t("addJob.result.when", { when: whenText })}
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {phase.kind === "on" && sides !== null && run.uuid !== null ? (
             <Button
-              variant="neutral"
               onClick={() =>
                 setRunTarget({
                   uuid: run.uuid ?? "",
@@ -358,23 +385,22 @@ export function AddJobRun({
               {t("addJob.runNow")}
             </Button>
           ) : null}
-          <Link
-            to="/services/rsync/jobs/$job"
-            params={{ job: run.uuid }}
-            className={routerLinkClass}
-            onClick={() => clearJobFlow()}
-          >
-            {t("addJob.openJob")}
-          </Link>
-          <Link
-            to="/services/rsync"
-            className={routerLinkClass}
-            onClick={() => clearJobFlow()}
-          >
-            {t("addJob.toList")}
-          </Link>
-        </p>
-      );
+          {run.uuid === null || onJobPage ? null : (
+            <Link
+              to="/services/rsync/jobs/$job"
+              params={{ job: run.uuid }}
+              className={buttonClass({ variant: "neutral" })}
+              onClick={() => clearJobFlow()}
+            >
+              {t("addJob.openJob")}
+            </Link>
+          )}
+          <Button variant="ghost" onClick={() => clearJobFlow()}>
+            {t("addJob.dismiss")}
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   const deleteCount = run.trial?.reading.deleteCount ?? 0;
@@ -387,23 +413,41 @@ export function AddJobRun({
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <JobStepList
+    <div className="flex min-w-0 flex-col gap-4">
+      <div className="flex items-center gap-1">
+        <h2
+          id={headingId}
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-section text-foreground outline-hidden"
+        >
+          {heading}
+        </h2>
+        {ended ? null : (
+          <Explain label={t("addJob.run.about")}>
+            {t("addJob.run.leave")}
+          </Explain>
+        )}
+      </div>
+      <RunSteps
+        aria-label={t("addJob.steps")}
         steps={steps}
-        statusLabels={statusLabels}
-        label={t("addJob.steps")}
+        stateWords={stateWords}
       />
+      {shownStep === undefined || shownTaskId === undefined ? null : (
+        <StepTask
+          key={shownTaskId}
+          taskId={shownTaskId}
+          label={stepLabel(shownStep)}
+          failed={failedAt === shownStep}
+        />
+      )}
       {decision ? (
         <div ref={decisionRef} tabIndex={-1} className="outline-hidden">
           {decision}
         </div>
       ) : null}
-      <JobResult
-        result={result}
-        dismissLabel={t("addJob.dismiss")}
-        onDismiss={() => clearJobFlow()}
-      />
-      {links}
+      {end}
       {sides === null ? null : deletes ? (
         <TurnOnDeleteDialog
           open={confirming}

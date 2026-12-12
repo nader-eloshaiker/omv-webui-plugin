@@ -32,6 +32,15 @@ export const SeveralDisks: Story = {
   args: { primaryLabel: "Erase 3 disks and combine" },
 };
 
+/** A second way to do the act, neutral, between the primary and Cancel. */
+export const SecondWay: Story = {
+  args: {
+    primaryLabel: "Save and try it",
+    secondaryLabel: "Save and turn on",
+    onSecondary: () => undefined,
+  },
+};
+
 /** Running: the spinner in the primary, both buttons unavailable, the shortcut ignored. */
 export const Pending: Story = {
   args: { primaryLabel: "Saving…", pending: true },

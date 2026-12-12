@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { CircleX, Monitor, TriangleAlert } from "lucide-react";
 import type * as React from "react";
+import { Fragment } from "react";
 import { cn } from "../../utils";
 import { FlowPicture } from "../flow-picture/flow-picture";
 import { Icon } from "../icon/icon";
@@ -27,7 +28,10 @@ type CopyPictureState = "on" | "off" | "pending" | "running";
 interface CopyPictureSide {
   /** A shared folder on this NAS, or another computer. */
   kind: "folder" | "computer";
-  /** The folder's name, or the other computer's host. Text from the backend: rendered as text. */
+  /**
+   * The folder's name, or the other computer's host. Text from the backend: rendered as text,
+   * isolated (`<bdi>`), and broken only after a dot or a slash when it does not fit.
+   */
   name: React.ReactNode;
   /** It cannot be reached (gone, or its file system is not mounted): the line is cut at its end. */
   broken?: boolean;
@@ -100,7 +104,7 @@ function RowSide({ side }: { side: CopyPictureSide }) {
           side.broken ? "text-muted-foreground" : "text-foreground",
         )}
       >
-        {side.name}
+        {breakable(side.name)}
       </span>
     </span>
   );
@@ -284,6 +288,38 @@ function JoinWords({
   );
 }
 
+/**
+ * A host name or a path may break after each dot or slash. The large picture's name column is
+ * narrow, and "backup.example.org" broken anywhere reads as "backup.exa mple.org". Text stays text.
+ * A name given as text is isolated here (`<bdi>`), so a right-to-left name keeps its order.
+ */
+function breakable(name: React.ReactNode): React.ReactNode {
+  if (typeof name !== "string") {
+    return name;
+  }
+  return <bdi dir="auto">{withBreaks(name)}</bdi>;
+}
+
+function withBreaks(name: string): React.ReactNode {
+  if (!/[./]/u.test(name)) {
+    return name;
+  }
+  // Each part is named by where it starts in the name, which never changes for that name.
+  const out: React.ReactNode[] = [];
+  let at = 0;
+  for (const part of name.split(/(?<=[./])/u)) {
+    const start = at;
+    at += part.length;
+    out.push(
+      <Fragment key={start}>
+        {part}
+        {at < name.length ? <wbr /> : null}
+      </Fragment>,
+    );
+  }
+  return out;
+}
+
 /** A side's words: its name, and "This NAS" under it when asked. */
 function SideWords({
   side,
@@ -295,7 +331,7 @@ function SideWords({
   return (
     <>
       <span data-part="side-name" className="block">
-        {side.name}
+        {breakable(side.name)}
       </span>
       {nasLabel ? (
         <span

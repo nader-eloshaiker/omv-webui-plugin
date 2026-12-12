@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add an rsync job", through the whole app on the remembering services mock (phase 5 services design
-// 5): the pre-flight while changes are pending (R1), the form's refusals, the summary with only "Save
-// and try it" for a job that deletes, the steps, the trial's result read from its output, turning the
-// job on with the destination's name typed (UI-8), "Save and turn on" for a job that does not delete,
-// a failed save, and a shared folder's page handing its folder over in memory (12.1).
+// "Add a job", through the whole app on the remembering services mock (redesign-services 9; phase 5
+// services design 5): the pre-flight while changes are pending (R1, 5.1), the form's refusals in the
+// error summary, the live summary in the rail, only "Save and try it" for a job that deletes, the
+// steps, the trial's result read from its output, turning the job on with the destination's name
+// typed (UI-8), "Save and turn on" for a job that does not delete, a failed save, and a shared
+// folder's page handing its folder over in memory (12.1).
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { ScenarioName } from "../../mocks/scenarios.ts";
@@ -12,7 +13,7 @@ import { renderApp } from "../../test/renderApp.tsx";
 import { callNames, seenCalls } from "../../test/server.ts";
 
 /** A name as the interface puts it in a sentence: isolated (format/isolate.ts). */
-const iso = (name: string) => `\u2068${name}\u2069`;
+const iso = (name: string) => `⁨${name}⁩`;
 const LONG = { timeout: 20_000 };
 
 async function addPage(scenario: ScenarioName) {
@@ -21,11 +22,7 @@ async function addPage(scenario: ScenarioName) {
     scenario,
     path: "/services/rsync/jobs/add",
   });
-  await screen.findByRole(
-    "heading",
-    { level: 1, name: "Add an rsync job" },
-    LONG,
-  );
+  await screen.findByRole("heading", { level: 1, name: "Add a job" }, LONG);
   return app;
 }
 const params = (call: string) =>
@@ -35,76 +32,89 @@ const params = (call: string) =>
 
 type User = Awaited<ReturnType<typeof addPage>>["user"];
 
-async function chooseFolder(user: User, index: 0 | 1, name: string) {
-  const select = await waitFor(() => {
-    const all = screen.getAllByRole("combobox", { name: "Shared folder" });
-    const one = all[index];
-    expect(one).not.toHaveAttribute("aria-disabled", "true");
-    return one;
-  }, LONG);
-  if (select === undefined) {
-    throw new Error("no select");
-  }
-  await user.click(select);
-  await user.click(
-    await screen.findByRole("option", { name: new RegExp(`^${name}`, "u") }),
+const GROUP = {
+  from: "Shared folder to copy from",
+  to: "Shared folder to copy into",
+} as const;
+
+async function folderCard(which: "from" | "to", name: string) {
+  const group = await screen.findByRole(
+    "radiogroup",
+    { name: GROUP[which] },
+    LONG,
   );
+  return within(group).getByRole("radio", {
+    name: new RegExp(`^${name}`, "u"),
+  });
 }
 
-describe("adding a copy job (5)", () => {
-  it("refuses the same folder on both sides before anything is saved", async () => {
-    const { user } = await addPage("jobsTrial");
-    await chooseFolder(user, 0, "Photos");
-    await chooseFolder(user, 1, "Photos");
-    await user.click(screen.getByRole("button", { name: "Review the job…" }));
+async function chooseFolder(user: User, which: "from" | "to", name: string) {
+  await user.click(await folderCard(which, name));
+}
+
+const saveTry = () => screen.getByRole("button", { name: /^Save and try it/u });
+
+describe("adding a job (redesign-services 9)", () => {
+  it("keeps what a job is behind the title's (i), not in view (journal 2026-12-10)", async () => {
+    await addPage("jobsTrial");
     expect(
-      await screen.findByText("Choose two different folders."),
+      screen.getByRole("button", { name: "About this page" }),
+    ).toBeVisible();
+    // Heard in reading order, not shown as a line under the title.
+    const line =
+      "A job keeps a second copy of a shared folder on another disk of this NAS or on another computer.";
+    expect(document.body).toHaveTextContent(line);
+    expect(screen.queryByText(line, { selector: "p" })).toBeNull();
+  });
+
+  it("refuses a folder on both sides and a missing destination before anything is saved", async () => {
+    const { user } = await addPage("jobsTrial");
+    await chooseFolder(user, "from", "Photos");
+    // The source cannot be the destination: its card says why and cannot be chosen.
+    const same = await folderCard("to", "Photos");
+    expect(same).toHaveAttribute("aria-disabled", "true");
+    expect(document.body).toHaveTextContent("Choose two different folders.");
+    await user.click(saveTry());
+    expect(
+      await screen.findByRole("button", {
+        name: "Choose the shared folder the copy goes into.",
+      }),
     ).toBeVisible();
     expect(callNames()).not.toContain("Rsync.set");
   }, 30_000);
 
   it("tries a job that deletes, reads its trial, and turns it on with the destination's name typed", async () => {
     const { user } = await addPage("jobsTrial");
-    await chooseFolder(user, 0, "Photos");
-    await chooseFolder(user, 1, "Backup");
+    const summary = screen.getByRole("list", { name: "What the job does" });
+    expect(summary).toHaveTextContent(
+      "Choose both sides to see what the job does.",
+    );
+    await chooseFolder(user, "from", "Photos");
+    await chooseFolder(user, "to", "Backup");
+    expect(
+      screen.getByRole("button", { name: /^Save and turn on/u }),
+    ).toBeVisible();
     await user.click(
-      screen.getByRole("checkbox", { name: /Also delete files in Backup/u }),
+      screen.getByRole("radio", { name: /^Delete them to make Backup/u }),
     );
     expect(
       screen.getByText(
         "So the job is saved for trial runs only. You see what it deletes first.",
       ),
     ).toBeVisible();
-    // Field 3, the direction (a polite live region), follows 500 ms after the last change.
-    const form = screen.getByRole("form", { name: "Add an rsync job" });
-    await waitFor(() => {
-      const direction = within(form)
-        .getAllByRole("status")
-        .find((r) => r.textContent?.includes("Copies Photos"));
-      expect(direction).toHaveTextContent(
-        "Copies Photos into Backup on this NAS.",
-      );
-      // The line above the sentence says the direction in words too.
-      expect(direction).toHaveTextContent(/^From\s*Photos\s*To\s*Backup/u);
-    });
-    expect(
-      within(form).queryByText("Choose both sides to see what the job does."),
-    ).toBeNull();
-    await user.click(screen.getByRole("button", { name: "Review the job…" }));
-    const summary = await screen.findByRole("region", {
-      name: "Ready to save",
-    });
-    expect(summary).toHaveTextContent("Copies Photos into Backup on this NAS.");
+    // The rail's summary follows the form: the direction with "from" and "to", and the deletion.
     expect(summary).toHaveTextContent(
-      "Also deletes files in Backup that are not in Photos.",
+      `Copies the files from ${iso("Photos")} to ${iso("Backup")}, both on this NAS.`,
     );
+    expect(summary).toHaveTextContent(
+      `Each run deletes the files in ${iso("Backup")} that are not in ${iso("Photos")}.`,
+    );
+    // A job that deletes always starts with a trial (P7).
     expect(
-      within(summary).queryByRole("button", { name: "Save and turn on" }),
+      screen.queryByRole("button", { name: /^Save and turn on/u }),
     ).toBeNull();
     expect(callNames()).not.toContain("Rsync.set");
-    await user.click(
-      within(summary).getByRole("button", { name: "Save and try it" }),
-    );
+    await user.click(saveTry());
 
     expect(
       await screen.findByText(
@@ -118,6 +128,9 @@ describe("adding a copy job (5)", () => {
       "The job deletes 12 files from Backup.",
     );
     expect(document.body).toHaveTextContent("old-copies/file-12.txt");
+    expect(
+      screen.getByRole("img", { name: /^Copies .*Photos.* to .*Backup/u }),
+    ).toHaveTextContent("Files only there: 12 deleted");
     const saved = params("Rsync.set")[0];
     expect(saved).toMatchObject({
       optiondryrun: true,
@@ -142,9 +155,9 @@ describe("adding a copy job (5)", () => {
     await user.type(within(dialog).getByRole("textbox"), "Backup");
     await user.click(confirm);
     expect(
-      await screen.findByText(
-        new RegExp(`^${iso("Photos to Backup")} is on\\.`, "u"),
-        {},
+      await screen.findByRole(
+        "heading",
+        { name: `${iso("Photos to Backup")} is on` },
         LONG,
       ),
     ).toBeVisible();
@@ -152,21 +165,23 @@ describe("adding a copy job (5)", () => {
       optiondryrun: false,
       enable: true,
     });
+    expect(screen.getByRole("button", { name: "Run it now…" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Open the job" })).toBeVisible();
   }, 60_000);
 
   it("saves and turns on a job that does not delete, without a trial", async () => {
     const { user } = await addPage("jobsTrial");
-    await chooseFolder(user, 0, "Photos");
-    await chooseFolder(user, 1, "Media");
-    await user.click(screen.getByRole("button", { name: "Review the job…" }));
-    const summary = await screen.findByRole("region", {
-      name: "Ready to save",
-    });
+    await chooseFolder(user, "from", "Photos");
+    await chooseFolder(user, "to", "Media");
     await user.click(
-      within(summary).getByRole("button", { name: "Save and turn on" }),
+      screen.getByRole("button", { name: /^Save and turn on/u }),
     );
     expect(
-      await screen.findByText("The job is saved and on.", {}, LONG),
+      await screen.findByRole(
+        "heading",
+        { name: `${iso("Photos to Media")} is on` },
+        LONG,
+      ),
     ).toBeVisible();
     expect(params("Rsync.set")[0]).toMatchObject({
       optiondryrun: false,
@@ -177,16 +192,9 @@ describe("adding a copy job (5)", () => {
 
   it("says the job was not saved, with the server's message", async () => {
     const { user } = await addPage("jobsAddFailsSave");
-    await chooseFolder(user, 0, "Photos");
-    await chooseFolder(user, 1, "Backup");
-    await user.click(screen.getByRole("button", { name: "Review the job…" }));
-    await user.click(
-      within(
-        await screen.findByRole("region", {
-          name: "Ready to save",
-        }),
-      ).getByRole("button", { name: "Save and try it" }),
-    );
+    await chooseFolder(user, "from", "Photos");
+    await chooseFolder(user, "to", "Backup");
+    await user.click(saveTry());
     expect(
       await screen.findByText("The job was not saved.", {}, LONG),
     ).toBeVisible();
@@ -196,16 +204,25 @@ describe("adding a copy job (5)", () => {
     expect(document.body.textContent).not.toContain("mock trace");
   }, 30_000);
 
-  it("stops at the pre-flight while other changes are pending (R1)", async () => {
-    await addPage("jobsPending");
+  it("refuses to start while other changes are pending (R1, 5.1)", async () => {
+    const { user } = await addPage("jobsPending");
     expect(
       await screen.findByText(
-        "Apply or undo them before you add an rsync job.",
+        "Apply or undo them before you add a job.",
         {},
         LONG,
       ),
     ).toBeVisible();
-  });
+    await chooseFolder(user, "from", "Photos");
+    await chooseFolder(user, "to", "Backup");
+    await user.click(saveTry());
+    expect(
+      await screen.findByRole("button", {
+        name: "Apply or undo the pending changes first.",
+      }),
+    ).toBeVisible();
+    expect(callNames()).not.toContain("Rsync.set");
+  }, 30_000);
 });
 
 describe("from a shared folder's page (12.1)", () => {
@@ -222,16 +239,9 @@ describe("from a shared folder's page (12.1)", () => {
     );
     expect(link.getAttribute("href")).toBe("/ui/services/rsync/jobs/add");
     await user.click(link);
-    await screen.findByRole(
-      "heading",
-      { level: 1, name: "Add an rsync job" },
-      LONG,
-    );
+    await screen.findByRole("heading", { level: 1, name: "Add a job" }, LONG);
     await waitFor(
-      () =>
-        expect(
-          screen.getAllByRole("combobox", { name: "Shared folder" })[0],
-        ).toHaveTextContent("Photos"),
+      async () => expect(await folderCard("from", "Photos")).toBeChecked(),
       LONG,
     );
     expect(window.location.search).toBe("");

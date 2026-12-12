@@ -655,34 +655,23 @@ test.describe("services on the VM", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: copy.addJob.title }),
     ).toBeVisible();
-    const folders = page.getByRole("combobox", { name: copy.addJob.folder });
-    for (const [index, folder] of [
-      [0, SRC],
-      [1, DEST],
+    for (const [group, folder] of [
+      [copy.addJob.folders.from, SRC],
+      [copy.addJob.folders.to, DEST],
     ] as const) {
-      const select = folders.nth(index);
-      await expect(select).not.toHaveAttribute("aria-disabled", "true", {
-        timeout: 60_000,
-      });
-      await select.click();
       await page
-        .getByRole("option", { name: new RegExp(`^${folder}`) })
-        .click();
-      // The list closes before the next one opens: two would hold the same options.
-      await expect(page.getByRole("listbox")).toHaveCount(0);
+        .getByRole("radiogroup", { name: group })
+        .getByRole("radio", { name: new RegExp(`^${folder}`) })
+        .click({ timeout: 60_000 });
     }
-    await page
-      .getByRole("checkbox", { name: /^Also delete files in / })
-      .click();
+    await page.getByRole("radio", { name: /^Delete them to make / }).click();
     await page
       .getByRole("radio", { name: copy.addJob.whenManual, exact: true })
       .click();
-    await page.getByRole("button", { name: copy.addJob.review }).click();
-    const summary = page.getByRole("region", {
-      name: copy.addJob.summary.title,
-    });
-    await expect(summary).toContainText(copy.addJob.summary.manual);
-    await summary.getByRole("button", { name: copy.addJob.saveTry }).click();
+    await expect(page.locator("body")).toContainText(
+      copy.addJob.summary.manual,
+    );
+    await page.getByRole("button", { name: copy.addJob.saveTry }).click();
     await expect(page.getByText(copy.addJob.trial.ok)).toBeVisible({
       timeout: 300_000,
     });
@@ -700,7 +689,7 @@ test.describe("services on the VM", () => {
     await turnOn.getByRole("textbox").fill(DEST);
     await confirmOn.click();
     await expect(
-      page.getByText(isolated(`${JOB} is on. `)).first(),
+      page.getByRole("heading", { name: isolated(`${JOB} is on`) }),
     ).toBeVisible({ timeout: 300_000 });
     expect(seen.calls.filter((c) => c === "Rsync.set")).toHaveLength(2);
     await page.getByRole("button", { name: copy.addJob.runNow }).click();

@@ -950,6 +950,16 @@ export function unreachableFolders(
   });
 }
 
+/** One side as chosen so far, or null while it is not (the live picture and the sentences' slots). */
+export function sideOfChoice(side: SideChoice): Side | null {
+  if (side.kind === "folder") {
+    return side.uuid === "" ? null : { kind: "folder", uuid: side.uuid };
+  }
+  return side.remote.host === "" && side.remote.keep === ""
+    ? null
+    : { kind: "remote", uri: choiceUri(side.remote) };
+}
+
 /** The sides the choices make, once both are chosen (the form's sentence, the flows' dialogs). */
 export function sidesOfChoices(
   choices: Pick<JobChoices, "from" | "to">,

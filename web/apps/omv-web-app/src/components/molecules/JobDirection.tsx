@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A copy job's direction (phase 5 services design 0.6, 18.2): the two sides with the arrow and the
-// words "From" and "To", then 0.6's sentence, on the library's DirectionSummary. Every name is text
-// (UI-2): a shared folder's name isolated with `dir="auto"`, another computer's folder and name in
-// Identifier. The sentence is what a screen reader relies on; the arrow is decorative.
+// A copy job's sides in words (phase 5 services design 0.6, 18.2): each side for a sentence or a row,
+// and 0.6's sentence with "from" and "to". Every name is text (UI-2): a shared folder's name isolated
+// with `dir="auto"`, another computer's folder and name in Identifier.
 import type { SharedFolder } from "@atrium-ui/react-api-omv/generated";
-import { DirectionSummary } from "@atrium-ui/react-ui-components";
-import type { ComponentProps, ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
 import {
@@ -102,33 +99,6 @@ export function JobSentence({
     <Trans
       i18nKey={`job.sentence.${sides.direction}`}
       components={{ src, dest, path, host }}
-    />
-  );
-}
-
-/** The sides on one line with the arrow, then the sentence. */
-export function JobDirection({
-  sides,
-  folders,
-  link = false,
-  ...props
-}: {
-  sides: JobSides;
-  folders: readonly SharedFolder[] | undefined;
-  link?: boolean;
-} & Omit<
-  ComponentProps<typeof DirectionSummary>,
-  "sentence" | "from" | "to"
->): ReactNode {
-  const { t } = useTranslation();
-  return (
-    <DirectionSummary
-      {...props}
-      fromLabel={t("job.fromLabel")}
-      toLabel={t("job.toLabel")}
-      from={<JobSideView side={sides.from} folders={folders} link={link} />}
-      to={<JobSideView side={sides.to} folders={folders} link={link} />}
-      sentence={<JobSentence sides={sides} folders={folders} />}
     />
   );
 }

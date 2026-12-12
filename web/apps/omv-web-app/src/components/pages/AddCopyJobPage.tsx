@@ -1,45 +1,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Add a copy job" (phase 5 services design 5), for administrators. Opening it only reads (R9). While
-// anything is pending the pre-flight says so (R1, Q2): the form is shown, but the summary's "Save"
-// buttons are unavailable until nothing is pending. A run of this session, under way or ended and not
-// dismissed, is shown instead of the form, so leaving the page does not lose it. A source chosen on a
-// shared folder's page arrives through the session store, never the address. A normal user gets the
-// "only administrators" page, and nothing is called first (UI-4).
+// "Add a job" (redesign-services 9; phase 5 services design 5), for administrators. Opening it only
+// reads (R9). While anything is pending the pre-flight says so above the form, and the form's start
+// is refused until nothing is (5.1). A run of this session, under way or ended and not dismissed, is
+// shown in the form's rail, so leaving the page does not lose it. A source chosen on a shared folder's
+// page arrives through the session store, never the address. A normal user gets the "only
+// administrators" page, and nothing is called first (UI-4).
 import {
   BreadcrumbItem,
   Breadcrumbs,
+  FormHeader,
+  Icon,
   InlineAlert,
   Page,
-  PageHeader,
-  PageSection,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isolateName } from "../../format/isolate.ts";
-import { useFsApi } from "../../hooks/useFsApi.ts";
 import { useJobFormReads } from "../../hooks/useJobFormReads.ts";
-import { useJobsApi } from "../../hooks/useJobsApi.ts";
-import { useJobWords } from "../../hooks/useJobWords.ts";
+import { usePageTitle } from "../../hooks/usePageTitle.ts";
 import { useSharesSystem } from "../../hooks/useSharesReads.ts";
-import {
-  jobFlowStore,
-  startJobFlow,
-  type JobFlowChoices,
-} from "../../services/addJobFlow.ts";
-import {
-  asksPassword,
-  newJobChoices,
-  sidesOfChoices,
-  type JobChoices,
-} from "../../services/jobModel.ts";
+import { jobFlowStore } from "../../services/addJobFlow.ts";
+import { newJobChoices } from "../../services/jobModel.ts";
 import { clearHandover, handedOverSource } from "../../services/jobsSession.ts";
 import { useSession } from "../../session/sessionContext.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
-import { PageTitle } from "../atoms/PageTitle.tsx";
-import { AddJobRun } from "../organisms/AddJobRun.tsx";
-import { CopyJobForm } from "../organisms/CopyJobForm.tsx";
-import { CopyJobSummary } from "../organisms/CopyJobSummary.tsx";
+import { AddJobDecisions } from "../organisms/AddJobDecisions.tsx";
 import { FlowPreflight } from "../organisms/FlowPreflight.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
 
@@ -60,130 +45,48 @@ function AddCopyJob() {
   const system = useSharesSystem();
   const { run } = useMemoryStore(jobFlowStore);
   const reads = useJobFormReads();
-  const words = useJobWords(reads.nasZone);
-  const api = useJobsApi();
-  const fsApi = useFsApi();
+  const titleRef = usePageTitle<HTMLSpanElement>(t("addJob.title"));
   const [initial] = useState(() => newJobChoices(handedOverSource()));
   useEffect(() => {
     clearHandover();
   }, []);
-  const [draft, setDraft] = useState<JobChoices>(initial);
-  // The password for another computer's rsync server, from the form to the start only.
-  const [summary, setSummary] = useState<{
-    choices: JobChoices;
-    password: string;
-  } | null>(null);
   const pending = system.pending;
-  const blocked = pending === undefined || pending.length > 0;
-
-  const nameOf = (choices: JobChoices) => {
-    if (choices.comment.trim() !== "") {
-      return choices.comment;
-    }
-    const sides = sidesOfChoices(choices);
-    return sides === null
-      ? t("addJob.title")
-      : words.auto(
-          words.sideText(sides.from, reads.folders),
-          words.sideText(sides.to, reads.folders),
-        );
-  };
-
-  const start = (kind: "try" | "on") => {
-    if (summary === null || blocked) {
-      return;
-    }
-    const flow: JobFlowChoices = {
-      choices: summary.choices,
-      name: nameOf(summary.choices),
-    };
-    const password = summary.password;
-    setSummary(null);
-    startJobFlow(
-      { ...api, apply: fsApi.apply },
-      {
-        apply: t("addJob.task.apply", { job: isolateName(flow.name) }),
-        trial: t("runJob.task.title", { job: isolateName(flow.name) }),
-      },
-      flow,
-      kind,
-      password,
-    );
-  };
-
-  let alerts = null;
-  let content;
-  if (run !== null) {
-    content = (
-      <AddJobRun run={run} folders={reads.folders} nasZone={reads.nasZone} />
-    );
-  } else if (summary !== null) {
-    alerts =
-      blocked && pending !== undefined ? (
-        <FlowPreflight modules={pending} body={t("addJob.preflightBody")} />
-      ) : null;
-    content = (
-      <CopyJobSummary
-        choices={summary.choices}
-        folders={reads.folders}
-        keys={reads.keys}
-        nasZone={reads.nasZone}
-        hasPassword={summary.password !== ""}
-        busy={blocked}
-        onTry={() => start("try")}
-        {...(summary.choices.deletes ? {} : { onTurnOn: () => start("on") })}
-        onBack={() => {
-          setDraft(summary.choices);
-          setSummary(null);
-        }}
-      />
-    );
-  } else {
-    alerts = (
-      <>
-        {pending !== undefined && pending.length > 0 ? (
-          <FlowPreflight modules={pending} body={t("addJob.preflightBody")} />
-        ) : null}
-        {system.failed ? (
-          <InlineAlert tone="critical">{t("addJob.err.reads")}</InlineAlert>
-        ) : null}
-      </>
-    );
-    content = (
-      <PageSection>
-        <CopyJobForm
-          key={JSON.stringify(draft.from) + JSON.stringify(draft.to)}
-          heading={t("addJob.title")}
-          initial={draft}
-          reads={reads}
-          submitLabel={() => t("addJob.review")}
-          onSubmit={(choices, password) =>
-            setSummary({
-              choices,
-              password: asksPassword(choices) ? password : "",
-            })
-          }
-        />
-      </PageSection>
-    );
-  }
 
   return (
     <Page>
-      <PageHeader
-        before={
-          <Breadcrumbs aria-label={t("app.breadcrumb")}>
-            <BreadcrumbItem render={<Link to="/services/rsync" />}>
-              {t("rsync.jobs")}
-            </BreadcrumbItem>
-            <BreadcrumbItem current>{t("addJob.title")}</BreadcrumbItem>
-          </Breadcrumbs>
-        }
-        title={<PageTitle>{t("addJob.title")}</PageTitle>}
-      >
-        {alerts}
-      </PageHeader>
-      {content}
+      <div className="flex flex-col gap-8">
+        <FormHeader
+          parent={
+            <Breadcrumbs aria-label={t("app.breadcrumb")}>
+              <BreadcrumbItem render={<Link to="/services/rsync" />}>
+                {t("rsync.jobs")}
+              </BreadcrumbItem>
+            </Breadcrumbs>
+          }
+          title={
+            <span ref={titleRef} tabIndex={-1} className="outline-hidden">
+              {t("addJob.title")}
+            </span>
+          }
+          about={t("addJob.line")}
+          icon={<Icon name="copy-job" mark="create" size={24} motion="none" />}
+        />
+        {run === null && pending !== undefined && pending.length > 0 ? (
+          <div
+            id="job-preflight"
+            tabIndex={-1}
+            className="max-w-160 outline-hidden"
+          >
+            <FlowPreflight modules={pending} body={t("addJob.preflightBody")} />
+          </div>
+        ) : null}
+        {run === null && system.failed ? (
+          <InlineAlert tone="critical" className="max-w-160">
+            {t("addJob.err.reads")}
+          </InlineAlert>
+        ) : null}
+        <AddJobDecisions initial={initial} reads={reads} pending={pending} />
+      </div>
     </Page>
   );
 }
