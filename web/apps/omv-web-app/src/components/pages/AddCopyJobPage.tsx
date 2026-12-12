@@ -50,7 +50,7 @@ export function AddCopyJobPage() {
     return null;
   }
   if (session.role !== "admin") {
-    return <AdminOnlyPage title={t("rsync.title")} />;
+    return <AdminOnlyPage title={t("rsync.jobs")} />;
   }
   return <AddCopyJob />;
 }
@@ -174,7 +174,7 @@ function AddCopyJob() {
         before={
           <Breadcrumbs aria-label={t("app.breadcrumb")}>
             <BreadcrumbItem render={<Link to="/services/rsync" />}>
-              {t("rsync.tab.jobs")}
+              {t("rsync.jobs")}
             </BreadcrumbItem>
             <BreadcrumbItem current>{t("addJob.title")}</BreadcrumbItem>
           </Breadcrumbs>

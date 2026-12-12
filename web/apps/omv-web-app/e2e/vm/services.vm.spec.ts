@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // NFS, the rsync server, copy jobs and the rest of SMB on the test VM (phase 5 services design 1 to
-// 13). Read-only first: the NFS page, the Rsync page's two tabs and the SMB page's workgroup card open
+// 13). Read-only first: the NFS page, the Rsync jobs and Rsync server pages and the SMB page's workgroup card open
 // with their real reads and make no other call; a normal user gets the administrators-only page with
 // none of this slice's calls.
 //
@@ -335,7 +335,7 @@ test.describe("services on the VM", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("opens both tabs of the Rsync page with their real reads, and calls nothing else", async ({
+  test("opens the Rsync jobs and Rsync server pages with their real reads, and calls nothing else", async ({
     page,
     vm,
   }) => {
@@ -344,7 +344,7 @@ test.describe("services on the VM", () => {
     const from = seen.calls.length;
     await page.goto("/ui/services/rsync");
     await expect(
-      page.getByRole("heading", { level: 1, name: copy.rsync.title }),
+      page.getByRole("heading", { level: 1, name: copy.rsync.jobs }),
     ).toBeVisible();
     await expect(
       page
@@ -354,7 +354,9 @@ test.describe("services on the VM", () => {
     ).toBeVisible({ timeout: 30_000 });
     await expect.poll(() => seen.calls).toContain("Rsync.getList");
 
-    await page.getByRole("link", { name: copy.rsync.tab.server }).click();
+    await page
+      .getByRole("link", { name: copy.rsync.server, exact: true })
+      .click();
     await expect(page).toHaveURL(/\/ui\/services\/rsync\/server$/);
     await expect(
       page

@@ -60,6 +60,7 @@ export type BuiltRoute =
   | "/services/smb"
   | "/services/nfs"
   | "/services/rsync"
+  | "/services/rsync/server"
   | "/storage/shared-folders"
   | "/storage/disks"
   | "/storage/smart"
@@ -224,6 +225,17 @@ export const NAV_PAGES = [
     route: "/storage/shared-folders",
     roles: ADMIN,
   },
+  // Services in the order a home NAS needs them, not the stock order (redesign-services 10), named
+  // by their standard terms (style guide 11.0). Rsync jobs and the Rsync server are two pages here,
+  // so they are two items.
+  {
+    group: "services",
+    item: "smb",
+    labelKey: "nav.items.services.smb",
+    classic: "/#/services/smb",
+    route: "/services/smb",
+    roles: ADMIN,
+  },
   {
     group: "services",
     item: "nfs",
@@ -242,10 +254,11 @@ export const NAV_PAGES = [
   },
   {
     group: "services",
-    item: "smb",
-    labelKey: "nav.items.services.smb",
-    classic: "/#/services/smb",
-    route: "/services/smb",
+    // Not a path segment of its own: the page is at /services/rsync/server (findNavPage).
+    item: "rsync-server",
+    labelKey: "nav.items.services.rsync-server",
+    classic: "/#/services/rsync/server",
+    route: "/services/rsync/server",
     roles: ADMIN,
   },
   {
@@ -349,7 +362,13 @@ export function findNavPage(
   if (!isNavGroup(group)) {
     return undefined;
   }
-  return NAV_PAGES.find((p) => p.group === group && p.item === item);
+  // An item whose page lives at another address (the Rsync server) is not also at /group/item.
+  return NAV_PAGES.find(
+    (p) =>
+      p.group === group &&
+      p.item === item &&
+      (!("route" in p) || p.route === `/${group}/${item}`),
+  );
 }
 
 export const mayOpen = (page: NavPage, role: Role): boolean =>
@@ -366,8 +385,9 @@ export const builtRoute = (page: NavPage): BuiltRoute | undefined => page.route;
  * set-up page) marks "Disk health"; a file system's page and the two add-storage flows mark "File
  * systems"; an array's page and the RAID flows mark "RAID"; a shared folder's page and "Add a shared
  * folder" mark "Shared folders"; a person's page and "Add a person" mark "Users", and a group's page
- * and "Add a group" mark "Groups"; the Rsync server tab, a copy job's page and "Add a copy job"
- * mark "Rsync"; an interface's page and the set-up forms mark "Interfaces".
+ * and "Add a group" mark "Groups"; an Rsync job's page and "Add a job" (under
+ * `/services/rsync/jobs/`) mark "Rsync jobs", and the Rsync server marks only "Rsync server"; an
+ * interface's page and the set-up forms mark "Interfaces".
  */
 export function isCurrent(pathname: string, route: BuiltRoute): boolean {
   return (
@@ -375,7 +395,8 @@ export function isCurrent(pathname: string, route: BuiltRoute): boolean {
     (route === "/account/settings" && pathname === "/account/password") ||
     (route === "/diagnostics/services" &&
       pathname.startsWith("/diagnostics/services/")) ||
-    (route === "/services/rsync" && pathname.startsWith("/services/rsync/")) ||
+    (route === "/services/rsync" &&
+      pathname.startsWith("/services/rsync/jobs/")) ||
     (route === "/storage/disks" && pathname.startsWith("/storage/disks/")) ||
     (route === "/storage/shared-folders" &&
       pathname.startsWith("/storage/shared-folders/")) ||

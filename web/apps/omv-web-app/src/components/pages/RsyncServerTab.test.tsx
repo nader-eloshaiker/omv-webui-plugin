@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > Rsync > Rsync server, through the whole app on the remembering services mock (phase 5
+// Services > Rsync server, through the whole app on the remembering services mock (phase 5
 // services design 9, 10; 0.3, 0.4, 0.8, 0.10; P13, P17): loading, each failed read, the state line in
 // each state, turning it on (a save to the band) and off (a plain confirmation naming the folders), the
 // folders offered with their words, offering a folder (defaults, the name rule and uniqueness ignoring
@@ -27,7 +27,7 @@ async function tab(scenario: ScenarioName, answers: Answers = {}) {
     path: "/services/rsync/server",
     answers,
   });
-  await screen.findByRole("heading", { level: 1, name: "Rsync" }, LONG);
+  await screen.findByRole("heading", { level: 1, name: "Rsync server" }, LONG);
   return app;
 }
 
@@ -70,20 +70,23 @@ async function rowActions(
   await user.click(await screen.findByRole("menuitem", { name: action }));
 }
 
-describe("the rsync server tab (9)", () => {
-  it("shows the tabs, the intro and the no-encryption warning, and links SSH and the classic settings", async () => {
+describe("the rsync server page (9)", () => {
+  it("is its own menu item, with the intro and the no-encryption warning, and links SSH and the classic settings", async () => {
     await tab("servicesNone");
-    const tabs = screen.getByRole("navigation", { name: "Rsync pages" });
+    const nav = screen.getByRole("navigation", { name: "Main navigation" });
     expect(
-      within(tabs).getByRole("link", { name: "Rsync server" }),
+      within(nav).getByRole("link", { name: "Rsync server" }),
     ).toHaveAttribute("aria-current", "page");
     expect(
-      within(tabs).getByRole("link", { name: "Rsync jobs" }),
+      within(nav).getByRole("link", { name: "Rsync jobs" }),
     ).toHaveAttribute("href", "/ui/services/rsync");
-    // Only the server tab is the current page, not its parent route too.
+    // Only the server's item is the current page, not Rsync jobs, whose route is its parent.
     expect(
-      within(tabs).getByRole("link", { name: "Rsync jobs" }),
+      within(nav).getByRole("link", { name: "Rsync jobs" }),
     ).not.toHaveAttribute("aria-current");
+    expect(
+      screen.queryByRole("navigation", { name: "Rsync pages" }),
+    ).toBeNull();
     expect(
       screen.getByText(
         "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",

@@ -173,7 +173,9 @@ test("offers a folder to the rsync server with a sign-in typed twice, and stops 
 }) => {
   const calls = await signInWith(page, rpc, "servicesSome");
   await page.goto("/ui/services/rsync");
-  await page.getByRole("link", { name: copy.rsync.tab.server }).click();
+  await page
+    .getByRole("link", { name: copy.rsync.server, exact: true })
+    .click();
   await expect(page).toHaveURL(/\/ui\/services\/rsync\/server$/);
   await page.getByRole("button", { name: copy.rsyncd.modules.add }).click();
   const dialog = page.getByRole("dialog", { name: copy.module.titleNew });

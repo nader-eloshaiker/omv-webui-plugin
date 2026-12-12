@@ -45,6 +45,7 @@ const FOLDERS = [
   "group-picture",
   "homes-picture",
   "switch-picker",
+  "copy-picture",
 ] as const;
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

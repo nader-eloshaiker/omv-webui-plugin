@@ -1,0 +1,36 @@
+/* A copy job at work (redesign-services 1.2): react-ui-components' `CopyPicture`. Only a run in this
+ * session moves it (visual foundation 7.2: a state loops for as long as it holds): files travel along
+ * the line from the source to the destination, one after another, until the run ends. At any other
+ * time the picture is still; the large picture's cable is FlowPicture's (src/flow-picture.css).
+ *
+ * The travelling part is a short dash on a path of length 1 (`pathLength`), moved along it by its
+ * dash offset: plain stroke properties, no inline style, no colour here (the stroke is the `trace`
+ * token, set by a class on the path). Under reduced motion it is not shown at all: the system
+ * setting through the media query, the "Animations: Reduced" preference through
+ * `data-motion="reduced"`.
+ */
+@layer components {
+  [data-slot="copy-picture"][data-state="running"] [data-part="travel"] {
+    stroke-dasharray: 0.16 1;
+    animation: copy-travel 1.3s var(--ease-standard) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="copy-picture"] [data-part="travel"] {
+      display: none;
+    }
+  }
+  [data-motion="reduced"] [data-slot="copy-picture"] [data-part="travel"] {
+    display: none;
+  }
+}
+
+/* From the source end to the destination end; then off the line for the rest of the cycle. */
+@keyframes copy-travel {
+  from {
+    stroke-dashoffset: 0.16;
+  }
+  to {
+    stroke-dashoffset: -0.9;
+  }
+}

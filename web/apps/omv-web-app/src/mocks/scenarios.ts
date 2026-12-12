@@ -21,6 +21,7 @@ import {
   dashboardCheckOutput,
   isDashboardScenario,
 } from "./dashboardScenarios.ts";
+import { DEFAULT_JOB_LIST, defaultJob } from "./defaultJobs.ts";
 import {
   DISK_SCENARIO_LABELS,
   DISK_SCENARIOS,
@@ -1879,8 +1880,14 @@ export function scenarioAnswers(
     rsyncdGetModule: guarded("withSignIn"),
     rsyncdSetModule: servicesPending("created", ["rsyncd"]),
     rsyncdDeleteModule: servicesPending("removed", ["rsyncd"]),
-    rsyncGetList: guarded("none"),
-    rsyncGet: guarded("local"),
+    // The default scenario shows the Rsync jobs page on a NAS in use (defaultJobs.ts).
+    rsyncGetList: guarded(name === "admin" ? DEFAULT_JOB_LIST : "none"),
+    rsyncGet: ({ params }) =>
+      guarded(
+        (name === "admin"
+          ? defaultJob((params as { uuid?: unknown } | null)?.uuid)
+          : null) ?? "local",
+      )(),
     rsyncSet: servicesPending("created", ["rsync"]),
     rsyncDelete: servicesPending("deleted", ["rsync"]),
     rsyncExecute: guarded("started"),
