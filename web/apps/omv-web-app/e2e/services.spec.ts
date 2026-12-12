@@ -187,13 +187,15 @@ test("offers a folder to the rsync server with a sign-in typed twice, and stops 
   await expect(page).toHaveURL(/\/ui\/services\/rsync\/server$/);
   await page.getByRole("button", { name: copy.rsyncd.modules.add }).click();
   const dialog = page.getByRole("dialog", { name: copy.module.titleNew });
-  await dialog.getByRole("combobox", { name: copy.module.folder }).click();
-  await page.getByRole("option", { name: /^Backup/ }).click();
+  // The folders not offered yet are cards, the first one chosen.
+  await expect(
+    dialog.getByRole("radio", { name: "Backup", exact: true }),
+  ).toBeChecked();
   await expect(
     dialog.getByRole("textbox", { name: copy.module.name }),
   ).toHaveValue("Backup");
   await expect(
-    dialog.getByRole("checkbox", { name: copy.module.ask }),
+    dialog.getByRole("switch", { name: copy.module.ask }),
   ).toBeChecked();
   const password = dialog.getByLabel(copy.module.password, { exact: true });
   const again = dialog.getByLabel(copy.password.again, { exact: true });
