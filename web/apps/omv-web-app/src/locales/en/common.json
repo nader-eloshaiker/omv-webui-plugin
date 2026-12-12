@@ -1686,68 +1686,71 @@
   },
   "smb": {
     "title": "SMB",
-    "intro": "Share each folder from its own page.",
+    "about": "Turn on SMB here, and then share each shared folder over SMB from this page or from the folder's page. Changes take effect when you apply them.",
+    "loading": "Loading the SMB settings…",
+    "unread": "Cannot read the SMB settings.",
     "state": {
-      "off": "SMB clients cannot open shared folders.",
-      "on": "On.",
-      "down": "On but not running. Computers cannot open shared folders.",
-      "downLink": "Open the SMB service details",
-      "pendingOn": "Turned on. Apply the changes to start it.",
-      "unread": "Cannot read whether it is on."
+      "on": "On",
+      "off": "Off",
+      "down": "Not running",
+      "pendingOn": "Turned on, not applied yet",
+      "unknown": "Not known",
+      "unknownWords": "Cannot read whether SMB is running.",
+      "shared_one": "{{count}} folder shared",
+      "shared_other": "{{count}} folders shared",
+      "none": "No folder shared yet",
+      "setUp_one": "{{count}} folder set up",
+      "setUp_other": "{{count}} folders set up",
+      "guests": "<folder></folder> opens without a password."
     },
-    "switch": {
-      "off": "SMB is off.",
-      "on": "SMB is on."
+    "down": {
+      "title": "Find out why SMB stopped",
+      "open": "Open the SMB service details"
     },
-    "turnOn": "Turn on",
-    "turnOff": "Turn off…",
-    "saving": "Saving…",
-    "turnedOn": "Saved. Apply the changes to turn it on.",
-    "turnedOff": "Saved. Apply the changes to turn it off.",
-    "off": {
-      "title": "Turn off SMB?",
-      "body_one": "SMB clients cannot open {{list}}. The files and settings stay.",
-      "body_other": "SMB clients cannot open these folders: {{list}}. The files and settings stay.",
-      "more": "and {{count}} more",
-      "bodyNone": "SMB clients cannot open shared folders. The files stay.",
-      "close": "Close the shared files you have open first.",
-      "cancel": "Cancel",
-      "confirm": "Turn off"
-    },
-    "shares": {
+    "switch": "Sharing",
+    "shared": {
       "title": "Shared folders",
       "col": {
         "folder": "Folder",
+        "who": "Who can open it",
         "address": "Address",
-        "guest": "Guests",
-        "readonly": "Read-only",
-        "browseable": "Listed on the network"
+        "recycle": "Recycle bin"
       },
-      "guest": {
-        "no": "Off",
-        "allow": "On",
-        "only": "Guests only"
-      },
-      "disabled": "Off for this folder",
+      "off": "Off for this folder",
       "gone": "Deleted shared folder",
-      "empty": "No folder is shared. Open a shared folder to share it.",
-      "emptyLink": "Open Shared folders",
-      "loadFailed": "Cannot read the shared folders."
+      "recycleDays_one": "Keeps {{count}} day",
+      "recycleDays_other": "Keeps {{count}} days",
+      "recycleForever": "Keeps until emptied",
+      "recycleOff": "Off",
+      "copyWindows": "Copy the Windows address of {{folder}}",
+      "copyMac": "Copy the Mac address of {{folder}}",
+      "empty": "No folder shared yet.",
+      "loadFailed": "Cannot read the SMB shares.",
+      "connected": "See which computers are connected now"
     },
-    "connected": "Connected now",
-    "saveFailed": "The change was not saved.",
-    "footerLine": "Home folders and other options are in the classic interface.",
-    "classicLink": "SMB settings in the classic interface",
-    "loading": "Loading SMB settings…",
-    "workgroup": {
-      "title": "Workgroup",
-      "field": "Workgroup",
-      "hint": "Use the workgroup of your Windows computers.",
-      "err": "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~.",
-      "save": "Save",
-      "saving": "Saving…",
-      "saved": "Saved. Apply the changes to use them.",
-      "failed": "The workgroup was not saved."
+    "share": {
+      "button": "Share a folder…",
+      "title": "Share a folder over SMB",
+      "body": "Its page opens with SMB sharing turned on as a change. Choose the options there and save.",
+      "label": "Shared folder to share",
+      "open": "Open {{folder}}",
+      "cancel": "Cancel",
+      "none": "Every shared folder is shared over SMB.",
+      "add": "Add a shared folder"
+    },
+    "settings": {
+      "title": "Settings",
+      "workgroup": "Workgroup",
+      "workgroupAbout": "Use the workgroup of your Windows computers. Most networks use WORKGROUP.",
+      "workgroupErr": "Use 1 to 15 letters, digits, spaces or ! # $ % & ' ( ) - . @ ^ _ { } ~.",
+      "classic": "More settings in the classic interface"
+    },
+    "save": {
+      "on": "SMB turned on",
+      "off": "SMB turned off",
+      "workgroup": "the workgroup changed",
+      "cuts": "SMB clients cannot open {{list}} after you apply. The files stay.",
+      "step": "Save the SMB settings"
     }
   },
   "nfs": {
@@ -6790,8 +6793,42 @@
   "services": {
     "term": {
       "rsyncd": "The rsync server offers shared folders to rsync clients on other computers.",
-      "workgroup": "The name that groups Windows computers on a network. Most networks use WORKGROUP.",
       "job": "An rsync job copies a shared folder to another place on a schedule. It keeps no earlier versions and copies mistakes too."
+    },
+    "switch": {
+      "on": "On",
+      "off": "Off"
+    },
+    "list": {
+      "and": "{{list}} and {{last}}",
+      "more_one": "{{count}} more",
+      "more_other": "{{count}} more"
+    },
+    "save": {
+      "region": "Changes not saved",
+      "count_one": "{{count}} change not saved",
+      "count_other": "{{count}} changes not saved",
+      "discard": "Discard",
+      "save_one": "Save the change",
+      "save_other": "Save {{count}} changes",
+      "saving": "Saving…",
+      "tryAgain": "Try again",
+      "steps": "Saving the changes",
+      "state": {
+        "waiting": "Waiting",
+        "running": "Saving",
+        "done": "Saved",
+        "failed": "Not saved"
+      },
+      "failed": "Saving stopped at “{{step}}”. Steps marked Saved are saved.",
+      "refused": "Fix this before saving:",
+      "saved": "Saved. Apply the changes to use them."
+    },
+    "unsaved": {
+      "title": "Your changes are not saved.",
+      "leaveBody": "Leave and lose them?",
+      "keep": "Keep my changes",
+      "leave": "Leave and lose them"
     }
   },
   "jobs": {
@@ -8215,6 +8252,8 @@
       "from": "Another NAS",
       "join": "Copies",
       "label": "Another NAS and {{nas}} copy files to each other."
-    }
+    },
+    "notRunning": "Not running",
+    "pending": "Not applied yet"
   }
 }

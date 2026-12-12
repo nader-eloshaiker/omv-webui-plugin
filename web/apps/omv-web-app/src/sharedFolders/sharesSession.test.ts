@@ -9,17 +9,20 @@ import { savedMarks } from "../pending/savedMarks.ts";
 import {
   beginAction,
   clearHandover,
+  clearSmbHandover,
   endAction,
   folderPending,
   forgetFolder,
   handedOverFs,
   handOverFs,
+  handOverSmbShare,
   recordCreated,
   recordSaved,
   recordSmbSaved,
   runningOn,
   sectionPending,
   sharesSession,
+  smbHandedOver,
   smbSwitchPending,
   unfinishedWork,
 } from "./sharesSession.ts";
@@ -90,6 +93,15 @@ describe("the shares session", () => {
     expect(handedOverFs()).toBeNull();
   });
 
+  it("keeps the folder the SMB page hands to its page, in memory, for that folder only", () => {
+    expect(smbHandedOver(PHOTOS.uuid)).toBe(false);
+    handOverSmbShare(PHOTOS.uuid);
+    expect(smbHandedOver(PHOTOS.uuid)).toBe(true);
+    expect(smbHandedOver(EXISTING.uuid)).toBe(false);
+    clearSmbHandover();
+    expect(smbHandedOver(PHOTOS.uuid)).toBe(false);
+  });
+
   it("is emptied by reset, as the session ends", () => {
     recordCreated({ uuid: PHOTOS.uuid, name: PHOTOS.name, smb: true });
     beginAction(PHOTOS.uuid, "add");
@@ -101,6 +113,7 @@ describe("the shares session", () => {
       workgroupSaved: false,
       running: {},
       handover: null,
+      smbHandover: null,
     });
   });
 });

@@ -28,7 +28,13 @@ import {
   Skeleton,
 } from "@atrium-ui/react-ui-components";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { formatBytes, parseByteCount } from "../../format/format.ts";
 import { inertBidi } from "../../format/isolate.ts";
@@ -73,8 +79,10 @@ import {
 } from "../../sharedFolders/folderReach.ts";
 import { reachClient } from "../../sharedFolders/nfsReach.ts";
 import {
+  clearSmbHandover,
   sectionPending,
   sharesSession,
+  smbHandedOver,
 } from "../../sharedFolders/sharesSession.ts";
 import { guestMode, smbOn } from "../../sharedFolders/smbModel.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
@@ -249,9 +257,23 @@ function DeletedResult({ deleted }: { deleted: Deleted }) {
   );
 }
 
+/**
+ * The page's first draft: empty, or with sharing over SMB turned on as a change when the SMB page's
+ * "Share a folder…" handed this folder over (redesign-services 3: in memory, never in the address).
+ */
+const firstDraft = (handed: boolean): FolderDraft =>
+  handed
+    ? { ...EMPTY_DRAFT, smb: { ...smbChoiceOf(undefined), shared: true } }
+    : EMPTY_DRAFT;
+
 function Found({ address }: { address: string }) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState<FolderDraft>(EMPTY_DRAFT);
+  const [handed] = useState(() => smbHandedOver(address));
+  const [draft, setDraft] = useState<FolderDraft>(() => firstDraft(handed));
+  // The hand-over is taken once: a later visit to the page starts empty.
+  useEffect(() => {
+    clearSmbHandover();
+  }, []);
   const [deleted, setDeleted] = useState<Deleted | null>(null);
   useMemoryStore(shareDeletes);
   // While the page holds changes, nothing reads again on focus (2.1): the reader's work stays.
@@ -314,7 +336,13 @@ function Found({ address }: { address: string }) {
     return <NotFound />;
   }
   return (
-    <Sections v={v} draft={draft} setDraft={setDraft} onDeleted={setDeleted} />
+    <Sections
+      v={v}
+      draft={draft}
+      setDraft={setDraft}
+      onDeleted={setDeleted}
+      toSmb={handed}
+    />
   );
 }
 
@@ -357,11 +385,14 @@ function Sections({
   draft,
   setDraft,
   onDeleted,
+  toSmb,
 }: {
   v: SharedFolderView;
   draft: FolderDraft;
   setDraft: Dispatch<SetStateAction<FolderDraft>>;
   onDeleted: (deleted: Deleted) => void;
+  /** Opened from the SMB page's "Share a folder…": move to the SMB switch once. */
+  toSmb: boolean;
 }) {
   const { t } = useTranslation();
   const fsWords = useFsWords();
@@ -410,6 +441,25 @@ function Sections({
     homeNetwork: v.homeNetwork,
     folderOk,
   });
+
+  // Opened from the SMB page's "Share a folder…": once its switch is drawn, move to it.
+  const smbReady = v.shares.data !== undefined && v.settings.data !== undefined;
+  const movedToSmbRef = useRef(!toSmb);
+  useEffect(() => {
+    if (movedToSmbRef.current || !smbReady) {
+      return;
+    }
+    const frame = requestAnimationFrame(() => {
+      const element = smbSwitchRef.current;
+      if (element === null) {
+        return;
+      }
+      movedToSmbRef.current = true;
+      element.scrollIntoView?.({ block: "center" });
+      element.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [smbReady]);
 
   if (row === undefined || state === undefined || base === null) {
     return null;

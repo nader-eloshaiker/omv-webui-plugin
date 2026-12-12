@@ -5,7 +5,8 @@
 // the stored record read again first; the bar refusing to share a folder nobody may open (7.3); a
 // failed write said in the bar with "Try again" from there; Windows and Mac sharing stopped as a switch
 // with no dialog (7.5); Add a shared folder's four questions run to its result (4); the SMB page turned
-// off through its confirmation; and a delete with every file behind its typed name, focus on Cancel.
+// off as a change its save bar names; and a delete with every file behind its typed name, focus on
+// Cancel.
 // Every page loads without a page error, console error or CSP violation (support/fixtures.ts fails the
 // test on any). No real system is involved.
 import type { Page } from "@playwright/test";
@@ -546,7 +547,7 @@ test("adds a shared folder from its four questions, to its result", async ({
   ).toBeChecked(LONG);
 });
 
-test("turns Windows and Mac sharing off through its confirmation", async ({
+test("turns SMB off as a change the save bar names, with no dialog", async ({
   page,
   rpc,
 }) => {
@@ -555,18 +556,22 @@ test("turns Windows and Mac sharing off through its confirmation", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: copy.smb.title }),
   ).toBeVisible();
-  await page.getByRole("button", { name: copy.smb.turnOff }).click();
-  const dialog = page.getByRole("alertdialog");
-  await expect(dialog).toContainText("Photos");
-  await expect(dialog).toContainText("Public");
-  await dialog
-    .getByRole("button", { name: copy.smb.off.confirm, exact: true })
+  const sharing = page.getByRole("switch", { name: copy.smb.switch });
+  await expect(sharing).toBeChecked(LONG);
+  await sharing.click();
+  const bar = page.getByRole("region", { name: copy.services.save.region });
+  await expect(bar).toContainText(copy.smb.save.off);
+  await expect(bar).toContainText(within(copy.smb.save.cuts));
+  await expect(bar).toContainText("Photos");
+  await expect(bar).toContainText("Public");
+  expect(calls).not.toContain("SMB.setSettings");
+  await bar
+    .getByRole("button", { name: /^Save (the change|\d+ changes)$/ })
     .click();
-  await expect(page.getByText(copy.smb.turnedOff).first()).toBeVisible();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible();
   expect(calls).toContain("SMB.setSettings");
-  await expect(
-    page.getByRole("button", { name: copy.smb.turnOn }),
-  ).toBeVisible();
+  await expect(sharing).not.toBeChecked();
+  await expect(bar).toHaveCount(0);
 });
 
 test("deletes a folder with its files only after its name is typed, focus on Cancel", async ({

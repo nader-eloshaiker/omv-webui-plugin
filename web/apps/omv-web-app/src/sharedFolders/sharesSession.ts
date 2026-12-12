@@ -3,8 +3,9 @@
 // folders this session created and whether their flow chose to share them over SMB (the list's
 // unfinished-work lines, R8), the sections of a folder saved since the last apply (the pending mark:
 // access, sharing, description), whether the SMB page saved the on or off switch, the action running
-// on each folder (one at a time, 0.9), and the file system Flow A handed over (6.7: in memory, never
-// in the address, UI-4). In memory only (UI-13); emptied when the session ends (app.ts).
+// on each folder (one at a time, 0.9), the file system Flow A handed over (6.7: in memory, never in
+// the address, UI-4), and the folder the SMB page's "Share a folder…" handed to its page
+// (redesign-services 3, the same way). In memory only (UI-13); emptied when the session ends (app.ts).
 //
 // Folders are kept by their `uuid` and file systems by their `devicefile`: identifiers the server
 // gave, never text typed or taken from the address.
@@ -50,6 +51,11 @@ export interface SharesSessionState {
   running: Readonly<Record<string, SharesAction>>;
   /** The file system Flow A handed over, by its `devicefile` (6.7). */
   handover: string | null;
+  /**
+   * The folder the SMB page's "Share a folder…" hands to its page (redesign-services 3), by `uuid`:
+   * the page opens with its SMB switch turned on as a change.
+   */
+  smbHandover: string | null;
 }
 
 const INITIAL: SharesSessionState = {
@@ -59,6 +65,7 @@ const INITIAL: SharesSessionState = {
   workgroupSaved: false,
   running: {},
   handover: null,
+  smbHandover: null,
 };
 
 export const sharesSession = createMemoryStore<SharesSessionState>(INITIAL);
@@ -145,6 +152,19 @@ export const handedOverFs = (): string | null =>
 
 export const clearHandover = (): void =>
   sharesSession.set((s) => (s.handover === null ? {} : { handover: null }));
+
+/** The SMB page hands a folder to its page, to share it over SMB (redesign-services 3). */
+export const handOverSmbShare = (uuid: string): void =>
+  sharesSession.set({ smbHandover: uuid });
+
+/** Whether the SMB page handed this folder over. */
+export const smbHandedOver = (uuid: string): boolean =>
+  sharesSession.getState().smbHandover === uuid;
+
+export const clearSmbHandover = (): void =>
+  sharesSession.set((s) =>
+    s.smbHandover === null ? {} : { smbHandover: null },
+  );
 
 // ---- What the marks mean (0.8, 1.3, 1.5) -----------------------------------------------------------
 

@@ -371,7 +371,7 @@ test.describe("services on the VM", () => {
     expect(seen.unexpected).toEqual([]);
   });
 
-  test("opens the SMB page's workgroup card with the stored workgroup, and calls nothing else", async ({
+  test("opens the SMB page's workgroup row with the stored workgroup, and calls nothing else", async ({
     page,
     vm,
   }) => {
@@ -380,10 +380,10 @@ test.describe("services on the VM", () => {
     const from = seen.calls.length;
     await page.goto("/ui/services/smb");
     await expect(
-      page.getByRole("heading", { level: 2, name: copy.smb.workgroup.title }),
+      page.getByRole("heading", { level: 2, name: copy.smb.settings.title }),
     ).toBeVisible({ timeout: 30_000 });
     const workgroup = page.getByRole("textbox", {
-      name: copy.smb.workgroup.field,
+      name: copy.smb.settings.workgroup,
       exact: true,
     });
     await expect(workgroup).toHaveValue(/\S/, { timeout: 30_000 });
@@ -748,11 +748,11 @@ test.describe("services on the VM", () => {
     await applyPending(page);
     expect(seen.calls).toContain("Rsync.delete");
 
-    // H. The workgroup card only opens; nothing is saved.
+    // H. The workgroup row only opens; nothing is saved.
     await page.goto("/ui/services/smb");
     await expect(
       page.getByRole("textbox", {
-        name: copy.smb.workgroup.field,
+        name: copy.smb.settings.workgroup,
         exact: true,
       }),
     ).toHaveValue(/\S/, { timeout: 30_000 });

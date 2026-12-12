@@ -1,6 +1,7 @@
 # Services: design spec (redesign step 5)
 
-Status (2026-12-10): **second pass, for the owner to agree** (section 13). The owner's first review
+Status (2026-12-12): **building (owner go-ahead 2026-12-12); names follow style guide 11.0.** The SMB
+page is the first slice (section 3). The second pass below was the one agreed. The owner's first review
 (2026-12-10) found the pages "too full of words and instructions" and the door picture "not obvious".
 This pass draws the service as the cable picture the live pages already use, and moves every
 sentence that helps only the first time behind an (i) (section 2.0). Where sections 3 to 9 still quote
@@ -50,8 +51,9 @@ the files travel along with the schedule on it, and the destination; under the d
 happens to files that are only there (kept, or struck through and deleted). The same picture is a
 row in the list (small), the header of a job's page (large) and the rail of Add a copy job (live).
 
-A pro gets the same pages denser: addresses to copy in every row, technical names second ("Windows and
-Mac sharing (SMB)"), the classic options one link away, and the copy job table's technical columns.
+A pro gets the same pages denser: addresses to copy in every row, the standard term as the name
+("SMB", style guide 11.0) and the classic options one link away. Identity values show at once: there
+is no "Technical columns" switch (owner, 2026-12-11).
 
 ---
 
@@ -129,16 +131,15 @@ Windows and Mac sharing, Linux sharing, the rsync server and SSH share one compo
 ### 2.1 The header
 
 ```
- [icon] Windows and Mac sharing (i)                     [screen] ▫━━ ▸ ━━▫ [nas]
-        SMB
+ [icon] SMB (i)                                         [screen] ▫━━ ▸ ━━▫ [nas]
  ✓ On   4 folders shared
  ⚠ Public opens without a password.
  Sharing  [●━] On
 ```
 
-- **The title**: the service icon in the area's colour, the plain name, the (i) with what the service
-  is, and the technical term under it in the secondary ink ("SMB", "NFS", "rsync", "SSH"), so a forum's
-  instructions still match (rethink N5).
+- **The title**: the service icon in the area's colour, the standard term as the name ("SMB", "NFS",
+  "Rsync server", "SSH"; style guide 11.0) and the (i) with what is specific to openmediavault. No
+  subtitle repeats the term.
 - **The status**: its label (On, Off, Not running) and the one count that matters ("4 folders
   shared"), then any warning line. The state is said once.
 - **The switch**, under the status: a short label ("Sharing", "Sign-in over SSH") and the switch. What
@@ -169,12 +170,11 @@ characters). A warning that applies while a setting is on stays in view under it
 
 ### 2.4 One save bar for the page
 
-Every change on a service page (the switch, the settings rows, and per service the rows of 3 and
-5) is counted by one save bar, sticky at the foot while anything is changed, as a folder's and a
+Every change on a service page (the switch, the settings rows, and per service the rows of 3 and 5) is counted by one save bar, sticky at the foot while anything is changed, as a folder's and a
 person's page ([redesign-shares.md](redesign-shares.md) 3.7):
 
 ```
- 2 changes: Windows and Mac sharing turned off, the workgroup              [Discard]  [Save 2 changes]
+ 2 changes not saved. SMB turned off and the workgroup changed.          [Discard]  [Save 2 changes]
 ```
 
 - **Turning a service off** says what it cuts in the bar, in place of services 1.3's and 9.3's dialogs
@@ -203,34 +203,36 @@ person's page ([redesign-shares.md](redesign-shares.md) 3.7):
 
 ---
 
-## 3. Windows and Mac sharing (`/services/smb`)
+## 3. SMB (`/services/smb`)
 
-The question: can Windows and Mac computers open my folders, and which ones.
+The question: can SMB clients open my folders, and which ones. The name is "SMB" (style guide
+11.0); the copy below is the first pass's, and the build says it for the competent reader: the
+answer is the status and the one count (2.1), and the save bar says what turning it off cuts.
 
 - **The answer**:
 
-| Case                         | Answer                                                                                                     |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Running, folders shared      | "Windows and Mac computers can open 3 shared folders: Photos, Music and Films."                           |
-| Running, none shared         | "It is on, but no folder is shared this way yet."                                                          |
-| Running, guests on a folder  | adds, in the warning label: "Anyone on your network can open Public, without a password."                 |
-| Off                          | "Off. No shared folder can be opened from Windows or Mac computers." (3 folders are set up for it: named) |
-| On, not running              | Critical: "On, but not running. Windows and Mac computers cannot open any shared folder."                 |
-| Turned on, not applied       | The pending mark and "It starts when you apply the pending changes."                                       |
+| Case                        | Answer                                                                                                    |
+| --------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Running, folders shared     | "Windows and Mac computers can open 3 shared folders: Photos, Music and Films."                           |
+| Running, none shared        | "It is on, but no folder is shared this way yet."                                                         |
+| Running, guests on a folder | adds, in the warning label: "Anyone on your network can open Public, without a password."                 |
+| Off                         | "Off. No shared folder can be opened from Windows or Mac computers." (3 folders are set up for it: named) |
+| On, not running             | Critical: "On, but not running. Windows and Mac computers cannot open any shared folder."                 |
+| Turned on, not applied      | The pending mark and "It starts when you apply the pending changes."                                      |
 
 - **The picture**: the cable picture (1.1), a screen to the NAS.
-- **Shared with Windows and Mac** (2.2):
+- **Shared folders** (2.2):
 
 | Column          | Shows                                                                                                                    |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Folder          | The shared folder icon, the name (the link), the description or "on Data drive" under it; the folder's state when not OK |
-| Who can open it | "3 people", "Everyone", "Nobody yet" in the warning label, "Anyone on your network" in the warning label (shares 7.2)     |
-| Address         | `\\nas\Photos` in mono with its copy button; the Mac form `smb://nas/Photos` under it in the technical columns           |
+| Who can open it | "3 people", "Everyone", "Nobody yet" in the warning label, "Anyone on your network" in the warning label (shares 7.2)    |
+| Address         | `\\nas\Photos` in mono with its copy button; the Mac form `smb://nas/Photos` under it, also with its copy button         |
 | Recycle bin     | "Keeps 30 days", "Keeps until emptied", or nothing when off                                                              |
 | (actions)       | A menu: Open, Copy the Windows address, Copy the Mac address, Empty the recycle bin… (opens the folder's page at it)     |
 
 - **"Share a folder…"** (accent) opens a dialog listing the shared folders not yet shared this way, as
-  choice rows with their storage; choosing one opens its page at "Windows and Mac" with the switch
+  choice rows with their storage; choosing one opens its page at its SMB section with the switch
   turned on as a change (handed over in memory, never in the address, UI-4).
 - **Settings**: the Workgroup row (services 11.2's rule, hint and errors), counted by the save bar.
   Then one line: "Home folders, protocol versions and other options are in the classic interface."
@@ -288,14 +290,14 @@ The question: can other computers copy to and from this NAS, and which folders, 
 - **The picture**: the cable picture (1.1), another NAS to this one.
 - **Folders offered** (2.2):
 
-| Column               | Shows                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Folder               | The icon, the name (the link to the folder's page), "Turned off for this folder" under it when so           |
-| Address              | `rsync://nas/Backup/` in mono with its copy button                                                           |
-| Other computers may  | "Copy from it" / "Copy to and from it" / "Copy to it only (set in the classic interface)"                    |
-| Sign-in              | The lock and "Name and password: backup"; "No password" with the warning icon and services 9.2's line       |
-| Who may connect      | services 0.4's words ("Any computer with the name and password", "Only 192.0.2.10", "Any computer" warned)   |
-| (actions)            | A menu: Change…, Stop offering…                                                                               |
+| Column              | Shows                                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Folder              | The icon, the name (the link to the folder's page), "Turned off for this folder" under it when so          |
+| Address             | `rsync://nas/Backup/` in mono with its copy button                                                         |
+| Other computers may | "Copy from it" / "Copy to and from it" / "Copy to it only (set in the classic interface)"                  |
+| Sign-in             | The lock and "Name and password: backup"; "No password" with the warning icon and services 9.2's line      |
+| Who may connect     | services 0.4's words ("Any computer with the name and password", "Only 192.0.2.10", "Any computer" warned) |
+| (actions)           | A menu: Change…, Stop offering…                                                                            |
 
 - **"Offer a folder…"** (accent) and **Change…** keep services 10's dialog and its rules, recomposed:
   the folder as choice rows; "Other computers may" as two choice cards ("Copy from it", "Copy to and
@@ -318,12 +320,12 @@ The question: who may sign in to the NAS itself, and how.
   22." Off: "Off. Nobody can sign in to the NAS over SSH." Not running and pending as 3. Then, each in
   its family, the cases the form warns of today:
 
-| Case                                 | Said                                                                                                            |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| root may sign in with a password     | Warning card: the root line ("Anyone who guesses it controls the NAS."), button "Turn off root sign-in" (a change) |
-| The firewall blocks SSH              | Warning card: "The firewall blocks SSH for every computer." with "Open the firewall rules"                    |
-| Nobody may sign in                   | Warning label: "Nobody may sign in over SSH yet: allow it on a person's page." with "Choose people"           |
-| Both ways of signing in off          | Warning label: "With both ways of signing in turned off, nobody can sign in."                                  |
+| Case                             | Said                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| root may sign in with a password | Warning card: the root line ("Anyone who guesses it controls the NAS."), button "Turn off root sign-in" (a change) |
+| The firewall blocks SSH          | Warning card: "The firewall blocks SSH for every computer." with "Open the firewall rules"                         |
+| Nobody may sign in               | Warning label: "Nobody may sign in over SSH yet: allow it on a person's page." with "Choose people"                |
+| Both ways of signing in off      | Warning label: "With both ways of signing in turned off, nobody can sign in."                                      |
 
 - **The picture**: the cable picture (1.1), a laptop to the NAS, with commands on the cable; "Blocked"
   behind the firewall and "No way in" with both ways of signing in off.
@@ -367,20 +369,20 @@ The question: which copies does the NAS make, of what, to where, and when (servi
   applied.") stays, under the summary, in the pending family.
 - **The toolbar**: "Add a copy job" (accent, its icon), the search field (names, folders, computers),
   the quick filters ("All 3", "On a schedule 2", "Also deletes 1", "Trial runs only 1", each only when
-  it has any) and "Technical columns".
+  it has any).
 - **One table, grouped by where the copies go**: "To other computers", "Within this NAS", "From other
   computers" (only the groups that have jobs), by name in each:
 
-| Column              | Shows                                                                                                                                   |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Job                 | The job's name as the link (services 0.2), the pending mark; under it `CopyPicture size="row"`: [Photos] → [backup.example.org]         |
-| When                | Services 0.7's words, "(NAS time)" when the zones differ; "Only when started here" in muted text; "Trial runs only" with the warning icon |
-| Files only there    | "Kept"; "Deleted" with the warning icon and word (services 0.6, extra options included)                                                  |
-| This session        | While it runs here: "Running" with the elapsed time; then "Finished" or "Failed" with its icon; empty otherwise                         |
-| (actions)           | A menu: Run now…, Open, Change…, Delete… (services 3.2, with 7.1's reasons as the items' descriptions)                                  |
+| Column           | Shows                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Job              | The job's name as the link (services 0.2), the pending mark; under it `CopyPicture size="row"`: [Photos] → [backup.example.org]           |
+| When             | Services 0.7's words, "(NAS time)" when the zones differ; "Only when started here" in muted text; "Trial runs only" with the warning icon |
+| Files only there | "Kept"; "Deleted" with the warning icon and word (services 0.6, extra options included)                                                   |
+| This session     | While it runs here: "Running" with the elapsed time; then "Finished" or "Failed" with its icon; empty otherwise                           |
+| (actions)        | A menu: Run now…, Open, Change…, Delete… (services 3.2, with 7.1's reasons as the items' descriptions)                                    |
 
-- **Technical columns** add the stored address of a remote side (mono, middle-truncated, with copy)
-  and how it signs in ("SSH key example-key", "rsync sign-in backup").
+- **The remote side's address** (mono, middle-truncated, with copy) and how it signs in ("SSH key
+  example-key", "rsync sign-in backup") show at once in the row (style guide 11.0, rule 2).
 - **No job yet**: a ghost `CopyPicture` (a folder → another drive), "No copy jobs yet. A copy job keeps
   a second copy of a shared folder, on another drive of this NAS or on another computer." and "Add a
   copy job" (accent).
@@ -482,12 +484,12 @@ with `CopyPicture` (live) and the summary on the right, the run in the rail. Ser
 rule: the pre-flight (5.1), the side fields and their checks (5.3), the deletion warning (5.4), the
 steps (5.6), the trial result and turning on (5.7), the failures (5.8).
 
-| #   | Question                                  | Controls                                                                                                                                                                                                              | More options                         |
-| --- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 1   | **What should be copied?**                | Two cards: "A shared folder on this NAS" (chosen), "A folder on another computer". Then the shared folders as choice rows with their storage and a space bar; or 5.3's computer fields                              |                                      |
-| 2   | **Where should the copy go?**             | The same two cards; "A folder on another computer" unavailable while question 1 is remote, with 5.3's reason. Choice rows put drives other than the source's first: a copy on the same drive dies with it            |                                      |
-| 3   | **What about files that are only there?** | Two cards: "Keep them" (chosen: "Files already in Backup stay. Files with the same name are replaced by the version from Media.") and "Delete them, so Backup is an exact copy" (the warning shape, 5.4's three lines) |                                      |
-| 4   | **When should it run?**                   | The schedule field as built (services 5.2 field 6), "Every day at 03:00" chosen (services D4), `DayChoice` for weekdays and days of the month                                                                        | Email the output, Note               |
+| #   | Question                                  | Controls                                                                                                                                                                                                               | More options           |
+| --- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1   | **What should be copied?**                | Two cards: "A shared folder on this NAS" (chosen), "A folder on another computer". Then the shared folders as choice rows with their storage and a space bar; or 5.3's computer fields                                 |                        |
+| 2   | **Where should the copy go?**             | The same two cards; "A folder on another computer" unavailable while question 1 is remote, with 5.3's reason. Choice rows put drives other than the source's first: a copy on the same drive dies with it              |                        |
+| 3   | **What about files that are only there?** | Two cards: "Keep them" (chosen: "Files already in Backup stay. Files with the same name are replaced by the version from Media.") and "Delete them, so Backup is an exact copy" (the warning shape, 5.4's three lines) |                        |
+| 4   | **When should it run?**                   | The schedule field as built (services 5.2 field 6), "Every day at 03:00" chosen (services D4), `DayChoice` for weekdays and days of the month                                                                          | Email the output, Note |
 
 - **The remote side** (5.3): "How the NAS reaches it" as two cards, "Over SSH, with one of the NAS's
   keys" (chosen) and "Through its rsync server" (its no-encryption line in the warning shape); then
@@ -516,13 +518,13 @@ steps (5.6), the trial result and turning on (5.7), the failures (5.8).
 The Services group's items say what each does, with the technical name second (rethink N5), and copy
 jobs and the rsync server become two items (7):
 
-| Today      | Becomes                          | Route                       |
-| ---------- | -------------------------------- | --------------------------- |
-| NFS        | Linux sharing (NFS)              | `/services/nfs`             |
-| Rsync      | Copy jobs (rsync)                | `/services/rsync`           |
-| Rsync      | Rsync server                     | `/services/rsync/server`    |
-| SMB/CIFS   | Windows and Mac sharing (SMB)    | `/services/smb`             |
-| SSH        | SSH                              | `/services/ssh`             |
+| Today    | Becomes                       | Route                    |
+| -------- | ----------------------------- | ------------------------ |
+| NFS      | Linux sharing (NFS)           | `/services/nfs`          |
+| Rsync    | Copy jobs (rsync)             | `/services/rsync`        |
+| Rsync    | Rsync server                  | `/services/rsync/server` |
+| SMB/CIFS | Windows and Mac sharing (SMB) | `/services/smb`          |
+| SSH      | SSH                           | `/services/ssh`          |
 
 Ordered by how often a home NAS needs each: Windows and Mac sharing, Linux sharing, Copy jobs, Rsync
 server, SSH. The command palette finds each by both names. Routes do not change.

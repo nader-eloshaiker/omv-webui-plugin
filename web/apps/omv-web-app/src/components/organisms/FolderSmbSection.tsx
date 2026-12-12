@@ -188,7 +188,7 @@ export function FolderSmbSection({
             <p className="mt-1 flex flex-col items-start gap-1 text-sm">
               <span>{t("sharedFolder.page.smb.notRunning")}</span>
               <Link to="/diagnostics/services/smb" className={routerLinkClass}>
-                {t("smb.state.downLink")}
+                {t("smb.down.open")}
               </Link>
             </p>
           ) : null}
