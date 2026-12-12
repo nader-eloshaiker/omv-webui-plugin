@@ -564,7 +564,13 @@
       "ready": "Ready for storage",
       "mini": "The disks in {{host}}: {{state}}",
       "miniBefore": "not checked since you signed in",
-      "miniAfter": "all reported no problem"
+      "miniAfter": "all reported no problem",
+      "miniProblem_one": "{{count}} reported a problem",
+      "miniProblem_other": "{{count}} reported a problem",
+      "miniUnknown_one": "{{count}} unknown",
+      "miniUnknown_other": "{{count}} unknown",
+      "miniOk_one": "{{count}} OK",
+      "miniOk_other": "{{count}} OK"
     },
     "scan": {
       "label": "The NAS at a glance",
@@ -6216,7 +6222,7 @@
     "access_other": "Also take <name></name> off the access lists of {{count}} shared folders: {{list}}.",
     "accessHint": "A user you add later with this name gets that access unless you take it away here.",
     "leavesNobody": "Nobody can open {{folders}} after this.",
-    "elsewhere": "Jobs, the rsync server and add-ons stop working where they use <name></name>. Check them in the classic interface.",
+    "elsewhere": "Jobs, the Rsync server and add-ons stop working where they use <name></name>. Check them in the classic interface.",
     "typePrompt": "Type {{name}} to confirm.",
     "typeHint": "The button works when the name matches.",
     "confirm": "Delete user",
@@ -6811,24 +6817,24 @@
   },
   "usedBy": {
     "kind": {
-      "rsyncModule": "Offered to the rsync server as",
+      "rsyncModule": "Offered to the Rsync server as",
       "jobFrom": "Copied by the rsync job",
       "jobTo": "Copied to by the rsync job"
     },
-    "openRsyncd": "Open the rsync server that offers it as {{name}}",
+    "openRsyncd": "Open the Rsync server that offers it as {{name}}",
     "openJobLabel": "Open the rsync job {{job}}",
     "addOn": "Used by an add-on. See the classic interface."
   },
   "folderDelete": {
     "blocker": {
       "nfs": "It is shared over NFS.",
-      "rsyncModule": "It is offered to the rsync server as <name></name>.",
+      "rsyncModule": "It is offered to the Rsync server as <name></name>.",
       "jobFrom": "The rsync job <job></job> copies from it.",
       "jobTo": "The rsync job <job></job> copies into it."
     },
     "fix": {
       "nfs": "Stop sharing it over NFS above and then apply.",
-      "rsyncModule": "Open the rsync server",
+      "rsyncModule": "Open the Rsync server",
       "job": "Open the rsync job"
     }
   },

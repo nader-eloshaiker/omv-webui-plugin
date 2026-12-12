@@ -2,7 +2,11 @@
 // The words of the drawing of the NAS, the welcome and the scan line, from the catalogue
 // (dashboard.welcome, dashboard.drawn, dashboard.scan, dashboard.also).
 import { useTranslation } from "react-i18next";
-import type { NasFrontWords, ScanWords } from "../dashboard/nasFront.ts";
+import type {
+  DiskTally,
+  NasFrontWords,
+  ScanWords,
+} from "../dashboard/nasFront.ts";
 
 const NUMBER_WORDS = new Set(["2", "3", "4", "5", "6", "7", "8", "9", "10"]);
 
@@ -97,12 +101,32 @@ export function useNasFrontWords() {
       }),
     newMore: t("dashboard.welcome.newMore"),
     picture: (host: string) => t("dashboard.drawn.picture", { host }),
-    mini: (host: string, checked: boolean) =>
+    /** Before the check, `tally` is undefined; after it, the disks as the map shows them. */
+    mini: (host: string, tally: DiskTally | undefined) =>
       t("dashboard.drawn.mini", {
         host,
-        state: checked
-          ? t("dashboard.drawn.miniAfter")
-          : t("dashboard.drawn.miniBefore"),
+        state:
+          tally === undefined
+            ? t("dashboard.drawn.miniBefore")
+            : tally.problem === 0 && tally.unknown === 0
+              ? t("dashboard.drawn.miniAfter")
+              : new Intl.ListFormat(undefined, { type: "conjunction" }).format(
+                  [
+                    tally.problem > 0
+                      ? t("dashboard.drawn.miniProblem", {
+                          count: tally.problem,
+                        })
+                      : null,
+                    tally.unknown > 0
+                      ? t("dashboard.drawn.miniUnknown", {
+                          count: tally.unknown,
+                        })
+                      : null,
+                    tally.ok > 0
+                      ? t("dashboard.drawn.miniOk", { count: tally.ok })
+                      : null,
+                  ].filter((part): part is string => part !== null),
+                ),
       }),
   };
 

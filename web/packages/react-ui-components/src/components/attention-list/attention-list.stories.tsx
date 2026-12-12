@@ -74,6 +74,11 @@ export const CriticalFirst: Story = { args: { items: [RESTART, FAILING] } };
 /** Another region holds the screen's filled accent: every button is outlined. */
 export const NotTheAccent: Story = { args: { items: [SDB], accent: false } };
 
+/** Its heading shown, where nothing above heads the list (the dashboard's "Needs attention"). */
+export const WithHeading: Story = {
+  args: { label: "Needs attention", showLabel: true },
+};
+
 /** Text from the backend renders as text. */
 export const InertText: Story = {
   args: {

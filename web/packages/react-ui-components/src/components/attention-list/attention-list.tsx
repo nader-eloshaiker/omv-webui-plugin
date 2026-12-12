@@ -34,8 +34,16 @@ interface AttentionListProps extends Omit<
 > {
   /** What needs the person, in any order: shown worst first, equal ones in the order given. */
   items: readonly AttentionItem[];
-  /** The region's name for assistive technology: "What needs you". The answer above heads it. */
+  /**
+   * The region's name, its own h2 inside it: "Needs attention". Read by assistive technology only,
+   * unless `showLabel` is set.
+   */
   label: string;
+  /**
+   * Shows that h2 as the region's visible section heading, where nothing else on the page heads the
+   * list. Hidden by default: where the answer above heads it.
+   */
+  showLabel?: boolean;
   /** How many rows before "N more". 3 by default. */
   max?: number;
   /** "1 more", "2 more". */
@@ -59,6 +67,7 @@ interface AttentionListProps extends Omit<
 function AttentionList({
   items,
   label,
+  showLabel = false,
   max = 3,
   moreLabel,
   fewerLabel,
@@ -89,7 +98,14 @@ function AttentionList({
       )}
       {...props}
     >
-      <h2 id={titleId} className="sr-only">
+      <h2
+        id={titleId}
+        className={
+          showLabel
+            ? "mb-4 text-section text-foreground compact:mb-2.5"
+            : "sr-only"
+        }
+      >
         {label}
       </h2>
       <ul className="border-y border-border">

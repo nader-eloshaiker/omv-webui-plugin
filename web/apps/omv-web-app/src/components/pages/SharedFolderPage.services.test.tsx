@@ -64,11 +64,11 @@ describe("Used by and the delete's blockers (2.7)", () => {
   it("names the rsync server folder and the copy job that copies from it, with their links", async () => {
     await page("servicesSome", F.photos);
     const panel = await usedByPanel();
-    await within(panel).findByText("Offered to the rsync server as", {}, LONG);
+    await within(panel).findByText("Offered to the Rsync server as", {}, LONG);
     expect(panel).toHaveTextContent("photos");
     expect(
       within(panel).getByRole("link", {
-        name: "Open the rsync server that offers it as photos",
+        name: "Open the Rsync server that offers it as photos",
       }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(within(panel).getByText("Copied by the rsync job")).toBeVisible();
@@ -83,7 +83,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
     await waitFor(
       () =>
         expect(section).toHaveTextContent(
-          "It is offered to the rsync server as photos.",
+          "It is offered to the Rsync server as photos.",
         ),
       LONG,
     );
@@ -91,7 +91,7 @@ describe("Used by and the delete's blockers (2.7)", () => {
       within(section).getByRole("button", { name: "Remove…" }),
     ).toHaveAttribute("aria-disabled", "true");
     expect(
-      within(section).getByRole("link", { name: "Open the rsync server" }),
+      within(section).getByRole("link", { name: "Open the Rsync server" }),
     ).toHaveAttribute("href", "/ui/services/rsync/server");
     expect(section).toHaveTextContent(/The rsync job .+ copies from it\./u);
     expect(

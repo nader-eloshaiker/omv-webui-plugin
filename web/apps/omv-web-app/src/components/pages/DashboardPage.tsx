@@ -79,7 +79,14 @@ import {
   Network,
   Play,
 } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   attentionRows,
@@ -88,6 +95,7 @@ import {
 } from "../../dashboard/dashboard.ts";
 import {
   DASHBOARD_TARGETS,
+  diskTally,
   nasFrontParts,
   scanAreas,
 } from "../../dashboard/nasFront.ts";
@@ -180,6 +188,31 @@ function useFocusTitleWhenGone(visible: boolean) {
     wasVisibleRef.current = visible;
     return undefined;
   }, [visible]);
+}
+
+/**
+ * When "Check disk health" goes because its result arrived and focus went with it (pressed with
+ * the keyboard), focus moves to the answer, which now says the result, rather than to the page.
+ */
+function useFocusAnswerWhenGone(
+  visible: boolean,
+  answer: RefObject<HTMLHeadingElement | null>,
+) {
+  const wasVisibleRef = useRef(visible);
+  useEffect(() => {
+    if (wasVisibleRef.current && !visible) {
+      const id = window.setTimeout(() => {
+        const active = document.activeElement;
+        if (active === null || active === document.body) {
+          answer.current?.focus();
+        }
+      }, 0);
+      wasVisibleRef.current = visible;
+      return () => window.clearTimeout(id);
+    }
+    wasVisibleRef.current = visible;
+    return undefined;
+  }, [visible, answer]);
 }
 
 /**
@@ -295,6 +328,7 @@ function AdminDashboard({ username }: { username: string | null }) {
   const words = useNasWords();
   const tips = useTips();
   const titleRef = useAnswerTitle();
+  const welcomeAnswerRef = useRef<HTMLHeadingElement>(null);
   const welcomeId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const r = useDashboardReads();
@@ -664,6 +698,9 @@ function AdminDashboard({ username }: { username: string | null }) {
           : t("dashboard.map.actions.checkHealth")}
       </Button>
     );
+  // The answer's heading: the page's h1, or an h2 under the welcome's h1.
+  const answerRef = welcome ? welcomeAnswerRef : titleRef;
+  useFocusAnswerWhenGone(checkButton !== undefined, answerRef);
   const mapActions = newNas
     ? footer
     : footer.filter((a) => a !== "check-health");
@@ -825,7 +862,7 @@ function AdminDashboard({ username }: { username: string | null }) {
       <div className="flex min-w-0 flex-col gap-(--density-gutter)">
         {newNas && welcome ? null : (
           <NasAnswer
-            titleRef={welcome ? undefined : titleRef}
+            titleRef={answerRef}
             headingLevel={welcome ? 2 : 1}
             size={welcome ? "title" : "hero"}
             status={nasAnswerTone(answer)}
@@ -842,7 +879,10 @@ function AdminDashboard({ username }: { username: string | null }) {
                   bays={front.bays}
                   board={front.board}
                   size="small"
-                  label={fw.welcome.mini(host, result !== undefined)}
+                  label={fw.welcome.mini(
+                    host,
+                    result === undefined ? undefined : diskTally(input.disks),
+                  )}
                   checked={result !== undefined}
                   landed={landed}
                 />
@@ -862,13 +902,11 @@ function AdminDashboard({ username }: { username: string | null }) {
       </div>
 
       {loading ? null : ordered.length > 0 ? (
-        // One region, named by the list itself; the heading is its visible name.
+        // One region, named by its one heading, which the list shows inside it.
         <Panel>
-          <h2 className="mb-4 text-section text-foreground compact:mb-2.5">
-            {t("dashboard.needs.label")}
-          </h2>
           <AttentionList
             label={t("dashboard.needs.label")}
+            showLabel
             items={needs}
             moreLabel={(count) => t("dashboard.needs.more", { count })}
             fewerLabel={t("dashboard.needs.fewer")}

@@ -85,6 +85,29 @@ describe("AttentionList", () => {
     );
   });
 
+  it("names the region by its one heading, hidden or shown", () => {
+    const { rerender } = renderList([item("a", "warning")]);
+    const hidden = screen.getByRole("heading", { name: "What needs you" });
+    expect(hidden).toHaveClass("sr-only");
+    expect(
+      screen.getByRole("region", { name: "What needs you" }),
+    ).toContainElement(hidden);
+    rerender(
+      <AttentionList
+        label="What needs you"
+        showLabel
+        items={[item("a", "warning")]}
+        moreLabel={(n) => `${String(n)} more`}
+        fewerLabel="Show fewer"
+      />,
+    );
+    const shown = screen.getByRole("heading", { name: "What needs you" });
+    expect(shown).not.toHaveClass("sr-only");
+    expect(
+      screen.getByRole("region", { name: "What needs you" }),
+    ).toContainElement(shown);
+  });
+
   it("renders backend text as text", () => {
     renderList([
       { ...item("a", "warning"), title: "<img src=x onerror=alert(1)>" },
