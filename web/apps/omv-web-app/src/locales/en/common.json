@@ -646,7 +646,8 @@
       },
       "services": {
         "nfs": "NFS",
-        "rsync": "Rsync",
+        "rsync": "Rsync jobs",
+        "rsync-server": "Rsync server",
         "smb": "SMB",
         "ssh": "SSH"
       },
@@ -6591,13 +6592,8 @@
     "saveFailed": "The home folders setting is not saved."
   },
   "rsync": {
-    "title": "Rsync",
-    "documentTitle": "{{tab}} – Rsync",
-    "tabs": "Rsync pages",
-    "tab": {
-      "jobs": "Rsync jobs",
-      "server": "Rsync server"
-    }
+    "jobs": "Rsync jobs",
+    "server": "Rsync server"
   },
   "rsyncd": {
     "noEncryption": "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
@@ -6832,42 +6828,76 @@
     }
   },
   "jobs": {
-    "pendingBlocksRun": "Apply the changes to start rsync jobs.",
-    "add": "Add an rsync job",
+    "pendingBlocksRun": "Apply the pending changes before you run a job.",
+    "add": "Add a job",
     "col": {
       "job": "Job",
-      "from": "From",
-      "to": "To",
       "when": "When",
-      "deletes": "Also deletes",
+      "onlyThere": "Files only there",
       "session": "This session",
       "actions": "Actions"
     },
     "actionsFor": "Actions for {{job}}",
     "action": {
       "run": "Run now…",
+      "open": "Open",
       "change": "Change…",
       "delete": "Delete…"
     },
     "remote": "<path></path> on <host></host>",
-    "between": "to",
     "name": {
       "auto": "{{src}} to {{dest}}"
     },
     "trialOnly": "Trial runs only",
-    "deletes": {
-      "yes": "Yes",
-      "extra": "Yes (extra options)",
-      "no": "No"
+    "onlyThere": {
+      "kept": "Kept",
+      "deleted": "Deleted"
     },
     "lastRunUnknown": "Results of earlier runs are in the Rsync jobs log.",
+    "logLine": "This page cannot tell whether a job's last run worked. Each run's output is in the Rsync jobs log.",
     "logLink": "Open System logs",
     "footerLine": "Advanced rsync options are in the classic interface.",
     "classicLink": "Rsync tasks in the classic interface",
-    "loading": "Loading rsync jobs…",
-    "loadFailed": "Cannot read the rsync jobs.",
-    "empty": "No rsync jobs.",
+    "loading": "Loading Rsync jobs…",
+    "loadFailed": "Cannot read the Rsync jobs.",
+    "empty": "No Rsync jobs yet.",
     "tableLabel": "Rsync jobs",
+    "toolbar": "Find Rsync jobs",
+    "search": "Search Rsync jobs",
+    "searchPlaceholder": "Search names, folders, computers",
+    "clearSearch": "Clear the search",
+    "filter": {
+      "label": "Show",
+      "all": "All",
+      "schedule": "On a schedule",
+      "deletes": "Also deletes",
+      "trial": "Trial runs only"
+    },
+    "filtered": "No Rsync job matches \"{{search}}\".",
+    "filteredShow": "No Rsync job matches this filter.",
+    "showAll": "Show all jobs",
+    "group": {
+      "to": "To other computers",
+      "within": "Within this NAS",
+      "from": "From other computers",
+      "other": "Other jobs"
+    },
+    "picture": "Copies {{from}} to {{to}}",
+    "summary": {
+      "count_one": "{{count}} Rsync job.",
+      "count_other": "{{count}} Rsync jobs.",
+      "allScheduled_one": "It runs on a schedule.",
+      "allScheduled_other": "All run on a schedule.",
+      "allManual_one": "It runs only when started here.",
+      "allManual_other": "All run only when started here.",
+      "scheduled_one": "{{count}} runs on a schedule.",
+      "scheduled_other": "{{count}} run on a schedule.",
+      "manual_one": "{{count}} runs only when started here.",
+      "manual_other": "{{count}} run only when started here.",
+      "deletes": "<job></job> also deletes files at its destination.",
+      "trial": "<job></job> only does trial runs. It copies nothing yet.",
+      "unreachable": "<job></job> cannot run because <folder></folder> cannot be reached."
+    },
     "when": {
       "manual": "Only when started here",
       "daily": "Every day at {{time}}",

@@ -123,7 +123,7 @@ export function CopyJobPage({ address }: { address: string | null }) {
     return null;
   }
   if (session.role !== "admin") {
-    return <AdminOnlyPage title={t("rsync.title")} />;
+    return <AdminOnlyPage title={t("rsync.jobs")} />;
   }
   return address === null ? <Gone /> : <JobView uuid={address} />;
 }
@@ -133,7 +133,7 @@ function Crumbs({ name }: { name: string | null }) {
   return (
     <Breadcrumbs aria-label={t("app.breadcrumb")}>
       <BreadcrumbItem render={<Link to="/services/rsync" />}>
-        {t("rsync.tab.jobs")}
+        {t("rsync.jobs")}
       </BreadcrumbItem>
       {name === null ? null : (
         <BreadcrumbItem current>

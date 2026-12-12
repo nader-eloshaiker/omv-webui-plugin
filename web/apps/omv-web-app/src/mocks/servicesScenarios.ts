@@ -81,6 +81,7 @@ export const SERVICES_SCENARIOS = [
   "jobsPending",
   "jobsMany",
   "jobsBroken",
+  "jobsNotMounted",
   "modulesMany",
   "recycleBin",
   "servicesNoSshList",
@@ -118,6 +119,8 @@ export const SERVICES_SCENARIO_LABELS: Record<ServicesScenarioName, string> = {
     "Copy jobs: 1,000 jobs and 400 NFS entries over 200 folders (generated)",
   jobsBroken:
     "Copy jobs: the list fails because a job's shared folder is gone (hand-written)",
+  jobsNotMounted:
+    "Copy jobs: a job's shared folder is on a file system that is not mounted (hand-written)",
   modulesMany:
     "Rsync server: a folder with three sign-ins set in the classic interface",
   recycleBin:
@@ -1002,6 +1005,19 @@ function storyOf(name: ServicesScenarioName): Story {
         localJob(uuid(0x5041), GONE_FOLDER, F.backup, {
           comment: "Old folder to Backup",
         }),
+      );
+      return story;
+    }
+    case "jobsNotMounted": {
+      // Archive is on a file system that is not mounted (baseFolders), so the job cannot run.
+      const story = some();
+      story.config.jobs.push(
+        pushJob(
+          uuid(0x5051),
+          F.archive,
+          "backup@backup.example.org:/srv/copies/archive/",
+          { comment: "Archive to the backup server" },
+        ),
       );
       return story;
     }

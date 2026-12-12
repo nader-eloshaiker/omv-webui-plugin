@@ -77,16 +77,6 @@ describe("navFor", () => {
     expect(isCurrent("/usermgmt/users/alex", "/usermgmt/users")).toBe(true);
     expect(isCurrent("/usermgmt/groups/family", "/usermgmt/users")).toBe(false);
     expect(isCurrent("/storage/zfsx", "/storage/zfs")).toBe(false);
-    expect(isCurrent("/services/rsync", "/services/rsync")).toBe(true);
-    expect(isCurrent("/services/rsync/server", "/services/rsync")).toBe(true);
-    expect(isCurrent("/services/rsync/jobs/add", "/services/rsync")).toBe(true);
-    expect(
-      isCurrent(
-        "/services/rsync/jobs/00000000-0000-4000-8000-00000000000f",
-        "/services/rsync",
-      ),
-    ).toBe(true);
-    expect(isCurrent("/services/rsyncd", "/services/rsync")).toBe(false);
     // A shared folder's page and "Add a shared folder" mark Shared folders (phase 5 shares 10.2).
     expect(
       isCurrent(
@@ -100,6 +90,47 @@ describe("navFor", () => {
     expect(
       isCurrent("/storage/shared-foldersx", "/storage/shared-folders"),
     ).toBe(false);
+  });
+
+  it("lists SMB, NFS, Rsync jobs, Rsync server and SSH, in that order (redesign-services 10)", () => {
+    const services = navFor("admin").find((g) => g.group === "services");
+    expect(services?.pages.map((p) => p.item)).toEqual([
+      "smb",
+      "nfs",
+      "rsync",
+      "rsync-server",
+      "ssh",
+    ]);
+    expect(services?.pages.map((p) => builtRoute(p))).toEqual([
+      "/services/smb",
+      "/services/nfs",
+      "/services/rsync",
+      "/services/rsync/server",
+      "/services/ssh",
+    ]);
+  });
+
+  it("marks Rsync jobs on a job's page and Add a job, and only Rsync server on the server's page", () => {
+    const jobs = "/services/rsync";
+    const server = "/services/rsync/server";
+    expect(isCurrent(jobs, jobs)).toBe(true);
+    expect(isCurrent("/services/rsync/jobs/add", jobs)).toBe(true);
+    expect(
+      isCurrent(
+        "/services/rsync/jobs/00000000-0000-4000-8000-00000000000f",
+        jobs,
+      ),
+    ).toBe(true);
+    expect(isCurrent(server, jobs)).toBe(false);
+    expect(isCurrent(server, server)).toBe(true);
+    expect(isCurrent(jobs, server)).toBe(false);
+    expect(isCurrent("/services/rsync/jobs/add", server)).toBe(false);
+    expect(isCurrent("/services/rsyncd", jobs)).toBe(false);
+    const marked = (pathname: string) =>
+      NAV_PAGES.filter((p) => isCurrentPage(pathname, p)).map((p) => p.item);
+    expect(marked(server)).toEqual(["rsync-server"]);
+    expect(marked(jobs)).toEqual(["rsync"]);
+    expect(marked("/services/rsync/jobs/add")).toEqual(["rsync"]);
   });
 
   it("marks RAID current on an array's page and the RAID flows", () => {
@@ -125,6 +156,8 @@ describe("findNavPage", () => {
     expect(findNavPage("constructor", "toString")).toBeUndefined();
     expect(findNavPage("__proto__", "x")).toBeUndefined();
     expect(findNavPage("account", "password")).toBeUndefined();
+    // The Rsync server's page is at /services/rsync/server, not also at /services/rsync-server.
+    expect(findNavPage("services", "rsync-server")).toBeUndefined();
   });
 });
 
@@ -132,13 +165,15 @@ describe("the table", () => {
   it("names each classic page in the hash form the classic interface routes by", () => {
     for (const page of NAV_PAGES) {
       // System logs names its "Logs" sub-page: the stock group page has two. ZFS names its "Pools"
-      // sub-page: the plugin's group page has eight.
+      // sub-page: the plugin's group page has eight. The Rsync server is a sub-page of Rsync there.
       expect(page.classic).toBe(
         page.item === "system-logs"
           ? "/#/diagnostics/system-logs/logs"
           : page.item === "zfs"
             ? "/#/storage/zfs/pools"
-            : `/#/${page.group}/${page.item}`,
+            : page.item === "rsync-server"
+              ? "/#/services/rsync/server"
+              : `/#/${page.group}/${page.item}`,
       );
       expect(page.labelKey).toBe(`nav.items.${page.group}.${page.item}`);
     }
@@ -161,9 +196,10 @@ describe("the table", () => {
       "/storage/zfs",
       "/storage/filesystems",
       "/storage/shared-folders",
+      "/services/smb",
       "/services/nfs",
       "/services/rsync",
-      "/services/smb",
+      "/services/rsync/server",
       "/services/ssh",
       "/usermgmt/settings",
       "/usermgmt/users",

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > Rsync > Rsync server (phase 5 services design 9; 0.3, 0.9, 0.11; P13, P17), the second tab
-// of the Rsync page: whether other computers can copy to and from this NAS with rsync, the one switch,
+// Services > Rsync server (phase 5 services design 9; 0.3, 0.9, 0.11; P13, P17), the body of the Rsync
+// server page: whether other computers can copy to and from this NAS with rsync, the one switch,
 // and the folders offered to it. Turning it on is a save to the band; turning it off is a plain
 // confirmation naming the folders that stop being reachable. Both send Rsyncd.getSettings's `port` and
 // `extraoptions` read just before, with only `enable` changed. Offering, changing and stopping a folder
@@ -8,7 +8,7 @@
 //
 // Reads: Rsyncd.getSettings, Rsyncd.getModuleList (every sign-in's password replaced by whether it is
 // set, by the transport), ShareMgmt.getList, Services.getStatus and the shell's System.getInformation;
-// on opening, on window focus and after a save. Administrator-only: RsyncPage keeps a normal user out
+// on opening, on window focus and after a save. Administrator-only: RsyncServerPage keeps a normal user out
 // before this is mounted.
 import type {
   RsyncdModuleRow,

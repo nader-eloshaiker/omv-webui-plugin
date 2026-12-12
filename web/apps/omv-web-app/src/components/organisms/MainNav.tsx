@@ -64,7 +64,15 @@ export function MainNav({
               <SideNavItem
                 key={page.item}
                 current={isCurrent(pathname, built)}
-                render={<Link to={built} onClick={onNavigate} />}
+                // Exact: `isCurrent` alone says which item is current. The router would also mark
+                // Rsync jobs (/services/rsync) on the Rsync server's page under it.
+                render={
+                  <Link
+                    to={built}
+                    activeOptions={{ exact: true }}
+                    onClick={onNavigate}
+                  />
+                }
               >
                 {t(page.labelKey)}
               </SideNavItem>
