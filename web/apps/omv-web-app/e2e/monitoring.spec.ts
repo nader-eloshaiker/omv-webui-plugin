@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Phase 5 dashboard and Diagnostics pages in the production build, under the snippet's headers
-// (UI-1, Trusted Types enforced), on the contract's examples: the four new dashboard cards and a disk
+// (UI-1, Trusted Types enforced), on the contract's examples: the dashboard's regions and a disk
 // check on request, a log read and searched by keyboard, a log too long for the NAS to send, the
 // process list paused, and the service tabs. Any CSP or Trusted Types violation, console error, page error or request to another origin
 // fails a test (support/fixtures.ts). Each page is also shown at 320 CSS px without sideways scroll.
@@ -36,49 +36,61 @@ async function expectNoSidewaysScroll(page: Page) {
   await page.setViewportSize({ width: 1280, height: 720 });
 }
 
-test("the dashboard's new cards, and disk health only when asked", async ({
+test("the dashboard's regions, and disk health only when asked", async ({
   page,
   rpc,
 }) => {
   rpc.loginWith("authenticated");
   await signIn(page);
   for (const name of [
-    copy.dashboard.storage.title,
-    copy.dashboard.disks.title,
-    copy.dashboard.services.title,
-    copy.dashboard.network.title,
-    copy.dashboard.live.title,
-    copy.dashboard.system.title,
+    copy.dashboard.now.title,
+    copy.dashboard.map.title,
+    copy.dashboard.temps.title,
+    copy.dashboard.facts.title,
   ]) {
     await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
   }
-  const storage = page.getByRole("region", {
-    name: copy.dashboard.storage.title,
-  });
-  await expect(storage.getByRole("meter")).toHaveCount(2);
   await expect(
-    page
-      .getByRole("region", { name: copy.dashboard.network.title })
+    page.getByRole("navigation", { name: copy.dashboard.scan.label }),
+  ).toBeVisible();
+  // The map: a row per storage with its space used, and the network with its interface.
+  const map = page.getByRole("region", { name: copy.dashboard.map.title });
+  await expect(
+    map
+      .getByRole("list", { name: copy.dashboard.map.rowsLabel })
+      .getByRole("meter"),
+  ).toHaveCount(2);
+  await expect(
+    map
+      .getByRole("list", {
+        name: copy.dashboard.map.lanes.network.title,
+        exact: true,
+      })
       .getByText("enp2s0"),
   ).toBeVisible();
   // Live figures in words, the plots from their own chunk.
   await expect(
     page
-      .getByRole("region", { name: copy.dashboard.live.title })
-      .getByRole("group", { name: copy.dashboard.live.cpu }),
+      .getByRole("region", { name: copy.dashboard.now.title, exact: true })
+      .getByRole("img", {
+        name: new RegExp(`^${copy.dashboard.now.processor}: `),
+      }),
   ).toBeVisible();
-  expect(rpc.calls).not.toContain("Smart.getListBg");
 
-  const disks = page.getByRole("region", { name: copy.dashboard.disks.title });
-  const check = disks.getByRole("button", { name: copy.diskCheck.check });
+  // Disk health is not read on opening: every disk on the map says so until the check is asked for.
+  expect(rpc.calls).not.toContain("Smart.getListBg");
+  const sda = map.getByRole("button", { name: /^sda, / });
+  const nvme = map.getByRole("button", { name: /^nvme0n1, / });
+  await expect(sda).toContainText(copy.dashboard.map.notChecked);
+  await expect(nvme).toContainText(copy.dashboard.map.notChecked);
+
+  const check = page.getByRole("button", {
+    name: copy.dashboard.map.actions.checkHealth,
+  });
   await check.focus();
   await page.keyboard.press("Enter");
-  await expect(
-    disks.getByText("4 of 5 disks: Unknown", { exact: true }),
-  ).toBeVisible();
-  await expect(
-    disks.getByRole("button", { name: copy.diskCheck.checkAgain }),
-  ).toBeFocused();
+  await expect(nvme).toContainText(copy.health.ok);
+  await expect(sda).toContainText(copy.health.unknown);
   expect(rpc.calls.filter((c) => c === "Smart.getListBg")).toHaveLength(1);
   await expectNoSidewaysScroll(page);
 });
@@ -259,7 +271,10 @@ test("the service tabs, each its own address, with the output read on opening", 
   ).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByText(
-      copy.serviceDetails.disabled.replace("{{service}}", "SMB/CIFS"),
+      copy.serviceDetails.disabled.replace(
+        "{{service}}",
+        copy.serviceDetails.name.smb,
+      ),
     ),
   ).toBeVisible();
   expect(rpc.calls).not.toContain("SMB.getStats");

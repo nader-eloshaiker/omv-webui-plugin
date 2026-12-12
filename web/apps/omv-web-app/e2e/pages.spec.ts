@@ -92,37 +92,42 @@ async function pressUntilFocused(page: Page, locator: Locator, limit = 60) {
   await expect(locator).toBeFocused();
 }
 
-test("an administrator's dashboard: the cards and the set-up checklist, by keyboard", async ({
+test("an administrator's dashboard: its regions and the set-up checklist, by keyboard", async ({
   page,
   rpc,
 }) => {
   rpc.loginWith("authenticated");
   await signIn(page, "example-admin");
-  const checklist = page.getByRole("region", { name: copy.checklist.title });
+  // The example NAS has neither HTTPS nor email notifications on: those are the steps left.
+  const checklist = page.getByRole("region", {
+    name: copy.dashboard.steps.title,
+  });
   await expect(checklist).toBeVisible();
-  await expect(checklist.getByRole("listitem")).toHaveCount(6);
-  await expect(
-    page.getByRole("region", { name: copy.dashboard.system.title }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: copy.dashboard.live.title }),
-  ).toBeVisible();
+  await expect(checklist.getByRole("listitem")).toHaveCount(2);
+  for (const name of [
+    copy.dashboard.now.title,
+    copy.dashboard.map.title,
+    copy.dashboard.temps.title,
+    copy.dashboard.facts.title,
+  ]) {
+    await expect(page.getByRole("region", { name, exact: true })).toBeVisible();
+  }
 
   const names = await tabThroughMain(page);
   expectInOrder(names, [
+    copy.dashboard.map.actions.checkHealth,
     /^Check Date and time in the classic interface/,
+    `${copy.dashboard.steps.https.action} ${copy.app.newTab}`,
+    `${copy.dashboard.steps.alerts.action} ${copy.app.newTab}`,
     copy.checklist.hide,
-    /^Open Web interface settings in the classic interface/,
-    /^Open Notifications in the classic interface/,
-    /^Open Updates in the classic interface/,
-    /^Review updates in the classic interface/,
-    copy.dashboard.system.technical,
+    copy.dashboard.facts.showAround,
+    /^33 to install/,
   ]);
 
   // Hiding asks first, with focus on Cancel; Escape closes the dialog and nothing is sent.
   await pressUntilFocused(
     page,
-    checklist.getByRole("button", { name: copy.checklist.hide }),
+    page.getByRole("button", { name: copy.checklist.hide }),
   );
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("alertdialog", {

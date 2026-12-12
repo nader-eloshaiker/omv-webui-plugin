@@ -1435,3 +1435,12 @@ The dashboard and shell (#70), three defects (#71) and the System area (#72) wer
 2. **The Rsync server tab still talks of "other computers" and "the rsync server" in lower case.** The services copy waits for the services redesign verdict, so the pass left it.
 3. **Account password line.** "The new password works at once here, in the classic interface and for shared folders" was not changed, because it is not verified on the VM that the SMB password follows at once. Should it say "over SMB", and is "at once" right?
 4. **SMB/CIFS.** The navigation, the service details tabs and two links still say SMB/CIFS, as the classic interface does. The approved sample says SMB. Should every SMB/CIFS become SMB?
+
+## 2026-12-12 — Open questions settled (owner: go ahead)
+
+The owner told us to finish the open work. The four questions above are settled as follows:
+
+1. **Unused dashboard strings: removed.** 165 `dashboard.*` strings that no code, test or lab reads are gone (`hero`, `headline`, `area`, `system`, `chart`, `bay`, most of `live`, and parts of `storage`, `disks`, `services`, `network` and `attention`). The few titles that `e2e/vm/monitoring.vm.spec.ts` still reads stay until that spec is rewritten. The two dashboard specs now check the current dashboard: pages.spec.ts:95 (its regions, the checklist and the keyboard order) and monitoring.spec.ts:39 (its regions, the map, the live figures and the disk check on request). monitoring.spec.ts:86 is a log spec, not a dashboard spec. It fails only on the 320 px width of the message column, which is a separate defect.
+2. **Rsync server tab:** its copy is done inside the services redesign, which the owner told us to build.
+3. **Account password line:** it now says "The new password works at once here, in the classic interface and over SMB." OMV's source shows why: the Samba module changes the SMB password in the same call that changes the password.
+4. **SMB/CIFS:** every SMB/CIFS in the interface copy is now SMB, as in the approved sample. Routes and keys keep their names.

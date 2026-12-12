@@ -21,22 +21,23 @@ const reads = (call: string) => seenCalls.filter((c) => c.call === call);
 const tabs = () => screen.getByRole("navigation", { name: "Services" });
 
 describe("Service details", () => {
-  it("opens on the SMB/CIFS tab from the menu's address, and names the tab in the document title", async () => {
+  it("opens on the SMB tab from the menu's address, and names the tab in the document title", async () => {
     const { app } = await services("/diagnostics/services");
     await waitFor(() =>
       expect(app.router.state.location.pathname).toBe(
         "/diagnostics/services/smb",
       ),
     );
-    expect(
-      within(tabs()).getByRole("link", { name: "SMB/CIFS" }),
-    ).toHaveAttribute("aria-current", "page");
+    expect(within(tabs()).getByRole("link", { name: "SMB" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(within(tabs()).getByRole("link", { name: "NFS" })).toHaveAttribute(
       "href",
       "/ui/diagnostics/services/nfs",
     );
     await waitFor(() =>
-      expect(document.title).toBe("SMB/CIFS – Services – openmediavault"),
+      expect(document.title).toBe("SMB – Services – openmediavault"),
     );
     // The menu marks Services on every tab.
     expect(
@@ -49,12 +50,10 @@ describe("Service details", () => {
   it("does not ask for the output of a service that is off", async () => {
     // A NAS whose SMB is off (the default scenario has it on).
     await services("/diagnostics/services/smb", { scenario: "servicesNoneOn" });
-    expect(await screen.findByText("SMB/CIFS is off.")).toBeInTheDocument();
-    const heading = screen.getByRole("heading", { level: 2, name: "SMB/CIFS" });
+    expect(await screen.findByText("SMB is off.")).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 2, name: "SMB" });
     // The heading's line: the heading, then its status beside it.
-    expect(heading.parentElement?.parentElement).toHaveTextContent(
-      "SMB/CIFSOff",
-    );
+    expect(heading.parentElement?.parentElement).toHaveTextContent("SMBOff");
     // The settings link once, as the empty state's action: the Windows and Mac sharing page.
     const links = screen.getAllByRole("link", {
       name: "SMB settings",
@@ -121,7 +120,7 @@ describe("Service details", () => {
       scenario: "serviceOutputs",
     });
     const output = await screen.findByRole("region", {
-      name: "Status of SMB/CIFS",
+      name: "Status of SMB",
     });
     expect(output).toHaveTextContent("Samba version 4.22.4");
     expect(output).toHaveTextContent("photos/holiday.jpg");
@@ -153,10 +152,10 @@ describe("Service details", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a running SMB/CIFS service's connections in the service-down scenario", async () => {
+  it("shows a running SMB service's connections in the service-down scenario", async () => {
     await services("/diagnostics/services/smb", { scenario: "serviceDown" });
     const output = await screen.findByRole("region", {
-      name: "Status of SMB/CIFS",
+      name: "Status of SMB",
     });
     expect(output).toHaveTextContent("Samba version");
     expect(output).not.toHaveTextContent("Service disabled");

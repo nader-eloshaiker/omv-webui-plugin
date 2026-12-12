@@ -124,74 +124,12 @@
     "title": "Dashboard",
     "signedInAs": "You are signed in as {{username}} with {{role}} rights.",
     "signedInRole": "You are signed in with {{role}} rights.",
-    "loading": "Loading the system information…",
     "loadFailed": "Cannot read the system information.",
-    "stale": "Not updated since {{time}}.",
-    "hero": {
-      "updated": "Updated at {{time}}",
-      "ringLabel": "Health of this NAS",
-      "toFix": "to fix",
-      "checked": "checked",
-      "ok": "OK",
-      "readFailedList": "Cannot read: {{list}}.",
-      "disksNotChecked": "Disk health: not checked.",
-      "noStorage": "The NAS has nowhere to keep files because there is no file system yet.",
-      "readingList": "Still reading: {{list}}.",
-      "unknownList": "Not checked: {{list}}.",
-      "allChecked": "Disk health was checked at {{time}}. Everything else updates while this page is open.",
-      "worst": "Worst first: <title></title>."
-    },
-    "headline": {
-      "many_one": "{{count}} issue needs attention",
-      "many_other": "{{count}} issues need attention",
-      "look": "Look at {{list}}",
-      "noProblems": "No problems found",
-      "ok": "Everything is OK",
-      "readFailed": "Cannot read part of the NAS"
-    },
-    "area": {
-      "storage": "Storage",
-      "disks": "Disks",
-      "services": "Services",
-      "system": "System",
-      "nothingFull": "Nothing full",
-      "notChecked": "Not checked",
-      "checking": "Checking…",
-      "noReading": "No reading",
-      "allRunning": "All running",
-      "noneOn": "None on",
-      "noneYet": "None yet",
-      "restartNeeded": "Restart needed",
-      "readFailed": "Cannot read",
-      "reading": "Reading…"
-    },
-    "system": {
-      "title": "System",
-      "name": "Name",
-      "version": "openmediavault version",
-      "processor": "Processor",
-      "processorValue": "{{model}}, {{count}} cores",
-      "processorCores_one": "{{count}} core",
-      "processorCores_other": "{{count}} cores",
-      "uptime": "Running for",
-      "time": "Time on the NAS",
-      "kernel": "Kernel",
-      "updates": "Updates",
-      "updatesAvailable_one": "{{count}} available",
-      "updatesAvailable_other": "{{count}} available",
-      "updatesNone": "None found at the last check",
-      "updatesLink": "Review updates in the classic interface",
-      "moreLink": "More system details in the classic interface",
-      "technical": "Technical details"
-    },
     "attention": {
-      "label": "Needs attention",
-      "warning": "Warning",
       "restart": "Restart the NAS to finish installing updates. Use the power menu in the classic interface.",
       "restartLink": "Restart from the classic interface",
       "clock": "Schedules run at the wrong time and logs show the wrong time until the clock is fixed.",
       "clockLink": "Check Date and time in the classic interface",
-      "critical": "Critical",
       "fsFull": "Delete or move files to make space.",
       "fsMissing": "Check that its disk is connected. Computers cannot open its shared folders until then.",
       "fsWarning": "It is {{percent}} full and has reached its warning level of {{threshold}}.",
@@ -203,7 +141,7 @@
       "serviceDown_one": "Computers cannot connect to it because it has stopped.",
       "serviceDown_other": "Computers cannot connect to {{list}} because they have stopped.",
       "serviceLink": {
-        "samba": "Open SMB/CIFS settings in the classic interface",
+        "samba": "Open SMB settings in the classic interface",
         "nfs": "Open NFS settings",
         "rsyncd": "Open the Rsync server",
         "ssh": "Open SSH settings"
@@ -214,11 +152,6 @@
       "zfsDamaged": "Open the pool to see which files are damaged.",
       "zfsLink": "Open pool {{pool}}",
       "diskBody": "{{reason}} ({{model}})",
-      "more_one": "Show {{count}} more",
-      "more_other": "Show {{count}} more",
-      "fewer": "Show fewer",
-      "added_one": "{{count}} new item needs attention.",
-      "added_other": "{{count}} new items need attention.",
       "title": {
         "fsFull": "<name></name> is full",
         "fsMissing": "<name></name> is missing",
@@ -239,150 +172,34 @@
       "quoted": "“<name></name>”"
     },
     "user": {
-      "title": "System",
       "accountTitle": "Account",
       "accountBody": "Change your password or your details."
     },
-    "cardStale": "Not updated since {{time}}.",
     "storage": {
       "title": "Storage",
-      "loading": "Loading the file systems…",
-      "loadFailed": "Cannot read the file systems.",
-      "empty": "There are no file systems yet. Create one under File systems.",
-      "emptyLink": "Add storage",
-      "rollUp_one": "{{count}} of {{total}} file systems: {{status}}",
-      "rollUp_other": "{{count}} of {{total}} file systems: {{status}}",
       "systemDrive": "System disk",
-      "systemDriveHint": "Where openmediavault is installed",
       "value": "{{percent}} full, {{free}} free of {{size}}",
-      "warnsAt": "Warns at {{threshold}}",
-      "noLevel": "No warning level set",
-      "showAll": "Show all {{count}} file systems",
-      "showFewer": "Show fewer",
       "link": "Open File systems",
-      "openFs": "Open file system {{name}}",
-      "zfsPool": "ZFS pool {{pool}}",
-      "zfsShare_one": "{{count}} file system shares this space",
-      "zfsShare_other": "{{count}} file systems share this space",
-      "openPool": "Open pool {{pool}}",
-      "count_one": "{{count}} file system",
-      "count_other": "{{count}} file systems",
-      "missingValue": "Not found. Check its disk."
+      "openFs": "Open file system {{name}}"
     },
     "disks": {
       "title": "Disks",
-      "intro": "Checking the disk health will wake any disk that is sleeping.",
-      "checkedAt": "Checked at {{time}}. Check again to see newer readings.",
-      "empty": "No disk reported its health. USB enclosures and virtual disks often do not pass it on.",
-      "modelSize": "{{model}}, {{size}}",
       "listLabel": "Disks",
-      "monitorOff": "Monitoring off",
-      "monitorOffAll": "Monitoring is off for every disk. Turn it on and the NAS tests your disks on a schedule and emails you before one fails.",
-      "monitorOffAllLink": "Set up disk monitoring",
-      "monitorOffSome": "Monitoring is off for {{count}} of {{total}} disks.",
-      "monitorOffSomeLink": "Set up disk monitoring",
-      "link": "Open S.M.A.R.T.",
-      "openDisk": "Open disk {{device}}",
-      "notCheckedMeta_one": "{{count}} disk, health not checked",
-      "notCheckedMeta_other": "{{count}} disks, health not checked",
-      "bayLabel": "The disks in this NAS",
-      "why": "Why do I have to ask?",
-      "details": "Disk details",
-      "asleep": "Asleep",
-      "more_one": "And {{count}} more disk",
-      "more_other": "And {{count}} more disks",
-      "openDisks": "Open Disks"
+      "link": "Open S.M.A.R.T."
     },
     "services": {
       "title": "Services",
-      "loading": "Loading the services…",
-      "loadFailed": "Cannot read the services.",
-      "rollUp_one": "{{count}} of {{total}} services that are on: {{status}}",
-      "rollUp_other": "{{count}} of {{total}} services that are on: {{status}}",
-      "allOk_one": "The service you turned on is running",
-      "allOk_other": "All {{count}} services you turned on are running",
-      "notRunning": "On, but not running.",
-      "pending": "Saved changes are not applied.",
-      "off": "Off: <list></list>.",
-      "stillRunning": "{{title}} (still running)",
-      "noneOn": "No services are turned on. Turn on SMB/CIFS or NFS to share folders with your computers.",
-      "noneReported": "No services were reported.",
       "listLabel": "Services that are on",
       "link": "Service details"
     },
     "network": {
       "title": "Network",
-      "loading": "Loading the network interfaces…",
-      "loadFailed": "Cannot read the network interfaces.",
-      "empty": "Only virtual network interfaces were found.",
-      "type": {
-        "ethernet": "Ethernet",
-        "wifi": "Wi-Fi",
-        "bond": "Bond",
-        "vlan": "VLAN",
-        "bridge": "Bridge"
-      },
       "connectedAt": "Connected at {{speed}}",
       "connected": "Connected",
-      "notConnected": "Not connected",
-      "ipv4": "IPv4",
-      "ipv6": "IPv6",
-      "noAddress": "No address",
-      "virtualHidden_one": "{{count}} virtual interface for containers or VPNs is hidden.",
-      "virtualHidden_other": "{{count}} virtual interfaces for containers or VPNs are hidden.",
-      "link": "Network interfaces"
-    },
-    "chart": {
-      "showReadings": "Show the readings",
-      "hideReadings": "Hide the readings",
-      "colTime": "Time",
-      "gap": "No readings"
-    },
-    "bay": {
-      "role": {
-        "system": "System",
-        "raid": "RAID {{name}}",
-        "zfs": "Pool {{pool}}",
-        "swap": "Swap",
-        "none": "Empty",
-        "creating": "Being set up",
-        "wiping": "Being wiped",
-        "notMounted": "{{name}}, not mounted"
-      }
+      "notConnected": "Not connected"
     },
     "live": {
-      "title": "Live usage",
-      "caption": "Live readings every 2 seconds for the last {{span}}.",
-      "stale": "Not read since {{time}}.",
-      "seconds": "{{count}} s",
-      "now": "now",
-      "cpu": "Processor",
-      "memory": "Memory",
-      "network": "Network",
-      "inUse": "In use",
-      "in": "In",
-      "out": "Out",
-      "percent": "%",
-      "unit": {
-        "kib": "KiB/s",
-        "mib": "MiB/s",
-        "gib": "GiB/s"
-      },
-      "noReading": "No reading",
-      "waiting": "Waiting for the first reading…",
-      "waitingRate": "Waiting for a second reading",
-      "noInterface": "No network port is connected.",
-      "memoryValue": "{{used}} of {{total}} in use",
-      "load": "Average load",
-      "loadValue": "1 min {{one}}, 5 min {{five}}, 15 min {{fifteen}}",
-      "loadWhat": "What is average load?",
-      "loadHint": "The average number of tasks waiting for the processor. Below {{cores}} is good because the NAS has {{cores}} cores.",
-      "loadHintNoCores": "A lower number means the NAS is less busy.",
-      "describeOne": "{{series}} over the last {{span}}: now {{now}}, highest {{high}}, lowest {{low}}.",
-      "describeNetwork": "Network on {{name}} over the last {{span}}: in now {{inNow}}, highest {{inHigh}}; out now {{outNow}}, highest {{outHigh}}.",
-      "describeEmpty": "{{series}}: no reading yet.",
-      "tableLabel": "Readings shown above, newest first",
-      "chartFailed": "Cannot load the chart."
+      "loadValue": "1 min {{one}}, 5 min {{five}}, 15 min {{fifteen}}"
     },
     "answer": {
       "needs_one": "One issue needs attention.",
@@ -830,7 +647,7 @@
       "services": {
         "nfs": "NFS",
         "rsync": "Rsync",
-        "smb": "SMB/CIFS",
+        "smb": "SMB",
         "ssh": "SSH"
       },
       "usermgmt": {
@@ -1868,7 +1685,7 @@
     }
   },
   "smb": {
-    "title": "SMB/CIFS",
+    "title": "SMB",
     "intro": "Share each folder from its own page.",
     "state": {
       "off": "SMB clients cannot open shared folders.",
@@ -1920,7 +1737,7 @@
     "connected": "Connected now",
     "saveFailed": "The change was not saved.",
     "footerLine": "Home folders and other options are in the classic interface.",
-    "classicLink": "SMB/CIFS settings in the classic interface",
+    "classicLink": "SMB settings in the classic interface",
     "loading": "Loading SMB settings…",
     "workgroup": {
       "title": "Workgroup",
@@ -2408,7 +2225,7 @@
     "adminNoteLink": "Open Notifications in the classic interface",
     "lockedNote": "Your administrator locked your details and password. Ask them for changes.",
     "password": "Change password",
-    "passwordIntro": "The new password works at once here, in the classic interface and for shared folders.",
+    "passwordIntro": "The new password works at once here, in the classic interface and over SMB.",
     "newPassword": "New password",
     "newPasswordHint": "Use a long password that you use nowhere else.",
     "repeatPassword": "Type the new password again",
@@ -2571,7 +2388,7 @@
     "intro": "The status of SMB, NFS and SSH.",
     "tabs": "Services",
     "name": {
-      "smb": "SMB/CIFS",
+      "smb": "SMB",
       "nfs": "NFS",
       "ssh": "SSH"
     },
@@ -2579,7 +2396,7 @@
     "notRunning": "Turned on but not running.",
     "pendingReason": "Saved changes are not applied.",
     "what": {
-      "smb": "Who is connected over SMB/CIFS and which files they have open.",
+      "smb": "Who is connected over SMB and which files they have open.",
       "nfs": "Which folders are shared over NFS and with which computers.",
       "ssh": "Who is signed in over SSH now and the open connections."
     },

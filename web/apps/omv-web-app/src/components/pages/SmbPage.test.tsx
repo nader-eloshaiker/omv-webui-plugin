@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > SMB/CIFS, "Windows and Mac sharing", through the whole app on the remembering mock (phase
+// Services > SMB, "Windows and Mac sharing", through the whole app on the remembering mock (phase
 // 5 shares design 5; owner, P12): the state line in each state, turning it on (a save to the band,
 // checked against the name rule first) and off (a plain confirmation naming the folders), the shares
 // table with each folder linked to its page, and the table's own failure with the switch kept.
@@ -25,7 +25,7 @@ async function page(
     path: "/services/smb",
     answers,
   });
-  await screen.findByRole("heading", { level: 1, name: "SMB/CIFS" }, LONG);
+  await screen.findByRole("heading", { level: 1, name: "SMB" }, LONG);
   return app;
 }
 
@@ -161,7 +161,7 @@ describe("Windows and Mac sharing", () => {
     );
     expect(
       screen.getByRole("link", {
-        name: /^SMB\/CIFS settings in the classic interface/u,
+        name: /^SMB settings in the classic interface/u,
       }),
     ).toHaveAttribute("href", "/#/services/smb/settings");
   });
