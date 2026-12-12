@@ -369,7 +369,10 @@ test.describe("an administrator", () => {
     if (field(samba, "enabled") === false) {
       await expect(
         page.getByText(
-          copy.serviceDetails.disabled.replace("{{service}}", "SMB/CIFS"),
+          copy.serviceDetails.disabled.replace(
+            "{{service}}",
+            copy.serviceDetails.name.smb,
+          ),
         ),
       ).toBeVisible();
       expect(calls.map((c) => c.name)).not.toContain("SMB.getStats");
