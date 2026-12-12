@@ -80,6 +80,32 @@ export function nasFrontParts(
   return { bays, board, groups };
 }
 
+/** How the disks came out of the last check, as the map shows each one. */
+export interface DiskTally {
+  ok: number;
+  /** Warning or critical: the disk reported a problem. */
+  problem: number;
+  /** No reading for the disk, or a status the check cannot place. */
+  unknown: number;
+}
+
+/** Counts the disks by the health the map shows for them, so the drawing's name agrees with it. */
+export function diskTally(
+  disks: readonly Pick<NasDisk, "health">[],
+): DiskTally {
+  const tally: DiskTally = { ok: 0, problem: 0, unknown: 0 };
+  for (const d of disks) {
+    if (d.health === "ok") {
+      tally.ok += 1;
+    } else if (d.health === "unknown") {
+      tally.unknown += 1;
+    } else {
+      tally.problem += 1;
+    }
+  }
+  return tally;
+}
+
 export interface ScanWords {
   disks: string;
   storage: string;

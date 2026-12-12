@@ -104,6 +104,71 @@ describe("the answer", () => {
     expect(needs()).toHaveTextContent(/Disk \/dev\/sdb reported a problem/);
   });
 
+  it("names the list of what needs attention by its one heading, inside the region", async () => {
+    await dashboard({ scenario: "dashboardNeedsYou" });
+    await waitFor(() => expect(needs()).not.toBeNull());
+    const headings = screen.getAllByRole("heading", {
+      level: 2,
+      name: "Needs attention",
+    });
+    expect(headings).toHaveLength(1);
+    expect(needs()).toContainElement(headings[0]!);
+  });
+
+  it("moves focus to the answer when the check replaces its button, pressed with the keyboard", async () => {
+    const { user } = await dashboard({ scenario: "dashboardAllOk" });
+    const check = await screen.findByRole(
+      "button",
+      { name: "Check disk health" },
+      LONG,
+    );
+    check.focus();
+    await user.keyboard("{Enter}");
+    await waitFor(
+      () => expect(answer()).toHaveAccessibleName("Everything is working."),
+      LONG,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Check disk health" }),
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(answer()).toHaveFocus());
+  });
+
+  it("names the small drawing by the check's real result, as the map shows each disk", async () => {
+    const { user } = await dashboard({ scenario: "dashboardNeedsYou" });
+    const drawing = () => screen.getByRole("img", { name: /^The disks in / });
+    await waitFor(() =>
+      expect(drawing()).toHaveAccessibleName(
+        "The disks in nas: not checked since you signed in",
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Check disk health" }));
+    await waitFor(
+      () =>
+        expect(answer()).toHaveAccessibleName("Four issues need attention."),
+      LONG,
+    );
+    // sdb reported a problem: the drawing never says they all reported none.
+    expect(drawing()).not.toHaveAccessibleName(/all reported no problem/);
+    expect(drawing()).toHaveAccessibleName(
+      /^The disks in nas: 1 reported a problem/,
+    );
+  });
+
+  it("says all the disks reported no problem only when every disk is OK", async () => {
+    const { user } = await dashboard({ scenario: "dashboardAllOk" });
+    await user.click(
+      await screen.findByRole("button", { name: "Check disk health" }, LONG),
+    );
+    await waitFor(
+      () => expect(answer()).toHaveAccessibleName("Everything is working."),
+      LONG,
+    );
+    expect(
+      screen.getByRole("img", { name: /^The disks in / }),
+    ).toHaveAccessibleName("The disks in nas: all reported no problem");
+  });
+
   it("counts the disks over their temperature alert limit, in the temperatures' own sentence", async () => {
     await dashboard({ scenario: "dashboard24Disks" });
     await within(region("Disk temperatures")).findByText(/^Read at /, {}, LONG);

@@ -399,7 +399,7 @@ export type DeleteBlocker =
   | { kind: "smb"; share: SmbShareRow }
   /** "It is shared with Linux computers." (services design 2.7: any NFS entry) */
   | { kind: "nfs" }
-  /** "It is offered to the rsync server as {{name}}." */
+  /** "It is offered to the Rsync server as {{name}}." */
   | { kind: "rsyncModule"; module: RsyncdModuleRow }
   /** "The copy job {{job}} copies from it." / "…copies into it." */
   | { kind: "job"; job: RsyncJobRow; into: boolean }
