@@ -225,16 +225,29 @@ async function saveNfsSwitch(page: Page) {
   });
 }
 
-/** The rsync server tab's switch: whether it says on (Turn off…) or off (Turn on). */
+/** The Rsync server page's switch, as stored: whether it is on. */
 async function rsyncdIsOn(page: Page): Promise<boolean> {
   await page.goto("/ui/services/rsync/server");
-  const turnOn = page.getByRole("button", {
-    name: copy.rsyncd.turnOn,
-    exact: true,
+  const server = page.getByRole("switch", { name: copy.rsyncd.switch });
+  await expect(server).toBeVisible({ timeout: 30_000 });
+  return server.isChecked();
+}
+
+/** Turn the Rsync server on or off through its switch and the page's save bar, then apply. */
+async function setRsyncd(page: Page, on: boolean) {
+  await page.goto("/ui/services/rsync/server");
+  const server = page.getByRole("switch", { name: copy.rsyncd.switch });
+  await expect(server).toBeChecked({ checked: !on, timeout: 30_000 });
+  await server.click();
+  await page
+    .getByRole("region", { name: copy.services.save.region })
+    .getByRole("button", { name: /^Save (the change|\d+ changes)$/ })
+    .click();
+  await expect(page.getByText(copy.services.save.saved).first()).toBeVisible({
+    timeout: 30_000,
   });
-  const turnOff = page.getByRole("button", { name: copy.rsyncd.turnOff });
-  await expect(turnOn.or(turnOff)).toBeVisible({ timeout: 30_000 });
-  return turnOff.isVisible();
+  await applyPending(page);
+  await expect(server).toBeChecked({ checked: on, timeout: 30_000 });
 }
 
 /**
@@ -365,12 +378,13 @@ test.describe("services on the VM", () => {
       .getByRole("link", { name: copy.rsync.server, exact: true })
       .click();
     await expect(page).toHaveURL(/\/ui\/services\/rsync\/server$/);
-    await expect(
-      page
-        .getByRole("button", { name: copy.rsyncd.turnOn, exact: true })
-        .or(page.getByRole("button", { name: copy.rsyncd.turnOff })),
-    ).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByText(copy.rsyncd.noEncryption)).toBeVisible();
+    const server = page.getByRole("switch", { name: copy.rsyncd.switch });
+    await expect(server).toBeVisible({ timeout: 30_000 });
+    if (await server.isChecked()) {
+      await expect(
+        page.getByText(copy.rsyncd.state.notEncrypted),
+      ).toBeVisible();
+    }
     await expect.poll(() => seen.calls).toContain("Rsyncd.getSettings");
     await expect.poll(() => seen.calls).toContain("Rsyncd.getModuleList");
     expect(notReads(seen, from)).toEqual([]);
@@ -581,26 +595,20 @@ test.describe("services on the VM", () => {
 
     // F. The rsync server: on only if it was off; the source folder offered with a sign-in whose
     // password is made for this run, applied; no longer offered, applied; off again if it was off.
-    await page.goto("/ui/services/rsync/server");
     if (!rsyncdWasOn) {
-      await page
-        .getByRole("button", { name: copy.rsyncd.turnOn, exact: true })
-        .click();
-      await expect(page.getByText(copy.rsyncd.turnedOn).first()).toBeVisible({
-        timeout: 30_000,
-      });
-      await applyPending(page);
+      await setRsyncd(page, true);
+    } else {
+      await page.goto("/ui/services/rsync/server");
     }
     const secret = randomBytes(18).toString("base64url");
     await page.getByRole("button", { name: copy.rsyncd.modules.add }).click();
     const offer = page.getByRole("dialog", { name: copy.module.titleNew });
-    await offer.getByRole("combobox", { name: copy.module.folder }).click();
-    await page.getByRole("option", { name: new RegExp(`^${SRC}`) }).click();
+    await offer.getByRole("radio", { name: SRC, exact: true }).click();
     await expect(
       offer.getByRole("textbox", { name: copy.module.name }),
     ).toHaveValue(SRC);
     await expect(
-      offer.getByRole("checkbox", { name: copy.module.ask }),
+      offer.getByRole("switch", { name: copy.module.ask }),
     ).toBeChecked();
     const password = offer.getByLabel(copy.module.password, { exact: true });
     const again = offer.getByLabel(copy.password.again, { exact: true });
@@ -637,15 +645,7 @@ test.describe("services on the VM", () => {
     await applyPending(page);
     expect(seen.calls).toContain("Rsyncd.deleteModule");
     if (!rsyncdWasOn) {
-      await page.getByRole("button", { name: copy.rsyncd.turnOff }).click();
-      await page
-        .getByRole("alertdialog", { name: copy.rsyncd.off.title })
-        .getByRole("button", { name: copy.rsyncd.off.confirm, exact: true })
-        .click();
-      await expect(page.getByText(copy.rsyncd.turnedOff).first()).toBeVisible({
-        timeout: 30_000,
-      });
-      await applyPending(page);
+      await setRsyncd(page, false);
     }
     expect(await page.content()).not.toContain(secret);
 

@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// "Offer a folder to the rsync server" and "Change how {{folder}} is offered" (phase 5 services design
-// 10; 0.4, 0.8, 0.10, 0.11; P13). One dialog for both: the folder (fixed when changing), the name other
-// computers use (the folder's own name when it fits, D8; fixed when changing), what they may do (read
-// only by default), a name and password asked by default (unticking it is warned and makes who may
-// connect one computer or one network), and who may connect (the library's ClientField, with "Any
-// computer with the name and password" first and no "Any computer").
+// "Offer a folder over rsync" and "Change how {{folder}} is offered" (phase 5 services design 10; 0.4,
+// 0.8, 0.10, 0.11; P13), recomposed as docs/design/redesign-services.md 5 draws it. One dialog for
+// both: the folder as choice cards with where it is kept (the first one chosen; fixed when changing),
+// the name other computers use (the folder's own name when it fits, D8; fixed when changing), what
+// they may do as two cards (read only by default), "Ask for a name and password" as a switch, on by
+// default (turning it off is warned in view and makes who may connect one computer or one network),
+// and who may connect as cards (RsyncWhoChoice), with "Any computer with the name and password" first
+// and no "Any computer". What a choice means beyond its words waits behind its heading's (i).
 //
 // Changing reads Rsyncd.getModule when the dialog opens. A module with more than one sign-in, or with
 // values set in the classic interface that the contract cannot send back, opens read-only with the
@@ -16,9 +18,11 @@
 // returned, and when the dialog closes. It is never in a toast, the address, storage or a log.
 //
 // Saving re-reads the folders and the modules (and the module, when changing) just before the write
-// and checks 0.10 again, then Rsyncd.setModule (0.11). It goes to the band.
+// and checks 0.10 again, then Rsyncd.setModule (0.11). It goes to the band. The dialog writes when its
+// button is pressed, never through the page's save bar, because it holds a password (0.8, UI-6).
 import {
   useRsyncdGetModule,
+  type ConfiguredFilesystem,
   type RsyncdModule,
   type RsyncdModuleRow,
   type SharedFolder,
@@ -26,14 +30,16 @@ import {
 import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  CheckboxField,
-  ClientField,
+  ChoiceCard,
+  ChoiceCards,
   Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogTitle,
+  Explain,
+  ExplainText,
   ExternalLink,
   FactList,
   FactListItem,
@@ -46,19 +52,13 @@ import {
   FieldLabel,
   InlineAlert,
   NewPasswordFields,
-  RadioGroupField,
-  RadioOption,
   SecretField,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectLabel,
-  SelectTrigger,
   ServerMessage,
   Skeleton,
+  Switch,
   useToast,
-  type ClientFieldValue,
 } from "@atrium-ui/react-ui-components";
+import { CircleAlert } from "lucide-react";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi, isolateName } from "../../format/isolate.ts";
@@ -87,6 +87,7 @@ import {
   type ModuleChoices,
   type ModuleField,
   type ModuleFieldProblem,
+  type ModuleMay,
   type ModuleRefusal,
 } from "../../services/rsyncdModel.ts";
 import {
@@ -96,8 +97,11 @@ import {
 } from "../../services/rsyncdSession.ts";
 import { passwordProblem } from "../../users/addPersonFlow.ts";
 import { FolderNameText } from "../atoms/FolderNameText.tsx";
+import { FsNameSlot } from "../atoms/FsNameSlot.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
 import { RsyncWhoText } from "../molecules/RsyncWhoText.tsx";
+import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import { RsyncWhoChoice } from "./RsyncWhoChoice.tsx";
 
 export type ModuleDialogTarget =
   { kind: "new" } | { kind: "change"; row: RsyncdModuleRow };
@@ -111,14 +115,17 @@ export function RsyncModuleDialog({
   port,
   serverOff,
   finalFocus,
+  fsOf,
 }: {
   /** What the dialog is open for; null when it is closed. */
   target: ModuleDialogTarget | null;
   onClose: () => void;
-  /** Every shared folder, as the tab read it. */
+  /** Every shared folder, as the page read it. */
   folders: readonly SharedFolder[];
-  /** Every module, as the tab read it. */
+  /** Every module, as the page read it. */
   modules: readonly RsyncdModuleRow[];
+  /** Where a folder is kept, for its card's line; undefined while not read. */
+  fsOf: (folder: SharedFolder) => ConfiguredFilesystem | undefined;
   hostname: string | undefined;
   port: number | undefined;
   /** The rsync server is off: the dialog's last line says offering does not turn it on. */
@@ -155,7 +162,7 @@ export function RsyncModuleDialog({
     body = (
       <ModuleForm
         key="new"
-        initial={newModuleChoices()}
+        initial={newModuleChoices(offerableFolders(folders, modules)[0])}
         module={undefined}
         folderName=""
         folders={folders}
@@ -164,6 +171,7 @@ export function RsyncModuleDialog({
         port={port}
         serverOff={serverOff}
         onClose={onClose}
+        fsOf={fsOf}
       />
     );
   } else if (read.data === undefined && read.isError) {
@@ -210,6 +218,7 @@ export function RsyncModuleDialog({
           port={port}
           serverOff={serverOff}
           onClose={onClose}
+          fsOf={fsOf}
         />
       ) : (
         <ReadOnlyModule
@@ -236,7 +245,10 @@ export function RsyncModuleDialog({
       }}
       disablePointerDismissal
     >
-      <DialogContent finalFocus={finalFocus} className="max-w-2xl">
+      <DialogContent
+        finalFocus={finalFocus}
+        className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto"
+      >
         <DialogTitle className="[overflow-wrap:anywhere]">
           {change === undefined
             ? t("module.titleNew")
@@ -293,7 +305,7 @@ function ReadOnlyModule({
           <FactListValue>{t(`rsyncd.may.${moduleMay(module)}`)}</FactListValue>
         </FactListItem>
         <FactListItem>
-          <FactListLabel>{t("rsyncd.col.signIn")}</FactListLabel>
+          <FactListLabel>{t("rsyncd.modules.col.signIn")}</FactListLabel>
           <FactListValue>
             {signIn.kind === "none" ? (
               t("rsyncd.signIn.none")
@@ -352,6 +364,7 @@ function ModuleForm({
   port,
   serverOff,
   onClose,
+  fsOf,
 }: {
   initial: ModuleChoices;
   /** The module as read when the dialog opened; undefined for a new one. */
@@ -363,11 +376,15 @@ function ModuleForm({
   port: number | undefined;
   serverOff: boolean;
   onClose: () => void;
+  fsOf: (folder: SharedFolder) => ConfiguredFilesystem | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const api = useRsyncdApi();
   const toast = useToast();
   const formId = useId();
+  const folderHeadId = `${formId}-folder`;
+  const mayHeadId = `${formId}-may`;
+  const askId = `${formId}-ask`;
   const isNew = module === undefined;
   const storedSignIn = module === undefined ? undefined : moduleSignIn(module);
   const passwordStored =
@@ -540,14 +557,20 @@ function ModuleForm({
   };
 
   const folderSlot = <FolderNameText value={folderName} />;
-  const whoValue: ClientFieldValue = choices.who;
   const wide = networkWarning(choices.who);
   const numberFormat = new Intl.NumberFormat(i18n.language);
   const storedWho = module === undefined ? undefined : moduleWho(module);
-  const storedShown =
-    choices.who.choice === null &&
-    storedWho !== undefined &&
-    (storedWho.kind === "classic" || storedWho.kind === "any");
+  // A value none of the cards stands for: set in the classic interface, or any computer with no sign-in.
+  const storedText =
+    storedWho === undefined
+      ? undefined
+      : storedWho.kind === "classic"
+        ? storedWho.value
+        : storedWho.kind === "any"
+          ? (module?.hostsallow ?? "") === ""
+            ? t("rsyncd.who.any")
+            : (module?.hostsallow ?? "")
+          : undefined;
   const whoProblem = problemOf("who");
   const groupError =
     whoProblem?.kind === "required" ||
@@ -713,24 +736,18 @@ function ModuleForm({
     >
       {failureView}
       {isNew ? (
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-2">
+          <p id={folderHeadId} className="font-semibold text-foreground">
+            {t("module.folder")}
+          </p>
           {choosable.length === 0 ? (
-            <>
-              <p className="font-medium">{t("module.folder")}</p>
-              <p className="text-sm">{t("module.folderNone")}</p>
-            </>
+            <p className="text-sm">{t("module.folderNone")}</p>
           ) : (
-            <Select
-              items={choosable.map((f) => ({
-                value: f.uuid,
-                label: inertBidi(f.name),
-              }))}
+            <ChoiceCards<string>
+              aria-labelledby={folderHeadId}
               value={choices.folder === "" ? null : choices.folder}
-              disabled={saving}
+              invalid={problemOf("folder") !== undefined}
               onValueChange={(next) => {
-                if (typeof next !== "string") {
-                  return;
-                }
                 const chosen = folderOf(next);
                 update({
                   ...choices,
@@ -743,24 +760,30 @@ function ModuleForm({
                 show("folder");
               }}
             >
-              <SelectLabel>{t("module.folder")}</SelectLabel>
-              <SelectTrigger
-                placeholder={t("module.folderPlaceholder")}
-                aria-invalid={problemOf("folder") ? true : undefined}
-                className="w-full max-w-sm"
-              />
-              <SelectContent>
-                {choosable.map((f) => (
-                  <SelectItem key={f.uuid} value={f.uuid}>
-                    <span dir="auto">{inertBidi(f.name)}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+              {choosable.map((f) => (
+                <ChoiceCard
+                  key={f.uuid}
+                  value={f.uuid}
+                  title={<bdi dir="auto">{inertBidi(f.name)}</bdi>}
+                  line={
+                    <Trans
+                      i18nKey="sharedFolders.onDrive"
+                      components={{
+                        fs: <FsNameSlot fs={fsOf(f)} fallback={f.device} />,
+                      }}
+                    />
+                  }
+                />
+              ))}
+            </ChoiceCards>
           )}
           {problemOf("folder") ? (
-            <p className="text-sm text-critical-label">
-              {fieldMessage(problemOf("folder"))}
+            <p className="flex items-start gap-1.5 text-sm text-critical-label">
+              <CircleAlert
+                aria-hidden="true"
+                className="mt-0.5 size-3.5 shrink-0 text-critical-stroke"
+              />
+              <span>{fieldMessage(problemOf("folder"))}</span>
             </p>
           ) : null}
         </div>
@@ -806,22 +829,36 @@ function ModuleForm({
         ) : null}
       </Field>
 
-      <div className="flex flex-col gap-2">
-        <RadioGroupField
-          legend={t("module.may.label")}
+      <div className="flex min-w-0 flex-col gap-2">
+        <p className="inline-flex items-center gap-1 font-semibold text-foreground">
+          <span id={mayHeadId}>{t("module.may.label")}</span>
+          <Explain nameId={mayHeadId}>
+            <Trans
+              i18nKey="module.may.about"
+              components={{ folder: folderSlot }}
+            />
+          </Explain>
+          <ExplainText>
+            <Trans
+              i18nKey="module.may.about"
+              components={{ folder: folderSlot }}
+            />
+          </ExplainText>
+        </p>
+        <ChoiceCards<ModuleMay>
+          aria-labelledby={mayHeadId}
           value={may}
-          disabled={saving}
-          onValueChange={(next) => {
-            if (next === "ro" || next === "rw" || next === "wo") {
-              update({ ...choices, may: next });
-            }
-          }}
+          onValueChange={(next) => update({ ...choices, may: next })}
         >
-          <RadioOption value="ro" label={t("module.may.ro")} />
-          <RadioOption
+          <ChoiceCard
+            value="ro"
+            title={t("module.may.ro")}
+            line={t("module.may.roLine")}
+          />
+          <ChoiceCard
             value="rw"
-            label={t("module.may.rw")}
-            hint={
+            title={t("module.may.rw")}
+            line={
               <Trans
                 i18nKey="module.may.rwHint"
                 components={{ folder: folderSlot }}
@@ -829,111 +866,75 @@ function ModuleForm({
             }
           />
           {initial.may === "wo" ? (
-            <RadioOption value="wo" label={t("module.may.wo")} />
+            <ChoiceCard value="wo" title={t("module.may.wo")} />
           ) : null}
-        </RadioGroupField>
-        <p className="max-w-prose text-sm">
-          <Trans
-            i18nKey="module.filesBelong"
-            components={{ folder: folderSlot }}
-          />
-        </p>
+        </ChoiceCards>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <CheckboxField
+      <div className="flex min-w-0 flex-col gap-3">
+        <ServiceSettingRow
           label={t("module.ask")}
-          checked={choices.ask}
-          disabled={saving}
+          about={t("module.askAbout")}
+          labelFor={askId}
           warning={
             choices.ask ? undefined : (
-              // One span, so the alert lays the sentence out as one line of text with the name in it.
-              <span>
-                <Trans
-                  i18nKey="module.noAskWarn"
-                  values={{ may: t(`module.verb.${may}`) }}
-                  components={{ folder: folderSlot }}
-                />
-              </span>
+              <Trans
+                i18nKey="module.noAskWarn"
+                values={{ may: t(`module.verb.${may}`) }}
+                components={{ folder: folderSlot }}
+              />
             )
           }
-          onCheckedChange={(checked) => {
-            update(withAsk(choices, checked));
-            if (!checked) {
-              clearPassword();
-              setPasswordShown(false);
-            }
-          }}
-        />
-        <p className="max-w-prose text-sm">{t("module.accessNotUsed")}</p>
+        >
+          <Switch
+            id={askId}
+            checked={choices.ask}
+            disabled={saving}
+            onCheckedChange={(checked) => {
+              update(withAsk(choices, checked));
+              if (!checked) {
+                clearPassword();
+                setPasswordShown(false);
+              }
+            }}
+          />
+        </ServiceSettingRow>
+
+        {choices.ask ? (
+          <div className="flex flex-col gap-3">
+            <Field
+              invalid={problemOf("signInName") ? true : undefined}
+              className="max-w-sm"
+            >
+              <FieldLabel>{t("module.signInName")}</FieldLabel>
+              <FieldControl
+                value={choices.signInName}
+                readOnly={saving}
+                dir="ltr"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="font-mono"
+                onChange={(event) =>
+                  update({ ...choices, signInName: event.target.value })
+                }
+                onBlur={() => show("signInName")}
+              />
+              {problemOf("signInName") ? (
+                <FieldError>{fieldMessage(problemOf("signInName"))}</FieldError>
+              ) : null}
+            </Field>
+            {passwordFields}
+          </div>
+        ) : null}
       </div>
 
-      {choices.ask ? (
-        <div className="flex flex-col gap-3 ps-6">
-          <Field
-            invalid={problemOf("signInName") ? true : undefined}
-            className="max-w-sm"
-          >
-            <FieldLabel>{t("module.signInName")}</FieldLabel>
-            <FieldControl
-              value={choices.signInName}
-              readOnly={saving}
-              dir="ltr"
-              autoComplete="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              className="font-mono"
-              onChange={(event) =>
-                update({ ...choices, signInName: event.target.value })
-              }
-              onBlur={() => show("signInName")}
-            />
-            <FieldHint>{t("module.signInHint")}</FieldHint>
-            {problemOf("signInName") ? (
-              <FieldError>{fieldMessage(problemOf("signInName"))}</FieldError>
-            ) : null}
-          </Field>
-          {passwordFields}
-        </div>
-      ) : null}
-
-      <ClientField
-        legend={t("module.who")}
-        value={whoValue}
-        onValueChange={(next) => {
-          update({ ...choices, who: { choice: next.choice, text: next.text } });
-        }}
+      <RsyncWhoChoice
+        value={choices.who}
+        onChange={(who) => update({ ...choices, who })}
         onBlur={() => show("who")}
-        anyWithPassword={
-          choices.ask ? { label: t("rsyncd.who.anyWithPassword") } : undefined
-        }
-        one={{
-          label: t("module.client.one"),
-          hint: t("module.client.oneHint"),
-          fieldLabel: t("module.client.oneField"),
-          placeholder: "192.0.2.10",
-          error: choices.who.choice === "one" ? choiceError : undefined,
-        }}
-        network={{
-          label: t("module.client.network"),
-          hint: t("module.client.networkHint"),
-          fieldLabel: t("module.client.networkField"),
-          placeholder: "192.0.2.0/24",
-          error: choices.who.choice === "network" ? choiceError : undefined,
-        }}
-        stored={
-          storedShown && storedWho !== undefined
-            ? {
-                value:
-                  storedWho.kind === "classic"
-                    ? inertBidi(storedWho.value)
-                    : (module?.hostsallow ?? "") === ""
-                      ? t("rsyncd.who.any")
-                      : inertBidi(module?.hostsallow ?? ""),
-                description: t("module.client.classicValue"),
-              }
-            : undefined
-        }
+        ask={choices.ask}
+        stored={choices.who.choice === null ? storedText : undefined}
         warning={
           wide === null
             ? undefined
@@ -944,7 +945,8 @@ function ModuleForm({
                 })
         }
         error={groupError}
-        disabled={saving}
+        fieldError={choiceError}
+        readOnly={saving}
       />
 
       {serverOff ? <p className="text-sm">{t("module.serverOff")}</p> : null}

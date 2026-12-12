@@ -6641,56 +6641,56 @@
     "server": "Rsync server"
   },
   "rsyncd": {
-    "noEncryption": "The rsync server sends files and passwords without encryption. Use it only on a trusted network.",
-    "sshInstead": "Copy over SSH instead for encryption.",
-    "sshLink": "Open SSH",
+    "about": "Turn on the Rsync server and offer each shared folder here. Copy over SSH instead to encrypt the files and passwords.",
+    "loading": "Loading the Rsync server settings…",
+    "unread": "Cannot read the Rsync server settings.",
     "state": {
-      "off": "Other computers cannot copy to or from the NAS.",
-      "on": "On.",
-      "down": "On but not running. Other computers cannot copy to or from the NAS.",
-      "downLink": "Open System logs",
-      "pendingOn": "Turned on. Apply the changes to start it.",
-      "unread": "Cannot read whether it is on."
+      "on": "On",
+      "off": "Off",
+      "down": "Not running",
+      "pendingOn": "Turned on, not applied yet",
+      "unknown": "Not known",
+      "unknownWords": "Cannot read whether the Rsync server is running.",
+      "offered_one": "{{count}} folder offered",
+      "offered_other": "{{count}} folders offered",
+      "none": "No folder offered yet",
+      "setUp_one": "{{count}} folder set up",
+      "setUp_other": "{{count}} folders set up",
+      "open": "<folder></folder> needs no password.",
+      "port": "It listens on port {{port}}.",
+      "notEncrypted": "Files and passwords cross the network without encryption. Use it only on a network you trust."
     },
-    "switch": {
-      "off": "The rsync server is off.",
-      "on": "The rsync server is on."
+    "down": {
+      "title": "Find out why it stopped",
+      "open": "Open System logs"
     },
-    "turnOn": "Turn on",
-    "turnOff": "Turn off…",
-    "saving": "Saving…",
-    "saveFailed": "The change was not saved.",
-    "port": "It listens on port {{port}}.",
-    "turnedOn": "Saved. Apply the changes to turn it on.",
-    "turnedOff": "Saved. Apply the changes to turn it off.",
-    "off": {
-      "title": "Turn off the rsync server?",
-      "body_one": "Other computers cannot copy to or from {{list}}. The files and settings stay.",
-      "body_other": "Other computers cannot copy to or from these folders: {{list}}. The files and settings stay.",
-      "bodyNone": "Other computers cannot copy to or from the NAS over rsync. The files stay.",
-      "more": "and {{count}} more",
-      "cancel": "Cancel",
-      "confirm": "Turn off"
+    "switch": "Server",
+    "save": {
+      "on": "Rsync server turned on",
+      "off": "Rsync server turned off",
+      "cuts": "Rsync clients cannot copy to or from {{list}} after you apply, and jobs that use them fail. The files stay.",
+      "step": "Save the Rsync server settings"
     },
     "modules": {
       "title": "Folders offered",
       "add": "Offer a folder…",
-      "empty": "No folder is offered.",
-      "loadFailed": "Cannot read the folders offered."
-    },
-    "col": {
-      "folder": "Folder",
-      "as": "Offered as",
-      "may": "Other computers can",
-      "signIn": "Sign-in",
-      "who": "Who can connect",
-      "actions": "Actions"
+      "empty": "No folder offered yet.",
+      "loadFailed": "Cannot read the folders offered.",
+      "col": {
+        "folder": "Folder",
+        "address": "Address",
+        "may": "Other computers can",
+        "signIn": "Sign-in",
+        "who": "Who can connect",
+        "actions": "Actions"
+      },
+      "off": "Turned off for this folder",
+      "gone": "Deleted shared folder"
     },
     "actionsFor": "Actions for {{folder}}",
-    "copyAddress": "Copy the address of {{name}}",
-    "folderGone": "Deleted shared folder",
+    "copyAddress": "Copy the rsync address of {{name}}",
     "may": {
-      "ro": "Copy from it (read-only)",
+      "ro": "Copy from it",
       "rw": "Copy to and from it",
       "wo": "Copy to it only (set in the classic interface)"
     },
@@ -6698,8 +6698,8 @@
       "one": "Name and password: <name></name>",
       "many_one": "{{count}} sign-in (set in the classic interface)",
       "many_other": "{{count}} sign-ins (set in the classic interface)",
-      "none": "None",
-      "noneWarn": "It needs no password."
+      "none": "No password",
+      "noneWarn": "The computers that can connect need no password."
     },
     "who": {
       "anyWithPassword": "Any computer with the name and password",
@@ -6708,22 +6708,23 @@
       "network": "Computers on <client></client>",
       "classic": "<client></client> (set in the classic interface)"
     },
-    "moduleOff": "Off for this folder",
-    "footerLine": "The port and other options are in the classic interface.",
-    "classicLink": "Rsync server settings in the classic interface",
-    "loading": "Loading the rsync server…"
+    "settings": {
+      "title": "Settings",
+      "classic": "Port and other settings in the classic interface"
+    }
   },
   "module": {
     "titleNew": "Offer a folder over rsync",
     "titleChange": "Change how {{folder}} is offered",
     "folder": "Folder",
-    "folderPlaceholder": "Choose a shared folder",
-    "folderNone": "All shared folders are offered.",
+    "folderNone": "Every shared folder is offered already.",
     "name": "Offered as",
     "nameHint": "Other computers use this name: <address></address>.",
     "may": {
       "label": "Other computers can",
-      "ro": "Copy from it (read-only)",
+      "about": "Files copied in belong to the NAS's account for the Rsync server. Users with access to <folder></folder> can use them as usual.",
+      "ro": "Copy from it",
+      "roLine": "Read and copy its files.",
       "rw": "Copy to and from it",
       "rwHint": "They can also change and delete files in <folder></folder>.",
       "wo": "Copy to it only (set in the classic interface)"
@@ -6736,7 +6737,6 @@
       "wo": "copy to"
     },
     "signInName": "Name",
-    "signInHint": "Only for the rsync server. It is not a user on this NAS.",
     "password": "Password",
     "newPassword": "New password",
     "passwordSet": "Password: Set",
@@ -6747,26 +6747,25 @@
     "who": "Who can connect",
     "client": {
       "one": "One computer",
-      "oneHint": "Only the computer at this address can connect.",
+      "oneHint": "Only the computer at one address can connect.",
       "oneField": "Its address or name",
       "network": "Computers on one network",
-      "networkHint": "Every computer on this network can connect. Write it like 192.0.2.0/24.",
+      "networkHint": "Every computer on one network can connect.",
       "networkField": "Network",
       "networkWide": "This network has {{addresses}} addresses. Every computer on it can connect.",
       "networkHuge": "This network is very large. Every computer on it can connect.",
-      "classicValue": "Set in the classic interface. Choose one of these to replace it.",
+      "classicValue": "Now <value></value>, set in the classic interface. Choose one of these to replace it.",
       "address": "Write one address such as 192.0.2.10 or one computer name.",
       "networkErr": "Write a network such as 192.0.2.0/24 or 2001:db8::/32.",
       "prefix": "Use a size from /8 to /32 for an IPv4 network or /16 to /128 for IPv6.",
       "zero": "A network of /0 is every computer. Choose one computer or one network.",
-      "start": "{{value}} is not the start of a network. Did you mean {{suggestion}}?"
+      "start": "{{value}} is not the start of a network. Did you mean {{suggestion}}?",
+      "anyWithPasswordHint": "The name and password decide."
     },
-    "filesBelong": "Users with access to <folder></folder> can use the files copied in.",
-    "accessNotUsed": "The folder's access settings do not apply to rsync. Only the settings here apply.",
     "many": "This folder has {{count}} sign-ins set in the classic interface. Change it there.",
     "classicValues": "This page cannot save some settings from the classic interface. Change them there.",
     "classicLink": "Rsync server folders in the classic interface",
-    "serverOff": "The rsync server is off. Offering a folder does not turn it on.",
+    "serverOff": "The Rsync server is off. Offering a folder does not turn it on.",
     "offer": "Offer folder",
     "save": "Save",
     "cancel": "Cancel",
@@ -6796,7 +6795,7 @@
     "failedChange": "The changes were not saved.",
     "stop": {
       "title": "Stop offering {{folder}} over rsync?",
-      "body": "Other computers cannot open <address></address> and their rsync jobs to it fail. The files stay.",
+      "body": "Rsync clients cannot open <address></address> after you apply, and jobs that use it fail. The files stay.",
       "signIn": "Its name and password are removed.",
       "cancel": "Cancel",
       "confirm": "Stop offering"
@@ -6806,7 +6805,9 @@
     "action": {
       "change": "Change…",
       "stop": "Stop offering…"
-    }
+    },
+    "askAbout": "This name and password are only for the Rsync server. They are not a user on this NAS.",
+    "whoAbout": "The shared folder's access settings do not apply to rsync. Only the sign-in and this choice decide."
   },
   "usedBy": {
     "kind": {
@@ -6833,7 +6834,6 @@
   },
   "services": {
     "term": {
-      "rsyncd": "The rsync server offers shared folders to rsync clients on other computers.",
       "job": "An rsync job copies a shared folder to another place on a schedule. It keeps no earlier versions and copies mistakes too."
     },
     "switch": {
@@ -8325,8 +8325,8 @@
     },
     "rsync": {
       "from": "Another NAS",
-      "join": "Copies",
-      "label": "Another NAS and {{nas}} copy files to each other."
+      "join": "Not encrypted",
+      "label": "Another NAS and {{nas}} copy files to each other without encryption."
     },
     "notRunning": "Not running",
     "pending": "Not applied yet",
