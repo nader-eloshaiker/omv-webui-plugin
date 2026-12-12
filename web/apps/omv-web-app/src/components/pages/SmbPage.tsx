@@ -1,55 +1,75 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Services > SMB/CIFS, "Windows and Mac sharing" (phase 5 shares design 5; owner, P12), for
-// administrators: whether it is on and working, the one switch, and the folders it shares. Turning it
-// on is a save to the band, checked first against the 15-character name rule (4.4); turning it off is
-// a plain confirmation naming up to five of the folders that stop being reachable. Both writes send
-// the whole SMB.getSettings reply read just before, with only `enable` changed (0.10, R4). A normal
-// user who types the address gets the "only administrators" page, and nothing is called first. The
-// workgroup card (phase 5 services design 11.2) follows the switch.
+// Services > SMB (docs/design/redesign-services.md 2 and 3, names per style guide 11.0), for
+// administrators: is it on, and which shared folders it shares. The header says the state once (its
+// status and the one count, a warning line per folder open to guests) with the cable picture beside
+// it, and holds the switch; the shared folders follow as a table with "Share a folder…", then the
+// workgroup as a settings row and the link to the classic interface. A normal user who types the
+// address gets the "only administrators" page, and nothing is called first.
+//
+// The switch and the workgroup are one draft, counted by one save bar (ServiceSaveBar): turning SMB
+// off says there what it cuts, up to five folders by name. Saving is one write, read-change-write:
+// SMB.getSettings just before, then SMB.setSettings with that whole reply and only `enable` and
+// `workgroup` changed (services 0.11). Turning it on is refused while the NAS's name is longer than 15
+// characters (shares 4.4): the switch is unavailable with its reason, and the save reads the name
+// again. While the page holds changes nothing reads again on focus, and leaving asks first.
 import type {
-  SharedFolder,
-  SmbShareRow,
+  ServiceStatus,
+  SmbSettings,
 } from "@atrium-ui/react-api-omv/generated";
-import { isRpcError } from "@atrium-ui/react-api-omv/transport";
 import {
   Button,
-  Card,
-  ConfirmDialog,
-  CopyButton,
-  EmptyState,
   ExternalLink,
-  Identifier,
-  InlineAlert,
+  Field,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  Icon,
   Page,
-  PageHeader,
   PageSection,
-  RowControl,
-  ServerMessage,
+  PairStack,
   Skeleton,
-  StatusPill,
   Table,
   TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  TableSkeletonRows,
+  TableToolbar,
   useToast,
 } from "@atrium-ui/react-ui-components";
 import { Link } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
+import { MonitorSmartphone } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { inertBidi } from "../../format/isolate.ts";
+import {
+  ServiceSaveRefused,
+  useServiceSaveFlow,
+} from "../../hooks/useServiceSaveFlow.ts";
+import { useServiceWords } from "../../hooks/useServiceWords.ts";
 import { useSharesApi } from "../../hooks/useSharesApi.ts";
 import {
   useSharedFoldersAll,
+  useShareFileSystems,
   useShareServices,
   useSharesSystem,
   useSmbSettings,
   useSmbShares,
+  useUserAccounts,
+  useUserGroups,
 } from "../../hooks/useSharesReads.ts";
 import { CLASSIC } from "../../navigation/navigation.ts";
+import {
+  EMPTY_SMB_DRAFT,
+  notSharedFolders,
+  openRows,
+  smbChanges,
+  smbProblems,
+  smbRows,
+  smbSaveRequest,
+  type SmbDraft,
+  type SmbProblem,
+} from "../../services/smbPage.ts";
 import { useSession } from "../../session/sessionContext.ts";
-import { smbOnRefusal } from "../../sharedFolders/shareActions.ts";
+import { peopleIndex } from "../../sharedFolders/accessModel.ts";
+import { folderFs } from "../../sharedFolders/shareActions.ts";
 import {
   recordSmbSaved,
   recordWorkgroupSaved,
@@ -59,25 +79,36 @@ import {
 import {
   guestMode,
   hostRule,
-  settingsRequest,
-  shareAddresses,
+  smbOn,
   smbState,
+  workgroupValid,
+  type Read,
   type SmbState,
 } from "../../sharedFolders/smbModel.ts";
+import { reachOf, whoCanOpen } from "../../sharedFolders/table.ts";
 import { routerLinkClass } from "../../shell/linkClass.ts";
 import { useMemoryStore } from "../../shell/memoryStore.ts";
-import { FolderLink } from "../atoms/FolderLink.tsx";
+import { FolderNameText } from "../atoms/FolderNameText.tsx";
 import { IdentifierText } from "../atoms/IdentifierText.tsx";
-import { PageTitle } from "../atoms/PageTitle.tsx";
 import { PendingMark } from "../atoms/PendingMark.tsx";
+import { LeaveGuard } from "../molecules/LeaveGuard.tsx";
+import { NowNotice } from "../molecules/NowNotice.tsx";
 import { ReadFailed } from "../molecules/ReadFailed.tsx";
-import { ServicePicture } from "../molecules/ServicePicture.tsx";
-import { serviceLive } from "../molecules/serviceLive.ts";
-import { SmbWorkgroupCard } from "../organisms/SmbWorkgroupCard.tsx";
+import { ServiceAnswer } from "../molecules/ServiceAnswer.tsx";
+import { ServiceClassicLine } from "../molecules/ServiceClassicLine.tsx";
+import { ServiceGoLine } from "../molecules/ServiceGoLine.tsx";
+import { ServiceNothingYet } from "../molecules/ServiceNothingYet.tsx";
+import type { PictureState } from "../molecules/ServicePicture.tsx";
+import { ServiceSettingRow } from "../molecules/ServiceSettingRow.tsx";
+import { ServiceSwitch } from "../molecules/ServiceSwitch.tsx";
+import { ServiceWarnLine } from "../molecules/ServiceWarnLine.tsx";
+import { ServiceHeader } from "../organisms/ServiceHeader.tsx";
+import { ServiceLoadingPage } from "../organisms/ServiceLoadingPage.tsx";
+import { ServiceSaveBar } from "../organisms/ServiceSaveBar.tsx";
+import { ServiceUnreadPage } from "../organisms/ServiceUnreadPage.tsx";
+import { SmbShareDialog } from "../organisms/SmbShareDialog.tsx";
+import { SmbSharesTable } from "../organisms/SmbSharesTable.tsx";
 import { AdminOnlyPage } from "./AdminOnlyPage.tsx";
-
-/** At most this many folders are named in the turn-off confirmation (5.3). */
-const NAMED = 5;
 
 export function SmbPage() {
   const { t } = useTranslation();
@@ -91,416 +122,458 @@ export function SmbPage() {
   return <Smb />;
 }
 
+/** The cable picture's state from the service's (1.1); none while it is not known. */
+const PICTURE: Partial<Record<SmbState["kind"], PictureState>> = {
+  on: "running",
+  off: "off",
+  down: "notRunning",
+  pendingOn: "pending",
+};
+
 function Smb() {
   const { t } = useTranslation();
-  const settings = useSmbSettings({ focus: true });
-  const shares = useSmbShares({ focus: true });
-  const folders = useSharedFoldersAll({ focus: true });
-  const services = useShareServices({ focus: true });
-  const system = useSharesSystem();
-  const memory = useMemoryStore(sharesSession);
-  const pending = system.pending ?? [];
+  const [draft, setDraft] = useState<SmbDraft>(EMPTY_SMB_DRAFT);
+  // While the page holds changes, nothing reads again on focus: the reader's work stays.
+  const focus = draft.enable === null && draft.workgroup === null;
+  const settings = useSmbSettings({ focus });
 
-  const state = smbState(
-    {
-      data: settings.data,
-      failed: settings.isError && settings.data === undefined,
-      error: settings.error,
-    },
-    {
-      data: services.data?.data,
-      failed: services.isError && services.data === undefined,
-      error: services.error,
-    },
-    pending,
-  );
-
-  let header = null;
-  let content;
-  if (settings.data === undefined && settings.isError) {
-    content = (
-      <PageSection>
-        <ReadFailed
+  if (settings.data === undefined) {
+    if (settings.isError) {
+      return (
+        <ServiceUnreadPage
+          title={t("smb.title")}
+          about={t("smb.about")}
+          service="smb"
           error={settings.error}
           onRetry={() => void settings.refetch()}
           retrying={settings.isFetching}
         >
-          {t("smb.state.unread")}
-        </ReadFailed>
-      </PageSection>
-    );
-  } else if (settings.data === undefined) {
-    content = (
-      <PageSection>
-        <p role="status" aria-busy="true" className="text-muted-foreground">
-          {t("smb.loading")}
-        </p>
-        <Skeleton className="h-6 w-72" />
-        <Skeleton className="h-16 w-full max-w-xl" />
-        {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-8 w-full" />
-        ))}
-      </PageSection>
-    );
-  } else {
-    const enabled = settings.data.enable;
-    header = (
-      <>
-        <StateLine state={state} pending={smbSwitchPending(memory, pending)} />
-        <SwitchCard
-          enabled={enabled}
-          hostname={system.hostname}
-          shares={shares.data?.data}
-        />
-      </>
-    );
-    content = (
-      <>
-        <SmbWorkgroupCard
-          settings={settings.data}
-          pending={memory.workgroupSaved && pending.includes("samba")}
-          onSaved={recordWorkgroupSaved}
-        />
-        <div className="flex min-w-0 flex-col gap-group">
-          <h2 className="text-section text-foreground">
-            {t("smb.shares.title")}
-          </h2>
-          {shares.data === undefined && shares.isError ? (
-            <ReadFailed
-              error={shares.error}
-              onRetry={() => void shares.refetch()}
-              retrying={shares.isFetching}
-            >
-              {t("smb.shares.loadFailed")}
-            </ReadFailed>
-          ) : shares.data === undefined ? (
-            <div className="flex flex-col gap-pair">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="h-8 w-full" />
-              ))}
-            </div>
-          ) : shares.data.data.length === 0 ? (
-            <EmptyState
-              action={
-                <Link to="/storage/shared-folders" className={routerLinkClass}>
-                  {t("smb.shares.emptyLink")}
-                </Link>
-              }
-            >
-              {t("smb.shares.empty")}
-            </EmptyState>
-          ) : (
-            <SharesTable
-              shares={shares.data.data}
-              folders={folders.data?.data}
-              hostname={system.hostname}
-            />
-          )}
-          <p>
-            <Link to="/diagnostics/services/smb" className={routerLinkClass}>
-              {t("smb.connected")}
-            </Link>
-          </p>
-        </div>
-      </>
-    );
-  }
-
-  return (
-    <Page>
-      <PageHeader
-        title={<PageTitle>{t("smb.title")}</PageTitle>}
-        aside={<ServicePicture service="smb" live={serviceLive(state.kind)} />}
-        about={t("smb.intro")}
-      >
-        {header}
-      </PageHeader>
-      {content}
-      <footer className="flex flex-col gap-line text-sm text-muted-foreground">
-        <p>{t("smb.footerLine")}</p>
-        <p>
-          <ExternalLink
-            href={CLASSIC.smbSettings}
-            newTabLabel={t("app.newTab")}
-          >
-            {t("smb.classicLink")}
-          </ExternalLink>
-        </p>
-      </footer>
-    </Page>
-  );
-}
-
-/** 0.3's pill and words, and the pending mark while this session's switch is not applied. */
-function StateLine({ state, pending }: { state: SmbState; pending: boolean }) {
-  const { t } = useTranslation();
-  let pill = null;
-  let words: ReactNode = null;
-  switch (state.kind) {
-    case "loading":
-      words = t("smb.loading");
-      break;
-    case "unread":
-      pill = <StatusPill status="unknown">{t("health.unknown")}</StatusPill>;
-      words = t("smb.state.unread");
-      break;
-    case "off":
-      pill = <StatusPill status="disabled">{t("health.disabled")}</StatusPill>;
-      words = t("smb.state.off");
-      break;
-    case "on":
-      pill = <StatusPill status="ok">{t("health.ok")}</StatusPill>;
-      words = t("smb.state.on");
-      break;
-    case "down":
-      pill = <StatusPill status="critical">{t("health.critical")}</StatusPill>;
-      words = (
-        <>
-          {t("smb.state.down")}{" "}
-          <Link to="/diagnostics/services/smb" className={routerLinkClass}>
-            {t("smb.state.downLink")}
-          </Link>
-        </>
+          {t("smb.unread")}
+        </ServiceUnreadPage>
       );
-      break;
-    case "pendingOn":
-      words = t("smb.state.pendingOn");
-      break;
+    }
+    return (
+      <ServiceLoadingPage
+        title={t("smb.title")}
+        service="smb"
+        loading={t("smb.loading")}
+        table={t("smb.shared.title")}
+        columns={4}
+      />
+    );
   }
   return (
-    <p role="status" className="flex flex-wrap items-center gap-2">
-      {pill}
-      <span>{words}</span>
-      {pending || state.kind === "pendingOn" ? <PendingMark /> : null}
-    </p>
+    <SmbView
+      stored={settings.data}
+      draft={draft}
+      setDraft={setDraft}
+      focus={focus}
+    />
   );
 }
 
-/** The one switch (5.2 item 4): Turn on, a save to the band; Turn off…, behind 5.3's confirmation. */
-function SwitchCard({
-  enabled,
-  hostname,
-  shares,
+function SmbView({
+  stored,
+  draft,
+  setDraft,
+  focus,
 }: {
-  enabled: boolean;
-  hostname: string | undefined;
-  shares: readonly SmbShareRow[] | undefined;
+  stored: SmbSettings;
+  draft: SmbDraft;
+  setDraft: (draft: SmbDraft | ((d: SmbDraft) => SmbDraft)) => void;
+  focus: boolean;
 }) {
   const { t } = useTranslation();
   const api = useSharesApi();
   const toast = useToast();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const [confirming, setConfirming] = useState(false);
-  const host = hostname === undefined ? null : hostRule(hostname);
-  const blocked = !enabled && host !== null && !host.ok;
+  const words = useServiceWords();
+  const save = useServiceSaveFlow();
+  const services = useShareServices({ focus });
+  const shares = useSmbShares({ focus });
+  const folders = useSharedFoldersAll({ focus });
+  const fileSystems = useShareFileSystems({ focus });
+  const users = useUserAccounts({ focus });
+  const groups = useUserGroups({ focus });
+  const system = useSharesSystem();
+  const memory = useMemoryStore(sharesSession);
+  const [sharing, setSharing] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const workgroupId = useId();
+  const pending = system.pending ?? [];
 
-  const write = async (enable: boolean) => {
-    setSaving(true);
-    setError(null);
-    try {
-      const now = await api.settings();
-      if (enable && smbOnRefusal(await api.hostname()) !== null) {
-        return;
-      }
-      await api.setSmbSettings(settingsRequest(now, enable));
-      recordSmbSaved();
-      // Read again after the save (5.1), so the line and the switch say what is stored now.
-      await Promise.all([api.settings(), api.services()]).catch(
-        () => undefined,
-      );
-      setConfirming(false);
-      toast.show({ title: t(enable ? "smb.turnedOn" : "smb.turnedOff") });
-      buttonRef.current?.focus();
-    } catch (failure) {
-      setError(failure);
-    } finally {
-      setSaving(false);
-    }
+  const servicesRead: Read<ServiceStatus[]> = {
+    data: services.data?.data,
+    failed: services.isError && services.data === undefined,
+    error: services.error,
+  };
+  const state = smbState(
+    { data: stored, failed: false },
+    servicesRead,
+    pending,
+  );
+  const shareRows = shares.data?.data;
+  const folderRows = folders.data?.data;
+  const fsRows = fileSystems.data?.data;
+  const rows =
+    shareRows === undefined ? undefined : smbRows(shareRows, folderRows);
+  const open = rows === undefined ? undefined : openRows(rows);
+  const people =
+    users.data !== undefined && groups.data !== undefined
+      ? peopleIndex(users.data.data, groups.data.data)
+      : (users.isError && users.data === undefined) ||
+          (groups.isError && groups.data === undefined)
+        ? ("failed" as const)
+        : ("loading" as const);
+  const sharesRead = {
+    data: shareRows,
+    failed: shares.isError && shareRows === undefined,
+  };
+  const on = smbOn(state);
+
+  const changes = smbChanges(stored, draft);
+  const enable = changes.enable ?? stored.enable;
+  const workgroup = draft.workgroup ?? stored.workgroup ?? "";
+  const workgroupBad = !workgroupValid(workgroup);
+  const host = system.hostname === undefined ? null : hostRule(system.hostname);
+  const blocked = !stored.enable && host !== null && !host.ok;
+
+  const edit = (next: (d: SmbDraft) => SmbDraft) => {
+    save.reset();
+    setDraft(next);
   };
 
-  const named = (shares ?? []).filter((s) => s.enable);
-  const names = named.slice(0, NAMED).map((s) => s.sharedfoldername);
-  const more = named.length - names.length;
-  const list =
-    more > 0
-      ? `${names.join(", ")}, ${t("smb.off.more", { count: more })}`
-      : names.join(", ");
-  const errorAlert =
-    error === null ? null : (
-      <InlineAlert tone="critical" title={t("smb.saveFailed")}>
-        {isRpcError(error) ? (
-          <ServerMessage label={t("app.serverMessage")}>
-            {error.message}
-          </ServerMessage>
-        ) : null}
-      </InlineAlert>
-    );
+  // ---- The answer (2.1, 3) ----
+  const switchPending = smbSwitchPending(memory, pending);
+  let answer: ReactNode;
+  switch (state.kind) {
+    case "off":
+      answer = (
+        <ServiceAnswer
+          status="disabled"
+          word={t("smb.state.off")}
+          pending={switchPending}
+        >
+          {open === undefined || open.length === 0
+            ? null
+            : t("smb.state.setUp", { count: open.length })}
+        </ServiceAnswer>
+      );
+      break;
+    case "pendingOn":
+      answer = (
+        <ServiceAnswer status="pending" word={t("smb.state.pendingOn")} />
+      );
+      break;
+    case "down":
+      answer = <ServiceAnswer status="critical" word={t("smb.state.down")} />;
+      break;
+    case "unread":
+      answer = (
+        <ServiceAnswer status="unknown" word={t("smb.state.unknown")}>
+          {t("smb.state.unknownWords")}
+        </ServiceAnswer>
+      );
+      break;
+    case "on":
+      answer = (
+        <ServiceAnswer
+          status="ok"
+          word={t("smb.state.on")}
+          pending={switchPending}
+          after={(open ?? [])
+            .filter((r) => guestMode(r.share.guest) !== "no")
+            .map((r) => (
+              <ServiceWarnLine key={r.share.uuid}>
+                <Trans
+                  i18nKey="smb.state.guests"
+                  components={{ folder: <FolderNameText value={r.name} /> }}
+                />
+              </ServiceWarnLine>
+            ))}
+        >
+          {open === undefined
+            ? null
+            : open.length === 0
+              ? t("smb.state.none")
+              : t("smb.state.shared", { count: open.length })}
+        </ServiceAnswer>
+      );
+      break;
+    case "loading":
+      answer = (
+        <p role="status" className="flex items-center gap-3">
+          <span className="sr-only">{t("smb.loading")}</span>
+          <Skeleton aria-hidden="true" className="h-6 w-56" />
+        </p>
+      );
+      break;
+  }
+
+  // ---- The save (2.4) ----
+  const toProblem = (problem: SmbProblem) =>
+    problem.kind === "workgroup"
+      ? {
+          id: "workgroup",
+          message: t("smb.settings.workgroupErr"),
+          fieldId: workgroupId,
+        }
+      : {
+          id: "hostTooLong",
+          message: <HostTooLong host={problem.host} length={problem.length} />,
+        };
+
+  const onSave = () => {
+    setChecked(true);
+    const wanted = { enable: changes.enable, workgroup: changes.workgroup };
+    void save.save({
+      problems: smbProblems(wanted, system.hostname).map(toProblem),
+      steps: [{ id: "settings", label: t("smb.save.step") }],
+      write: async () => {
+        const now = await api.settings();
+        if (wanted.enable === true) {
+          // The name is read again: it can have changed in the classic interface.
+          const [refused] = smbProblems({ enable: true }, await api.hostname());
+          if (refused !== undefined) {
+            throw new ServiceSaveRefused(toProblem(refused));
+          }
+        }
+        await api.setSmbSettings(smbSaveRequest(now, wanted));
+        if (wanted.enable !== undefined) {
+          recordSmbSaved();
+        }
+        if (wanted.workgroup !== undefined) {
+          recordWorkgroupSaved();
+        }
+        // Read again after the save, so the page says what is stored now.
+        await Promise.all([api.settings(), api.services()]).catch(
+          () => undefined,
+        );
+      },
+      onSaved: () => {
+        setDraft(EMPTY_SMB_DRAFT);
+        setChecked(false);
+        toast.show({ title: t("services.save.saved") });
+      },
+    });
+  };
+
+  const changeWords = [
+    changes.enable === undefined
+      ? null
+      : t(changes.enable ? "smb.save.on" : "smb.save.off"),
+    changes.workgroup === undefined ? null : t("smb.save.workgroup"),
+  ].filter((w): w is string => w !== null);
+  const sentence = words.list(changeWords, { isolate: false });
+  const cutNames = (open ?? []).map((r) => r.name);
+  const cuts =
+    changes.enable === false && cutNames.length > 0
+      ? [
+          {
+            id: "off",
+            text: t("smb.save.cuts", { list: words.list(cutNames) }),
+          },
+        ]
+      : [];
+
+  const shareButton = (
+    <Button variant="primary" onClick={() => setSharing(true)}>
+      <Icon name="shared-folder" mark="create" size={16} />
+      {t("smb.share.button")}
+    </Button>
+  );
+  const fsOf = (folder: Parameters<typeof folderFs>[0]) =>
+    fsRows === undefined ? undefined : folderFs(folder, fsRows);
 
   return (
-    <Card className="flex max-w-xl flex-col gap-3 p-4">
-      <p>{enabled ? t("smb.switch.on") : t("smb.switch.off")}</p>
-      {!confirming ? errorAlert : null}
-      <div className="flex flex-col gap-2">
-        <div>
-          <Button
-            ref={buttonRef}
-            variant={enabled ? "neutral" : "primary"}
-            loading={saving && !confirming}
-            disabled={blocked}
-            focusableWhenDisabled
-            aria-describedby={blocked ? "smb-host-rule" : undefined}
-            onClick={() => {
-              if (saving || blocked) {
-                return;
-              }
-              if (enabled) {
-                setError(null);
-                setConfirming(true);
-              } else {
-                void write(true);
-              }
-            }}
-          >
-            {saving && !confirming
-              ? t("smb.saving")
-              : enabled
-                ? t("smb.turnOff")
-                : t("smb.turnOn")}
-          </Button>
-        </div>
-        {blocked && host !== null ? (
-          <p id="smb-host-rule" className="max-w-prose text-sm">
-            <Trans
-              i18nKey="folderSmb.form.hostTooLong"
-              values={{ count: host.length }}
-              components={{
-                host: <IdentifierText value={inertBidi(host.host)} />,
-              }}
-            />{" "}
-            <ExternalLink
-              href={CLASSIC.networkGeneral}
-              newTabLabel={t("app.newTab")}
-            >
-              {t("folderSmb.form.hostLink")}
-            </ExternalLink>
-          </p>
-        ) : null}
-      </div>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={(open) => {
-          if (!open && !saving) {
-            setConfirming(false);
-          }
-        }}
-        title={t("smb.off.title")}
-        description={
-          named.length === 0 || shares === undefined
-            ? t("smb.off.bodyNone")
-            : t("smb.off.body", { count: named.length, list })
-        }
-        confirmLabel={t("smb.off.confirm")}
-        cancelLabel={t("smb.off.cancel")}
-        pending={saving}
-        error={
-          error === null
-            ? undefined
-            : isRpcError(error)
-              ? error.message
-              : t("smb.saveFailed")
-        }
-        onConfirm={() => void write(false)}
+    <Page className="pb-section">
+      <ServiceHeader
+        title={t("smb.title")}
+        about={t("smb.about")}
+        service="smb"
+        picture={PICTURE[state.kind]}
       >
-        <p>{t("smb.off.close")}</p>
-      </ConfirmDialog>
-    </Card>
+        {answer}
+        <ServiceSwitch
+          label={t("smb.switch")}
+          checked={enable}
+          changed={changes.enable !== undefined}
+          onCheckedChange={(next) =>
+            edit((d) => ({
+              ...d,
+              enable: next === stored.enable ? null : next,
+            }))
+          }
+          unavailable={
+            blocked && host !== null ? (
+              <HostTooLong host={host.host} length={host.length} />
+            ) : undefined
+          }
+        />
+      </ServiceHeader>
+
+      {state.kind === "down" ? (
+        <NowNotice tone="critical" heading={t("smb.down.title")}>
+          <p>
+            <Link to="/diagnostics/services/smb" className={routerLinkClass}>
+              {t("smb.down.open")}
+            </Link>
+          </p>
+        </NowNotice>
+      ) : null}
+
+      <PageSection heading={t("smb.shared.title")}>
+        {rows === undefined && shares.isError ? (
+          <ReadFailed
+            error={shares.error}
+            onRetry={() => void shares.refetch()}
+            retrying={shares.isFetching}
+          >
+            {t("smb.shared.loadFailed")}
+          </ReadFailed>
+        ) : rows === undefined ? (
+          <Table frameLabel={t("smb.shared.title")} aria-busy="true">
+            <TableBody>
+              <TableSkeletonRows rows={3} columns={4} />
+            </TableBody>
+          </Table>
+        ) : rows.length === 0 ? (
+          <ServiceNothingYet
+            title={t("smb.shared.empty")}
+            action={shareButton}
+          />
+        ) : (
+          <PairStack>
+            <TableToolbar aria-label={t("smb.shared.title")}>
+              {shareButton}
+            </TableToolbar>
+            <SmbSharesTable
+              rows={rows}
+              hostname={system.hostname}
+              fsOf={fsOf}
+              whoOf={(folder) =>
+                whoCanOpen(
+                  folder,
+                  reachOf(
+                    folder.uuid,
+                    sharesRead,
+                    { data: [], failed: false },
+                    on,
+                  ),
+                  people,
+                )
+              }
+            />
+          </PairStack>
+        )}
+        {stored.enable ? (
+          <ServiceGoLine icon={<MonitorSmartphone className="size-5" />}>
+            <Link to="/diagnostics/services/smb" className={routerLinkClass}>
+              {t("smb.shared.connected")}
+            </Link>
+          </ServiceGoLine>
+        ) : null}
+      </PageSection>
+
+      <PageSection
+        heading={t("smb.settings.title")}
+        besideHeading={
+          memory.workgroupSaved && pending.includes("samba") ? (
+            <PendingMark />
+          ) : null
+        }
+      >
+        <div className="flex max-w-3xl flex-col">
+          <ServiceSettingRow
+            label={t("smb.settings.workgroup")}
+            about={t("smb.settings.workgroupAbout")}
+          >
+            <Field invalid={checked && workgroupBad ? true : undefined}>
+              <FieldLabel className="sr-only">
+                {t("smb.settings.workgroup")}
+              </FieldLabel>
+              <FieldControl
+                id={workgroupId}
+                width="name"
+                value={workgroup}
+                readOnly={save.running}
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  edit((d) => ({
+                    ...d,
+                    workgroup:
+                      value === (stored.workgroup ?? "") ? null : value,
+                  }));
+                }}
+                onBlur={() => setChecked(true)}
+              />
+              {checked && workgroupBad ? (
+                <FieldError>{t("smb.settings.workgroupErr")}</FieldError>
+              ) : null}
+            </Field>
+          </ServiceSettingRow>
+        </div>
+        <ServiceClassicLine href={CLASSIC.smbSettings}>
+          {t("smb.settings.classic")}
+        </ServiceClassicLine>
+      </PageSection>
+
+      <ServiceSaveBar
+        count={changes.count}
+        words={
+          sentence === ""
+            ? null
+            : `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`
+        }
+        cuts={cuts}
+        flow={save.flow}
+        onSave={onSave}
+        onDiscard={() => {
+          save.reset();
+          setChecked(false);
+          setDraft(EMPTY_SMB_DRAFT);
+        }}
+      />
+
+      <SmbShareDialog
+        open={sharing}
+        onOpenChange={setSharing}
+        folders={
+          folderRows === undefined || shareRows === undefined
+            ? undefined
+            : notSharedFolders(folderRows, shareRows)
+        }
+        fsOf={fsOf}
+      />
+
+      <LeaveGuard
+        when={changes.count > 0}
+        words={{
+          title: t("services.unsaved.title"),
+          body: t("services.unsaved.leaveBody"),
+          confirm: t("services.unsaved.leave"),
+          cancel: t("services.unsaved.keep"),
+        }}
+      />
+    </Page>
   );
 }
 
-/** 5.2 item 5: each SMB share, its folder linked to its page by `sharedfolderref`. */
-function SharesTable({
-  shares,
-  folders,
-  hostname,
-}: {
-  shares: readonly SmbShareRow[];
-  folders: readonly SharedFolder[] | undefined;
-  hostname: string | undefined;
-}) {
+/** The name rule's sentence (shares 4.4), with its link to Network in the classic interface. */
+function HostTooLong({ host, length }: { host: string; length: number }) {
   const { t } = useTranslation();
-  const yesNo = (value: boolean) =>
-    value ? t("folderSmb.yes") : t("folderSmb.no");
   return (
-    <Table frameLabel={t("smb.shares.title")}>
-      <TableHeader>
-        <TableRow>
-          <TableHead>{t("smb.shares.col.folder")}</TableHead>
-          <TableHead>{t("smb.shares.col.address")}</TableHead>
-          <TableHead>{t("smb.shares.col.guest")}</TableHead>
-          <TableHead>{t("smb.shares.col.readonly")}</TableHead>
-          <TableHead>{t("smb.shares.col.browseable")}</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {shares.map((share) => {
-          const folder = folders?.find((f) => f.uuid === share.sharedfolderref);
-          const name = folder?.name ?? share.sharedfoldername;
-          const address =
-            hostname === undefined || folder === undefined
-              ? null
-              : shareAddresses(hostname, folder.name).windows;
-          return (
-            <TableRow key={share.uuid}>
-              <TableCell narrow="title">
-                <span className="flex flex-col">
-                  {folder === undefined && folders !== undefined ? (
-                    <span>{t("smb.shares.gone")}</span>
-                  ) : (
-                    <FolderLink uuid={folder?.uuid} name={name} row />
-                  )}
-                  {share.enable ? null : (
-                    <span className="text-sm text-muted-foreground">
-                      {t("smb.shares.disabled")}
-                    </span>
-                  )}
-                </span>
-              </TableCell>
-              <TableCell
-                label={t("smb.shares.col.address")}
-                className="@max-[40rem]:[overflow-wrap:anywhere]"
-              >
-                {address === null ? null : (
-                  <span className="flex items-center gap-1">
-                    <Identifier>{inertBidi(address)}</Identifier>
-                    <RowControl className="inline-flex">
-                      <CopyButton
-                        text={address}
-                        label={t("sharedFolder.copyAddress", {
-                          folder: inertBidi(name),
-                        })}
-                        copiedLabel={t("common.copied")}
-                        selectedLabel={t("common.copySelected")}
-                        size="icon-sm"
-                      />
-                    </RowControl>
-                  </span>
-                )}
-              </TableCell>
-              <TableCell label={t("smb.shares.col.guest")}>
-                {t(`smb.shares.guest.${guestMode(share.guest)}`)}
-              </TableCell>
-              <TableCell label={t("smb.shares.col.readonly")}>
-                {yesNo(share.readonly)}
-              </TableCell>
-              <TableCell label={t("smb.shares.col.browseable")}>
-                {yesNo(share.browseable)}
-              </TableCell>
-            </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+    <>
+      <Trans
+        i18nKey="folderSmb.form.hostTooLong"
+        values={{ count: length }}
+        components={{ host: <IdentifierText value={inertBidi(host)} /> }}
+      />{" "}
+      <ExternalLink href={CLASSIC.networkGeneral} newTabLabel={t("app.newTab")}>
+        {t("folderSmb.form.hostLink")}
+      </ExternalLink>
+    </>
   );
 }

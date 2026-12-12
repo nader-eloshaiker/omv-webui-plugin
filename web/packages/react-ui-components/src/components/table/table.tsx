@@ -270,7 +270,7 @@ function TableCell({
           "@max-[40rem]:col-start-2 @max-[40rem]:row-start-1 @max-[40rem]:justify-self-end",
         narrow === "line" && "@max-[40rem]:col-span-2",
         labelled &&
-          "@max-[40rem]:grid @max-[40rem]:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] @max-[40rem]:gap-x-3",
+          "@max-[40rem]:grid @max-[40rem]:grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] @max-[40rem]:items-baseline @max-[40rem]:gap-x-3",
         narrow === "hidden" && "@max-[40rem]:hidden",
         className,
       )}
@@ -280,9 +280,10 @@ function TableCell({
         <span
           data-slot="table-cell-label"
           className={cn(
-            // The sans face even in a mono cell: the word is the column's, not the value's.
+            // The sans face even in a mono cell: the word is the column's, not the value's. Stacked,
+            // it sits on the value's first baseline, whatever the value's size or controls.
             "hidden font-sans text-sm text-muted-foreground",
-            "@max-[40rem]:block @max-[40rem]:pt-px",
+            "@max-[40rem]:block",
           )}
         >
           {label}

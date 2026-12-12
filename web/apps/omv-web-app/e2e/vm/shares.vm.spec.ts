@@ -242,9 +242,7 @@ test.describe("shares on the VM", () => {
       page.getByRole("heading", { level: 1, name: copy.smb.title }),
     ).toBeVisible();
     await expect(
-      page
-        .getByRole("button", { name: copy.smb.turnOn })
-        .or(page.getByRole("button", { name: copy.smb.turnOff })),
+      page.getByRole("switch", { name: copy.smb.switch }),
     ).toBeVisible({ timeout: 30_000 });
     expect(seen.calls).toContain("SMB.getSettings");
     for (const call of WRITES) {
@@ -322,10 +320,9 @@ test.describe("shares on the VM", () => {
 
     // Was SMB on before? Only a test that turned it on turns it off again.
     await page.goto("/ui/services/smb");
-    const turnOn = page.getByRole("button", { name: copy.smb.turnOn });
-    const turnOff = page.getByRole("button", { name: copy.smb.turnOff });
-    await expect(turnOn.or(turnOff)).toBeVisible({ timeout: 30_000 });
-    const smbWasOn = await turnOff.isVisible();
+    const sharing = page.getByRole("switch", { name: copy.smb.switch });
+    await expect(sharing).toBeVisible({ timeout: 30_000 });
+    const smbWasOn = await sharing.isChecked();
 
     // A. Flow A on the scratch disk, then its handover to "Add a shared folder".
     await page.goto("/ui/storage/filesystems/add");
@@ -458,15 +455,18 @@ test.describe("shares on the VM", () => {
     expect(seen.calls).toContain("SMB.deleteShare");
     if (!smbWasOn) {
       await page.goto("/ui/services/smb");
-      await page.getByRole("button", { name: copy.smb.turnOff }).click();
+      const sharing = page.getByRole("switch", { name: copy.smb.switch });
+      await expect(sharing).toBeChecked({ timeout: 30_000 });
+      await sharing.click();
       await page
-        .getByRole("alertdialog")
-        .getByRole("button", { name: copy.smb.off.confirm, exact: true })
+        .getByRole("region", { name: copy.services.save.region })
+        .getByRole("button", { name: /^Save (the change|\d+ changes)$/ })
         .click();
-      await applyPending(page);
       await expect(
-        page.getByRole("button", { name: copy.smb.turnOn }),
-      ).toBeVisible();
+        page.getByText(copy.services.save.saved).first(),
+      ).toBeVisible({ timeout: 30_000 });
+      await applyPending(page);
+      await expect(sharing).not.toBeChecked();
     }
 
     // F. Remove it, keeping its files: the dialog's own step applies the change.

@@ -114,9 +114,9 @@ export function AddShareDecisions() {
     { q: folders, words: t("sharedFolders.loadFailed") },
     { q: users, words: t("access.loadFailed") },
     { q: groups, words: t("access.loadFailed") },
-    { q: settings, words: t("smb.state.unread") },
-    { q: shares, words: t("smb.shares.loadFailed") },
-    { q: services, words: t("smb.state.unread") },
+    { q: settings, words: t("smb.unread") },
+    { q: shares, words: t("smb.shared.loadFailed") },
+    { q: services, words: t("smb.state.unknownWords") },
   ];
   const failed = reads.find((r) => r.q.isError);
   // A run shows what it was started with, whatever a read says now.

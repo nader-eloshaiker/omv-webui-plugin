@@ -10,19 +10,39 @@ import { useSystemInformation } from "../../hooks/useSystemInformation.ts";
 export type PictureService = "ssh" | "smb" | "nfs" | "rsync";
 
 /**
+ * How a service page's picture stands (redesign-services 1.1): running, the cable carries; off, not
+ * running, or turned on and not applied yet, the cable lies still and says which in one word.
+ */
+export type PictureState = "running" | "off" | "notRunning" | "pending";
+
+const STILL_WORD = {
+  off: "picture.off",
+  notRunning: "picture.notRunning",
+  pending: "picture.pending",
+} as const;
+
+/**
  * `live`: whether the service is on and running. On, packets travel along the cable between the
  * computer and the NAS and the port lights flicker for as long as the page shows it on; off, all
  * stands still. Left out (rsync, whose copies run now and then), one packet travels once as the page
- * opens. The packets are documents for the file services and prompts for SSH.
+ * opens. The packets are documents for the file services and prompts for SSH. `state`, where a page
+ * gives it, says the same with the still state's own word, and wins over `live`.
  */
 export function ServicePicture({
   service,
-  live,
+  live: liveGiven,
+  state,
 }: {
   service: PictureService;
   live?: boolean;
+  state?: PictureState;
 }) {
   const { t } = useTranslation();
+  const live = state === undefined ? liveGiven : state === "running";
+  const still =
+    state === undefined || state === "running"
+      ? t("picture.off")
+      : t(STILL_WORD[state]);
   const info = useSystemInformation();
   const nas = info.data?.hostname ?? t("picture.nas");
   const nasStep = {
@@ -45,7 +65,7 @@ export function ServicePicture({
       className="max-w-sm"
       label={t(`picture.${service}.label`, { nas })}
       steps={[{ id: "from", ...from }, nasStep]}
-      joins={[live === false ? t("picture.off") : t(`picture.${service}.join`)]}
+      joins={[live === false ? still : t(`picture.${service}.join`)]}
       both={service === "rsync" || service === "smb" || service === "nfs"}
       carries={service === "ssh" ? "commands" : "files"}
       live={live}
